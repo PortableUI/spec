@@ -52,28 +52,35 @@
           "$ref": "#/$defs/Offstage"
         },
         "fill": {
-          "$ref": "#/$defs/Paint"
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the shape. Nothing is painted without one."
         },
         "stroke": {
-          "$ref": "#/$defs/Stroke"
+          "$ref": "#/$defs/Stroke",
+          "description": "Paint along the shape's edge. Nothing is painted without one."
         },
         "cx": {
-          "type": "number"
+          "type": "number",
+          "description": "The center, across."
         },
         "cy": {
-          "type": "number"
+          "type": "number",
+          "description": "The center, down."
         },
         "radius": {
-          "$ref": "#/$defs/Length"
+          "$ref": "#/$defs/Length",
+          "description": "From the center to the middle of the stroke."
         },
         "startAngle": {
           "type": "number",
-          "default": 0
+          "default": 0,
+          "description": "Where the arc begins, in clockwise degrees from 3 o'clock."
         },
         "sweepAngle": {
           "type": "number",
           "minimum": -360.0,
-          "maximum": 360.0
+          "maximum": 360.0,
+          "description": "How far it goes from there, in degrees. Negative goes counterclockwise."
         }
       },
       "required": [
@@ -118,10 +125,12 @@
           "$ref": "#/$defs/Offstage"
         },
         "fill": {
-          "$ref": "#/$defs/Paint"
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the shape. Nothing is painted without one."
         },
         "stroke": {
-          "$ref": "#/$defs/Stroke"
+          "$ref": "#/$defs/Stroke",
+          "description": "Paint along the shape's edge. Nothing is painted without one."
         },
         "cx": {
           "type": "number"
@@ -351,10 +360,12 @@
           "$ref": "#/$defs/Offstage"
         },
         "fill": {
-          "$ref": "#/$defs/Paint"
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the shape. Nothing is painted without one."
         },
         "stroke": {
-          "$ref": "#/$defs/Stroke"
+          "$ref": "#/$defs/Stroke",
+          "description": "Paint along the shape's edge. Nothing is painted without one."
         },
         "x1": {
           "type": "number"
@@ -562,10 +573,12 @@
           "$ref": "#/$defs/Offstage"
         },
         "fill": {
-          "$ref": "#/$defs/Paint"
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the shape. Nothing is painted without one."
         },
         "stroke": {
-          "$ref": "#/$defs/Stroke"
+          "$ref": "#/$defs/Stroke",
+          "description": "Paint along the shape's edge. Nothing is painted without one."
         },
         "data": {
           "type": "string"
@@ -610,10 +623,12 @@
           "$ref": "#/$defs/Offstage"
         },
         "fill": {
-          "$ref": "#/$defs/Paint"
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the shape. Nothing is painted without one."
         },
         "stroke": {
-          "$ref": "#/$defs/Stroke"
+          "$ref": "#/$defs/Stroke",
+          "description": "Paint along the shape's edge. Nothing is painted without one."
         },
         "x": {
           "type": "number",

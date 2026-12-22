@@ -1,0 +1,24 @@
+---
+/** One choice in the spec: what it is, why, and the best case against it. */
+interface Props {
+  id: string;
+  choice: string;
+  status: 'Open' | 'Leaning' | 'Agreed';
+}
+
+const { id, choice, status } = Astro.props;
+const title = encodeURIComponent(`${id}: ${choice}`);
+---
+
+<section class="decision not-content" id={id}>
+  <header>
+    <h3>{choice}</h3>
+    <span class:list={['status', status.toLowerCase()]}>{status}</span>
+  </header>
+  <div class="sides">
+    <div><h4>{status === 'Open' ? 'The question' : 'Why'}</h4><slot name="why" /></div>
+    <div><h4>{status === 'Open' ? 'The options' : 'The case against'}</h4><slot name="against" /></div>
+  </div>
+  <slot />
+  <a href={`https://github.com/PortableUI/spec/issues/new?title=${title}`}>Discuss this choice</a>
+</section>

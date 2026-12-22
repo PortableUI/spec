@@ -25,4 +25,5 @@ dotnet run --project drawnui -- ../examples out <font folder>
 cargo run --manifest-path ferroui/Cargo.toml -- ../examples out
 ```
 
-Pictures are written to `out/`.
+Pictures are written to `out/`. To draw one picture of any other drawing, such as `../examples/arcs.json`, pass
+`--still <drawing.json> <out.png>` in place of the two folders. DrawnUI still takes the font folder last.

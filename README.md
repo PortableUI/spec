@@ -24,6 +24,9 @@ adapters.
 
 ![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](graphics/images/gauge-both-engines.png)
 
+The [spec site](site) explains each type, how other platforms do the same thing, and why PortableUI chose what it did. It
+is just starting, with a page for `Arc`.
+
 ## What stays with each engine
 
 - **Its own API and controls.** PortableUI is an extra way in, not a replacement.

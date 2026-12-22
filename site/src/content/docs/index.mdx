@@ -1,0 +1,31 @@
+---
+title: PortableUI Graphics
+description: One small definition of a live 2D drawing that several engines can show.
+tableOfContents: false
+---
+import Gauge from '../../components/Gauge.astro';
+
+PortableUI Graphics is one small definition of a live 2D drawing that several engines can show. A program describes
+shapes and changes their values. The engine draws them and animates each change.
+
+<Gauge />
+
+Pick a level, then pick another while the arc is still moving. The program only sends the new angle, color and label.
+
+## About this spec
+
+This is a draft, written to be changed. Each page covers one type: a live example, its properties, its exact behavior,
+how other platforms do the same thing, and why PortableUI chose what it did.
+
+Every choice has a status:
+
+| Status | Meaning |
+| --- | --- |
+| **Open** | No strong view yet, and ideas are wanted |
+| **Leaning** | A choice is in the draft, and a good argument can change it |
+| **Agreed** | Reviewed by people from at least two engines, with no open objection |
+
+Nothing is Agreed yet. If you disagree with a choice, use the link under it to say so.
+
+[Arc](/shapes/arc/) is the first finished page. The rest of the spec is in the
+[draft on GitHub](https://github.com/PortableUI/spec/blob/main/graphics/README.md) until its pages are written.

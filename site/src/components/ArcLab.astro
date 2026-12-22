@@ -1,0 +1,154 @@
+---
+/** An arc to play with, and the data an engine receives for it. */
+const sliders = [
+  { name: 'startAngle', min: -180, max: 360, value: 135 },
+  { name: 'sweepAngle', min: -360, max: 360, value: 200 },
+  { name: 'radius', min: 20, max: 84, value: 70 },
+  { name: 'width', min: 1, max: 32, value: 16 }
+];
+const presets = [
+  { label: 'Gauge at 25%', startAngle: 135, sweepAngle: 67.5 },
+  { label: 'Gauge at 90%', startAngle: 135, sweepAngle: 243 },
+  { label: 'Counterclockwise', startAngle: -90, sweepAngle: -120 },
+  { label: 'Full circle', startAngle: -90, sweepAngle: 360 }
+];
+---
+
+<arc-lab class="lab not-content">
+  <div class="stage">
+    <div class="drawing"></div>
+    <svg class="guides" viewBox="0 0 200 200" aria-hidden="true">
+      <path class="zero" d="M100 100H196" />
+      <path class="ray start" />
+      <path class="ray end" />
+      <circle cx="100" cy="100" r="2.5" />
+    </svg>
+    <div class="presets">
+      {presets.map(({ label, startAngle, sweepAngle }) => (
+        <button type="button" data-start={startAngle} data-sweep={sweepAngle}>{label}</button>
+      ))}
+    </div>
+  </div>
+  <div class="controls">
+    {sliders.map(({ name, min, max, value }) => (
+      <label class="slider">
+        <span><code>{name}</code><output>{value}</output></span>
+        <input type="range" name={name} min={min} max={max} value={value} step="1" />
+      </label>
+    ))}
+    <div class="row">
+      <label><code>cap</code>
+        <select name="cap"><option>round</option><option>butt</option><option>square</option></select>
+      </label>
+      <label><code>movement</code>
+        <select name="movement"><option>spring</option><option>tween</option><option>none</option></select>
+      </label>
+      <label><code>bounce</code>
+        <select name="bounce"><option>0</option><option selected>0.15</option><option>0.4</option><option>0.7</option></select>
+      </label>
+    </div>
+    <div class="row checks">
+      <label><input type="checkbox" name="slow" /> Slow motion</label>
+      <label><input type="checkbox" name="guides" checked /> Show angles</label>
+    </div>
+  </div>
+  <details open>
+    <summary>What an engine receives</summary>
+    <pre tabindex="0"><code></code></pre>
+  </details>
+</arc-lab>
+
+<script>
+  import { pointAt } from '../portableui/arc.ts';
+  import { DrawingView } from '../portableui/svg.ts';
+  import type { Arc, Drawing, Timing } from '../portableui/types.ts';
+
+  const compact = (value: unknown): string =>
+    typeof value === 'object' && value !== null
+      ? `{ ${Object.entries(value).map(([name, inner]) => `"${name}": ${compact(inner)}`).join(', ')} }`
+      : JSON.stringify(value);
+
+  class ArcLab extends HTMLElement {
+    connectedCallback(): void {
+      const find = <T extends Element>(selector: string) => this.querySelector<T>(selector)!;
+      const field = (name: string) => find<HTMLInputElement | HTMLSelectElement>(`[name=${name}]`);
+      const number = (name: string) => Number(field(name).value);
+      const guides = find<SVGSVGElement>('.guides');
+      const code = find<HTMLElement>('pre code');
+
+      const arc = (): Arc => {
+        const kind = field('movement').value as Timing['type'];
+        const movement: Timing =
+          kind === 'spring' ? { type: kind, duration: 500, bounce: number('bounce') }
+          : kind === 'tween' ? { type: kind, duration: 400 }
+          : { type: 'none' };
+        return {
+          type: 'Arc',
+          cx: 100,
+          cy: 100,
+          radius: number('radius'),
+          startAngle: number('startAngle'),
+          sweepAngle: this.#exact ?? number('sweepAngle'),
+          stroke: {
+            paint: { type: 'color', color: '#2563eb' },
+            width: number('width'),
+            cap: field('cap').value as 'round'
+          },
+          transition: { movement }
+        };
+      };
+      const drawing = (element: Arc): Drawing => ({
+        type: 'Drawing',
+        viewWidth: 200,
+        viewHeight: 200,
+        accessibility: {
+          label: 'Example arc',
+          description: `starts at ${element.startAngle} degrees and sweeps ${element.sweepAngle} degrees`
+        },
+        children: [element]
+      });
+      const view = new DrawingView(find('.drawing'), drawing(arc()));
+      view.onFrame = (scene) => {
+        const [item] = scene.items;
+        const start = item.number('startAngle');
+        const sweep = Math.min(360, Math.max(-360, item.number('sweepAngle')));
+        const ray = (angle: number) => `M100 100L${pointAt(100, 100, item.number('radius'), angle).join(' ')}`;
+        find('.ray.start').setAttribute('d', ray(start));
+        find('.ray.end').setAttribute('d', ray(start + sweep));
+      };
+      const refresh = () => {
+        const next = arc();
+        for (const input of this.querySelectorAll<HTMLInputElement>('input[type=range]')) {
+          const shown = input.name === 'sweepAngle' ? next.sweepAngle : input.value;
+          input.closest('label')!.querySelector('output')!.value = String(shown);
+        }
+        field('bounce').disabled = field('movement').value !== 'spring';
+        view.speed = find<HTMLInputElement>('[name=slow]').checked ? 0.15 : 1;
+        guides.style.display = find<HTMLInputElement>('[name=guides]').checked ? '' : 'none';
+        view.update(drawing(next));
+        // One property a line keeps the whole element in view.
+        const lines = Object.entries(next).map(([name, value]) => `  "${name}": ${compact(value)}`);
+        code.textContent = `{\n${lines.join(',\n')}\n}`;
+      };
+      this.addEventListener('input', (event) => {
+        if ((event.target as HTMLInputElement).name === 'sweepAngle') {
+          this.#exact = undefined;
+        }
+        refresh();
+      });
+      for (const button of this.querySelectorAll<HTMLButtonElement>('.presets button')) {
+        button.addEventListener('click', () => {
+          field('startAngle').value = button.dataset.start!;
+          field('sweepAngle').value = button.dataset.sweep!;
+          this.#exact = Number(button.dataset.sweep);
+          refresh();
+        });
+      }
+      refresh();
+    }
+
+    /** A preset's sweep angle, which can fall between the slider's whole degrees. */
+    #exact: number | undefined;
+  }
+  customElements.define('arc-lab', ArcLab);
+</script>

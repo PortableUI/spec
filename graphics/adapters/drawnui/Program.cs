@@ -8,6 +8,24 @@ using SkiaSharp;
 
 // PortableUI Graphics prototype adapter for DrawnUI: reads the neutral JSON, builds DrawnUI shapes, and
 // animates on DrawnUI's own frame clock.
+if (args[0] == "--still")
+{
+    // --still <drawing.json> <out.png>: draws one picture, at two pixels per unit.
+    var still = JsonNode.Parse(File.ReadAllText(args[1]))!.AsObject();
+    var (w, h) = ((int)still["viewWidth"]!, (int)still["viewHeight"]!);
+    var stillHost = new HeadlessCanvasHost(w * 2, h * 2, 2, Colors.White);
+    var stillView = new DrawingView
+    {
+        HorizontalOptions = LayoutOptions.Fill,
+        VerticalOptions = LayoutOptions.Fill,
+    };
+    stillHost.Canvas.Content = stillView;
+    stillView.Apply(still, w, h);
+    stillHost.RenderFrame(16);
+    stillHost.RenderFrame(16);
+    stillHost.SavePng(args[2]);
+    return;
+}
 var outDir = args[1];
 Directory.CreateDirectory(outDir);
 JsonObject Load(string n) => JsonNode.Parse(File.ReadAllText(Path.Combine(args[0], n)))!.AsObject();
@@ -89,6 +107,14 @@ class DrawingView : SkiaLayout
 
     static Color C(string s) => Color.FromArgb(s.Length == 9 ? "#" + s[7..] + s[1..7] : s);
 
+    static SKStrokeCap Cap(string? s) =>
+        s switch
+        {
+            "round" => SKStrokeCap.Round,
+            "square" => SKStrokeCap.Square,
+            _ => SKStrokeCap.Butt,
+        };
+
     public void Apply(JsonObject d, double w, double h)
     {
         var s = Math.Min(w / N(d, "viewWidth", w), h / N(d, "viewHeight", h));
@@ -117,7 +143,10 @@ class DrawingView : SkiaLayout
                     }
                     var x = (SkiaShape)_items[i];
                     x.StrokeWidth = sw;
-                    x.StrokeCap = SKStrokeCap.Round;
+                    x.StrokeCap = Cap((string?)st["cap"]);
+                    x.BackgroundColor = o["fill"] is JsonObject fill
+                        ? C(fill["color"]!.GetValue<string>())
+                        : Colors.Transparent;
                     x.Value1 = N(o, "startAngle");
                     x.WidthRequest = x.HeightRequest = 2 * r + sw;
                     x.Margin = new Thickness(

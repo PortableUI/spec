@@ -209,7 +209,7 @@ impl View {
     fn apply(self: &Rc<Self>, d: &Value) {
         let mut items = self.items.borrow_mut();
         let first = items.is_empty();
-        let s = 200. / n(d, "viewWidth", 200.);
+        let s = self.window.width() / n(d, "viewWidth", 200.);
         for (i, o) in d["children"].as_array().unwrap().iter().enumerate() {
             match o["type"].as_str().unwrap() {
                 "Arc" => {
@@ -233,7 +233,12 @@ impl View {
                     Canvas::set_left(a, n(o, "cx", 0.) * s - r - sw / 2.);
                     Canvas::set_top(a, n(o, "cy", 0.) * s - r - sw / 2.);
                     a.set_stroke_thickness(sw);
-                    a.set_stroke_line_cap(PenLineCap::Round);
+                    a.set_stroke_line_cap(match o["stroke"]["cap"].as_str() {
+                        Some("round") => PenLineCap::Round,
+                        Some("square") => PenLineCap::Square,
+                        _ => PenLineCap::Flat,
+                    });
+                    a.set_fill(o["fill"]["color"].as_str().map(|c| brush(hex(c)) as _));
                     a.set_start_angle(n(o, "startAngle", 0.));
                     sweep.retarget(vec![n(o, "sweepAngle", 0.)], o["transition"]["movement"].clone());
                     col.retarget(color, o["transition"]["appearance"].clone());
@@ -303,7 +308,7 @@ impl View {
     }
     fn save(&self, p: &str) {
         self.window.update_layout();
-        let b = RenderTargetBitmap::with_dpi(PixelSize::new(400, 400), Vector::new(192., 192.));
+        let b = RenderTargetBitmap::with_dpi(PixelSize::new(self.window.width() as i32 * 2, self.window.height() as i32 * 2), Vector::new(192., 192.));
         let v: Ref<Visual> = self.window.clone().upcast();
         b.render(&v);
         b.save_to_file(p, &PngBitmapEncoderOptions::default().into())
@@ -319,9 +324,12 @@ impl Baseline for Ref<TextBlock> {
     }
 } // Inter's ascent
 fn make(low: &Value) -> Rc<View> {
+    make_sized(low, 200., 200.)
+}
+fn make_sized(low: &Value, width: f64, height: f64) -> Rc<View> {
     let window = Window::new();
-    window.set_width(200.);
-    window.set_height(200.);
+    window.set_width(width);
+    window.set_height(height);
     window.set_background(Some(brush([1.; 4])));
     let canvas = Canvas::new();
     window.set_content(Some(Control::boxed(canvas.clone().upcast::<Control>())));
@@ -338,11 +346,13 @@ fn make(low: &Value) -> Rc<View> {
 }
 fn main() {
     let a: Vec<String> = std::env::args().collect();
-    std::fs::create_dir_all(&a[2]).unwrap();
+    let still = a[1] == "--still";
+    if !still {
+        std::fs::create_dir_all(&a[2]).unwrap();
+    }
     let load = |f: &str| -> Value {
         serde_json::from_str(&std::fs::read_to_string(format!("{}/{f}", a[1])).unwrap()).unwrap()
     };
-    let (low, high) = (load("gauge.json"), load("gauge-90.json"));
     FerroHeadlessPlatform::use_manual_time();
     AppBuilder::configure::<Application>()
         .with(Rc::new(FontManagerOptions {
@@ -359,6 +369,13 @@ fn main() {
             ..Default::default()
         })
         .setup_without_starting();
+    if still {
+        // --still <drawing.json> <out.png>: draws one picture, at two pixels per unit.
+        let d: Value = serde_json::from_str(&std::fs::read_to_string(&a[2]).unwrap()).unwrap();
+        make_sized(&d, n(&d, "viewWidth", 200.), n(&d, "viewHeight", 200.)).save(&a[3]);
+        return;
+    }
+    let (low, high) = (load("gauge.json"), load("gauge-90.json"));
     let v = make(&low);
     let f = |n: &str| format!("{}/ferroui-{n}.png", a[2]);
     v.save(&f("000-before"));

@@ -18,7 +18,7 @@ This is a draft, written to be changed. The most useful feedback answers three q
 | File | What it is |
 | --- | --- |
 | [`portableui-graphics.schema.json`](portableui-graphics.schema.json) | What an engine receives, as JSON Schema 2020-12 |
-| [`examples/`](examples) | The gauge as an engine receives it, at 25% and 90% |
+| [`examples/`](examples) | The gauge as an engine receives it, at 25% and 90%, and a set of test arcs |
 | [`nx/`](nx) | The same definition, and the gauge, in NX (0.14.0). The schema is generated from it |
 | [`adapters/`](adapters) | Prototype adapters for DrawnUI and FerroUI |
 
@@ -264,6 +264,9 @@ Each has a current leaning, and none is settled.
 | --- | --- | --- |
 | Which shapes can stretch to fit? | Only `Rectangle`, which covers boxes, pills and rings | Coordinates as fractions of the size would allow any shape |
 | Should there be a `RingSector` shape for donut charts? | Soon, but not in the first version | Without it, a donut chart needs thick arcs or paths, and paths can't animate their angles |
+| What area does a filled `Arc` cover? | None yet | Straight across, through the center, or no fill at all. Neither engine fills one today |
+| Should `Arc` allow ellipses? | No, circles only | Many platforms draw elliptical arcs, and a path can't animate the angles |
+| Does an `Arc` with a sweep of 0 draw its round caps? | No, it draws nothing | SVG draws a dot, and without it the dot appears suddenly as the value leaves 0 |
 | Is timing for two groups enough? | Yes, movement and appearance | Some designs need a separate timing for one property |
 | Do elements animate by default? | No, only with a `transition` | Animating by default looks livelier with less work |
 | What if an item returns during its exit? | It enters as a new element | Reversing the exit looks better, but the engine must match old and new |

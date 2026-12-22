@@ -43,8 +43,8 @@ export type Stroke = {
 export abstract external component <GraphicsElement extends PortableElement />
 
 export abstract external component <Shape extends GraphicsElement
-  fill?: Paint
-  stroke?: Stroke
+  fill?: Paint      /// Paint inside the shape. Nothing is painted without one.
+  stroke?: Stroke   /// Paint along the shape's edge. Nothing is painted without one.
 />
 
 export external component <Group extends GraphicsElement content children?: GraphicsElement+ />
@@ -74,11 +74,11 @@ export external component <Line extends Shape
 
 /// Part of a circle's outline. Angles are clockwise degrees from the 3 o'clock position.
 export external component <Arc extends Shape
-  cx: float64 where finite
-  cy: float64 where finite
-  radius: Length
-  startAngle: float64 where finite = 0
-  sweepAngle: float64 where in -360.0..=360.0
+  cx: float64 where finite                     /// The center, across.
+  cy: float64 where finite                     /// The center, down.
+  radius: Length                               /// From the center to the middle of the stroke.
+  startAngle: float64 where finite = 0         /// Where the arc begins.
+  sweepAngle: float64 where in -360.0..=360.0  /// How far it goes from there. Negative goes counterclockwise.
 />
 
 /// SVG path data.

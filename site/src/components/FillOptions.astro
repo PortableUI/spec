@@ -1,0 +1,23 @@
+---
+/** The three ways a filled arc could close. */
+import { arcPath } from '../portableui/arc.ts';
+
+const edge = arcPath(60, 60, 44, 180, 135);
+const options = [
+  { label: 'Straight across', fill: edge, note: 'As SVG and canvas fill an open path' },
+  { label: 'Through the center', fill: `${edge}L60 60Z`, note: 'As Flutter does with useCenter' },
+  { label: 'No fill', fill: '', note: 'As DrawnUI and FerroUI do now' }
+];
+---
+
+<div class="fill-options not-content">
+  {options.map(({ label, fill, note }) => (
+    <figure>
+      <svg viewBox="0 0 120 86" aria-hidden="true">
+        <path d={fill} class="fill" />
+        <path d={edge} class="edge" />
+      </svg>
+      <figcaption><strong>{label}</strong><br />{note}</figcaption>
+    </figure>
+  ))}
+</div>
