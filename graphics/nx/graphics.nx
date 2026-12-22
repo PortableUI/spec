@@ -1,0 +1,107 @@
+// PortableUI Graphics, draft.
+import "./basics.nx"
+
+export type GradientStop = {
+  offset: float64 where in 0.0..=1.0
+  color: Color
+}
+
+/// What gradient coordinates count in. With box, 0 to 1 spans the box being painted, as in SVG.
+/// With drawing, they are the same units as the shape's own coordinates.
+export type GradientUnits = box | drawing
+
+export type Paint =
+  | none
+  | color { color: Color }
+  | linearGradient {
+      x1: float64 where finite
+      y1: float64 where finite
+      x2: float64 where finite
+      y2: float64 where finite
+      stops: GradientStop+
+      units: GradientUnits = box
+    }
+  | radialGradient {
+      cx: float64 where finite
+      cy: float64 where finite
+      radius: float64 where finite && > 0.0
+      stops: GradientStop+
+      units: GradientUnits = box
+    }
+
+export type LineCap = butt | round | square
+export type LineJoin = miter | round | bevel
+export type TextAnchor = start | middle | end
+
+export type Stroke = {
+  paint: Paint
+  width: Length = 1
+  cap: LineCap = butt
+  join: LineJoin = miter
+}
+
+export abstract external component <GraphicsElement extends PortableElement />
+
+export abstract external component <Shape extends GraphicsElement
+  fill?: Paint
+  stroke?: Stroke
+/>
+
+export external component <Group extends GraphicsElement content children?: GraphicsElement+ />
+
+/// An omitted width or height stretches the rectangle across the drawing, leaving the same space on
+/// the far side as x or y leaves on the near side. A negative x or y reaches past the edge.
+export external component <Rectangle extends Shape
+  x: float64 where finite = 0
+  y: float64 where finite = 0
+  width?: Length
+  height?: Length
+  cornerRadius: Length = 0  /// Never more than half the shorter side.
+/>
+
+export external component <Circle extends Shape
+  cx: float64 where finite
+  cy: float64 where finite
+  radius: Length
+/>
+
+export external component <Line extends Shape
+  x1: float64 where finite
+  y1: float64 where finite
+  x2: float64 where finite
+  y2: float64 where finite
+/>
+
+/// Part of a circle's outline. Angles are clockwise degrees from the 3 o'clock position.
+export external component <Arc extends Shape
+  cx: float64 where finite
+  cy: float64 where finite
+  radius: Length
+  startAngle: float64 where finite = 0
+  sweepAngle: float64 where in -360.0..=360.0
+/>
+
+/// SVG path data.
+export external component <Path extends Shape data: string />
+
+/// One line of text placed at a point. y is the baseline.
+export external component <TextLine extends GraphicsElement
+  x: float64 where finite
+  y: float64 where finite
+  size: Length = 16
+  weight: int where in 1..=1000 = 400
+  family?: string
+  anchor: TextAnchor = start
+  fill?: Paint
+  content text: string
+/>
+
+/// A whole picture. With viewWidth and viewHeight, it has its own coordinates and scales to fit the
+/// space it is given. Without them, coordinates are logical units from the top-left corner. Set both
+/// or neither.
+export external component <Drawing
+  viewWidth?: float64 where finite && > 0.0
+  viewHeight?: float64 where finite && > 0.0
+  accessibility?: Accessibility
+  content children?: GraphicsElement+
+/>

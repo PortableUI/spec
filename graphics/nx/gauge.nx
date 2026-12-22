@@ -1,0 +1,15 @@
+import "./basics.nx"
+import "./graphics.nx"
+
+export component <Gauge value: float64 where in 0.0..=1.0 label: string /> = {
+  <Drawing viewWidth=200 viewHeight=200 accessibility=<Accessibility label="Tank level" description={label} />>
+    <Arc cx=100 cy=100 radius=80 startAngle=135 sweepAngle=270
+      stroke=<Stroke paint=<Paint.color color=#e5e7eb /> width=16 cap=round />
+    />
+    <Arc cx=100 cy=100 radius=80 startAngle=135 sweepAngle={value * 270.0}
+      stroke=<Stroke paint=<Paint.color color={if value > 0.8 { #dc2626 } else { #2563eb }} /> width=16 cap=round />
+      transition=<Transition movement=<Timing.spring duration=500 bounce=0.15 /> />
+    />
+    <TextLine x=100 y=112 size=36 weight=600 anchor=middle fill=<Paint.color color=#111827 />>{label}</TextLine>
+  </Drawing>
+}

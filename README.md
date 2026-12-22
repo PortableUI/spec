@@ -1,0 +1,49 @@
+# PortableUI
+
+**PortableUI**: one UI definition, many engines.
+
+> This is an early draft, written to be changed. Nothing here is settled.
+
+Today, every UI engine has its own shapes, controls and animations. A gauge or a screen made for one has to be
+rewritten for the next, and good ideas stay where they started. PortableUI is a small shared definition that engines
+can support alongside their own APIs.
+
+## One step at a time
+
+| Stage | What becomes shared | Status |
+| --- | --- | --- |
+| 1. Graphics | Shapes, paint, transforms and animation | [Draft spec](graphics/README.md) |
+| 2. Components | Layout, text, buttons, text fields and more, drawn from stage 1 | Direction only |
+
+Only stage 1 is up for agreement now. It is useful alone, for gauges, charts, icons and custom drawing. Stage 2 shows
+the direction, and will change with what stage 1 teaches.
+
+A first trial already works: DrawnUI and FerroUI both
+[drew the same animated gauge](graphics/README.md#first-trial-in-two-engines) from the same data, using small prototype
+adapters.
+
+![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](graphics/images/gauge-both-engines.png)
+
+## What stays with each engine
+
+- **Its own API and controls.** PortableUI is an extra way in, not a replacement.
+- **How it draws and performs.** Rendering, caching and speed are where engines compete.
+- **Its special features.** Engines can add clearly named extensions.
+
+## Where components could go
+
+- **Behavior and look are separate.** A button knows about pressing, focus and accessibility. A template draws it from
+  shared shapes, so it looks the same on every engine and anyone can restyle it.
+- **Native controls still have a place.** An app can choose the platform's own button or date picker instead.
+- **Templates are ordinary code.** Higher-level UI languages can make them easier to write.
+  [NX](https://github.com/nx-lang/nx) is one example, and others are welcome.
+- **They also suit UI made by AI.** An AI needs a small, well-defined set of elements that it can produce safely and an
+  app can check. The same elements serve ordinary apps written by hand.
+
+## How it is run
+
+The people who build the engines are invited to shape it from the start, as much or as little as they like. Supporting
+it is always their choice.
+
+It stays small, and a feature goes in when at least two engines can support it. Anyone will be able to check an engine
+with public tests. It earns the word "standard" by being used, not by claiming it.

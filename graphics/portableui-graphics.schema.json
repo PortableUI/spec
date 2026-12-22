@@ -1,0 +1,915 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PortableUI Graphics, draft",
+  "$ref": "#/$defs/Drawing",
+  "$defs": {
+    "Accessibility": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "hidden": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Arc": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Arc"
+        },
+        "key": {
+          "type": "string"
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition"
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint"
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke"
+        },
+        "cx": {
+          "type": "number"
+        },
+        "cy": {
+          "type": "number"
+        },
+        "radius": {
+          "$ref": "#/$defs/Length"
+        },
+        "startAngle": {
+          "type": "number",
+          "default": 0
+        },
+        "sweepAngle": {
+          "type": "number",
+          "minimum": -360.0,
+          "maximum": 360.0
+        }
+      },
+      "required": [
+        "type",
+        "cx",
+        "cy",
+        "radius",
+        "sweepAngle"
+      ],
+      "additionalProperties": false
+    },
+    "Circle": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Circle"
+        },
+        "key": {
+          "type": "string"
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition"
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint"
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke"
+        },
+        "cx": {
+          "type": "number"
+        },
+        "cy": {
+          "type": "number"
+        },
+        "radius": {
+          "$ref": "#/$defs/Length"
+        }
+      },
+      "required": [
+        "type",
+        "cx",
+        "cy",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "Color": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "description": "sRGB, #rrggbb or #rrggbbaa"
+    },
+    "Drawing": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Drawing"
+        },
+        "key": {
+          "type": "string"
+        },
+        "viewWidth": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "viewHeight": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GraphicsElement"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "viewWidth": [
+          "viewHeight"
+        ],
+        "viewHeight": [
+          "viewWidth"
+        ]
+      }
+    },
+    "Duration": {
+      "type": "number",
+      "minimum": 0,
+      "description": "milliseconds"
+    },
+    "Easing": {
+      "type": "object",
+      "properties": {
+        "x1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y1": {
+          "type": "number"
+        },
+        "x2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y2": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "additionalProperties": false
+    },
+    "GradientStop": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "color": {
+          "$ref": "#/$defs/Color"
+        }
+      },
+      "required": [
+        "offset",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "GradientUnits": {
+      "enum": [
+        "box",
+        "drawing"
+      ]
+    },
+    "GraphicsElement": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Group"
+        },
+        {
+          "$ref": "#/$defs/Rectangle"
+        },
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "$ref": "#/$defs/Line"
+        },
+        {
+          "$ref": "#/$defs/Arc"
+        },
+        {
+          "$ref": "#/$defs/Path"
+        },
+        {
+          "$ref": "#/$defs/TextLine"
+        }
+      ]
+    },
+    "Group": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Group"
+        },
+        "key": {
+          "type": "string"
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition"
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GraphicsElement"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "Length": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "Line": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Line"
+        },
+        "key": {
+          "type": "string"
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition"
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint"
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke"
+        },
+        "x1": {
+          "type": "number"
+        },
+        "y1": {
+          "type": "number"
+        },
+        "x2": {
+          "type": "number"
+        },
+        "y2": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "additionalProperties": false
+    },
+    "LineCap": {
+      "enum": [
+        "butt",
+        "round",
+        "square"
+      ]
+    },
+    "LineJoin": {
+      "enum": [
+        "miter",
+        "round",
+        "bevel"
+      ]
+    },
+    "Offstage": {
+      "type": "object",
+      "properties": {
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1
+        },
+        "x": {
+          "type": "number",
+          "default": 0
+        },
+        "y": {
+          "type": "number",
+          "default": 0
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.0,
+          "default": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "Opacity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "Paint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "none"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "color"
+            },
+            "color": {
+              "$ref": "#/$defs/Color"
+            }
+          },
+          "required": [
+            "type",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "linearGradient"
+            },
+            "x1": {
+              "type": "number"
+            },
+            "y1": {
+              "type": "number"
+            },
+            "x2": {
+              "type": "number"
+            },
+            "y2": {
+              "type": "number"
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/GradientStop"
+              },
+              "minItems": 1
+            },
+            "units": {
+              "$ref": "#/$defs/GradientUnits",
+              "default": "box"
+            }
+          },
+          "required": [
+            "type",
+            "x1",
+            "y1",
+            "x2",
+            "y2",
+            "stops"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "radialGradient"
+            },
+            "cx": {
+              "type": "number"
+            },
+            "cy": {
+              "type": "number"
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0.0
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/GradientStop"
+              },
+              "minItems": 1
+            },
+            "units": {
+              "$ref": "#/$defs/GradientUnits",
+              "default": "box"
+            }
+          },
+          "required": [
+            "type",
+            "cx",
+            "cy",
+            "radius",
+            "stops"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Path": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Path"
+        },
+        "key": {
+          "type": "string"
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition"
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint"
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke"
+        },
+        "data": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Rectangle": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Rectangle"
+        },
+        "key": {
+          "type": "string"
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition"
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint"
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke"
+        },
+        "x": {
+          "type": "number",
+          "default": 0
+        },
+        "y": {
+          "type": "number",
+          "default": 0
+        },
+        "width": {
+          "$ref": "#/$defs/Length"
+        },
+        "height": {
+          "$ref": "#/$defs/Length"
+        },
+        "cornerRadius": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "Shape": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Rectangle"
+        },
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "$ref": "#/$defs/Line"
+        },
+        {
+          "$ref": "#/$defs/Arc"
+        },
+        {
+          "$ref": "#/$defs/Path"
+        }
+      ]
+    },
+    "Stroke": {
+      "type": "object",
+      "properties": {
+        "paint": {
+          "$ref": "#/$defs/Paint"
+        },
+        "width": {
+          "$ref": "#/$defs/Length",
+          "default": 1
+        },
+        "cap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt"
+        },
+        "join": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter"
+        }
+      },
+      "required": [
+        "paint"
+      ],
+      "additionalProperties": false
+    },
+    "TextAnchor": {
+      "enum": [
+        "start",
+        "middle",
+        "end"
+      ]
+    },
+    "TextLine": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "TextLine"
+        },
+        "key": {
+          "type": "string"
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility"
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition"
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/Length",
+          "default": 16
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 400
+        },
+        "family": {
+          "type": "string"
+        },
+        "anchor": {
+          "$ref": "#/$defs/TextAnchor",
+          "default": "start"
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "x",
+        "y",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "Timing": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "none"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "spring"
+            },
+            "duration": {
+              "$ref": "#/$defs/Duration",
+              "default": 400
+            },
+            "bounce": {
+              "type": "number",
+              "minimum": 0.0,
+              "exclusiveMaximum": 1.0,
+              "default": 0
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "tween"
+            },
+            "duration": {
+              "$ref": "#/$defs/Duration",
+              "default": 200
+            },
+            "easing": {
+              "$ref": "#/$defs/Easing",
+              "default": {
+                "x1": 0.2,
+                "y1": 0,
+                "x2": 0,
+                "y2": 1
+              }
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Transform": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "translate"
+            },
+            "x": {
+              "type": "number",
+              "default": 0
+            },
+            "y": {
+              "type": "number",
+              "default": 0
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "scale"
+            },
+            "x": {
+              "type": "number",
+              "default": 1
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "rotate"
+            },
+            "degrees": {
+              "type": "number"
+            },
+            "cx": {
+              "type": "number",
+              "default": 0
+            },
+            "cy": {
+              "type": "number",
+              "default": 0
+            }
+          },
+          "required": [
+            "type",
+            "degrees"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Transition": {
+      "type": "object",
+      "properties": {
+        "movement": {
+          "$ref": "#/$defs/Timing",
+          "default": {
+            "type": "spring"
+          }
+        },
+        "appearance": {
+          "$ref": "#/$defs/Timing",
+          "default": {
+            "type": "tween"
+          }
+        },
+        "delay": {
+          "$ref": "#/$defs/Duration",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

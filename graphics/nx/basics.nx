@@ -1,0 +1,55 @@
+// PortableUI Graphics, draft: shared basics.
+import "@nx/color" as colors
+import "@nx/design" as design
+
+export type Color = colors.Color
+export type Opacity = design.Opacity
+export type Duration = design.Duration
+
+/// A length in logical units: 1 unit is 1 pixel on a standard-density display.
+export type Length = float64 where finite && >= 0.0
+
+/// What a screen reader says about an element beyond what its type and text already tell it.
+export type Accessibility = {
+  label?: string           /// The name to read instead of the visible text.
+  description?: string     /// Extra detail, read after the name.
+  hidden: boolean = false  /// True for purely decorative elements.
+}
+
+/// How a value travels to its new target.
+export type Timing =
+  | none
+  | spring { duration: Duration = 400  bounce: float64 where >= 0.0 && < 1.0 = 0 }
+  | tween { duration: Duration = 200  easing: design.Easing = <design.Easing x1=0.2 y1=0 x2=0 y2=1 /> }
+
+/// How changes to an element are shown.
+export type Transition = {
+  movement: Timing = <Timing.spring />   /// Position, size, shape and transforms.
+  appearance: Timing = <Timing.tween />  /// Opacity, colors and paint.
+  delay: Duration = 0                    /// Wait before starting from rest.
+}
+
+/// Where an element comes from when it appears, or goes when it is removed.
+export type Offstage = {
+  opacity: Opacity = 1
+  x: float64 where finite = 0
+  y: float64 where finite = 0
+  scale: float64 where finite && >= 0.0 = 1
+}
+
+/// A change to how an element is drawn. It never affects layout. Scaling and rotation are about the
+/// origin of the drawing, or the given point.
+export type Transform =
+  | translate { x: float64 where finite = 0  y: float64 where finite = 0 }
+  | scale { x: float64 where finite = 1  y?: float64 where finite }
+  | rotate { degrees: float64 where finite  cx: float64 where finite = 0  cy: float64 where finite = 0 }
+
+/// What every element has.
+export abstract external component <PortableElement
+  opacity: Opacity = 1
+  transform?: Transform+
+  accessibility?: Accessibility
+  transition?: Transition
+  enter?: Offstage
+  exit?: Offstage
+/>

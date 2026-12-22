@@ -1,0 +1,73 @@
+{
+  "type": "Drawing",
+  "viewWidth": 200,
+  "viewHeight": 200,
+  "accessibility": {
+    "label": "Tank level",
+    "description": "25%"
+  },
+  "children": [
+    {
+      "type": "Arc",
+      "stroke": {
+        "paint": {
+          "type": "color",
+          "color": "#e5e7eb"
+        },
+        "width": 16,
+        "cap": "round"
+      },
+      "cx": 100,
+      "cy": 100,
+      "radius": 80,
+      "startAngle": 135,
+      "sweepAngle": 270
+    },
+    {
+      "type": "Arc",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500,
+          "bounce": 0.15
+        },
+        "appearance": {
+          "type": "tween",
+          "duration": 200,
+          "easing": {
+            "x1": 0.2,
+            "y1": 0,
+            "x2": 0,
+            "y2": 1
+          }
+        }
+      },
+      "stroke": {
+        "paint": {
+          "type": "color",
+          "color": "#2563eb"
+        },
+        "width": 16,
+        "cap": "round"
+      },
+      "cx": 100,
+      "cy": 100,
+      "radius": 80,
+      "startAngle": 135,
+      "sweepAngle": 67.5
+    },
+    {
+      "type": "TextLine",
+      "x": 100,
+      "y": 112,
+      "size": 36,
+      "weight": 600,
+      "anchor": "middle",
+      "fill": {
+        "type": "color",
+        "color": "#111827"
+      },
+      "text": "25%"
+    }
+  ]
+}

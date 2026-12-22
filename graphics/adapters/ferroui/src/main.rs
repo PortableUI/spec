@@ -1,0 +1,397 @@
+// PortableUI Graphics prototype adapter for FerroUI: reads the neutral JSON, builds FerroUI shapes, and
+// animates on FerroUI's own animation-frame callback, with its manual test clock.
+use ferroui_base::animation::SignedDuration;
+use ferroui_base::media::imaging::{PngBitmapEncoderOptions, RenderTargetBitmap};
+use ferroui_base::media::{
+    immutable::ImmutableSolidColorBrush, Color, FontManagerOptions, FontWeight, PenLineCap, TextAlignment,
+};
+use ferroui_base::threading::Dispatcher;
+use ferroui_base::utilities::SpringSolver;
+use ferroui_base::{PixelSize, Ref, Vector, Visual};
+use ferroui_controls::shapes::Arc;
+use ferroui_controls::{AppBuilder, Application, Canvas, Control, TextBlock, Window};
+use ferroui_fonts_inter::AppBuilderExtension;
+use ferroui_headless::{
+    FerroHeadlessPlatform, FerroHeadlessPlatformExtensions, FerroHeadlessPlatformOptions,
+};
+use ferroui_vello::{VelloApplicationExtensions, VelloOptions, VelloRenderingMode};
+use serde_json::Value;
+use std::{cell::RefCell, f64::consts::PI, rc::Rc, time::Duration};
+
+fn n(o: &Value, k: &str, d: f64) -> f64 {
+    o[k].as_f64().unwrap_or(d)
+}
+fn hex(s: &str) -> [f64; 4] {
+    let p = |i: usize| u8::from_str_radix(&s[i..i + 2], 16).unwrap() as f64 / 255.;
+    [p(1), p(3), p(5), if s.len() == 9 { p(7) } else { 1. }]
+}
+fn brush(c: [f64; 4]) -> Rc<ImmutableSolidColorBrush> {
+    let b = |x: f64| (x.clamp(0., 1.) * 255.).round() as u8;
+    Rc::new(ImmutableSolidColorBrush::new(Color::from_argb(
+        b(c[3]),
+        b(c[0]),
+        b(c[1]),
+        b(c[2]),
+    )))
+}
+
+struct Track {
+    target: Vec<f64>,
+    shown: Vec<f64>,
+    speed: Vec<f64>,
+    y0: Vec<f64>,
+    v0: Vec<f64>,
+    start: Option<f64>,
+    active: bool,
+    timing: Value,
+}
+impl Track {
+    fn new(v: Vec<f64>) -> Self {
+        let z = vec![0.; v.len()];
+        Track {
+            target: v.clone(),
+            shown: v,
+            speed: z.clone(),
+            y0: z.clone(),
+            v0: z,
+            start: None,
+            active: false,
+            timing: Value::Null,
+        }
+    }
+    fn retarget(&mut self, t: Vec<f64>, tm: Value) {
+        if t == self.target {
+            return;
+        }
+        self.y0 = self.shown.iter().zip(&t).map(|(a, b)| a - b).collect();
+        self.v0 = self.speed.clone();
+        self.target = t;
+        self.timing = tm;
+        self.start = None;
+        self.active = true
+    }
+    fn tick(&mut self, now: f64) -> bool {
+        if !self.active {
+            return false;
+        }
+        let t = now - *self.start.get_or_insert(now);
+        let mut done = true;
+        let tm = &self.timing;
+        match tm["type"].as_str().unwrap_or("none") {
+            "spring" => {
+                let w = 2. * PI / n(tm, "duration", 400.);
+                let z = 1. - n(tm, "bounce", 0.);
+                for i in 0..self.target.len() {
+                    let (y, v) = spring(w, z, self.y0[i], self.v0[i], t);
+                    // Cross-check against FerroUI's own spring solver.
+                    if self.y0[i] != 0. {
+                        let own =
+                            SpringSolver::from_natural_frequency(w, z, -self.v0[i] / self.y0[i]).solve(t);
+                        let d = (self.target[i] + self.y0[i] * (1. - own) - self.target[i] - y).abs();
+                        MAXD.with(|m| {
+                            let mut m = m.borrow_mut();
+                            *m = m.max(d)
+                        })
+                    }
+                    self.shown[i] = self.target[i] + y;
+                    self.speed[i] = v;
+                    done &= y.abs() < 0.001 && v.abs() / w < 0.001
+                }
+            }
+            "tween" => {
+                let d = n(tm, "duration", 200.);
+                let e = &tm["easing"];
+                let p = bezier(
+                    (t / d).min(1.),
+                    n(e, "x1", 0.),
+                    n(e, "y1", 0.),
+                    n(e, "x2", 1.),
+                    n(e, "y2", 1.),
+                );
+                for i in 0..self.target.len() {
+                    self.shown[i] = self.target[i] + self.y0[i] * (1. - p)
+                }
+                done = t >= d
+            }
+            _ => {}
+        }
+        if done {
+            self.shown = self.target.clone();
+            self.speed.fill(0.);
+            self.active = false
+        }
+        self.active
+    }
+}
+thread_local!(static MAXD: RefCell<f64> = const { RefCell::new(0.) });
+fn spring(w: f64, z: f64, y0: f64, v0: f64, t: f64) -> (f64, f64) {
+    if z >= 1. {
+        let b = v0 + w * y0;
+        let e = (-w * t).exp();
+        return (e * (y0 + b * t), e * (b - w * (y0 + b * t)));
+    }
+    let wd = w * (1. - z * z).sqrt();
+    let b = (v0 + z * w * y0) / wd;
+    let e = (-z * w * t).exp();
+    let (s, c) = (wd * t).sin_cos();
+    (
+        e * (y0 * c + b * s),
+        e * ((b * wd - z * w * y0) * c - (y0 * wd + z * w * b) * s),
+    )
+}
+fn bezier(x: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
+    let f = |u: f64, a: f64, b: f64| 3. * (1. - u) * (1. - u) * u * a + 3. * (1. - u) * u * u * b + u * u * u;
+    let (mut lo, mut hi) = (0., 1.);
+    for _ in 0..50 {
+        let m = (lo + hi) / 2.;
+        if f(m, x1, x2) < x {
+            lo = m
+        } else {
+            hi = m
+        }
+    }
+    f((lo + hi) / 2., y1, y2)
+}
+fn to_lab(c: [f64; 4]) -> Vec<f64> {
+    let l = |c: f64| {
+        if c <= 0.04045 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let (r, g, b, a) = (l(c[0]), l(c[1]), l(c[2]), c[3]);
+    let l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b).cbrt();
+    let m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b).cbrt();
+    let s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b).cbrt();
+    vec![
+        a * (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s),
+        a * (1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s),
+        a * (0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s),
+        a,
+    ]
+}
+fn from_lab(v: &[f64]) -> [f64; 4] {
+    let a = v[3];
+    if a <= 0. {
+        return [0.; 4];
+    }
+    let (l0, x, y) = (v[0] / a, v[1] / a, v[2] / a);
+    let l = (l0 + 0.3963377774 * x + 0.2158037573 * y).powi(3);
+    let m = (l0 - 0.1055613458 * x - 0.0638541728 * y).powi(3);
+    let s = (l0 - 0.0894841775 * x - 1.2914855480 * y).powi(3);
+    let g = |c: f64| {
+        let c = c.clamp(0., 1.);
+        if c <= 0.0031308 {
+            c * 12.92
+        } else {
+            1.055 * c.powf(1. / 2.4) - 0.055
+        }
+    };
+    [
+        g(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+        g(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+        g(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s),
+        a,
+    ]
+}
+
+enum Item {
+    Arc(Ref<Arc>, Track, Track),
+    Text(Ref<TextBlock>),
+}
+struct View {
+    canvas: Ref<Canvas>,
+    items: RefCell<Vec<Item>>,
+    window: Ref<Window>,
+}
+impl View {
+    fn apply(self: &Rc<Self>, d: &Value) {
+        let mut items = self.items.borrow_mut();
+        let first = items.is_empty();
+        let s = 200. / n(d, "viewWidth", 200.);
+        for (i, o) in d["children"].as_array().unwrap().iter().enumerate() {
+            match o["type"].as_str().unwrap() {
+                "Arc" => {
+                    let sw = n(&o["stroke"], "width", 1.) * s;
+                    let r = n(o, "radius", 0.) * s;
+                    let color = to_lab(hex(o["stroke"]["paint"]["color"].as_str().unwrap()));
+                    if first {
+                        let a = Arc::new();
+                        self.canvas.children().add(a.clone().upcast::<Control>());
+                        items.push(Item::Arc(
+                            a,
+                            Track::new(vec![n(o, "sweepAngle", 0.)]),
+                            Track::new(color.clone()),
+                        ))
+                    }
+                    let Item::Arc(a, sweep, col) = &mut items[i] else {
+                        panic!()
+                    };
+                    a.set_width(2. * r + sw);
+                    a.set_height(2. * r + sw);
+                    Canvas::set_left(a, n(o, "cx", 0.) * s - r - sw / 2.);
+                    Canvas::set_top(a, n(o, "cy", 0.) * s - r - sw / 2.);
+                    a.set_stroke_thickness(sw);
+                    a.set_stroke_line_cap(PenLineCap::Round);
+                    a.set_start_angle(n(o, "startAngle", 0.));
+                    sweep.retarget(vec![n(o, "sweepAngle", 0.)], o["transition"]["movement"].clone());
+                    col.retarget(color, o["transition"]["appearance"].clone());
+                }
+                "TextLine" => {
+                    if first {
+                        let t = TextBlock::new();
+                        self.canvas.children().add(t.clone().upcast::<Control>());
+                        items.push(Item::Text(t))
+                    }
+                    let Item::Text(t) = &items[i] else { panic!() };
+                    let size = n(o, "size", 16.) * s;
+                    t.set_text(o["text"].as_str());
+                    t.set_font_size(size);
+                    t.set_font_weight(FontWeight::SemiBold);
+                    t.set_foreground(Some(brush(hex(o["fill"]["color"].as_str().unwrap()))));
+                    t.set_width(200.);
+                    t.set_text_alignment(TextAlignment::Center);
+                    Canvas::set_left(t, n(o, "x", 0.) * s - 100.);
+                    t.measure(ferroui_base::Size::new(200., 200.));
+                    Canvas::set_top(t, n(o, "y", 0.) * s - t.baseline_offset_or(size));
+                }
+                x => panic!("{x}"),
+            }
+        }
+        drop(items);
+        self.show();
+        self.schedule();
+    }
+    fn show(&self) {
+        for i in self.items.borrow().iter() {
+            if let Item::Arc(a, s, c) = i {
+                a.set_sweep_angle(s.shown[0]);
+                a.set_stroke(Some(brush(from_lab(&c.shown))))
+            }
+        }
+    }
+    fn schedule(self: &Rc<Self>) {
+        let me = self.clone();
+        self.window.request_animation_frame(move |t: SignedDuration| {
+            // The callback carries real time; the test clock replaces it so results repeat.
+            let t = FerroHeadlessPlatform::manual_time()
+                .map_or(t.total_milliseconds(), |d| d.as_secs_f64() * 1000.);
+            let mut busy = false;
+            for i in me.items.borrow_mut().iter_mut() {
+                if let Item::Arc(_, s, c) = i {
+                    busy |= s.tick(t);
+                    busy |= c.tick(t)
+                }
+            }
+            me.show();
+            if busy {
+                me.schedule()
+            }
+        })
+    }
+    fn shown(&self) -> f64 {
+        let Item::Arc(a, ..) = &self.items.borrow()[1] else {
+            panic!()
+        };
+        a.sweep_angle()
+    }
+    fn frame(&self, ms: f64) {
+        FerroHeadlessPlatform::advance_time(Duration::from_secs_f64(ms / 1000.));
+        FerroHeadlessPlatform::force_render_timer_tick(1);
+        Dispatcher::ui_thread().run_jobs(None);
+    }
+    fn save(&self, p: &str) {
+        self.window.update_layout();
+        let b = RenderTargetBitmap::with_dpi(PixelSize::new(400, 400), Vector::new(192., 192.));
+        let v: Ref<Visual> = self.window.clone().upcast();
+        b.render(&v);
+        b.save_to_file(p, &PngBitmapEncoderOptions::default().into())
+            .unwrap();
+    }
+}
+trait Baseline {
+    fn baseline_offset_or(&self, size: f64) -> f64;
+}
+impl Baseline for Ref<TextBlock> {
+    fn baseline_offset_or(&self, size: f64) -> f64 {
+        size * 0.96875
+    }
+} // Inter's ascent
+fn make(low: &Value) -> Rc<View> {
+    let window = Window::new();
+    window.set_width(200.);
+    window.set_height(200.);
+    window.set_background(Some(brush([1.; 4])));
+    let canvas = Canvas::new();
+    window.set_content(Some(Control::boxed(canvas.clone().upcast::<Control>())));
+    let v = Rc::new(View {
+        canvas,
+        items: RefCell::default(),
+        window,
+    });
+    v.apply(low);
+    v.window.show();
+    v.frame(16.);
+    v.frame(16.);
+    v
+}
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    std::fs::create_dir_all(&a[2]).unwrap();
+    let load = |f: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(format!("{}/{f}", a[1])).unwrap()).unwrap()
+    };
+    let (low, high) = (load("gauge.json"), load("gauge-90.json"));
+    FerroHeadlessPlatform::use_manual_time();
+    AppBuilder::configure::<Application>()
+        .with(Rc::new(FontManagerOptions {
+            default_family_name: Some("fonts:Inter#Inter".into()),
+            ..FontManagerOptions::default()
+        }))
+        .with_inter_font()
+        .with(Rc::new(VelloOptions::with_rendering_mode(
+            VelloRenderingMode::Cpu,
+        )))
+        .use_vello()
+        .use_headless(FerroHeadlessPlatformOptions {
+            use_headless_drawing: false,
+            ..Default::default()
+        })
+        .setup_without_starting();
+    let v = make(&low);
+    let f = |n: &str| format!("{}/ferroui-{n}.png", a[2]);
+    v.save(&f("000-before"));
+    v.apply(&high);
+    v.frame(16.);
+    print!("rise 0:{:.3} ", v.shown());
+    for t in (50..=1500).step_by(50) {
+        v.frame(50.);
+        if [50, 100, 200, 300, 500, 1500].contains(&t) {
+            print!("{t}:{:.3} ", v.shown())
+        }
+        if [100, 300, 1500].contains(&t) {
+            v.save(&f(&t.to_string()))
+        }
+    }
+    println!();
+    let v = make(&low);
+    v.apply(&high);
+    v.frame(16.);
+    v.frame(50.);
+    v.frame(50.);
+    print!("interrupt at:{:.3} ", v.shown());
+    v.apply(&low);
+    v.frame(0.);
+    for t in (25..=1500).step_by(25) {
+        v.frame(25.);
+        if [25, 50, 100, 300, 1500].contains(&t) {
+            print!("{t}:{:.3} ", v.shown())
+        }
+    }
+    println!();
+    println!(
+        "max difference from FerroUI's own SpringSolver: {:e}",
+        MAXD.with(|m| *m.borrow())
+    );
+}
