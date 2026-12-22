@@ -47,3 +47,7 @@ it is always their choice.
 
 It stays small, and a feature goes in when at least two engines can support it. Anyone will be able to check an engine
 with public tests. It earns the word "standard" by being used, not by claiming it.
+
+## License
+
+[MIT](LICENSE)
