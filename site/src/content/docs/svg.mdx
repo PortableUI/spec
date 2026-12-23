@@ -13,8 +13,8 @@ Anything SVG already has keeps its name, with two adjustments:
 
 - **Element types are full words:** `rect` is `Rectangle` and `g` is `Group`. The rest only gain a capital, as in
   `Circle` and `Path`.
-- **Hyphenated names are joined,** as React does: `stroke-width` is `strokeWidth`, and `stroke-linecap` is
-  `strokeLinecap`.
+- **Hyphenated names are joined, with a capital for each word:** `stroke-width` is `strokeWidth`, and
+  `stroke-linejoin` is `strokeLineJoin`. React and the browser write that last one as `strokeLinejoin`.
 
 ## What differs
 
@@ -47,6 +47,7 @@ Anything SVG already has keeps its name, with two adjustments:
 ## Why this way
 
 <Decision id="svg-names" />
+<Decision id="word-capitals" />
 <Decision id="flat-stroke" />
 <Decision id="color-string" />
 <Decision id="lists" />

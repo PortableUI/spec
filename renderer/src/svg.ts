@@ -202,11 +202,11 @@ class Writer {
         if (e.stroke) {
           paint.stroke = this.#paint(e.stroke, e);
           paint['stroke-width'] = e.strokeWidth;
-          paint['stroke-linecap'] = e.strokeLinecap;
-          paint['stroke-linejoin'] = e.strokeLinejoin;
-          paint['stroke-miterlimit'] = e.strokeMiterlimit;
-          paint['stroke-dasharray'] = e.strokeDasharray?.join(' ');
-          paint['stroke-dashoffset'] = e.strokeDashoffset;
+          paint['stroke-linecap'] = e.strokeLineCap;
+          paint['stroke-linejoin'] = e.strokeLineJoin;
+          paint['stroke-miterlimit'] = e.strokeMiterLimit;
+          paint['stroke-dasharray'] = e.strokeDashArray?.join(' ');
+          paint['stroke-dashoffset'] = e.strokeDashOffset;
         }
       }
       const filter = 'shadows' in e && e.shadows ? this.#shadows(e.shadows) : undefined;

@@ -12,7 +12,7 @@ import "../nx/graphics.nx"
     y2=60
     stroke=<Paint.color color=#2563eb />
     strokeWidth=8
-    strokeLinecap=round
-    strokeDasharray={0 15}
+    strokeLineCap=round
+    strokeDashArray={0 15}
   />
 </Drawing>

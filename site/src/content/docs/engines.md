@@ -63,7 +63,7 @@ Most of the definition has a close match in both.
 | [`Arc`](/shapes/arc/) | `SkiaShape` of type `Arc` | `Arc` | None found |
 | [`Sector`](/shapes/sector/) | None found | `Sector`, with no inner radius | A path, built again when an angle changes |
 | [`Polyline`](/shapes/polyline/), [`Polygon`](/shapes/polygon/) | `SkiaShape` of type `Line` or `Polygon` | The same names | No fill rule found in DrawnUI |
-| `strokeLinejoin`, `strokeMiterlimit`, `strokeDashoffset` | The join follows the cap. No limit or offset found | The same names, nearly | Three settings in DrawnUI |
+| `strokeLineJoin`, `strokeMiterLimit`, `strokeDashOffset` | The join follows the cap. No limit or offset found | The same names, nearly | Three settings in DrawnUI |
 | `conicGradient` | `Sweep` | `ConicGradientBrush` | None found |
 | `shadows` | A list of `SkiaShadow` | `DropShadowEffect`, one for each element, or a list on a `Border` | Several shadows in FerroUI. The two blur by different amounts |
 | `clip` | `ClipWith`, another control | `Clip`, a geometry | The adapter turns a shape into a geometry for FerroUI |

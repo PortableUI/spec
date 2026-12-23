@@ -12,7 +12,7 @@
       "type": "Sector",
       "stroke": "#2563eb",
       "strokeWidth": 3,
-      "strokeLinejoin": "round",
+      "strokeLineJoin": "round",
       "fill": "#bfdbfe",
       "cx": 80,
       "cy": 60,

@@ -7,13 +7,13 @@ const none: Timing = { type: 'none' };
 /** Numbers that say where something is or how big it is, with what each one is when left out. */
 const measures: Record<string, number> = {
   x: 0, y: 0, width: NaN, height: NaN, cornerRadius: 0, cx: 0, cy: 0, r: 0, rx: 0, ry: 0, x1: 0, y1: 0, x2: 0, y2: 0,
-  startAngle: 0, sweepAngle: 0, innerRadius: 0, outerRadius: 0, strokeWidth: 1, strokeMiterlimit: 4,
-  strokeDashoffset: 0, fontSize: 16, letterSpacing: 0
+  startAngle: 0, sweepAngle: 0, innerRadius: 0, outerRadius: 0, strokeWidth: 1, strokeMiterLimit: 4,
+  strokeDashOffset: 0, fontSize: 16, letterSpacing: 0
 };
 /** The measures that may not go below zero, or below one for a miter limit. */
 const lowest: Record<string, number> = {
   width: 0, height: 0, cornerRadius: 0, r: 0, rx: 0, ry: 0, innerRadius: 0, outerRadius: 0, strokeWidth: 0,
-  strokeMiterlimit: 1, fontSize: 0
+  strokeMiterLimit: 1, fontSize: 0
 };
 /** Which measures each type has, beyond those of a stroke. */
 const own: Record<Element['type'], string[]> = {
@@ -30,7 +30,7 @@ const own: Record<Element['type'], string[]> = {
   Image: ['x', 'y', 'width', 'height'],
   Group: []
 };
-const stroked = ['strokeWidth', 'strokeMiterlimit', 'strokeDashoffset'];
+const stroked = ['strokeWidth', 'strokeMiterLimit', 'strokeDashOffset'];
 const unstroked = ['TextLine', 'Image', 'Group'];
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -108,10 +108,10 @@ function parts(e: Element): Part[] {
     };
     out.push({ name: 'cornerRadii', group: 'movement', values: [topLeft, topRight, bottomRight, bottomLeft], put });
   }
-  if ('strokeDasharray' in e && e.strokeDasharray) {
-    const values = e.strokeDasharray;
-    const put = (v: number[]) => void (e.strokeDasharray = v.map((length) => Math.max(0, length)));
-    out.push({ name: `strokeDasharray ${values.length}`, group: 'movement', values, put });
+  if ('strokeDashArray' in e && e.strokeDashArray) {
+    const values = e.strokeDashArray;
+    const put = (v: number[]) => void (e.strokeDashArray = v.map((length) => Math.max(0, length)));
+    out.push({ name: `strokeDashArray ${values.length}`, group: 'movement', values, put });
   }
   if (e.transform && e.transform.every(({ type }) => type !== 'matrix')) {
     const steps = e.transform.map((step) => {

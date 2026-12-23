@@ -14,7 +14,7 @@ import "../nx/graphics.nx"
     sweepAngle=90
     stroke=<Paint.color color=#2563eb />
     strokeWidth=10
-    strokeLinecap=butt
+    strokeLineCap=butt
   />
   <Arc
     key="negative"
@@ -25,7 +25,7 @@ import "../nx/graphics.nx"
     sweepAngle=-90
     stroke=<Paint.color color=#2563eb />
     strokeWidth=10
-    strokeLinecap=round
+    strokeLineCap=round
   />
   <Arc
     key="square"
@@ -36,7 +36,7 @@ import "../nx/graphics.nx"
     sweepAngle=270
     stroke=<Paint.color color=#2563eb />
     strokeWidth=10
-    strokeLinecap=square
+    strokeLineCap=square
   />
   <Arc
     key="full"
@@ -47,7 +47,7 @@ import "../nx/graphics.nx"
     sweepAngle=360
     stroke=<Paint.color color=#2563eb />
     strokeWidth=10
-    strokeLinecap=butt
+    strokeLineCap=butt
   />
   <Arc
     key="empty"
@@ -58,6 +58,6 @@ import "../nx/graphics.nx"
     sweepAngle=0
     stroke=<Paint.color color=#2563eb />
     strokeWidth=10
-    strokeLinecap=round
+    strokeLineCap=round
   />
 </Drawing>

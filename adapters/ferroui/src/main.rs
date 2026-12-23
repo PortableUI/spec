@@ -241,7 +241,7 @@ impl View {
                     Canvas::set_left(a, n(o, "cx", 0.) * s - r - sw / 2.);
                     Canvas::set_top(a, n(o, "cy", 0.) * s - r - sw / 2.);
                     a.set_stroke_thickness(sw);
-                    a.set_stroke_line_cap(match o["strokeLinecap"].as_str() {
+                    a.set_stroke_line_cap(match o["strokeLineCap"].as_str() {
                         Some("round") => PenLineCap::Round,
                         Some("square") => PenLineCap::Square,
                         _ => PenLineCap::Flat,

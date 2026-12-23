@@ -1,8 +1,8 @@
 // PortableUI Graphics, draft.
 //
 // Where SVG has the same thing, this uses SVG's name for it. Element types are full
-// words, so rect is Rectangle and g is Group, and hyphenated names are joined, so
-// stroke-width is strokeWidth.
+// words, so rect is Rectangle and g is Group. Hyphenated names are joined, with a
+// capital for each word, so stroke-linejoin is strokeLineJoin.
 import "./basics.nx"
 
 /// A place in the shape's own coordinates. x goes right and y goes down.
@@ -85,11 +85,11 @@ export abstract external component <GraphicsElement extends PortableElement
 export abstract external component <Shape extends GraphicsElement
   stroke?: Paint                              /// Paint along the outline.
   strokeWidth: Length = 1                     /// Half falls on each side of the edge.
-  strokeLinecap: LineCap = butt               /// How open ends and dashes finish.
-  strokeLinejoin: LineJoin = miter            /// How corners are drawn.
-  strokeMiterlimit: MiterLimit = 4            /// A corner longer than this is cut off.
-  strokeDasharray?: Length+                   /// Dashes and gaps, in turn.
-  strokeDashoffset: float64 where finite = 0  /// How far into the dashes it starts.
+  strokeLineCap: LineCap = butt               /// How open ends and dashes finish.
+  strokeLineJoin: LineJoin = miter            /// How corners are drawn.
+  strokeMiterLimit: MiterLimit = 4            /// A corner longer than this is cut off.
+  strokeDashArray?: Length+                   /// Dashes and gaps, in turn.
+  strokeDashOffset: float64 where finite = 0  /// How far into the dashes it starts.
   shadows?: Shadow+                           /// The first is on top.
 />
 

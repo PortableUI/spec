@@ -80,22 +80,22 @@
           "default": 1,
           "description": "Half falls on each side of the edge."
         },
-        "strokeLinecap": {
+        "strokeLineCap": {
           "$ref": "#/$defs/LineCap",
           "default": "butt",
           "description": "How open ends and dashes finish."
         },
-        "strokeLinejoin": {
+        "strokeLineJoin": {
           "$ref": "#/$defs/LineJoin",
           "default": "miter",
           "description": "How corners are drawn."
         },
-        "strokeMiterlimit": {
+        "strokeMiterLimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
           "description": "A corner longer than this is cut off."
         },
-        "strokeDasharray": {
+        "strokeDashArray": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Length"
@@ -103,7 +103,7 @@
           "minItems": 1,
           "description": "Dashes and gaps, in turn."
         },
-        "strokeDashoffset": {
+        "strokeDashOffset": {
           "type": "number",
           "default": 0,
           "description": "How far into the dashes it starts."
@@ -202,22 +202,22 @@
           "default": 1,
           "description": "Half falls on each side of the edge."
         },
-        "strokeLinecap": {
+        "strokeLineCap": {
           "$ref": "#/$defs/LineCap",
           "default": "butt",
           "description": "How open ends and dashes finish."
         },
-        "strokeLinejoin": {
+        "strokeLineJoin": {
           "$ref": "#/$defs/LineJoin",
           "default": "miter",
           "description": "How corners are drawn."
         },
-        "strokeMiterlimit": {
+        "strokeMiterLimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
           "description": "A corner longer than this is cut off."
         },
-        "strokeDasharray": {
+        "strokeDashArray": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Length"
@@ -225,7 +225,7 @@
           "minItems": 1,
           "description": "Dashes and gaps, in turn."
         },
-        "strokeDashoffset": {
+        "strokeDashOffset": {
           "type": "number",
           "default": 0,
           "description": "How far into the dashes it starts."
@@ -424,22 +424,22 @@
           "default": 1,
           "description": "Half falls on each side of the edge."
         },
-        "strokeLinecap": {
+        "strokeLineCap": {
           "$ref": "#/$defs/LineCap",
           "default": "butt",
           "description": "How open ends and dashes finish."
         },
-        "strokeLinejoin": {
+        "strokeLineJoin": {
           "$ref": "#/$defs/LineJoin",
           "default": "miter",
           "description": "How corners are drawn."
         },
-        "strokeMiterlimit": {
+        "strokeMiterLimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
           "description": "A corner longer than this is cut off."
         },
-        "strokeDasharray": {
+        "strokeDashArray": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Length"
@@ -447,7 +447,7 @@
           "minItems": 1,
           "description": "Dashes and gaps, in turn."
         },
-        "strokeDashoffset": {
+        "strokeDashOffset": {
           "type": "number",
           "default": 0,
           "description": "How far into the dashes it starts."
@@ -799,22 +799,22 @@
           "default": 1,
           "description": "Half falls on each side of the edge."
         },
-        "strokeLinecap": {
+        "strokeLineCap": {
           "$ref": "#/$defs/LineCap",
           "default": "butt",
           "description": "How open ends and dashes finish."
         },
-        "strokeLinejoin": {
+        "strokeLineJoin": {
           "$ref": "#/$defs/LineJoin",
           "default": "miter",
           "description": "How corners are drawn."
         },
-        "strokeMiterlimit": {
+        "strokeMiterLimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
           "description": "A corner longer than this is cut off."
         },
-        "strokeDasharray": {
+        "strokeDashArray": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Length"
@@ -822,7 +822,7 @@
           "minItems": 1,
           "description": "Dashes and gaps, in turn."
         },
-        "strokeDashoffset": {
+        "strokeDashOffset": {
           "type": "number",
           "default": 0,
           "description": "How far into the dashes it starts."
@@ -1106,22 +1106,22 @@
           "default": 1,
           "description": "Half falls on each side of the edge."
         },
-        "strokeLinecap": {
+        "strokeLineCap": {
           "$ref": "#/$defs/LineCap",
           "default": "butt",
           "description": "How open ends and dashes finish."
         },
-        "strokeLinejoin": {
+        "strokeLineJoin": {
           "$ref": "#/$defs/LineJoin",
           "default": "miter",
           "description": "How corners are drawn."
         },
-        "strokeMiterlimit": {
+        "strokeMiterLimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
           "description": "A corner longer than this is cut off."
         },
-        "strokeDasharray": {
+        "strokeDashArray": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Length"
@@ -1129,7 +1129,7 @@
           "minItems": 1,
           "description": "Dashes and gaps, in turn."
         },
-        "strokeDashoffset": {
+        "strokeDashOffset": {
           "type": "number",
           "default": 0,
           "description": "How far into the dashes it starts."
@@ -1231,22 +1231,22 @@
           "default": 1,
           "description": "Half falls on each side of the edge."
         },
-        "strokeLinecap": {
+        "strokeLineCap": {
           "$ref": "#/$defs/LineCap",
           "default": "butt",
           "description": "How open ends and dashes finish."
         },
-        "strokeLinejoin": {
+        "strokeLineJoin": {
           "$ref": "#/$defs/LineJoin",
           "default": "miter",
           "description": "How corners are drawn."
         },
-        "strokeMiterlimit": {
+        "strokeMiterLimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
           "description": "A corner longer than this is cut off."
         },
-        "strokeDasharray": {
+        "strokeDashArray": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Length"
@@ -1254,7 +1254,7 @@
           "minItems": 1,
           "description": "Dashes and gaps, in turn."
         },
-        "strokeDashoffset": {
+        "strokeDashOffset": {
           "type": "number",
           "default": 0,
           "description": "How far into the dashes it starts."
@@ -1344,22 +1344,22 @@
           "default": 1,
           "description": "Half falls on each side of the edge."
         },
-        "strokeLinecap": {
+        "strokeLineCap": {
           "$ref": "#/$defs/LineCap",
           "default": "butt",
           "description": "How open ends and dashes finish."
         },
-        "strokeLinejoin": {
+        "strokeLineJoin": {
           "$ref": "#/$defs/LineJoin",
           "default": "miter",
           "description": "How corners are drawn."
         },
-        "strokeMiterlimit": {
+        "strokeMiterLimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
           "description": "A corner longer than this is cut off."
         },
-        "strokeDasharray": {
+        "strokeDashArray": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Length"
@@ -1367,7 +1367,7 @@
           "minItems": 1,
           "description": "Dashes and gaps, in turn."
         },
-        "strokeDashoffset": {
+        "strokeDashOffset": {
           "type": "number",
           "default": 0,
           "description": "How far into the dashes it starts."
@@ -1457,22 +1457,22 @@
           "default": 1,
           "description": "Half falls on each side of the edge."
         },
-        "strokeLinecap": {
+        "strokeLineCap": {
           "$ref": "#/$defs/LineCap",
           "default": "butt",
           "description": "How open ends and dashes finish."
         },
-        "strokeLinejoin": {
+        "strokeLineJoin": {
           "$ref": "#/$defs/LineJoin",
           "default": "miter",
           "description": "How corners are drawn."
         },
-        "strokeMiterlimit": {
+        "strokeMiterLimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
           "description": "A corner longer than this is cut off."
         },
-        "strokeDasharray": {
+        "strokeDashArray": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Length"
@@ -1480,7 +1480,7 @@
           "minItems": 1,
           "description": "Dashes and gaps, in turn."
         },
-        "strokeDashoffset": {
+        "strokeDashOffset": {
           "type": "number",
           "default": 0,
           "description": "How far into the dashes it starts."
@@ -1582,22 +1582,22 @@
           "default": 1,
           "description": "Half falls on each side of the edge."
         },
-        "strokeLinecap": {
+        "strokeLineCap": {
           "$ref": "#/$defs/LineCap",
           "default": "butt",
           "description": "How open ends and dashes finish."
         },
-        "strokeLinejoin": {
+        "strokeLineJoin": {
           "$ref": "#/$defs/LineJoin",
           "default": "miter",
           "description": "How corners are drawn."
         },
-        "strokeMiterlimit": {
+        "strokeMiterLimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
           "description": "A corner longer than this is cut off."
         },
-        "strokeDasharray": {
+        "strokeDashArray": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Length"
@@ -1605,7 +1605,7 @@
           "minItems": 1,
           "description": "Dashes and gaps, in turn."
         },
-        "strokeDashoffset": {
+        "strokeDashOffset": {
           "type": "number",
           "default": 0,
           "description": "How far into the dashes it starts."

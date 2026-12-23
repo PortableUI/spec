@@ -35,6 +35,14 @@ export const decisions: Decision[] = [
     against: 'Some are terse. WPF, SwiftUI and Flutter spell out center and radius, which reads better to people who have never used SVG.'
   },
   {
+    id: 'word-capitals',
+    page: '/svg/',
+    choice: 'Write `strokeLineJoin`, not `strokeLinejoin`',
+    status: 'Leaning',
+    why: 'It reads as the words it is made of. WPF, .NET MAUI and Android spell it this way, and HTML Canvas and SwiftUI have `lineJoin`. The same goes for `strokeLineCap`, `strokeMiterLimit`, `strokeDashArray` and `strokeDashOffset`.',
+    against: 'React and the browser’s own `style` object keep SVG’s spelling, so these five settings can’t be copied from there unchanged.'
+  },
+  {
     id: 'flat-stroke',
     page: '/svg/',
     choice: 'Stroke settings sit on the shape',

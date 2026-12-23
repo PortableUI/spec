@@ -37,8 +37,8 @@ const presets = [
       </label>
     ))}
     <div class="row">
-      <label><code>strokeLinecap</code>
-        <select name="strokeLinecap"><option>round</option><option>butt</option><option>square</option></select>
+      <label><code>strokeLineCap</code>
+        <select name="strokeLineCap"><option>round</option><option>butt</option><option>square</option></select>
       </label>
       <label><code>movement</code>
         <select name="movement"><option>spring</option><option>tween</option><option>none</option></select>
@@ -108,7 +108,7 @@ const presets = [
           sweepAngle: this.#exact ?? number('sweepAngle'),
           stroke: '#2563eb',
           strokeWidth: number('strokeWidth'),
-          strokeLinecap: field('strokeLinecap').value as 'round',
+          strokeLineCap: field('strokeLineCap').value as 'round',
           transition: { movement }
         };
       };

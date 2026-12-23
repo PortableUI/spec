@@ -198,7 +198,7 @@ class DrawingView : SkiaLayout
                     }
                     var x = (SkiaShape)_items[i];
                     x.StrokeWidth = sw;
-                    x.StrokeCap = Cap((string?)o["strokeLinecap"]);
+                    x.StrokeCap = Cap((string?)o["strokeLineCap"]);
                     x.Value1 = N(o, "startAngle");
                     x.WidthRequest = x.HeightRequest = 2 * r + sw;
                     x.Margin = new Thickness(

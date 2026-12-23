@@ -51,11 +51,11 @@ interface Base {
 interface Stroked extends Base {
   stroke?: Paint;
   strokeWidth?: number;
-  strokeLinecap?: 'butt' | 'round' | 'square';
-  strokeLinejoin?: 'miter' | 'round' | 'bevel';
-  strokeMiterlimit?: number;
-  strokeDasharray?: number[];
-  strokeDashoffset?: number;
+  strokeLineCap?: 'butt' | 'round' | 'square';
+  strokeLineJoin?: 'miter' | 'round' | 'bevel';
+  strokeMiterLimit?: number;
+  strokeDashArray?: number[];
+  strokeDashOffset?: number;
   shadows?: Shadow[];
 }
 

@@ -12,8 +12,8 @@
       "type": "Line",
       "stroke": "#2563eb",
       "strokeWidth": 8,
-      "strokeLinecap": "round",
-      "strokeDasharray": [
+      "strokeLineCap": "round",
+      "strokeDashArray": [
         0,
         15
       ],
