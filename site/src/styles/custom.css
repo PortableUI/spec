@@ -20,6 +20,57 @@
   font-size: var(--sl-text-sm);
 }
 
+/* Property tables */
+.sl-markdown-content .properties {
+  display: table;
+  width: 100%;
+}
+.properties td:nth-child(2) {
+  min-width: 10rem;
+}
+.properties td {
+  vertical-align: top;
+}
+.properties td:nth-child(3) {
+  white-space: nowrap;
+}
+.properties .choice th {
+  padding-top: 1rem;
+}
+.properties .choice span {
+  font-weight: 400;
+}
+
+@media (max-width: 45rem) {
+  /* The description goes below the rest, where there is room for it. */
+  .sl-markdown-content .properties,
+  .properties tbody {
+    display: block;
+  }
+  .properties thead {
+    display: none;
+  }
+  .properties tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .sl-markdown-content .properties :is(td, th) {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .properties td:nth-child(3):not(.required)::before {
+    content: 'Default: ';
+  }
+  .properties td:nth-child(4) {
+    flex-basis: 100%;
+  }
+}
+
 /* Live examples */
 .lab {
   display: grid;

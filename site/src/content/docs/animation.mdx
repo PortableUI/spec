@@ -3,7 +3,7 @@ title: Animation
 description: The program says where things should be, and the engine moves them there.
 ---
 import Decision from '../../components/Decision.astro';
-import Declaration from '../../components/Declaration.astro';
+import Definition from '../../components/Definition.astro';
 
 **The program says where things should be, and the engine moves them there.** There are no start, stop or per-frame
 calls.
@@ -12,12 +12,12 @@ calls.
 
 An element without a `transition` changes at once. With one, its changes fall into two groups, each with its own timing:
 
-<Declaration of={['Transition', 'Timing']} />
+<Definition of={['Transition', 'Timing']} />
 
 - **Movement** covers position, size, points, angles, stroke width, dashes and transforms.
 - **Appearance** covers opacity, colors, gradients and shadows.
 
-A duration is in milliseconds. A `Transition` with nothing set gives movement a 400 ms spring without bounce, and
+An `Easing` is a curve set by four numbers, as in CSS's `cubic-bezier()`. A `Transition` with nothing set gives movement a 400 ms spring without bounce, and
 appearance a 200 ms fade.
 
 ## Arrival and removal
@@ -25,7 +25,7 @@ appearance a 200 ms fade.
 `enter` says where an element comes from when it appears, and `exit` where it goes when removed. The scale is about the
 element's center.
 
-<Declaration of={['Offstage']} />
+<Definition of={['Offstage']} />
 
 ## Rules
 

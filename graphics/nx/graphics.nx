@@ -13,47 +13,47 @@ export type Point = {
 
 /// A color at a place along a gradient.
 export type GradientStop = {
-  offset: float64 where in 0.0..=1.0  /// Never less than the stop before.
-  color: Color
+  offset: float64 where in 0.0..=1.0  /// From 0 to 1. Never less than the stop before.
+  color: Color                        /// The color there.
 }
 
-/// What gradient coordinates count in. With box, 0 to 1 spans the box around the
-/// shape. With local, they are the shape's own coordinates.
+/// With box, 0 to 1 spans the box around the shape. With local, they are the shape's
+/// own coordinates.
 export type GradientUnits = box | local
 
-/// What a shape is painted with. As JSON, a plain color is just its string.
+/// A color or a gradient. As JSON, a plain color is just its string.
 export type Paint =
   | color { color: Color }
   /// Changes along the line from (x1, y1) to (x2, y2).
   | linearGradient {
-      x1: Coordinate = 0
-      y1: Coordinate = 0
-      x2: Coordinate = 1
-      y2: Coordinate = 0
-      stops: GradientStop+
-      units: GradientUnits = box
+      x1: Coordinate = 0          /// The start, across.
+      y1: Coordinate = 0          /// The start, down.
+      x2: Coordinate = 1          /// The end, across.
+      y2: Coordinate = 0          /// The end, down.
+      stops: GradientStop+        /// The colors along the way.
+      units: GradientUnits = box  /// What the coordinates count in.
     }
   /// Changes outward from (cx, cy).
   | radialGradient {
-      cx: Coordinate = 0.5
-      cy: Coordinate = 0.5
-      r: float64 where finite && > 0.0 = 0.5
-      stops: GradientStop+
-      units: GradientUnits = box
+      cx: Coordinate = 0.5                    /// The center, across.
+      cy: Coordinate = 0.5                    /// The center, down.
+      r: float64 where finite && > 0.0 = 0.5  /// How far out the last color is.
+      stops: GradientStop+                    /// The colors along the way.
+      units: GradientUnits = box              /// What the coordinates count in.
     }
   /// Changes clockwise around (cx, cy), through one full turn.
   | conicGradient {
-      cx: Coordinate = 0.5
-      cy: Coordinate = 0.5
-      startAngle: Angle = 0
-      stops: GradientStop+
-      units: GradientUnits = box
+      cx: Coordinate = 0.5        /// The center, across.
+      cy: Coordinate = 0.5        /// The center, down.
+      startAngle: Angle = 0       /// Where the first color begins.
+      stops: GradientStop+        /// The colors along the way.
+      units: GradientUnits = box  /// What the coordinates count in.
     }
 
 /// A soft copy of the shape, drawn behind it. The blur is twice its standard
 /// deviation.
 export type Shadow = {
-  color: Color
+  color: Color       /// Usually partly transparent.
   x: Coordinate = 0  /// How far it moves right.
   y: Coordinate = 0  /// How far it moves down.
   blur: Length = 0   /// How far the edge spreads, as in CSS and Figma.
@@ -62,7 +62,7 @@ export type Shadow = {
 export type LineCap = butt | round | square
 export type LineJoin = miter | round | bevel
 
-/// How far a sharp corner may reach, in stroke widths. A longer one is cut off.
+/// Counted in stroke widths.
 export type MiterLimit = float64 where finite && >= 1.0
 
 export type FillRule = nonzero | evenodd
@@ -73,9 +73,8 @@ export type VerticalAnchor = baseline | middle
 
 export type FontStyle = normal | italic
 
-/// How something is scaled into a space with another shape: contain shows all of
-/// it, cover fills the space and lets the rest go past the edge, and fill stretches
-/// it.
+/// Contain shows all of it, cover fills the space and lets the rest go past the
+/// edge, and fill stretches it.
 export type Fit = contain | cover | fill
 
 export abstract external component <GraphicsElement extends PortableElement
@@ -88,7 +87,7 @@ export abstract external component <Shape extends GraphicsElement
   strokeWidth: Length = 1                     /// Half falls on each side of the edge.
   strokeLinecap: LineCap = butt               /// How open ends and dashes finish.
   strokeLinejoin: LineJoin = miter            /// How corners are drawn.
-  strokeMiterlimit: MiterLimit = 4            /// When to cut off a sharp corner.
+  strokeMiterlimit: MiterLimit = 4            /// A corner longer than this is cut off.
   strokeDasharray?: Length+                   /// Dashes and gaps, in turn.
   strokeDashoffset: float64 where finite = 0  /// How far into the dashes it starts.
   shadows?: Shadow+                           /// The first is on top.
@@ -101,7 +100,7 @@ export abstract external component <FilledShape extends Shape
 
 /// Elements that are moved, faded or clipped as one.
 export external component <Group extends GraphicsElement
-  content children?: GraphicsElement+
+  content children?: GraphicsElement+  /// Drawn in order, so later ones are on top.
 />
 
 /// Radii for each corner of a rectangle.
@@ -207,18 +206,18 @@ export external component <Image extends GraphicsElement
 
 /// The part of the coordinates that is scaled into the space the drawing is given.
 export type ViewBox = {
-  x: Coordinate = 0
-  y: Coordinate = 0
-  width: float64 where finite && > 0.0
-  height: float64 where finite && > 0.0
+  x: Coordinate = 0                      /// The left edge.
+  y: Coordinate = 0                      /// The top edge.
+  width: float64 where finite && > 0.0   /// How many units fit across.
+  height: float64 where finite && > 0.0  /// How many units fit down.
 }
 
 /// A whole picture. Without a view box, coordinates are logical units from the
 /// top left corner.
 export external component <Drawing
-  viewBox?: ViewBox              /// Its own coordinates, scaled to its space.
-  fit: Fit = contain             /// How the view box is scaled.
-  clipToBounds: boolean = false  /// True cuts off anything outside its space.
-  accessibility?: Accessibility
-  content children?: GraphicsElement+
+  viewBox?: ViewBox                    /// Its own coordinates, scaled to its space.
+  fit: Fit = contain                   /// How the view box is scaled.
+  clipToBounds: boolean = false        /// True cuts off anything outside its space.
+  accessibility?: Accessibility        /// What a screen reader says.
+  content children?: GraphicsElement+  /// Drawn in order, so later ones are on top.
 />

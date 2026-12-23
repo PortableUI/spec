@@ -24,6 +24,16 @@ export function declaration(name: string): string {
   return text;
 }
 
+/** The names of the properties a component adds to what it extends. */
+export const propertyNames = (name: string): string[] =>
+  [...declaration(name).matchAll(/^  (?:content )?(\w+)\??:/gm)].map(([, property]) => property);
+
+/** What a component extends, nearest first. */
+export function bases(name: string): string[] {
+  const base = / extends (\w+)/.exec(declaration(name))?.[1];
+  return base ? [base, ...bases(base)] : [];
+}
+
 /** The part of an NX example between the imports and the end. */
 export function exampleSource(name: string): string {
   const source = files[`../../graphics/examples/${name}.nx`];
@@ -33,8 +43,8 @@ export function exampleSource(name: string): string {
   return source.replace(/^(?:import .*\n)*\n/, '').trimEnd();
 }
 
-/** The element that follows the comment `label` in an NX example. */
-export function exampleElement(name: string, label: string): string {
+/** The element that follows the comment `label` in an NX example, and its place among the drawing's children. */
+export function exampleElement(name: string, label: string): { source: string; index: number } {
   const lines = exampleSource(name).split('\n');
   const start = lines.findIndex((line) => line.trim() === `// ${label}`) + 1;
   if (start === 0) {
@@ -43,5 +53,9 @@ export function exampleElement(name: string, label: string): string {
   const indent = lines[start].search(/\S/);
   const ends = (line: string) => line.search(/\S/) === indent && /(?:\/>|<\/\w+>)$/.test(line);
   const end = lines.findIndex((line, index) => index >= start && ends(line));
-  return lines.slice(start, end + 1).map((line) => line.slice(indent)).join('\n');
+  const opens = (line: string) => line.search(/\S/) === indent && /^\s*<\w/.test(line);
+  return {
+    source: lines.slice(start, end + 1).map((line) => line.slice(indent)).join('\n'),
+    index: lines.slice(0, start).filter(opens).length
+  };
 }

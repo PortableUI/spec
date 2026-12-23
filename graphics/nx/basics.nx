@@ -25,11 +25,17 @@ export type Accessibility = {
 
 /// How a value travels to its new target.
 export type Timing =
+  /// Changes at once.
   | none
-  | spring { duration: Duration = 400  bounce: float64 where >= 0.0 && < 1.0 = 0 }
+  /// Moves like a spring, and keeps its speed when the target changes.
+  | spring {
+      duration: Duration = 400                   /// Roughly how long it takes.
+      bounce: float64 where >= 0.0 && < 1.0 = 0  /// How far it overshoots.
+    }
+  /// Follows a curve for a set time.
   | tween {
-      duration: Duration = 200
-      easing: design.Easing = <design.Easing x1=0.2 y1=0 x2=0 y2=1 />
+      duration: Duration = 200                                         /// How long it takes.
+      easing: design.Easing = <design.Easing x1=0.2 y1=0 x2=0 y2=1 />  /// The curve it follows.
     }
 
 /// How changes to an element are shown.
@@ -41,32 +47,42 @@ export type Transition = {
 
 /// Where an element comes from when it appears, or goes when it is removed.
 export type Offstage = {
-  opacity: Opacity = 1
-  x: Coordinate = 0
-  y: Coordinate = 0
-  scale: float64 where finite && >= 0.0 = 1
+  opacity: Opacity = 1                       /// How visible it is there.
+  x: Coordinate = 0                          /// How far to the right.
+  y: Coordinate = 0                          /// How far down.
+  scale: float64 where finite && >= 0.0 = 1  /// Its size there, about its center.
 }
 
 /// A change to how an element is drawn. It never affects layout. In a list, the
 /// last step acts on the shape first, as in SVG. Scaling and rotation are about the
 /// point (cx, cy) in the element's own coordinates.
 export type Transform =
-  | translate { x: Coordinate = 0  y: Coordinate = 0 }
-  | scale {
-      x: float64 where finite = 1
-      y?: float64 where finite  /// The same as x when omitted.
-      cx: Coordinate = 0
-      cy: Coordinate = 0
+  /// Moves it.
+  | translate {
+      x: Coordinate = 0  /// How far right.
+      y: Coordinate = 0  /// How far down.
     }
-  | rotate { degrees: Angle  cx: Coordinate = 0  cy: Coordinate = 0 }
+  /// Makes it larger or smaller.
+  | scale {
+      x: float64 where finite = 1  /// How many times as wide.
+      y?: float64 where finite     /// How many times as tall. The same as x if left out.
+      cx: Coordinate = 0           /// The point that stays in place, across.
+      cy: Coordinate = 0           /// The point that stays in place, down.
+    }
+  /// Turns it clockwise.
+  | rotate {
+      degrees: Angle      /// How far to turn.
+      cx: Coordinate = 0  /// The point that stays in place, across.
+      cy: Coordinate = 0  /// The point that stays in place, down.
+    }
   /// Moves the point (x, y) to (a*x + c*y + e, b*x + d*y + f).
   | matrix {
-      a: float64 where finite
-      b: float64 where finite
-      c: float64 where finite
-      d: float64 where finite
-      e: float64 where finite
-      f: float64 where finite
+      a: float64 where finite  /// How much x adds across.
+      b: float64 where finite  /// How much x adds down.
+      c: float64 where finite  /// How much y adds across.
+      d: float64 where finite  /// How much y adds down.
+      e: float64 where finite  /// How far right.
+      f: float64 where finite  /// How far down.
     }
 
 /// What every element has.

@@ -24,5 +24,5 @@ npm install
 npm run generate
 ```
 
-A pull request fails if the two don't match. The site shows the declarations as they are
-written, and the `///` comments also become the descriptions in the schema.
+A pull request fails if the two don't match. The property tables on the
+site are made from these files too, and the `///` comments become the descriptions in both.

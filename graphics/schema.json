@@ -93,7 +93,7 @@
         "strokeMiterlimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "When to cut off a sharp corner."
+          "description": "A corner longer than this is cut off."
         },
         "strokeDasharray": {
           "type": "array",
@@ -215,7 +215,7 @@
         "strokeMiterlimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "When to cut off a sharp corner."
+          "description": "A corner longer than this is cut off."
         },
         "strokeDasharray": {
           "type": "array",
@@ -316,14 +316,16 @@
           "description": "True cuts off anything outside its space."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "children": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/GraphicsElement"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Drawn in order, so later ones are on top."
         }
       },
       "required": [
@@ -435,7 +437,7 @@
         "strokeMiterlimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "When to cut off a sharp corner."
+          "description": "A corner longer than this is cut off."
         },
         "strokeDasharray": {
           "type": "array",
@@ -526,7 +528,7 @@
         "cover",
         "fill"
       ],
-      "description": "How something is scaled into a space with another shape: contain shows all of it, cover fills the space and lets the rest go past the edge, and fill stretches it."
+      "description": "Contain shows all of it, cover fills the space and lets the rest go past the edge, and fill stretches it."
     },
     "FontStyle": {
       "enum": [
@@ -541,10 +543,11 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "Never less than the stop before."
+          "description": "From 0 to 1. Never less than the stop before."
         },
         "color": {
-          "$ref": "#/$defs/Color"
+          "$ref": "#/$defs/Color",
+          "description": "The color there."
         }
       },
       "required": [
@@ -559,7 +562,7 @@
         "box",
         "local"
       ],
-      "description": "What gradient coordinates count in. With box, 0 to 1 spans the box around the shape. With local, they are the shape's own coordinates."
+      "description": "With box, 0 to 1 spans the box around the shape. With local, they are the shape's own coordinates."
     },
     "GraphicsElement": {
       "oneOf": [
@@ -649,7 +652,8 @@
           "items": {
             "$ref": "#/$defs/GraphicsElement"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Drawn in order, so later ones are on top."
         }
       },
       "required": [
@@ -808,7 +812,7 @@
         "strokeMiterlimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "When to cut off a sharp corner."
+          "description": "A corner longer than this is cut off."
         },
         "strokeDasharray": {
           "type": "array",
@@ -874,27 +878,31 @@
     "MiterLimit": {
       "type": "number",
       "minimum": 1,
-      "description": "How far a sharp corner may reach, in stroke widths. A longer one is cut off."
+      "description": "Counted in stroke widths."
     },
     "Offstage": {
       "type": "object",
       "properties": {
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "How visible it is there."
         },
         "x": {
           "$ref": "#/$defs/Coordinate",
-          "default": 0
+          "default": 0,
+          "description": "How far to the right."
         },
         "y": {
           "$ref": "#/$defs/Coordinate",
-          "default": 0
+          "default": 0,
+          "description": "How far down."
         },
         "scale": {
           "type": "number",
           "minimum": 0,
-          "default": 1
+          "default": 1,
+          "description": "Its size there, about its center."
         }
       },
       "additionalProperties": false,
@@ -919,37 +927,44 @@
             },
             "x1": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0
+              "default": 0,
+              "description": "The start, across."
             },
             "y1": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0
+              "default": 0,
+              "description": "The start, down."
             },
             "x2": {
               "$ref": "#/$defs/Coordinate",
-              "default": 1
+              "default": 1,
+              "description": "The end, across."
             },
             "y2": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0
+              "default": 0,
+              "description": "The end, down."
             },
             "stops": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/GradientStop"
               },
-              "minItems": 1
+              "minItems": 1,
+              "description": "The colors along the way."
             },
             "units": {
               "$ref": "#/$defs/GradientUnits",
-              "default": "box"
+              "default": "box",
+              "description": "What the coordinates count in."
             }
           },
           "required": [
             "type",
             "stops"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Changes along the line from (x1, y1) to (x2, y2)."
         },
         {
           "type": "object",
@@ -959,34 +974,40 @@
             },
             "cx": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0.5
+              "default": 0.5,
+              "description": "The center, across."
             },
             "cy": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0.5
+              "default": 0.5,
+              "description": "The center, down."
             },
             "r": {
               "type": "number",
               "exclusiveMinimum": 0,
-              "default": 0.5
+              "default": 0.5,
+              "description": "How far out the last color is."
             },
             "stops": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/GradientStop"
               },
-              "minItems": 1
+              "minItems": 1,
+              "description": "The colors along the way."
             },
             "units": {
               "$ref": "#/$defs/GradientUnits",
-              "default": "box"
+              "default": "box",
+              "description": "What the coordinates count in."
             }
           },
           "required": [
             "type",
             "stops"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Changes outward from (cx, cy)."
         },
         {
           "type": "object",
@@ -996,36 +1017,42 @@
             },
             "cx": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0.5
+              "default": 0.5,
+              "description": "The center, across."
             },
             "cy": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0.5
+              "default": 0.5,
+              "description": "The center, down."
             },
             "startAngle": {
               "$ref": "#/$defs/Angle",
-              "default": 0
+              "default": 0,
+              "description": "Where the first color begins."
             },
             "stops": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/GradientStop"
               },
-              "minItems": 1
+              "minItems": 1,
+              "description": "The colors along the way."
             },
             "units": {
               "$ref": "#/$defs/GradientUnits",
-              "default": "box"
+              "default": "box",
+              "description": "What the coordinates count in."
             }
           },
           "required": [
             "type",
             "stops"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Changes clockwise around (cx, cy), through one full turn."
         }
       ],
-      "description": "What a shape is painted with. As JSON, a plain color is just its string."
+      "description": "A color or a gradient. As JSON, a plain color is just its string."
     },
     "Path": {
       "type": "object",
@@ -1092,7 +1119,7 @@
         "strokeMiterlimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "When to cut off a sharp corner."
+          "description": "A corner longer than this is cut off."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1217,7 +1244,7 @@
         "strokeMiterlimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "When to cut off a sharp corner."
+          "description": "A corner longer than this is cut off."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1330,7 +1357,7 @@
         "strokeMiterlimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "When to cut off a sharp corner."
+          "description": "A corner longer than this is cut off."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1443,7 +1470,7 @@
         "strokeMiterlimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "When to cut off a sharp corner."
+          "description": "A corner longer than this is cut off."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1568,7 +1595,7 @@
         "strokeMiterlimit": {
           "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "When to cut off a sharp corner."
+          "description": "A corner longer than this is cut off."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1638,7 +1665,8 @@
       "type": "object",
       "properties": {
         "color": {
-          "$ref": "#/$defs/Color"
+          "$ref": "#/$defs/Color",
+          "description": "Usually partly transparent."
         },
         "x": {
           "$ref": "#/$defs/Coordinate",
@@ -1795,7 +1823,8 @@
           "required": [
             "type"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Changes at once."
         },
         {
           "type": "object",
@@ -1805,19 +1834,22 @@
             },
             "duration": {
               "$ref": "#/$defs/Duration",
-              "default": 400
+              "default": 400,
+              "description": "Roughly how long it takes."
             },
             "bounce": {
               "type": "number",
               "minimum": 0,
               "exclusiveMaximum": 1,
-              "default": 0
+              "default": 0,
+              "description": "How far it overshoots."
             }
           },
           "required": [
             "type"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Moves like a spring, and keeps its speed when the target changes."
         },
         {
           "type": "object",
@@ -1827,7 +1859,8 @@
             },
             "duration": {
               "$ref": "#/$defs/Duration",
-              "default": 200
+              "default": 200,
+              "description": "How long it takes."
             },
             "easing": {
               "$ref": "#/$defs/Easing",
@@ -1836,13 +1869,15 @@
                 "y1": 0,
                 "x2": 0,
                 "y2": 1
-              }
+              },
+              "description": "The curve it follows."
             }
           },
           "required": [
             "type"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Follows a curve for a set time."
         }
       ],
       "description": "How a value travels to its new target."
@@ -1857,17 +1892,20 @@
             },
             "x": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0
+              "default": 0,
+              "description": "How far right."
             },
             "y": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0
+              "default": 0,
+              "description": "How far down."
             }
           },
           "required": [
             "type"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Moves it."
         },
         {
           "type": "object",
@@ -1877,25 +1915,29 @@
             },
             "x": {
               "type": "number",
-              "default": 1
+              "default": 1,
+              "description": "How many times as wide."
             },
             "y": {
               "type": "number",
-              "description": "The same as x when omitted."
+              "description": "How many times as tall. The same as x if left out."
             },
             "cx": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0
+              "default": 0,
+              "description": "The point that stays in place, across."
             },
             "cy": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0
+              "default": 0,
+              "description": "The point that stays in place, down."
             }
           },
           "required": [
             "type"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Makes it larger or smaller."
         },
         {
           "type": "object",
@@ -1904,22 +1946,26 @@
               "const": "rotate"
             },
             "degrees": {
-              "$ref": "#/$defs/Angle"
+              "$ref": "#/$defs/Angle",
+              "description": "How far to turn."
             },
             "cx": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0
+              "default": 0,
+              "description": "The point that stays in place, across."
             },
             "cy": {
               "$ref": "#/$defs/Coordinate",
-              "default": 0
+              "default": 0,
+              "description": "The point that stays in place, down."
             }
           },
           "required": [
             "type",
             "degrees"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Turns it clockwise."
         },
         {
           "type": "object",
@@ -1928,22 +1974,28 @@
               "const": "matrix"
             },
             "a": {
-              "type": "number"
+              "type": "number",
+              "description": "How much x adds across."
             },
             "b": {
-              "type": "number"
+              "type": "number",
+              "description": "How much x adds down."
             },
             "c": {
-              "type": "number"
+              "type": "number",
+              "description": "How much y adds across."
             },
             "d": {
-              "type": "number"
+              "type": "number",
+              "description": "How much y adds down."
             },
             "e": {
-              "type": "number"
+              "type": "number",
+              "description": "How far right."
             },
             "f": {
-              "type": "number"
+              "type": "number",
+              "description": "How far down."
             }
           },
           "required": [
@@ -1955,7 +2007,8 @@
             "e",
             "f"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Moves the point (x, y) to (a*x + c*y + e, b*x + d*y + f)."
         }
       ],
       "description": "A change to how an element is drawn. It never affects layout. In a list, the last step acts on the shape first, as in SVG. Scaling and rotation are about the point (cx, cy) in the element's own coordinates."
@@ -1998,19 +2051,23 @@
       "properties": {
         "x": {
           "$ref": "#/$defs/Coordinate",
-          "default": 0
+          "default": 0,
+          "description": "The left edge."
         },
         "y": {
           "$ref": "#/$defs/Coordinate",
-          "default": 0
+          "default": 0,
+          "description": "The top edge."
         },
         "width": {
           "type": "number",
-          "exclusiveMinimum": 0
+          "exclusiveMinimum": 0,
+          "description": "How many units fit across."
         },
         "height": {
           "type": "number",
-          "exclusiveMinimum": 0
+          "exclusiveMinimum": 0,
+          "description": "How many units fit down."
         }
       },
       "required": [

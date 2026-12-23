@@ -22,7 +22,7 @@ export const decisions: Decision[] = [
     page: '/',
     choice: 'Write the definition in NX',
     status: 'Leaning',
-    why: 'It is short enough to read as the spec. Defaults, ranges and comments are part of it, and drawings are written in the same language. Everything else is generated from it.',
+    why: 'Defaults, ranges and descriptions all have a place in it, and drawings are written in the same language. The tables here and the JSON Schema are generated from it, so readers and engines don’t need it.',
     against: 'Few people know NX yet. TypeScript types are familiar and have more tools, but can’t say what a default or a range is.'
   },
   {

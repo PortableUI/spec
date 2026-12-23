@@ -1,8 +1,10 @@
 ---
-/** A picture of a drawing from graphics/examples, with the NX for some of its elements. */
+/** A picture of a drawing from graphics/examples, with some of its elements as NX and as JSON. */
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import { drawingSvg } from '@portableui/renderer/svg.ts';
 import { example, images } from '../drawings.ts';
 import { exampleElement } from '../nx.ts';
+import { formatJson } from '../text.ts';
 import Nx from './Nx.astro';
 
 interface Props {
@@ -12,9 +14,17 @@ interface Props {
 }
 
 const { name, code = [] } = Astro.props;
+const drawing = example(name);
+const elements = code.map((label) => exampleElement(name, label));
+const json = elements.map(({ index }) => formatJson(drawing.children![index])).join('\n\n');
 ---
 
 <div class="example">
-  <div class="engine-picture not-content" set:html={drawingSvg(example(name), name, images)} />
-  {code.length > 0 && <Nx code={code.map((label) => exampleElement(name, label)).join('\n\n')} />}
+  <div class="engine-picture not-content" set:html={drawingSvg(drawing, name, images)} />
+  {elements.length > 0 && (
+    <Tabs syncKey="example">
+      <TabItem label="NX"><Nx code={elements.map(({ source }) => source).join('\n\n')} /></TabItem>
+      <TabItem label="JSON"><Code code={json} lang="json" frame="none" wrap /></TabItem>
+    </Tabs>
+  )}
 </div>

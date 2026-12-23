@@ -106,6 +106,8 @@ function objectSchema(properties = [], type) {
   return { ...schema, ...(required.length > 0 ? { required } : {}), additionalProperties: false };
 }
 
+const caseSchema = ({ name, properties, doc }) => ({ ...objectSchema(properties, name), ...described(doc) });
+
 function declarationSchema(declaration) {
   const { name, kind, type, bounds, properties, cases } = declaration;
   if (name === 'Color') {
@@ -120,10 +122,10 @@ function declarationSchema(declaration) {
     case 'union':
       if (name === 'Paint') {
         const [, ...gradients] = cases;
-        return { oneOf: [ref('Color'), ...gradients.map(({ name, properties }) => objectSchema(properties, name))] };
+        return { oneOf: [ref('Color'), ...gradients.map(caseSchema)] };
       }
       return cases.some((unionCase) => unionCase.properties)
-        ? { oneOf: cases.map((unionCase) => objectSchema(unionCase.properties, unionCase.name)) }
+        ? { oneOf: cases.map(caseSchema) }
         : { enum: cases.map((unionCase) => unionCase.name) };
     case 'component':
       return abstract.has(name)
