@@ -8,14 +8,14 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
-    "test": "node --no-warnings --test \"src/**/*.test.ts\""
+    "check": "astro check"
   },
   "engines": {
     "node": ">=22.18"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
+    "@portableui/renderer": "*",
     "astro": "^7.5.3",
     "starlight-links-validator": "^0.27.2"
   },

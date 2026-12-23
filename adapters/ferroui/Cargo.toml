@@ -1,0 +1,21 @@
+[package]
+name = "portableui-ferroui-adapter"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Expects a FerroUI checkout next to this repository.
+[dependencies]
+ferroui-base = { path = "../../../FerroUI/src/FerroUI.Base" }
+ferroui-controls = { path = "../../../FerroUI/src/FerroUI.Controls" }
+ferroui-headless = { path = "../../../FerroUI/src/Headless/FerroUI.Headless" }
+ferroui-vello = { path = "../../../FerroUI/src/Vello/FerroUI.Vello" }
+ferroui-fonts-inter = { path = "../../../FerroUI/src/FerroUI.Fonts.Inter" }
+serde_json = "1"
+
+[profile.dev]
+debug = 0
+opt-level = 1
+
+[workspace]

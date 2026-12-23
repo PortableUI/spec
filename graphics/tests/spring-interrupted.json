@@ -1,0 +1,14 @@
+{
+  "description": "A spring sent back partway keeps its speed, so it goes on rising before it turns.",
+  "drawing": "../examples/gauge.json",
+  "steps": [
+    { "at": 0, "update": "../examples/gauge-90.json" },
+    { "at": 100, "shows": { "/children/1/sweepAngle": 135.612 } },
+    { "at": 100, "update": "../examples/gauge.json" },
+    { "at": 125, "shows": { "/children/1/sweepAngle": 149.649 } },
+    { "at": 150, "shows": { "/children/1/sweepAngle": 151.648 } },
+    { "at": 200, "shows": { "/children/1/sweepAngle": 137.396 } },
+    { "at": 400, "shows": { "/children/1/sweepAngle": 75.427 } },
+    { "at": 1600, "shows": { "/children/1/sweepAngle": 67.5 } }
+  ]
+}

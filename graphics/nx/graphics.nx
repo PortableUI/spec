@@ -77,8 +77,8 @@ export external component <Arc extends Shape
   cx: float64 where finite                     /// The center, across.
   cy: float64 where finite                     /// The center, down.
   radius: Length                               /// From the center to the middle of the stroke.
-  startAngle: float64 where finite = 0         /// Where the arc begins.
-  sweepAngle: float64 where in -360.0..=360.0  /// How far it goes from there. Negative goes counterclockwise.
+  startAngle: float64 where finite = 0         /// Where the arc begins, in clockwise degrees from 3 o'clock.
+  sweepAngle: float64 where in -360.0..=360.0  /// How far it goes from there, in degrees. Negative goes counterclockwise.
 />
 
 /// SVG path data.

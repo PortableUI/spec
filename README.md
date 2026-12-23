@@ -12,20 +12,28 @@ can support alongside their own APIs.
 
 | Stage | What becomes shared | Status |
 | --- | --- | --- |
-| 1. Graphics | Shapes, paint, transforms and animation | [Draft spec](graphics/README.md) |
+| 1. Graphics | Shapes, paint, transforms and animation | [Draft spec](site/src/content/docs/index.mdx) |
 | 2. Components | Layout, text, buttons, text fields and more, drawn from stage 1 | Direction only |
 
 Only stage 1 is up for agreement now. It is useful alone, for gauges, charts, icons and custom drawing. Stage 2 shows
 the direction, and will change with what stage 1 teaches.
 
 A first trial already works: DrawnUI and FerroUI both
-[drew the same animated gauge](graphics/README.md#first-trial-in-two-engines) from the same data, using small prototype
+[drew the same animated gauge](site/src/content/docs/engines.md#first-trial) from the same data, using small prototype
 adapters.
 
-![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](graphics/images/gauge-both-engines.png)
+![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](site/src/assets/engines/gauge.png)
 
-The [spec site](site) explains each type, how other platforms do the same thing, and why PortableUI chose what it did. It
-is just starting, with a page for `Arc`.
+## What's in this repository
+
+| Folder | What it holds |
+| --- | --- |
+| [`site/`](site) | The spec for people to read: what each type means, how other platforms do it, and why |
+| [`graphics/`](graphics) | The exact definition, with examples and the tests an engine has to pass |
+| [`renderer/`](renderer) | A small web renderer that draws the site's live examples |
+| [`adapters/`](adapters) | Prototype adapters for DrawnUI and FerroUI |
+
+With Node 22.18 or later, `npm install` and `npm run dev` open the site at http://localhost:4321.
 
 ## What stays with each engine
 

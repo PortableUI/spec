@@ -26,20 +26,17 @@ if (args[0] == "--still")
     stillHost.SavePng(args[2]);
     return;
 }
-var outDir = args[1];
-Directory.CreateDirectory(outDir);
-JsonObject Load(string n) => JsonNode.Parse(File.ReadAllText(Path.Combine(args[0], n)))!.AsObject();
-var low = Load("gauge.json");
-var high = Load("gauge-90.json");
 const float Scale = 2;
-SkiaFontManager.Instance.RegisterFont("Inter", Path.Combine(args[2], "Inter-Regular.ttf"));
+var fonts = args[^1];
+SkiaFontManager.Instance.RegisterFont("Inter", Path.Combine(fonts, "Inter-Regular.ttf"));
 SkiaFontManager.Instance.RegisterFont(
     "Inter",
     FontWeight.SemiBold,
-    Path.Combine(args[2], "Inter-SemiBold.ttf")
+    Path.Combine(fonts, "Inter-SemiBold.ttf")
 );
 SkiaFontManager.Instance.Initialize();
-(HeadlessCanvasHost, DrawingView) Make()
+JsonObject Load(string path) => JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+(HeadlessCanvasHost, DrawingView) Make(JsonObject drawing)
 {
     var host = new HeadlessCanvasHost(400, 400, Scale, Colors.White);
     var view = new DrawingView
@@ -48,45 +45,87 @@ SkiaFontManager.Instance.Initialize();
         VerticalOptions = LayoutOptions.Fill,
     };
     host.Canvas.Content = view;
-    view.Apply(low, 200, 200);
+    view.Apply(drawing, 200, 200);
     host.RenderFrame(16);
     host.RenderFrame(16);
     return (host, view);
 }
-void Save(HeadlessCanvasHost h, string n) => h.SavePng(Path.Combine(outDir, n));
+if (args[0] == "--tests")
 {
-    var (h, v) = Make();
-    Save(h, "drawnui-000-before.png");
-    v.Apply(high, 200, 200);
-    var line = "rise ";
-    h.RenderFrame(16);
-    line += $"0:{v.Shown(1):F3} ";
+    // --tests <folder>: runs the spec's tests. Exits with 1 if any fails.
+    var failed = false;
+    foreach (var file in Directory.GetFiles(args[1], "*.json").Order())
+    {
+        var problems = RunTest(file);
+        failed |= problems is { Count: > 0 };
+        Console.WriteLine(
+            $"{(problems is null ? "skipped" : problems.Count > 0 ? "FAILED" : "passed")} {Path.GetFileName(file)}"
+        );
+        problems?.ForEach(problem => Console.WriteLine("  " + problem));
+    }
+    Environment.ExitCode = failed ? 1 : 0;
+    return;
+}
+
+// <examples folder> <out folder>: draws the gauge at four moments while it rises.
+{
+    Directory.CreateDirectory(args[1]);
+    var (host, view) = Make(Load(Path.Combine(args[0], "gauge.json")));
+    void Save(string name) => host.SavePng(Path.Combine(args[1], $"drawnui-{name}.png"));
+    Save("000-before");
+    view.Apply(Load(Path.Combine(args[0], "gauge-90.json")), 200, 200);
+    host.RenderFrame(16);
     for (var t = 50; t <= 1500; t += 50)
     {
-        h.RenderFrame(50);
-        if (t is 50 or 100 or 200 or 300 or 500 or 1500)
-            line += $"{t}:{v.Shown(1):F3} ";
+        host.RenderFrame(50);
         if (t is 100 or 300 or 1500)
-            Save(h, $"drawnui-{t}.png");
+            Save(t.ToString());
     }
-    Console.WriteLine(line + "running=" + v.Running);
 }
+
+// What a test shows that differs from what it expects, or null if this adapter can't run it.
+List<string>? RunTest(string file)
 {
-    var (h, v) = Make();
-    v.Apply(high, 200, 200);
-    h.RenderFrame(16);
-    h.RenderFrame(50);
-    h.RenderFrame(50);
-    var line = $"interrupt at:{v.Shown(1):F3} ";
-    v.Apply(low, 200, 200);
-    h.RenderFrame(0.0001);
-    for (var t = 25; t <= 1500; t += 25)
+    var test = Load(file);
+    if ((bool?)test["reducedMotion"] == true)
+        return null;
+    JsonObject Sibling(JsonNode path) => Load(Path.Combine(Path.GetDirectoryName(file)!, (string)path!));
+    var (host, view) = Make(Sibling(test["drawing"]!));
+    var problems = new List<string>();
+    var now = 0.0;
+    foreach (var step in test["steps"]!.AsArray())
     {
-        h.RenderFrame(25);
-        if (t is 25 or 50 or 100 or 300 or 1500)
-            line += $"{t}:{v.Shown(1):F3} ";
+        var at = (double)step!["at"]!;
+        if (at > now)
+            host.RenderFrame(at - now);
+        now = at;
+        if (step["update"] is { } update)
+        {
+            view.Apply(Sibling(update), 200, 200);
+            host.RenderFrame(0.0001);
+        }
+        foreach (var (pointer, expected) in step["shows"]?.AsObject() ?? [])
+        {
+            var shown = view.Shown(pointer);
+            if (shown is null)
+                return null;
+            var same = shown is double number
+                ? Math.Abs(number - (double)expected!) <= 0.001
+                : Near((Color)shown, DrawingView.C((string)expected!));
+            if (!same)
+                problems.Add($"{pointer} at {at} ms is {shown}, not {expected}");
+        }
     }
-    Console.WriteLine(line);
+    return problems;
+}
+
+static bool Near(Color a, Color b)
+{
+    const double Step = 1.01 / 255;
+    return Math.Abs(a.Red - b.Red) <= Step
+        && Math.Abs(a.Green - b.Green) <= Step
+        && Math.Abs(a.Blue - b.Blue) <= Step
+        && Math.Abs(a.Alpha - b.Alpha) <= Step;
 }
 
 class DrawingView : SkiaLayout
@@ -94,18 +133,27 @@ class DrawingView : SkiaLayout
     readonly List<SkiaControl> _items = new();
     readonly Dictionary<(int, string), Track> _tracks = new();
     Ticker? _ticker;
-    public bool Running => _ticker?.IsRunning ?? false;
 
     public DrawingView()
     {
         Type = LayoutType.Absolute;
     }
 
-    public double Shown(int i) => ((SkiaShape)_items[i]).Value2;
+    // The value the shape has now, for a JSON Pointer into the drawing. Null if the adapter can't read it.
+    public object? Shown(string pointer)
+    {
+        var parts = pointer.Split('/', 4);
+        return (_items[int.Parse(parts[2])], parts[3]) switch
+        {
+            (SkiaShape arc, "sweepAngle") => (double)arc.Value2,
+            (SkiaShape arc, "stroke/paint/color") => arc.StrokeColor,
+            _ => null,
+        };
+    }
 
     static double N(JsonObject o, string k, double d = 0) => o[k]?.GetValue<double>() ?? d;
 
-    static Color C(string s) => Color.FromArgb(s.Length == 9 ? "#" + s[7..] + s[1..7] : s);
+    public static Color C(string s) => Color.FromArgb(s.Length == 9 ? "#" + s[7..] + s[1..7] : s);
 
     static SKStrokeCap Cap(string? s) =>
         s switch

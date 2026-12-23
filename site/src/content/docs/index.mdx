@@ -12,10 +12,30 @@ shapes and changes their values. The engine draws them and animates each change.
 
 Pick a level, then pick another while the arc is still moving. The program only sends the new angle, color and label.
 
+It covers shapes, paint, transforms and animation. It leaves out layout, controls, text editing and anything about how
+an engine works inside. An engine keeps its own API and supports this as an extra way in.
+
+## Why not SVG or Lottie?
+
+| Format | What it is for |
+| --- | --- |
+| SVG | Describes a picture. Animation usually comes from CSS or scripts, which need a browser |
+| Lottie | Plays an animation that a designer recorded in advance |
+| PortableUI Graphics | A drawing that a program keeps updating, where the engine animates each change |
+
+A gauge that follows live data shows the difference. The program sends a new angle, and the arc moves there smoothly,
+even if the value changes again halfway. Where this draft overlaps with SVG, it uses SVG's names and geometry.
+
 ## About this spec
 
-This is a draft, written to be changed. Each page covers one type: a live example, its properties, its exact behavior,
-how other platforms do the same thing, and why PortableUI chose what it did.
+This is a draft, written to be changed. Pages about one type, such as [Arc](/shapes/arc/), have a live example, its
+properties, its exact behavior, how other platforms do the same thing, and why PortableUI chose what it did.
+
+The most useful feedback answers three questions:
+
+1. What here would be painful or wrong in your engine?
+2. Which [open decisions](/decisions/) do you feel strongly about?
+3. What is missing that you would need before trying it?
 
 Every choice has a status:
 
@@ -27,5 +47,4 @@ Every choice has a status:
 
 Nothing is Agreed yet. If you disagree with a choice, use the link under it to say so.
 
-[Arc](/shapes/arc/) is the first finished page. The rest of the spec is in the
-[draft on GitHub](https://github.com/PortableUI/spec/blob/main/graphics/README.md) until its pages are written.
+[Arc](/shapes/arc/) is the first shape with a page of its own. The others are summed up in [Drawing](/drawing/).

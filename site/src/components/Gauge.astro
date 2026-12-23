@@ -11,8 +11,8 @@ import gauge from '../../../graphics/examples/gauge.json';
 </level-gauge>
 
 <script>
-  import { DrawingView } from '../portableui/svg.ts';
-  import type { Arc, Drawing, TextLine } from '../portableui/types.ts';
+  import { DrawingView } from '@portableui/renderer/svg.ts';
+  import type { Arc, Drawing, TextLine } from '@portableui/renderer/types.ts';
 
   customElements.define('level-gauge', class extends HTMLElement {
     connectedCallback(): void {

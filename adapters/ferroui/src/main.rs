@@ -16,7 +16,7 @@ use ferroui_headless::{
 };
 use ferroui_vello::{VelloApplicationExtensions, VelloOptions, VelloRenderingMode};
 use serde_json::Value;
-use std::{cell::RefCell, f64::consts::PI, rc::Rc, time::Duration};
+use std::{cell::RefCell, f64::consts::PI, path::Path, rc::Rc, time::Duration};
 
 fn n(o: &Value, k: &str, d: f64) -> f64 {
     o[k].as_f64().unwrap_or(d)
@@ -295,14 +295,33 @@ impl View {
             }
         })
     }
-    fn shown(&self) -> f64 {
-        let Item::Arc(a, ..) = &self.items.borrow()[1] else {
-            panic!()
+    /// Whether the value on screen is the expected one, for a JSON Pointer into the drawing. None if the adapter
+    /// can't read it.
+    fn shows(&self, pointer: &str, expected: &Value) -> Option<Result<(), String>> {
+        let parts: Vec<&str> = pointer.splitn(4, '/').collect();
+        let items = self.items.borrow();
+        let Item::Arc(a, _, color) = &items[parts[2].parse::<usize>().unwrap()] else {
+            return None;
         };
-        a.sweep_angle()
+        let (shown, same) = match parts[3] {
+            "sweepAngle" => {
+                let shown = a.sweep_angle();
+                (shown.to_string(), (shown - expected.as_f64()?).abs() <= 0.001)
+            }
+            "stroke/paint/color" => {
+                let shown = from_lab(&color.shown);
+                let same = shown.iter().zip(hex(expected.as_str()?)).all(|(x, y)| (x - y).abs() <= 1.01 / 255.);
+                (format!("{shown:?}"), same)
+            }
+            _ => return None,
+        };
+        Some(if same { Ok(()) } else { Err(shown) })
     }
     fn frame(&self, ms: f64) {
         FerroHeadlessPlatform::advance_time(Duration::from_secs_f64(ms / 1000.));
+        // After a frame that changed nothing on screen, FerroUI waits for a real-time timer before the next one, which
+        // the test clock doesn't move. Asking for a frame here means each call draws one.
+        self.window.request_animation_frame(|_| {});
         FerroHeadlessPlatform::force_render_timer_tick(1);
         Dispatcher::ui_thread().run_jobs(None);
     }
@@ -344,15 +363,39 @@ fn make_sized(low: &Value, width: f64, height: f64) -> Rc<View> {
     v.frame(16.);
     v
 }
+fn load(path: &Path) -> Value {
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+/// What a test shows that differs from what it expects, or None if this adapter can't run it.
+fn run_test(file: &Path) -> Option<Vec<String>> {
+    let test = load(file);
+    if test["reducedMotion"] == true {
+        return None;
+    }
+    let sibling = |path: &Value| load(&file.parent().unwrap().join(path.as_str().unwrap()));
+    let view = make(&sibling(&test["drawing"]));
+    let mut problems = vec![];
+    let mut now = 0.;
+    for step in test["steps"].as_array().unwrap() {
+        let at = n(step, "at", 0.);
+        if at > now {
+            view.frame(at - now);
+        }
+        now = at;
+        if !step["update"].is_null() {
+            view.apply(&sibling(&step["update"]));
+            view.frame(0.);
+        }
+        for (pointer, expected) in step["shows"].as_object().into_iter().flatten() {
+            if let Err(shown) = view.shows(pointer, expected)? {
+                problems.push(format!("{pointer} at {at} ms is {shown}, not {expected}"));
+            }
+        }
+    }
+    Some(problems)
+}
 fn main() {
     let a: Vec<String> = std::env::args().collect();
-    let still = a[1] == "--still";
-    if !still {
-        std::fs::create_dir_all(&a[2]).unwrap();
-    }
-    let load = |f: &str| -> Value {
-        serde_json::from_str(&std::fs::read_to_string(format!("{}/{f}", a[1])).unwrap()).unwrap()
-    };
     FerroHeadlessPlatform::use_manual_time();
     AppBuilder::configure::<Application>()
         .with(Rc::new(FontManagerOptions {
@@ -369,46 +412,51 @@ fn main() {
             ..Default::default()
         })
         .setup_without_starting();
-    if still {
+    match a[1].as_str() {
         // --still <drawing.json> <out.png>: draws one picture, at two pixels per unit.
-        let d: Value = serde_json::from_str(&std::fs::read_to_string(&a[2]).unwrap()).unwrap();
-        make_sized(&d, n(&d, "viewWidth", 200.), n(&d, "viewHeight", 200.)).save(&a[3]);
-        return;
-    }
-    let (low, high) = (load("gauge.json"), load("gauge-90.json"));
-    let v = make(&low);
-    let f = |n: &str| format!("{}/ferroui-{n}.png", a[2]);
-    v.save(&f("000-before"));
-    v.apply(&high);
-    v.frame(16.);
-    print!("rise 0:{:.3} ", v.shown());
-    for t in (50..=1500).step_by(50) {
-        v.frame(50.);
-        if [50, 100, 200, 300, 500, 1500].contains(&t) {
-            print!("{t}:{:.3} ", v.shown())
+        "--still" => {
+            let d = load(Path::new(&a[2]));
+            make_sized(&d, n(&d, "viewWidth", 200.), n(&d, "viewHeight", 200.)).save(&a[3]);
         }
-        if [100, 300, 1500].contains(&t) {
-            v.save(&f(&t.to_string()))
+        // --tests <folder>: runs the spec's tests. Exits with 1 if any fails.
+        "--tests" => {
+            let mut files: Vec<_> = std::fs::read_dir(&a[2]).unwrap().map(|f| f.unwrap().path()).collect();
+            files.retain(|f| f.extension().is_some_and(|e| e == "json"));
+            files.sort();
+            let mut failed = false;
+            for file in files {
+                let problems = run_test(&file);
+                let result = match &problems {
+                    None => "skipped",
+                    Some(p) if p.is_empty() => "passed",
+                    _ => "FAILED",
+                };
+                println!("{result} {}", file.file_name().unwrap().to_string_lossy());
+                for problem in problems.into_iter().flatten() {
+                    println!("  {problem}");
+                    failed = true;
+                }
+            }
+            println!(
+                "max difference from FerroUI's own SpringSolver: {:e}",
+                MAXD.with(|m| *m.borrow())
+            );
+            std::process::exit(failed as i32);
+        }
+        // <examples folder> <out folder>: draws the gauge at four moments while it rises.
+        examples => {
+            std::fs::create_dir_all(&a[2]).unwrap();
+            let save = |v: &View, name: &str| v.save(&format!("{}/ferroui-{name}.png", a[2]));
+            let v = make(&load(&Path::new(examples).join("gauge.json")));
+            save(&v, "000-before");
+            v.apply(&load(&Path::new(examples).join("gauge-90.json")));
+            v.frame(16.);
+            for t in (50..=1500).step_by(50) {
+                v.frame(50.);
+                if [100, 300, 1500].contains(&t) {
+                    save(&v, &t.to_string());
+                }
+            }
         }
     }
-    println!();
-    let v = make(&low);
-    v.apply(&high);
-    v.frame(16.);
-    v.frame(50.);
-    v.frame(50.);
-    print!("interrupt at:{:.3} ", v.shown());
-    v.apply(&low);
-    v.frame(0.);
-    for t in (25..=1500).step_by(25) {
-        v.frame(25.);
-        if [25, 50, 100, 300, 1500].contains(&t) {
-            print!("{t}:{:.3} ", v.shown())
-        }
-    }
-    println!();
-    println!(
-        "max difference from FerroUI's own SpringSolver: {:e}",
-        MAXD.with(|m| *m.borrow())
-    );
 }

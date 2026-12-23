@@ -8,7 +8,7 @@
   </PropertyGroup>
   <!-- Expects a DrawnUi.Net checkout next to this repository. -->
   <ItemGroup>
-    <ProjectReference Include="../../../../DrawnUi.Net/src/Net/DrawnUi/DrawnUi.Net.csproj" />
+    <ProjectReference Include="../../../DrawnUi.Net/src/Net/DrawnUi/DrawnUi.Net.csproj" />
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.148.0" />

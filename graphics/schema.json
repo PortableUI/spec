@@ -1,23 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PortableUI Graphics, draft",
+  "$comment": "Generated from graphics/nx by scripts/generate-schema.mjs. Edit the NX files instead.",
   "$ref": "#/$defs/Drawing",
   "$defs": {
     "Accessibility": {
       "type": "object",
       "properties": {
         "label": {
-          "type": "string"
+          "type": "string",
+          "description": "The name to read instead of the visible text."
         },
         "description": {
-          "type": "string"
+          "type": "string",
+          "description": "Extra detail, read after the name."
         },
         "hidden": {
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "True for purely decorative elements."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "What a screen reader says about an element beyond what its type and text already tell it."
     },
     "Arc": {
       "type": "object",
@@ -26,7 +31,8 @@
           "const": "Arc"
         },
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "Identifies the element among its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
@@ -78,8 +84,8 @@
         },
         "sweepAngle": {
           "type": "number",
-          "minimum": -360.0,
-          "maximum": 360.0,
+          "minimum": -360,
+          "maximum": 360,
           "description": "How far it goes from there, in degrees. Negative goes counterclockwise."
         }
       },
@@ -90,7 +96,8 @@
         "radius",
         "sweepAngle"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Part of a circle's outline. Angles are clockwise degrees from the 3 o'clock position."
     },
     "Circle": {
       "type": "object",
@@ -99,7 +106,8 @@
           "const": "Circle"
         },
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "Identifies the element among its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
@@ -153,7 +161,7 @@
     "Color": {
       "type": "string",
       "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-      "description": "sRGB, #rrggbb or #rrggbbaa"
+      "description": "sRGB, #rrggbb or #rrggbbaa."
     },
     "Drawing": {
       "type": "object",
@@ -162,15 +170,16 @@
           "const": "Drawing"
         },
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "Identifies the element among its siblings."
         },
         "viewWidth": {
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0
         },
         "viewHeight": {
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0
         },
         "accessibility": {
           "$ref": "#/$defs/Accessibility"
@@ -187,6 +196,7 @@
         "type"
       ],
       "additionalProperties": false,
+      "description": "A whole picture. With viewWidth and viewHeight, it has its own coordinates and scales to fit the space it is given. Without them, coordinates are logical units from the top-left corner. Set both or neither.",
       "dependentRequired": {
         "viewWidth": [
           "viewHeight"
@@ -199,7 +209,7 @@
     "Duration": {
       "type": "number",
       "minimum": 0,
-      "description": "milliseconds"
+      "description": "A length of time, in milliseconds."
     },
     "Easing": {
       "type": "object",
@@ -207,18 +217,22 @@
         "x1": {
           "type": "number",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 1,
+          "description": "The first control point's x."
         },
         "y1": {
-          "type": "number"
+          "type": "number",
+          "description": "The first control point's y."
         },
         "x2": {
           "type": "number",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 1,
+          "description": "The second control point's x."
         },
         "y2": {
-          "type": "number"
+          "type": "number",
+          "description": "The second control point's y."
         }
       },
       "required": [
@@ -227,15 +241,16 @@
         "x2",
         "y2"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "A cubic Bézier timing curve from (0, 0) to (1, 1), as in CSS `cubic-bezier()`."
     },
     "GradientStop": {
       "type": "object",
       "properties": {
         "offset": {
           "type": "number",
-          "minimum": 0.0,
-          "maximum": 1.0
+          "minimum": 0,
+          "maximum": 1
         },
         "color": {
           "$ref": "#/$defs/Color"
@@ -251,7 +266,8 @@
       "enum": [
         "box",
         "drawing"
-      ]
+      ],
+      "description": "What gradient coordinates count in. With box, 0 to 1 spans the box being painted, as in SVG. With drawing, they are the same units as the shape's own coordinates."
     },
     "GraphicsElement": {
       "oneOf": [
@@ -285,7 +301,8 @@
           "const": "Group"
         },
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "Identifies the element among its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
@@ -325,7 +342,8 @@
     },
     "Length": {
       "type": "number",
-      "minimum": 0.0
+      "minimum": 0,
+      "description": "A length in logical units: 1 unit is 1 pixel on a standard-density display."
     },
     "Line": {
       "type": "object",
@@ -334,7 +352,8 @@
           "const": "Line"
         },
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "Identifies the element among its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
@@ -420,16 +439,18 @@
         },
         "scale": {
           "type": "number",
-          "minimum": 0.0,
+          "minimum": 0,
           "default": 1
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Where an element comes from when it appears, or goes when it is removed."
     },
     "Opacity": {
       "type": "number",
       "minimum": 0,
-      "maximum": 1
+      "maximum": 1,
+      "description": "0 is transparent and 1 is opaque."
     },
     "Paint": {
       "oneOf": [
@@ -515,7 +536,7 @@
             },
             "radius": {
               "type": "number",
-              "exclusiveMinimum": 0.0
+              "exclusiveMinimum": 0
             },
             "stops": {
               "type": "array",
@@ -547,7 +568,8 @@
           "const": "Path"
         },
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "Identifies the element among its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
@@ -588,7 +610,8 @@
         "type",
         "data"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "SVG path data."
     },
     "Rectangle": {
       "type": "object",
@@ -597,7 +620,8 @@
           "const": "Rectangle"
         },
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "Identifies the element among its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
@@ -646,32 +670,15 @@
         },
         "cornerRadius": {
           "$ref": "#/$defs/Length",
-          "default": 0
+          "default": 0,
+          "description": "Never more than half the shorter side."
         }
       },
       "required": [
         "type"
       ],
-      "additionalProperties": false
-    },
-    "Shape": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/Rectangle"
-        },
-        {
-          "$ref": "#/$defs/Circle"
-        },
-        {
-          "$ref": "#/$defs/Line"
-        },
-        {
-          "$ref": "#/$defs/Arc"
-        },
-        {
-          "$ref": "#/$defs/Path"
-        }
-      ]
+      "additionalProperties": false,
+      "description": "An omitted width or height stretches the rectangle across the drawing, leaving the same space on the far side as x or y leaves on the near side. A negative x or y reaches past the edge."
     },
     "Stroke": {
       "type": "object",
@@ -711,7 +718,8 @@
           "const": "TextLine"
         },
         "key": {
-          "type": "string"
+          "type": "string",
+          "description": "Identifies the element among its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
@@ -772,7 +780,8 @@
         "y",
         "text"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "One line of text placed at a point. y is the baseline."
     },
     "Timing": {
       "oneOf": [
@@ -800,8 +809,8 @@
             },
             "bounce": {
               "type": "number",
-              "minimum": 0.0,
-              "exclusiveMaximum": 1.0,
+              "minimum": 0,
+              "exclusiveMaximum": 1,
               "default": 0
             }
           },
@@ -835,7 +844,8 @@
           ],
           "additionalProperties": false
         }
-      ]
+      ],
+      "description": "How a value travels to its new target."
     },
     "Transform": {
       "oneOf": [
@@ -902,7 +912,8 @@
           ],
           "additionalProperties": false
         }
-      ]
+      ],
+      "description": "A change to how an element is drawn. It never affects layout. Scaling and rotation are about the origin of the drawing, or the given point."
     },
     "Transition": {
       "type": "object",
@@ -911,20 +922,24 @@
           "$ref": "#/$defs/Timing",
           "default": {
             "type": "spring"
-          }
+          },
+          "description": "Position, size, shape and transforms."
         },
         "appearance": {
           "$ref": "#/$defs/Timing",
           "default": {
             "type": "tween"
-          }
+          },
+          "description": "Opacity, colors and paint."
         },
         "delay": {
           "$ref": "#/$defs/Duration",
-          "default": 0
+          "default": 0,
+          "description": "Wait before starting from rest."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "How changes to an element are shown."
     }
   }
 }

@@ -59,9 +59,9 @@ const presets = [
 </arc-lab>
 
 <script>
-  import { pointAt } from '../portableui/arc.ts';
-  import { DrawingView } from '../portableui/svg.ts';
-  import type { Arc, Drawing, Timing } from '../portableui/types.ts';
+  import { pointAt } from '@portableui/renderer/arc.ts';
+  import { DrawingView } from '@portableui/renderer/svg.ts';
+  import type { Arc, Drawing, Timing } from '@portableui/renderer/types.ts';
 
   const compact = (value: unknown): string =>
     typeof value === 'object' && value !== null

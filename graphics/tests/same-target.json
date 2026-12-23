@@ -1,0 +1,11 @@
+{
+  "description": "Sending a target again while the value is still moving to it changes nothing.",
+  "drawing": "../examples/gauge.json",
+  "steps": [
+    { "at": 0, "update": "../examples/gauge-90.json" },
+    { "at": 100, "update": "../examples/gauge-90.json" },
+    { "at": 200, "shows": { "/children/1/sweepAngle": 205.508 } },
+    { "at": 300, "shows": { "/children/1/sweepAngle": 235.356 } },
+    { "at": 1500, "shows": { "/children/1/sweepAngle": 243 } }
+  ]
+}
