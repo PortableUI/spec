@@ -52,6 +52,8 @@ test('a clip is a shape', () => assert.ok(validate(drawing({ ...arc, clip: circl
 const invalidLayouts = {
   'a drawing in a drawing': drawing({ type: 'Drawing' }),
   'a gap in a box': { type: 'Box', gap: 8 },
+  'several children in a box': { type: 'Box', children: [arc, arc] },
+  'a list as the child of a box': { type: 'Box', child: [arc] },
   'a column that wraps': { type: 'Column', wrap: true },
   'a negative padding': { type: 'Row', padding: -1 },
   'a size as text': { type: 'Row', width: '50%' },

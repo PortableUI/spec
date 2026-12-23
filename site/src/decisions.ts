@@ -351,6 +351,14 @@ export const decisions: Decision[] = [
     against: 'WPF, Avalonia and .NET MAUI say `Spacing` and `HorizontalAlignment`, and Flutter has `mainAxisAlignment`. CSS’s names take time to learn.'
   },
   {
+    id: 'row-column-names',
+    page: '/layout/row/',
+    choice: 'Call them `Row` and `Column`',
+    status: 'Leaning',
+    why: 'Flutter, Compose and A2UI have both, and the names say how the children run. CSS has only settings for this, `flex-direction: row` and `column`.',
+    against: 'SwiftUI has `HStack` and `VStack`, and XAML has a `StackPanel` with an orientation. A row and a column can also be mistaken for those of a table or grid.'
+  },
+  {
     id: 'justify-names',
     page: '/layout/row/',
     choice: '`justifyContent` and `alignItems`, not `justify` and `align`',
@@ -370,16 +378,32 @@ export const decisions: Decision[] = [
     id: 'box-name',
     page: '/layout/box/',
     choice: 'Call it `Box`',
-    status: 'Open',
-    why: 'Compose has a `Box` that works like this one. The name also suits a frame around one child.',
-    against: 'In ChatKit widgets and MUI, a `Box` is a plain container that places its children like a row or column. Flutter calls this a `Stack`, SwiftUI a `ZStack`.'
+    status: 'Leaning',
+    why: 'MUI, Chakra, Radix and Shopify all have a `Box` for padding, a background and a border. `Border` would name only one of its settings, a row and a column are containers too, and a `Card` suggests a finished design.',
+    against: 'XAML’s name is `Border`, and Flutter’s is `Container`. The boxes on the web take several children, and so does Compose’s, which puts them on top of each other.'
+  },
+  {
+    id: 'box-one-child',
+    page: '/layout/box/',
+    choice: 'A `Box` has one child, and a `ZStack` has several',
+    status: 'Leaning',
+    why: 'Two elements say what is meant. A second child in a `Box` is an error, where it would otherwise cover the first. WPF, Avalonia and Flutter also have an element for each.',
+    against: 'Compose’s `Box` and a `div` do both jobs. Here, a `Box` has to become a `ZStack` when something goes on top of its child.'
+  },
+  {
+    id: 'z-stack-name',
+    page: '/layout/z-stack/',
+    choice: 'Call it `ZStack`',
+    status: 'Leaning',
+    why: 'It is SwiftUI’s name, and WordPress and NativeBase use it too. The Z says that the children are stacked in depth. A plain `Stack` is a row or column in most places.',
+    against: 'Flutter’s name is `Stack`. The Z is easier to understand beside SwiftUI’s `HStack` and `VStack`, which we call `Row` and `Column`. `Layers` would explain itself, but few frameworks have it.'
   },
   {
     id: 'box-alignment',
-    page: '/layout/box/',
-    choice: 'Two settings place a child in a box, one for each direction',
+    page: '/layout/z-stack/',
+    choice: 'Two settings place a child in a `Box` or `ZStack`, one for each direction',
     status: 'Open',
-    why: 'They are CSS grid’s, and `alignItems` then means “top to bottom” in a `Row` and a `Box` alike. A child can stretch in one direction only.',
+    why: 'They are CSS grid’s, and `alignItems` then means “top to bottom” here and in a `Row` alike. A child can stretch in one direction only.',
     against: 'Compose, SwiftUI and Flutter have one setting with nine values, such as `bottomEnd`. That is shorter for the common cases.'
   },
   {
@@ -437,7 +461,7 @@ export const decisions: Decision[] = [
     page: '/layout/look/',
     choice: 'Containers have their own background and border',
     status: 'Open',
-    why: 'A `Row`, `Column` or `Box` can have a border without another element around it, as in CSS and WinUI. An engine that needs a second element for the border can add it out of sight.',
+    why: 'Any container can have a border without another element around it, as in CSS and WinUI. An engine that needs a second element for the border can add it out of sight.',
     against: 'In WPF and Avalonia, a separate `Border` does this, which keeps the containers simpler.'
   },
   {

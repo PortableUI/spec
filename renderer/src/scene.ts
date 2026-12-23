@@ -33,10 +33,11 @@ const own: Record<Element['type'], string[]> = {
   Row: [],
   Column: [],
   Box: [],
+  ZStack: [],
   Text: []
 };
 const stroked = ['strokeWidth', 'strokeMiterLimit', 'strokeDashOffset'];
-const unstroked = ['TextLine', 'Image', 'Group', 'Row', 'Column', 'Box', 'Text'];
+const unstroked = ['TextLine', 'Image', 'Group', 'Row', 'Column', 'Box', 'ZStack', 'Text'];
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 

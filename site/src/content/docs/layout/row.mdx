@@ -50,7 +50,7 @@ container that draws nothing itself.
 
 - **`stretch`** only affects a child without a `height`. In the pictures, that is the first one, and it has no height at all
   without it.
-- **`baseline`** lines up the first line of text in each child. A child without text sits on the line. In a `Column` or `Box`,
+- **`baseline`** lines up the first line of text in each child. A child without text sits on the line. Outside a `Row`,
   it is the same as `start`.
 
 ## Wrapping
@@ -66,5 +66,6 @@ With `wrap`, a child that doesn't fit starts a new line. `gap` also applies betw
 
 ## Why this way
 
+<Decision id="row-column-names" />
 <Decision id="justify-names" />
 <Decision id="wrap" />

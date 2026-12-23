@@ -2,7 +2,7 @@ import "../../foundation/nx/foundation.nx"
 import "../../graphics/nx/graphics.nx"
 import "../nx/layout.nx"
 
-<Box width=64 height=64>
+<ZStack width=64 height=64>
   <Circle r=32 fill=<Paint.color color=#c7d2fe /> />
   <TextLine fontSize=24 justifySelf=center alignSelf=center>AL</TextLine>
   <Circle
@@ -11,4 +11,4 @@ import "../nx/layout.nx"
     justifySelf=end
     alignSelf=end
   />
-</Box>
+</ZStack>

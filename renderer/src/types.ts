@@ -40,7 +40,7 @@ export type Transform =
   | { type: 'rotate'; degrees: number; cx?: number; cy?: number }
   | { type: 'matrix'; a: number; b: number; c: number; d: number; e: number; f: number };
 
-/** What a Row, Column or Box reads from its children. */
+/** What a Row, Column, Box or ZStack reads from its children. */
 interface LayoutChild {
   grow?: number;
   alignSelf?: Alignment;
@@ -189,13 +189,24 @@ interface ContainerBase extends Sized {
   shadows?: Shadow[];
   clipToBounds?: boolean;
   alignItems?: Alignment;
-  children?: Child[];
 }
 
-export type Row = ContainerBase & { type: 'Row'; gap?: number; wrap?: boolean; justifyContent?: JustifyContent };
-export type Column = ContainerBase & { type: 'Column'; gap?: number; justifyContent?: JustifyContent };
-export type Box = ContainerBase & { type: 'Box'; justifyItems?: Alignment };
-export type Container = Row | Column | Box;
+export type Row = ContainerBase & {
+  type: 'Row';
+  gap?: number;
+  wrap?: boolean;
+  justifyContent?: JustifyContent;
+  children?: Child[];
+};
+export type Column = ContainerBase & {
+  type: 'Column';
+  gap?: number;
+  justifyContent?: JustifyContent;
+  children?: Child[];
+};
+export type Box = ContainerBase & { type: 'Box'; justifyItems?: Alignment; child?: Child };
+export type ZStack = ContainerBase & { type: 'ZStack'; justifyItems?: Alignment; children?: Child[] };
+export type Container = Row | Column | Box | ZStack;
 export type Text = Sized & {
   type: 'Text';
   fontSize?: number;
@@ -211,5 +222,5 @@ export type Text = Sized & {
   text: string;
 };
 export type LayoutElement = Container | Text;
-/** What a Row, Column or Box can hold. */
+/** What a container can hold. */
 export type Child = Element | Drawing;

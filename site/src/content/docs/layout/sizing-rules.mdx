@@ -32,7 +32,7 @@ An element has a natural width, with room to spare, and a narrowest one, which i
 | --- | --- | --- |
 | `Text` | Its longest line, broken only where the text has line breaks | Its longest word |
 | `Row` | Its children and gaps together | The same with their narrowest widths. If it wraps, only the widest of those |
-| `Column`, `Box` | Its widest child | The widest of its children's narrowest widths |
+| `Column`, `Box`, `ZStack` | Its widest child | The widest of its children's narrowest widths |
 | Anything else | [Its own size](/layout/size/#sizes-of-other-elements) | The same |
 
 A container adds its padding and border to both.
@@ -50,7 +50,7 @@ one. Then, for each line:
 
 <Examples of={{ 'Only the text gives way': 'narrow' }} />
 
-**A `Column` or `Box`** looks at each child by itself. One that [stretches](#stretching) gets the whole width inside. Any other
+**Any other container** looks at each child by itself. One that [stretches](#stretching) gets the whole width inside. Any other
 gets its natural width, or less if that doesn't fit, but at least its narrowest.
 
 ## 3. Natural heights
@@ -60,7 +60,7 @@ gets its natural width, or less if that doesn't fit, but at least its narrowest.
 | `Text` | Its lines at its final width |
 | `Row` | Its tallest child, or the lines and the gaps between them. Where children are on a baseline, there is room for the highest part above it and the lowest part below |
 | `Column` | Its children and gaps together |
-| `Box` | Its tallest child |
+| `Box`, `ZStack` | Its tallest child |
 | `Drawing` with a `viewBox` | What keeps the proportions at its final width |
 | Anything else | [Its own size](/layout/size/#sizes-of-other-elements) |
 
@@ -71,7 +71,7 @@ A container adds its padding and border here too.
 - **In a `Row`,** a child that stretches gets the height of the line. Then the space left over across is given out by
   `justifyContent`.
 - **In a `Column`,** children with `grow` share the height left over, and `justifyContent` gives out the rest.
-- **In a `Box`,** a child that stretches gets the whole height inside.
+- **In a `Box` or `ZStack`,** a child that stretches gets the whole height inside.
 - **Any other child** keeps its natural height, and is placed by its alignment.
 
 ## Stretching
@@ -84,7 +84,8 @@ A child stretches if its alignment is `stretch` and it has no size of its own in
 
 - **Nothing is rounded.** An engine may line up edges with whole pixels when it draws, but not while it works out sizes.
 - **On the web,** the browser's own flexbox and grid give the same result. We compared about 3,000 random layouts with
-  Chromium. The exception is a `Box` that is too small: a child that is too wide also moves the others there.
+  Chromium. The exception is a `Box` or `ZStack` that is too narrow for a child. A browser
+  then widens the space for every child.
 - **When a layout changes,** the new places are worked out at once. An element with a
   [`transition`](/foundation/animation/) moves to its new place and size, and one without jumps there.
 

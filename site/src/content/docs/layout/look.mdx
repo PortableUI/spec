@@ -6,8 +6,8 @@ import Decision from '../../../components/Decision.astro';
 import Definition from '../../../components/Definition.astro';
 import Examples from '../../../components/Examples.astro';
 
-Every `Row`, `Column` and `Box` can have padding, a background, a border, rounded corners and shadows. No separate
-element is needed around it.
+Every `Row`, `Column`, `Box` and `ZStack` can have padding, a background, a border, rounded corners and shadows. No
+separate element is needed around it.
 
 <Examples of={{ 'A background and border': 'look', 'Content cut off at the corners': 'look-clipped' }} />
 
@@ -23,7 +23,7 @@ element is needed around it.
 - **Without a `border` paint,** there is no border, and `borderWidth` takes up no space.
 - **The shadow** is that of the background and border, not of the children. Without either, there is none.
 - **`paddingHorizontal` and `paddingVertical`** each replace `padding` in their direction.
-- **To draw something else behind the content,** such as a picture, put both in a [`Box`](/layout/box/).
+- **To draw something else behind the content,** such as a picture, put both in a [`ZStack`](/layout/z-stack/).
 
 ## Why this way
 

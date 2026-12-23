@@ -147,11 +147,11 @@ export type Transform =
 // in a Row, and is the same as start elsewhere.
 export type Alignment = stretch | start | center | end | baseline
 
-/// What a Row, Column or Box reads from its children. Other parents ignore it.
+/// What a Row, Column, Box or ZStack reads from its children. Other parents ignore it.
 export abstract external component <LayoutChild
   grow: float64 where finite && >= 0.0 = 0  /// Its share of the space left over in a Row or Column.
   alignSelf?: Alignment                     /// Its own alignment, in place of the parent's alignItems.
-  justifySelf?: Alignment                   /// Its own alignment across a Box, in place of justifyItems.
+  justifySelf?: Alignment                   /// The same for justifyItems, in a Box or ZStack.
 />
 
 /// What every element has.

@@ -13,7 +13,7 @@ can support alongside their own APIs.
 | Stage | What becomes shared | Status |
 | --- | --- | --- |
 | 1. Graphics | Shapes, paint, text, images and animation | [Draft](site/src/content/docs/graphics/index.mdx) |
-| 2. Layout | Rows, columns, boxes and text that wraps | [First proposal](site/src/content/docs/layout/index.mdx) |
+| 2. Layout | Containers that place their content, and text that wraps | [First proposal](site/src/content/docs/layout/index.mdx) |
 | 3. Components | Buttons, text fields and more, made from the first two | Direction only |
 
 Graphics comes first. It is useful alone, for gauges, charts, icons and custom drawing. The later stages show the

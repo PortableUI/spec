@@ -1,16 +1,15 @@
 ---
 title: Box
-description: Children on top of each other, or a frame around one.
+description: A frame around one child.
 ---
 import Decision from '../../../components/Decision.astro';
 import Definition from '../../../components/Definition.astro';
 import Examples from '../../../components/Examples.astro';
 
-A `Box` puts all its children in the same space, and later ones are on top. In CSS, this is a grid with one cell.
+A `Box` gives one child [padding, a background, a border](/layout/look/) or a place in a larger space. It is like a `div`
+with one child, or a `Border` in XAML.
 
-<Examples of={{ 'A badge': 'badge', 'Something centered': 'centered' }} />
-
-With one child, it is a frame that adds [padding, a background or a border](/layout/look/).
+<Examples of={{ 'Something centered': 'centered', 'A background and border': 'look' }} />
 
 ## Definition
 
@@ -18,19 +17,13 @@ With one child, it is a frame that adds [padding, a background or a border](/lay
 
 ## Details
 
-- **Each child is placed by itself,** so each needs a place in both directions:
-
-  | | Side to side | Top to bottom |
-  | --- | --- | --- |
-  | For all the children, on the `Box` | `justifyItems` | `alignItems` |
-  | For one child, on that child | `justifySelf` | `alignSelf` |
-
-- **Without a size,** a box is as large as its largest child. Children that stretch then grow to match, so a background
-  fits behind content of any size.
-- **It is `justifyItems` here and `justifyContent` in a `Row`,** as in CSS. A row spreads its children out as a group, and a
-  box places each one separately.
+- **It has one child or none.** For several, put a [`Row`](/layout/row/) or [`Column`](/layout/column/) in it, or use a
+  [`ZStack`](/layout/z-stack/) to put them on top of each other.
+- **Without a child,** it is a spacer or a colored block.
+- **A `Row` or `Column` has the same settings for its look,** so it doesn't need a `Box` around it.
+- **Without a size,** it is as large as its child and padding, unless its parent stretches it.
 
 ## Why this way
 
-<Decision id="box-alignment" />
 <Decision id="box-name" />
+<Decision id="box-one-child" />

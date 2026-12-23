@@ -1,5 +1,5 @@
 {
-  "type": "Box",
+  "type": "ZStack",
   "width": 64,
   "height": 64,
   "children": [

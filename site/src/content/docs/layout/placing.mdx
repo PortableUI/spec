@@ -1,6 +1,6 @@
 ---
 title: Placing a child
-description: What a child can ask of the row, column or box it is in.
+description: What a child can ask of the container it is in.
 ---
 import Decision from '../../../components/Decision.astro';
 import Definition from '../../../components/Definition.astro';
@@ -13,8 +13,8 @@ A parent places its children. These settings go on a child, and its parent reads
 | Setting | Read by |
 | --- | --- |
 | `grow` | `Row`, `Column` |
-| `alignSelf` | `Row`, `Column`, `Box` |
-| `justifySelf` | `Box` |
+| `alignSelf` | `Row`, `Column`, `Box`, `ZStack` |
+| `justifySelf` | `Box`, `ZStack` |
 
 **Any element can have them, and any other parent ignores them.** An element in a `Drawing` is placed by its coordinates.
 
@@ -34,7 +34,7 @@ numbers.
 ## Shapes in a layout
 
 **A shape always describes itself with its own numbers, and its parent decides where it goes.** In a `Drawing` or `Group`,
-its coordinates count. In a `Row`, `Column` or `Box`, it takes up the space of the box around it, and is moved to its place.
+its coordinates count. In a container, it takes up the space of the box around it, and is moved to its place.
 
 <Examples of={{ 'A circle beside text': 'status' }} />
 

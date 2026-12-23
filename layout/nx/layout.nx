@@ -51,8 +51,15 @@ export external component <Column extends Container
   content children?: PortableElement+     /// From top to bottom.
 />
 
-/// Children in the same space, on top of each other. With one child, a frame around it.
+/// A frame around one child, or around nothing.
 export external component <Box extends Container
+  justifyItems: Alignment = stretch  /// Where the child sits, side to side.
+  alignItems: Alignment = stretch    /// Where the child sits, top to bottom.
+  content child?: PortableElement    /// Without it, a spacer or a colored block.
+/>
+
+/// Children in the same space, on top of each other.
+export external component <ZStack extends Container
   justifyItems: Alignment = stretch    /// Where each child sits, side to side.
   alignItems: Alignment = stretch      /// Where each child sits, top to bottom.
   content children?: PortableElement+  /// Later ones are on top.

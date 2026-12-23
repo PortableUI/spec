@@ -14,7 +14,8 @@ of each hyphen: `justify-content` is `justifyContent`. This page lists what diff
 | --- | --- |
 | `Row` | `display: flex` |
 | `Column` | `display: flex` with `flex-direction: column` |
-| `Box` | `display: grid`, with every child in the same cell |
+| `Box` | A `div` with one child |
+| `ZStack` | `display: grid`, with every child in the same cell |
 | `gap`, `padding`, `background`, `border` | The same |
 | `justifyContent`, `alignItems`, `alignSelf`, `justifyItems`, `justifySelf` | The same, joined |
 | `spaceBetween`, `spaceAround`, `spaceEvenly` | The same, joined |
@@ -31,11 +32,11 @@ of each hyphen: `justify-content` is `justifyContent`. This page lists what diff
 | `width` | Leaves out the padding and border, unless `box-sizing` says otherwise | Includes them | Most sites already switch to this |
 | `margin` | On every element | None | [The parent makes the space](/layout/size/#no-margin) |
 | A row that is too full | Every child narrows, unless told not to | Only text and containers without a `width` do | [Icons keep their shape](/layout/sizing-rules/#who-narrows) |
-| Centered children that don't fit | Run past both ends | Run past the end only | The start can always be read |
+| Children centered by `justifyContent` that don't fit | Run past both ends | Run past the end only | The start can always be read |
 | Lines in a row with more height than it needs | Share the height | Start at the top | Lines keep their distance |
 | Line height by default | Up to the font | 1.5 | [The same height on every engine](/layout/text/#line-height) |
 | Sizes in `%`, `em` and so on | Many units | Logical units only | [Left for later](/layout/#left-for-later), or up to the program |
-| Position | `absolute`, `sticky` and others | A `Box`, or a `Drawing` | One way for each job |
+| Position | `absolute`, `sticky` and others | A `ZStack`, or a `Drawing` | One way for each job |
 
 ## What it leaves out
 

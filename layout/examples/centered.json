@@ -5,10 +5,8 @@
   "cornerRadius": 8,
   "justifyItems": "center",
   "alignItems": "center",
-  "children": [
-    {
-      "type": "Text",
-      "text": "Nothing here yet"
-    }
-  ]
+  "child": {
+    "type": "Text",
+    "text": "Nothing here yet"
+  }
 }

@@ -1,5 +1,7 @@
 import { shapeBox } from './svg.ts';
-import type { Alignment, Child, Column, Container, JustifyContent, LayoutElement, Row, Text, TextLine } from './types.ts';
+import type {
+  Alignment, Box, Child, Column, Container, JustifyContent, LayoutElement, Row, Text, TextLine, ZStack
+} from './types.ts';
 
 /** The rules on the site's page "How sizes are worked out", step by step. The numbers in brackets are its steps. */
 
@@ -21,8 +23,12 @@ export interface MeasuredText {
 export type Measure = (text: Text | TextLine, width: number) => MeasuredText;
 
 type Side = 'width' | 'height';
-const containers = ['Row', 'Column', 'Box'];
+const containers = ['Row', 'Column', 'Box', 'ZStack'];
 const isContainer = (e: Child): e is Container => containers.includes(e.type);
+/** A box places its child as a `ZStack` places each of its children. */
+const isLayered = (e: Child): e is Box | ZStack => e.type === 'Box' || e.type === 'ZStack';
+/** What a container holds. */
+export const contents = (e: Container): Child[] => (e.type === 'Box' ? (e.child ? [e.child] : []) : (e.children ?? []));
 export const isLayout = (e: Child): e is LayoutElement => isContainer(e) || e.type === 'Text';
 
 /** Whether an element can take a size that its parent gives it. A shape, a group and a `TextLine` keep their own. */
@@ -68,7 +74,7 @@ class Node {
   constructor(e: Child, measure: Measure) {
     this.e = e;
     this.#measure = measure;
-    this.children = isContainer(e) ? (e.children ?? []).map((child) => new Node(child, measure)) : [];
+    this.children = isContainer(e) ? contents(e).map((child) => new Node(child, measure)) : [];
     if (isContainer(e)) {
       const border = e.border ? (e.borderWidth ?? 1) : 0;
       this.across = border + (e.paddingHorizontal ?? e.padding ?? 0);
@@ -123,7 +129,7 @@ class Node {
       }
     } else if (isContainer(e)) {
       for (const child of children) {
-        const alignment = e.type === 'Box' ? (child.e.justifySelf ?? e.justifyItems) : (child.e.alignSelf ?? e.alignItems);
+        const alignment = isLayered(e) ? (child.e.justifySelf ?? e.justifyItems) : (child.e.alignSelf ?? e.alignItems);
         child.setWidth(
           (alignment ?? 'stretch') === 'stretch' && stretches(child.e, 'width')
             ? limit(child.e, 'width', Math.max(inner, child.across * 2))
@@ -202,7 +208,7 @@ class Node {
         child.x = this.across + child.#across(child.e.alignSelf ?? e.alignItems, this.width - this.across * 2);
       });
       place(children, 'height', this.down, inner, e);
-    } else if (e.type === 'Box') {
+    } else if (isLayered(e)) {
       for (const child of children) {
         child.x = this.across + child.#across(child.e.justifySelf ?? e.justifyItems, this.width - this.across * 2);
         child.y = this.down + child.#align('height', child.e.alignSelf ?? e.alignItems, inner);
@@ -239,7 +245,7 @@ class Node {
   places(path = '', x = this.x, y = this.y): [path: string, place: Place][] {
     return [
       [path, { x, y, width: this.width, height: this.height }],
-      ...this.children.flatMap((child, i) => child.places(`${path}/children/${i}`, x + child.x, y + child.y))
+      ...this.children.flatMap((child, i) => child.places(this.e.type === 'Box' ? `${path}/child` : `${path}/children/${i}`, x + child.x, y + child.y))
     ];
   }
 

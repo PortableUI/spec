@@ -13,13 +13,11 @@
     {
       "type": "Box",
       "padding": 10,
-      "children": [
-        {
-          "type": "Text",
-          "fontSize": 14,
-          "text": "A lake at dawn"
-        }
-      ]
+      "child": {
+        "type": "Text",
+        "fontSize": 14,
+        "text": "A lake at dawn"
+      }
     }
   ]
 }

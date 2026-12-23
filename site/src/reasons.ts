@@ -76,5 +76,5 @@ export const reasons = {
   'line-height': { text: 'The same height on every engine', link: '/layout/text/#line-height' },
   'shape-stretch': { text: 'One way to describe a shape', link: '/layout/placing/#parent-places' },
   'border-inside': { text: 'Content never runs under it', link: '/layout/look/#border-space' },
-  'box-align': { text: '`alignItems` means the same in a `Row`', link: '/layout/box/#box-alignment' }
+  'box-align': { text: '`alignItems` means the same in a `Row`', link: '/layout/z-stack/#box-alignment' }
 } satisfies Record<string, Reason>;

@@ -6,10 +6,8 @@
   "border": "#16a34a",
   "borderWidth": 2,
   "cornerRadius": 10,
-  "children": [
-    {
-      "type": "Text",
-      "text": "Saved"
-    }
-  ]
+  "child": {
+    "type": "Text",
+    "text": "Saved"
+  }
 }

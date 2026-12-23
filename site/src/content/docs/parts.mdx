@@ -10,7 +10,7 @@ PortableUI is one spec with one version, in four parts. Each part builds only on
 | --- | --- | --- |
 | **Foundation** | [What every element has](/foundation/any-element/), [units](/foundation/units/), [paint](/foundation/paint/), [shadows](/foundation/shadows/), [fonts](/foundation/fonts/), [transforms](/foundation/transforms/), [animation](/foundation/animation/) | Nothing |
 | **Graphics** | [`Drawing`](/graphics/drawing/), [`Group`](/graphics/group/), [shapes](/graphics/shapes/), [`TextLine`](/graphics/text-line/), [`Image`](/graphics/image/) | Foundation |
-| **Layout** | [`Row`](/layout/row/), [`Column`](/layout/column/), [`Box`](/layout/box/), [`Text`](/layout/text/) | Foundation. `Drawing` connects it to Graphics |
+| **Layout** | [`Row`](/layout/row/), [`Column`](/layout/column/), [`Box`](/layout/box/), [`ZStack`](/layout/z-stack/), [`Text`](/layout/text/) | Foundation. `Drawing` connects it to Graphics |
 | **Components** | Buttons, text fields and more, made from the parts above | All of them. Later |
 
 ## What an engine supports
@@ -27,7 +27,7 @@ the others are described with.
 | In a | An element goes | Good for |
 | --- | --- | --- |
 | `Drawing` or `Group` | At its own coordinates | Charts, icons, gauges |
-| `Row`, `Column` or `Box` | Where the parent puts it | Cards, lists, screens |
+| `Row`, `Column`, `Box` or `ZStack` | Where the parent puts it | Cards, lists, screens |
 
 The two can be mixed. A `Drawing` can be a child of a `Column`, such as a chart in a card. A `Row` can sit at a point in a
 `Drawing`, such as a legend in a chart. [A shape](/layout/placing/#shapes-in-a-layout) can go straight into either.

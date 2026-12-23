@@ -15,7 +15,7 @@ const { name, copy = '' } = Astro.props;
 const element = example(name);
 const picture = (element.type === 'Drawing' ? drawingSvg : elementHtml)(element as Drawing, name + copy, images);
 /** A container that draws nothing itself gets a dashed line, so that its size shows. */
-const plain = ['Row', 'Column', 'Box'].includes(element.type) && !('background' in element) && !('border' in element);
+const plain = ['Row', 'Column', 'Box', 'ZStack'].includes(element.type) && !('background' in element) && !('border' in element);
 ---
 
 <div class:list={['engine-picture', 'not-content', { layout: element.type !== 'Drawing', plain }]} set:html={picture} />

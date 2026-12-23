@@ -1,15 +1,16 @@
 {
-  "description": "Each child of a box is placed by itself",
+  "description": "A box places its one child, and an empty box is as large as its padding",
   "width": 200,
-  "element": {"type": "Box", "justifyItems": "center", "children": [
-    {"type": "Rectangle", "width": 100, "height": 60},
-    {"type": "Rectangle", "width": 20, "height": 20, "justifySelf": "end", "alignSelf": "end"},
-    {"type": "Rectangle", "height": 10, "justifySelf": "stretch", "alignSelf": "center"}
+  "element": {"type": "Column", "children": [
+    {"type": "Box", "height": 60, "justifyItems": "end", "alignItems": "center", "child":
+      {"type": "Rectangle", "width": 100, "height": 20}
+    },
+    {"type": "Box", "padding": 5}
   ]},
   "places": {
-    "": [0, 0, 200, 60],
-    "/children/0": [50, 0, 100, 60],
-    "/children/1": [180, 40, 20, 20],
-    "/children/2": [0, 25, 200, 10]
+    "": [0, 0, 200, 70],
+    "/children/0": [0, 0, 200, 60],
+    "/children/0/child": [100, 20, 100, 20],
+    "/children/1": [0, 60, 200, 10]
   }
 }

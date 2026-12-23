@@ -1,5 +1,5 @@
 import { aspect, drawingSvg, escape, shapeBox, tag } from './svg.ts';
-import { isLayout, resizes, stretches } from './layout.ts';
+import { contents, isLayout, resizes, stretches } from './layout.ts';
 import type { Alignment, Child, Container, CornerRadii, LayoutElement, Paint, Text, TextLine } from './types.ts';
 
 type Style = Record<string, string | number | undefined>;
@@ -40,7 +40,7 @@ function placement(e: Child, parent: Parent | undefined): Style {
     const plain = value === 'baseline' && parent !== 'Row' ? 'start' : value;
     return (plain ?? 'stretch') === 'stretch' && !stretches(e, side) ? 'start' : plain && alignments[plain];
   };
-  if (parent === 'Box') {
+  if (parent === 'Box' || parent === 'ZStack') {
     return {
       'grid-area': '1/1',
       'justify-self': align(e.justifySelf, 'width'),
@@ -87,7 +87,7 @@ function textHtml(e: Text | TextLine, around: Style): string {
 function containerHtml(e: Container, around: Style, prefix: string, images: Record<string, string>): string {
   const { padding = 0, paddingHorizontal = padding, paddingVertical = padding, borderWidth = 1 } = e;
   const inside: Style =
-    e.type === 'Box'
+    e.type === 'Box' || e.type === 'ZStack'
       ? {
           display: 'grid',
           // If a child is too wide, this also widens the space for the others, which the spec doesn't.
@@ -110,10 +110,10 @@ function containerHtml(e: Container, around: Style, prefix: string, images: Reco
     'box-shadow': e.shadows?.map(({ color, x = 0, y = 0, blur = 0 }) => `${px(x)} ${px(y)} ${px(blur)} ${color}`).join(),
     overflow: e.clipToBounds ? 'hidden' : undefined
   };
-  const children = (e.children ?? []).map((child, i) => {
+  const children = contents(e).map((child, i) => {
     // The parent's setting goes on each child, because one that can't stretch is placed at the start instead.
     const placed = { ...child, alignSelf: child.alignSelf ?? e.alignItems };
-    if (e.type === 'Box') {
+    if (e.type === 'Box' || e.type === 'ZStack') {
       placed.justifySelf ??= e.justifyItems;
     }
     return childHtml(placed, e.type, `${prefix}-${i}`, images);
@@ -133,6 +133,7 @@ function childHtml(e: Child, parent: Parent | undefined, prefix: string, images:
     case 'Row':
     case 'Column':
     case 'Box':
+    case 'ZStack':
       return containerHtml(e, around, prefix, images);
     case 'Drawing': {
       const { viewBox } = e;

@@ -58,7 +58,7 @@ export default defineConfig({
           label: 'Layout',
           items: [
             { label: 'Overview', link: '/layout/' },
-            ...['row', 'column', 'box', 'text', 'size', 'placing', 'look', 'sizing-rules'].map(
+            ...['row', 'column', 'box', 'z-stack', 'text', 'size', 'placing', 'look', 'sizing-rules'].map(
               (page) => `layout/${page}`
             )
           ]

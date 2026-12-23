@@ -9,14 +9,12 @@
       "paddingVertical": 2,
       "background": "#dbeafe",
       "cornerRadius": 14,
-      "children": [
-        {
-          "type": "Text",
-          "fontSize": 14,
-          "fill": "#1e40af",
-          "text": "Design"
-        }
-      ]
+      "child": {
+        "type": "Text",
+        "fontSize": 14,
+        "fill": "#1e40af",
+        "text": "Design"
+      }
     },
     {
       "type": "Box",
@@ -24,14 +22,12 @@
       "paddingVertical": 2,
       "background": "#dbeafe",
       "cornerRadius": 14,
-      "children": [
-        {
-          "type": "Text",
-          "fontSize": 14,
-          "fill": "#1e40af",
-          "text": "Research"
-        }
-      ]
+      "child": {
+        "type": "Text",
+        "fontSize": 14,
+        "fill": "#1e40af",
+        "text": "Research"
+      }
     },
     {
       "type": "Box",
@@ -39,14 +35,12 @@
       "paddingVertical": 2,
       "background": "#dbeafe",
       "cornerRadius": 14,
-      "children": [
-        {
-          "type": "Text",
-          "fontSize": 14,
-          "fill": "#1e40af",
-          "text": "Engineering"
-        }
-      ]
+      "child": {
+        "type": "Text",
+        "fontSize": 14,
+        "fill": "#1e40af",
+        "text": "Engineering"
+      }
     },
     {
       "type": "Box",
@@ -54,14 +48,12 @@
       "paddingVertical": 2,
       "background": "#dbeafe",
       "cornerRadius": 14,
-      "children": [
-        {
-          "type": "Text",
-          "fontSize": 14,
-          "fill": "#1e40af",
-          "text": "Support"
-        }
-      ]
+      "child": {
+        "type": "Text",
+        "fontSize": 14,
+        "fill": "#1e40af",
+        "text": "Support"
+      }
     }
   ]
 }
