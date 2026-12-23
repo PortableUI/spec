@@ -59,7 +59,7 @@ jobs:
           stamp="name=\"portableui-build\" content=\"${GITHUB_SHA}\""
           for attempt in $(seq 1 12); do
             ok=true
-            for path in / /shapes/arc/; do
+            for path in / /graphics/shapes/arc/; do
               # Read the whole page before searching it: with `curl | grep -q`, pipefail can report
               # a match as a miss.
               page=$(curl -sS --max-time 15 -A "portableui-site-deploy" "${SITE_URL}${path}" || true)
