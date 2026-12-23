@@ -12,12 +12,17 @@ const frameworks = [
 ];
 
 export default defineConfig({
+  site: 'https://portableui.org',
   integrations: [
     starlight({
       title: 'PortableUI Graphics',
       description: 'The PortableUI Graphics spec: what each type means, and why it is defined that way.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/PortableUI/spec' }],
       customCss: ['./src/styles/custom.css'],
+      head: [
+        // The commit the build came from, which the deploy workflow looks for on the live site.
+        { tag: 'meta', attrs: { name: 'portableui-build', content: process.env.GITHUB_SHA ?? 'local' } }
+      ],
       editLink: { baseUrl: 'https://github.com/PortableUI/spec/edit/main/site' },
       plugins: [starlightLinksValidator()],
       expressiveCode: {
