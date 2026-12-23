@@ -16,3 +16,5 @@ npm run build   # also checks internal links
 - Property tables come from [`../layout/schema.json`](../layout/schema.json), which includes Graphics, so
   a property needs a `///` comment in the NX files to appear in one.
 - Engine pictures in `src/assets/engines/` come from the [adapters](../adapters), run with `--still`.
+
+The site is published at https://portableui.org. [Hosting](../docs/hosting.md) explains how.
