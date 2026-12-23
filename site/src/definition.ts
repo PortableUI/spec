@@ -53,7 +53,7 @@ const linked: Record<string, [text: string, href: string]> = {
 };
 const units: Record<string, string> = {
   Coordinate: 'number',
-  Length: 'number, 0 or more',
+  Length: 'number ≥&nbsp;0',
   Angle: 'number, in degrees',
   Duration: 'number, in milliseconds'
 };
@@ -79,20 +79,23 @@ function typeText(property: Schema): string {
   if (name && (properties || oneOf)) {
     return code(name);
   }
-  return [type, range(name ? definitions[name] : property)].filter(Boolean).join(', ');
+  return [type, range(name ? definitions[name] : property)].filter(Boolean).join(' ');
 }
 
+/** The range of a number, as HTML. */
 function range({ minimum, exclusiveMinimum, maximum, exclusiveMaximum }: Schema): string | undefined {
-  const minus = (value: number) => String(value).replace('-', '−');
+  const value = (sign: string, limit?: number) =>
+    limit === undefined ? undefined : `${sign}&nbsp;${String(limit).replace('-', '−')}`;
   if (minimum !== undefined && maximum !== undefined) {
-    return `${minus(minimum)} to ${minus(maximum)}`;
+    return `${value('from', minimum)} ${value('to', maximum)}`;
   }
-  if (minimum !== undefined) {
-    return exclusiveMaximum === undefined
-      ? `${minus(minimum)} or more`
-      : `from ${minus(minimum)} to below ${exclusiveMaximum}`;
-  }
-  return exclusiveMinimum === undefined ? undefined : `more than ${exclusiveMinimum}`;
+  const limits = [
+    value('≥', minimum),
+    value('&gt;', exclusiveMinimum),
+    value('≤', maximum),
+    value('&lt;', exclusiveMaximum)
+  ];
+  return limits.filter(Boolean).join(' and ') || undefined;
 }
 
 function defaultText(value: unknown): string {
