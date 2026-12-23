@@ -2,6 +2,7 @@
 title: Animation
 description: The program says where things should be, and the engine moves them there.
 ---
+import Decision from '../../components/Decision.astro';
 
 **The program says where things should be, and the engine moves them there.** There are no start, stop or per-frame
 calls.
@@ -10,8 +11,8 @@ An element without a `transition` changes at once. With one, its changes fall in
 
 | Setting | Applies to | Default |
 | --- | --- | --- |
-| `movement` | Position, size, angles and transforms | A 400 ms spring with no bounce |
-| `appearance` | Opacity, colors and paint | A 200 ms fade |
+| `movement` | Position, size, points, angles, stroke width, dashes and transforms | A 400 ms spring with no bounce |
+| `appearance` | Opacity, colors, gradients and shadows | A 200 ms fade |
 | `delay` | Both, for a value at rest | 0 |
 
 Each group uses one of three timings: `spring` with a `duration` and `bounce`, `tween` with a `duration` and `easing`,
@@ -57,10 +58,21 @@ y(t) = e^(−ωt) · (y₀ + (v₀ + ω·y₀) · t)
 | Value | How it moves |
 | --- | --- |
 | Numbers, positions, angles | Each number separately, with its own speed |
+| Points | Point by point, if both lists have the same number of points; otherwise jump |
 | Colors | In OKLab, with premultiplied alpha |
-| Gradients | Stop by stop, if both have the same kind and number of stops; otherwise jump |
-| Transform lists | Step by step, if both have the same steps in the same order; otherwise jump |
-| Text, path data and other choices | Jump |
+| Gradients | Number by number and stop by stop, if both have the same kind, units and number of stops; otherwise jump |
+| Shadows, dashes | Item by item, if both lists have the same length; otherwise jump |
+| Transforms | Step by step, if both have the same steps in the same order; otherwise jump |
+| Text, path data, a `matrix` and other choices | Jump |
 
 A bouncing value can overshoot. If that takes it outside what a property allows, the engine draws the nearest allowed
 value.
+
+A clip animates by its own `transition`, not by that of the element it belongs to.
+
+## Why this way
+
+<Decision id="timing-groups" />
+<Decision id="animate-by-default" />
+<Decision id="exit-return" />
+<Decision id="shaders" />

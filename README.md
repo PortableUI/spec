@@ -12,7 +12,7 @@ can support alongside their own APIs.
 
 | Stage | What becomes shared | Status |
 | --- | --- | --- |
-| 1. Graphics | Shapes, paint, transforms and animation | [Draft spec](site/src/content/docs/index.mdx) |
+| 1. Graphics | Shapes, paint, text, images and animation | [Draft spec](site/src/content/docs/index.mdx) |
 | 2. Components | Layout, text, buttons, text fields and more, drawn from stage 1 | Direction only |
 
 Only stage 1 is up for agreement now. It is useful alone, for gauges, charts, icons and custom drawing. Stage 2 shows
@@ -23,6 +23,9 @@ A first trial already works: DrawnUI and FerroUI both
 adapters.
 
 ![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](site/src/assets/engines/gauge.png)
+
+Each choice that people may disagree with has [a proposal and the best case
+against](site/src/content/docs/decisions.mdx).
 
 ## What's in this repository
 
@@ -46,8 +49,8 @@ With Node 22.18 or later, `npm install` and `npm run dev` open the site at http:
 - **Behavior and look are separate.** A button knows about pressing, focus and accessibility. A template draws it from
   shared shapes, so it looks the same on every engine and anyone can restyle it.
 - **Native controls still have a place.** An app can choose the platform's own button or date picker instead.
-- **Templates are ordinary code.** Higher-level UI languages can make them easier to write.
-  [NX](https://github.com/nx-lang/nx) is one example, and others are welcome.
+- **A component can travel too.** Written in [NX](https://github.com/nx-lang/nx), one version should work on every
+  engine. Components written in a platform's own language are a fallback, for the cases that need it.
 - **They also suit UI made by AI.** An AI needs a small, well-defined set of elements that it can produce safely and an
   app can check. The same elements serve ordinary apps written by hand.
 

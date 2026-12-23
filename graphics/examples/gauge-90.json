@@ -1,7 +1,9 @@
 {
   "type": "Drawing",
-  "viewWidth": 200,
-  "viewHeight": 200,
+  "viewBox": {
+    "width": 200,
+    "height": 200
+  },
   "accessibility": {
     "label": "Tank level",
     "description": "90%"
@@ -9,22 +11,25 @@
   "children": [
     {
       "type": "Arc",
-      "stroke": {
-        "paint": {
-          "type": "color",
-          "color": "#e5e7eb"
-        },
-        "width": 16,
-        "cap": "round"
-      },
       "cx": 100,
       "cy": 100,
-      "radius": 80,
+      "r": 80,
+      "stroke": "#e5e7eb",
+      "strokeWidth": 16,
+      "strokeLinecap": "round",
       "startAngle": 135,
       "sweepAngle": 270
     },
     {
       "type": "Arc",
+      "cx": 100,
+      "cy": 100,
+      "r": 80,
+      "stroke": "#dc2626",
+      "strokeWidth": 16,
+      "strokeLinecap": "round",
+      "startAngle": 135,
+      "sweepAngle": 243,
       "transition": {
         "movement": {
           "type": "spring",
@@ -41,32 +46,16 @@
             "y2": 1
           }
         }
-      },
-      "stroke": {
-        "paint": {
-          "type": "color",
-          "color": "#dc2626"
-        },
-        "width": 16,
-        "cap": "round"
-      },
-      "cx": 100,
-      "cy": 100,
-      "radius": 80,
-      "startAngle": 135,
-      "sweepAngle": 243
+      }
     },
     {
       "type": "TextLine",
       "x": 100,
       "y": 112,
-      "size": 36,
-      "weight": 600,
-      "anchor": "middle",
-      "fill": {
-        "type": "color",
-        "color": "#111827"
-      },
+      "fontSize": 36,
+      "fontWeight": 600,
+      "textAnchor": "middle",
+      "fill": "#111827",
       "text": "90%"
     }
   ]

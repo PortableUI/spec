@@ -1,91 +1,305 @@
-import { arcPath } from './arc.ts';
-import { Scene } from './scene.ts';
-import type { Drawing } from './types.ts';
+import { arcPath, pointAt, rectanglePath, sectorPath } from './shapes.ts';
+import type { ConicGradient, Drawing, Element, Fit, GradientStop, Paint, Shadow, Transform, ViewBox } from './types.ts';
 
-const ns = 'http://www.w3.org/2000/svg';
+type Attributes = Record<string, string | number | undefined>;
+type Box = [x: number, y: number, width: number, height: number];
 
-/** Draws a PortableUI drawing as SVG inside `host`, and animates each update. For the examples on this site. */
-export class DrawingView {
-  readonly svg: SVGSVGElement;
-  /** 1 is real time; 0.2 is five times slower. */
-  speed = 1;
-  onFrame: ((scene: Scene) => void) | undefined;
-  #scene: Scene;
-  #title = document.createElementNS(ns, 'title');
-  #nodes: SVGElement[] = [];
-  #clock = 0;
-  #last: number | undefined;
-  #running = false;
-  #reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const escape = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const tag = (name: string, attributes: Attributes, content = '') => {
+  const list = Object.entries(attributes).filter(([, value]) => value !== undefined);
+  return `<${name}${list.map(([key, value]) => ` ${key}="${escape(String(value))}"`).join('')}>${content}</${name}>`;
+};
+const aspect: Record<Fit, string | undefined> = { contain: undefined, cover: 'xMidYMid slice', fill: 'none' };
 
-  constructor(host: HTMLElement, drawing: Drawing) {
-    this.svg = document.createElementNS(ns, 'svg');
-    this.svg.append(this.#title);
-    this.svg.setAttribute('role', 'img');
-    this.#scene = new Scene(drawing);
-    host.replaceChildren(this.svg);
-    this.#draw();
+/** Draws one drawing as SVG text. */
+class Writer {
+  readonly #definitions: string[] = [];
+  readonly #view: Required<ViewBox>;
+  readonly #prefix: string;
+  readonly #images: Record<string, string>;
+
+  constructor(view: ViewBox, prefix: string, images: Record<string, string>) {
+    this.#view = { x: 0, y: 0, ...view };
+    this.#prefix = prefix;
+    this.#images = images;
   }
 
-  update(drawing: Drawing): void {
-    this.#scene.reducedMotion = this.#reduced.matches;
-    this.#scene.update(drawing);
-    if (!this.#running) {
-      this.#running = true;
-      this.#last = undefined;
-      requestAnimationFrame(this.#frame);
+  /** The finished picture, with `content` in front of what it refers to. */
+  finish(attributes: Attributes, content: string): string {
+    const definitions = this.#definitions.length > 0 ? tag('defs', {}, this.#definitions.join('')) : '';
+    return tag('svg', attributes, definitions + content);
+  }
+
+  /** Adds something the drawing refers to, and returns the reference. */
+  #define(name: string, attributes: Attributes, content: string): string {
+    const id = `${this.#prefix}-${this.#definitions.length}`;
+    this.#definitions.push(tag(name, { id, ...attributes }, content));
+    return `url(#${id})`;
+  }
+
+  /** The box around a shape that gradients are measured by. Undefined where only the browser can tell. */
+  #box(e: Element): Box | undefined {
+    switch (e.type) {
+      case 'Rectangle': {
+        const { x = 0, y = 0 } = e;
+        const view = this.#view;
+        // Without a size of its own, it leaves the same space on the far side as on the near side.
+        return [x, y, e.width ?? view.width - 2 * (x - view.x), e.height ?? view.height - 2 * (y - view.y)];
+      }
+      case 'Circle':
+      case 'Arc':
+        return [e.cx - e.r, e.cy - e.r, e.r * 2, e.r * 2];
+      case 'Sector':
+        return [e.cx - e.outerRadius, e.cy - e.outerRadius, e.outerRadius * 2, e.outerRadius * 2];
+      case 'Ellipse':
+        return [e.cx - e.rx, e.cy - e.ry, e.rx * 2, e.ry * 2];
+      case 'Line':
+        return [Math.min(e.x1, e.x2), Math.min(e.y1, e.y2), Math.abs(e.x2 - e.x1), Math.abs(e.y2 - e.y1)];
+      case 'Polyline':
+      case 'Polygon': {
+        const [xs, ys] = [e.points.map(({ x }) => x), e.points.map(({ y }) => y)];
+        const [x, y] = [Math.min(...xs), Math.min(...ys)];
+        return [x, y, Math.max(...xs) - x, Math.max(...ys) - y];
+      }
+      default:
+        return undefined;
     }
   }
 
-  #frame = (time: number): void => {
-    this.#clock += this.#last === undefined ? 0 : (time - this.#last) * this.speed;
-    this.#last = time;
-    this.#running = this.#scene.tick(this.#clock);
-    this.#draw();
-    if (this.#running) {
-      requestAnimationFrame(this.#frame);
+  #paint(paint: Paint | undefined, e: Element): string {
+    if (paint === undefined || typeof paint === 'string') {
+      return paint ?? 'none';
     }
-  };
+    const stops = premultiplied(paint.stops)
+      .map(({ offset, color }) => tag('stop', { offset, 'stop-color': color }))
+      .join('');
+    const box = this.#box(e);
+    if (paint.type === 'radialGradient') {
+      const { cx = 0.5, cy = 0.5, r = 0.5, units } = paint;
+      return this.#define('radialGradient', { cx, cy, r, gradientUnits: svgUnits(units) }, stops);
+    }
+    if (paint.type === 'conicGradient') {
+      return this.#conic(paint, box);
+    }
+    const { x1 = 0, y1 = 0, x2 = 1, y2 = 0, units } = paint;
+    // SVG slants a gradient along with the box, so the two ends are worked out here instead. A path or text falls back
+    // to SVG's way, because its box isn't known.
+    const place = (x: number, y: number) =>
+      box && units !== 'local' ? [box[0] + x * box[2], box[1] + y * box[3]] : [x, y];
+    const [[ax, ay], [bx, by]] = [place(x1, y1), place(x2, y2)];
+    const gradientUnits = box ? 'userSpaceOnUse' : svgUnits(units);
+    return this.#define('linearGradient', { x1: ax, y1: ay, x2: bx, y2: by, gradientUnits }, stops);
+  }
 
-  #draw(): void {
-    const { viewWidth, viewHeight, accessibility } = this.#scene.drawing;
-    this.svg.setAttribute('viewBox', `0 0 ${viewWidth} ${viewHeight}`);
-    this.#title.textContent = [accessibility?.label, accessibility?.description].filter(Boolean).join(': ');
-    const items = this.#scene.items;
-    items.forEach(({ element, number, color }, i) => {
-      const tag = element.type === 'Arc' ? 'path' : 'text';
-      let node = this.#nodes[i];
-      if (node?.tagName !== tag) {
-        const fresh = document.createElementNS(ns, tag);
-        node ? node.replaceWith(fresh) : this.svg.append(fresh);
-        node = this.#nodes[i] = fresh;
-      }
-      const set = (attributes: Record<string, string | number>) => {
-        for (const [name, value] of Object.entries(attributes)) {
-          node.setAttribute(name, String(value));
-        }
-      };
-      set({ fill: color('fill') ?? 'none', stroke: color('stroke') ?? 'none' });
-      if (element.type === 'Arc') {
-        set({
-          d: arcPath(number('cx'), number('cy'), Math.max(0, number('radius')), number('startAngle'), number('sweepAngle')),
-          'stroke-width': Math.max(0, number('strokeWidth')),
-          'stroke-linecap': element.stroke?.cap ?? 'butt'
-        });
-      } else {
-        set({
-          x: number('x'),
-          y: number('y'),
-          'font-size': number('size'),
-          'font-weight': element.weight ?? 400,
-          'text-anchor': element.anchor ?? 'start'
-        });
-        node.textContent = element.text;
-      }
+  /** SVG has no conic gradient, so this makes one from thin slices. */
+  #conic({ cx = 0.5, cy = 0.5, startAngle = 0, stops, units }: ConicGradient, box: Box | undefined): string {
+    const view = this.#view;
+    const [bx, by, width, height] = box ?? [view.x, view.y, view.width, view.height];
+    const [x, y] = units === 'local' ? [cx, cy] : [bx + cx * width, by + cy * height];
+    const radius = 2 * Math.hypot(view.width, view.height);
+    const count = 180;
+    const slices = Array.from({ length: count }, (_, i) => {
+      const from = startAngle + (i * 360) / count;
+      // Each slice reaches under the next one, so that no gap shows between them.
+      const corners = [from, from + (i === count - 1 ? 360 / count : 720 / count)].map((a) => pointAt(x, y, radius, a));
+      return tag('path', { d: `M${x} ${y}L${corners.join('L')}Z`, fill: colorAt(stops, (i + 0.5) / count) });
     });
-    for (const extra of this.#nodes.splice(items.length)) {
-      extra.remove();
-    }
-    this.onFrame?.(this.#scene);
+    const area = { x: x - radius, y: y - radius, width: radius * 2, height: radius * 2 };
+    const viewBox = Object.values(area).join(' ');
+    return this.#define('pattern', { ...area, viewBox, patternUnits: 'userSpaceOnUse' }, slices.join(''));
   }
+
+  #shadows(shadows: Shadow[]): string {
+    const { x, y, width, height } = this.#view;
+    const steps = shadows.map(
+      ({ color, x: dx = 0, y: dy = 0, blur = 0 }, i) =>
+        tag('feGaussianBlur', { in: 'SourceAlpha', stdDeviation: blur / 2 }) +
+        tag('feOffset', { dx, dy, result: `b${i}` }) +
+        tag('feFlood', { 'flood-color': color }) +
+        tag('feComposite', { in2: `b${i}`, operator: 'in', result: `s${i}` })
+    );
+    const order = [...shadows.map((_, i) => `s${i}`).reverse(), 'SourceGraphic'];
+    const merge = tag('feMerge', {}, order.map((layer) => tag('feMergeNode', { in: layer })).join(''));
+    const area = { x: x - width, y: y - height, width: width * 3, height: height * 3 };
+    return this.#define(
+      'filter',
+      { ...area, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' },
+      steps.join('') + merge
+    );
+  }
+
+  /** The tag and geometry of a shape. Undefined when there is nothing to draw. */
+  #geometry(
+    e: Exclude<Element, { type: 'Group' }>
+  ): [name: string, attributes: Attributes, content?: string] | undefined {
+    switch (e.type) {
+      case 'Rectangle': {
+        const [x, y, width, height] = this.#box(e)!;
+        if (width <= 0 || height <= 0) {
+          return undefined;
+        }
+        return e.cornerRadii
+          ? ['path', { d: rectanglePath(x, y, width, height, e.cornerRadii) }]
+          : ['rect', { x, y, width, height, rx: Math.min(e.cornerRadius ?? 0, width / 2, height / 2) }];
+      }
+      case 'Circle':
+        return ['circle', { cx: e.cx, cy: e.cy, r: e.r }];
+      case 'Ellipse':
+        return ['ellipse', { cx: e.cx, cy: e.cy, rx: e.rx, ry: e.ry }];
+      case 'Line':
+        return ['line', { x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2 }];
+      case 'Polyline':
+      case 'Polygon': {
+        const points = e.points.map(({ x, y }) => `${x},${y}`).join(' ');
+        return [e.type.toLowerCase(), { points, 'fill-rule': e.fillRule, 'clip-rule': e.fillRule }];
+      }
+      case 'Path':
+        return ['path', { d: e.d, 'fill-rule': e.fillRule, 'clip-rule': e.fillRule }];
+      case 'Arc':
+        return ['path', { d: arcPath(e.cx, e.cy, e.r, e.startAngle ?? 0, e.sweepAngle) }];
+      case 'Sector': {
+        const d = sectorPath(e.cx, e.cy, e.outerRadius, e.innerRadius ?? 0, e.startAngle ?? 0, e.sweepAngle);
+        return ['path', { d }];
+      }
+      case 'TextLine': {
+        const attributes = {
+          x: e.x,
+          y: e.y,
+          // SVG can't measure from the middle of a capital, so this uses the usual height of one.
+          dy: e.verticalAnchor === 'middle' ? '0.36em' : undefined,
+          'text-anchor': e.textAnchor,
+          'font-size': e.fontSize ?? 16,
+          'font-weight': e.fontWeight ?? 400,
+          'font-family': e.fontFamily,
+          'font-style': e.fontStyle,
+          'letter-spacing': e.letterSpacing
+        };
+        return ['text', attributes, escape(e.text)];
+      }
+      case 'Image': {
+        const { x = 0, y = 0, width, height, source, fit = 'contain' } = e;
+        const href = this.#images[source] ?? source;
+        return ['image', { x, y, width, height, href, preserveAspectRatio: aspect[fit] }];
+      }
+    }
+  }
+
+  element(e: Element): string {
+    let drawn: string;
+    if (e.type === 'Group') {
+      drawn = (e.children ?? []).map((child) => this.element(child)).join('');
+    } else {
+      const shape = this.#geometry(e);
+      if (!shape) {
+        return '';
+      }
+      const [name, attributes, content] = shape;
+      const paint: Attributes = {};
+      if (e.type === 'TextLine') {
+        paint.fill = this.#paint(e.fill ?? '#000000', e);
+      } else if (e.type !== 'Image') {
+        paint.fill = this.#paint('fill' in e ? e.fill : undefined, e);
+        if (e.stroke) {
+          paint.stroke = this.#paint(e.stroke, e);
+          paint['stroke-width'] = e.strokeWidth;
+          paint['stroke-linecap'] = e.strokeLinecap;
+          paint['stroke-linejoin'] = e.strokeLinejoin;
+          paint['stroke-miterlimit'] = e.strokeMiterlimit;
+          paint['stroke-dasharray'] = e.strokeDasharray?.join(' ');
+          paint['stroke-dashoffset'] = e.strokeDashoffset;
+        }
+      }
+      const filter = 'shadows' in e && e.shadows ? this.#shadows(e.shadows) : undefined;
+      drawn = tag(name, { ...attributes, ...paint, filter }, content);
+    }
+    const around: Attributes = {
+      transform: e.transform?.map(svgTransform).join(' '),
+      opacity: e.opacity === 1 ? undefined : e.opacity,
+      'clip-path': e.clip && this.#clip(e.clip)
+    };
+    const plain = Object.values(around).every((value) => value === undefined);
+    return plain && e.type !== 'Group' ? drawn : tag('g', around, drawn);
+  }
+
+  #clip(clip: NonNullable<Element['clip']>): string {
+    const [name, attributes] = this.#geometry(clip) ?? ['path', {}];
+    const transform = clip.transform?.map(svgTransform).join(' ');
+    const inner = clip.clip && this.#clip(clip.clip);
+    return this.#define('clipPath', { 'clip-path': inner }, tag(name, { ...attributes, transform }));
+  }
+}
+
+const svgUnits = (units: 'box' | 'local' = 'box') => (units === 'box' ? 'objectBoundingBox' : 'userSpaceOnUse');
+
+function svgTransform(step: Transform): string {
+  switch (step.type) {
+    case 'translate':
+      return `translate(${step.x ?? 0} ${step.y ?? 0})`;
+    case 'scale': {
+      const { x = 1, y = x, cx = 0, cy = 0 } = step;
+      return `translate(${cx} ${cy}) scale(${x} ${y}) translate(${-cx} ${-cy})`;
+    }
+    case 'rotate':
+      return `rotate(${step.degrees} ${step.cx ?? 0} ${step.cy ?? 0})`;
+    case 'matrix':
+      return `matrix(${step.a} ${step.b} ${step.c} ${step.d} ${step.e} ${step.f})`;
+  }
+}
+
+const channels = (color: string) => [1, 3, 5, 7].map((i) => parseInt(color.slice(i, i + 2) || 'ff', 16) / 255);
+
+/** Two colors mixed the way gradients mix them: in sRGB, with premultiplied alpha. */
+function mix(from: string, to: string, t: number): string {
+  const [a, b] = [channels(from), channels(to)];
+  const alpha = a[3] + (b[3] - a[3]) * t;
+  const mixed = a.slice(0, 3).map((c, i) => (alpha ? (c * a[3] * (1 - t) + b[i] * b[3] * t) / alpha : 0));
+  return `#${[...mixed, alpha].map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+
+function colorAt(stops: GradientStop[], offset: number): string {
+  const next = stops.findIndex((stop) => stop.offset > offset);
+  if (next <= 0) {
+    return stops.at(next)!.color;
+  }
+  const [from, to] = [stops[next - 1], stops[next]];
+  return mix(from.color, to.color, (offset - from.offset) / (to.offset - from.offset));
+}
+
+/** SVG doesn't premultiply alpha, so stops with different transparency get more stops between them. */
+function premultiplied(stops: GradientStop[]): GradientStop[] {
+  return stops.flatMap((stop, i) => {
+    const next = stops[i + 1];
+    if (!next || stop.offset === next.offset || channels(stop.color)[3] === channels(next.color)[3]) {
+      return [stop];
+    }
+    return Array.from({ length: 16 }, (_, step) => ({
+      offset: stop.offset + ((next.offset - stop.offset) * step) / 16,
+      color: mix(stop.color, next.color, step / 16)
+    }));
+  });
+}
+
+/**
+ * A drawing as SVG text. `prefix` has to differ between drawings on one page, because SVG refers to gradients and clips
+ * by page-wide ids. `images` says where each image source is found.
+ */
+export function drawingSvg(drawing: Drawing, prefix: string, images: Record<string, string> = {}): string {
+  const { viewBox, fit = 'contain', clipToBounds, accessibility, children = [] } = drawing;
+  if (!viewBox) {
+    throw new Error('Only drawings with a view box can be drawn as SVG so far');
+  }
+  const writer = new Writer(viewBox, prefix, images);
+  const content = children.map((child) => writer.element(child)).join('');
+  return writer.finish(
+    {
+      xmlns: 'http://www.w3.org/2000/svg',
+      viewBox: `${viewBox.x ?? 0} ${viewBox.y ?? 0} ${viewBox.width} ${viewBox.height}`,
+      preserveAspectRatio: aspect[fit],
+      style: clipToBounds ? undefined : 'overflow:visible',
+      role: accessibility?.hidden ? undefined : 'img',
+      'aria-hidden': accessibility?.hidden || undefined ? 'true' : undefined,
+      'aria-label': [accessibility?.label, accessibility?.description].filter(Boolean).join(': ') || undefined
+    },
+    content
+  );
 }

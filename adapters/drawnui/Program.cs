@@ -12,7 +12,7 @@ if (args[0] == "--still")
 {
     // --still <drawing.json> <out.png>: draws one picture, at two pixels per unit.
     var still = JsonNode.Parse(File.ReadAllText(args[1]))!.AsObject();
-    var (w, h) = ((int)still["viewWidth"]!, (int)still["viewHeight"]!);
+    var (w, h) = ((int)still["viewBox"]!["width"]!, (int)still["viewBox"]!["height"]!);
     var stillHost = new HeadlessCanvasHost(w * 2, h * 2, 2, Colors.White);
     var stillView = new DrawingView
     {
@@ -90,7 +90,10 @@ List<string>? RunTest(string file)
     if ((bool?)test["reducedMotion"] == true)
         return null;
     JsonObject Sibling(JsonNode path) => Load(Path.Combine(Path.GetDirectoryName(file)!, (string)path!));
-    var (host, view) = Make(Sibling(test["drawing"]!));
+    var drawing = Sibling(test["drawing"]!);
+    if (drawing["children"]!.AsArray().Any(e => (string?)e!["type"] is not ("Arc" or "TextLine")))
+        return null;
+    var (host, view) = Make(drawing);
     var problems = new List<string>();
     var now = 0.0;
     foreach (var step in test["steps"]!.AsArray())
@@ -146,7 +149,7 @@ class DrawingView : SkiaLayout
         return (_items[int.Parse(parts[2])], parts[3]) switch
         {
             (SkiaShape arc, "sweepAngle") => (double)arc.Value2,
-            (SkiaShape arc, "stroke/paint/color") => arc.StrokeColor,
+            (SkiaShape arc, "stroke") => arc.StrokeColor,
             _ => null,
         };
     }
@@ -165,7 +168,8 @@ class DrawingView : SkiaLayout
 
     public void Apply(JsonObject d, double w, double h)
     {
-        var s = Math.Min(w / N(d, "viewWidth", w), h / N(d, "viewHeight", h));
+        var box = d["viewBox"]!.AsObject();
+        var s = Math.Min(w / N(box, "width"), h / N(box, "height"));
         var kids = d["children"]!.AsArray();
         var first = _items.Count == 0;
         for (var i = 0; i < kids.Count; i++)
@@ -176,9 +180,8 @@ class DrawingView : SkiaLayout
             {
                 case "Arc":
                 {
-                    var st = o["stroke"]!.AsObject();
-                    var sw = N(st, "width", 1) * s;
-                    var r = N(o, "radius") * s;
+                    var sw = N(o, "strokeWidth", 1) * s;
+                    var r = N(o, "r") * s;
                     if (first)
                     {
                         var a = new SkiaShape
@@ -191,10 +194,7 @@ class DrawingView : SkiaLayout
                     }
                     var x = (SkiaShape)_items[i];
                     x.StrokeWidth = sw;
-                    x.StrokeCap = Cap((string?)st["cap"]);
-                    x.BackgroundColor = o["fill"] is JsonObject fill
-                        ? C(fill["color"]!.GetValue<string>())
-                        : Colors.Transparent;
+                    x.StrokeCap = Cap((string?)o["strokeLinecap"]);
                     x.Value1 = N(o, "startAngle");
                     x.WidthRequest = x.HeightRequest = 2 * r + sw;
                     x.Margin = new Thickness(
@@ -213,7 +213,7 @@ class DrawingView : SkiaLayout
                     );
                     Set(
                         (idx, "color"),
-                        Lab.From(C(st["paint"]!["color"]!.GetValue<string>())),
+                        Lab.From(C(o["stroke"]!.GetValue<string>())),
                         tr?["appearance"],
                         v => x.StrokeColor = Lab.To(v),
                         first
@@ -234,12 +234,12 @@ class DrawingView : SkiaLayout
                     }
                     var t = (SkiaLabel)_items[i];
                     t.Text = o["text"]!.GetValue<string>();
-                    t.FontSize = N(o, "size", 16) * s;
+                    t.FontSize = N(o, "fontSize", 16) * s;
                     t.FontFamily = "Inter";
-                    t.FontWeight = (int)N(o, "weight", 400);
-                    t.TextColor = C(o["fill"]!["color"]!.GetValue<string>());
+                    t.FontWeight = (int)N(o, "fontWeight", 400);
+                    t.TextColor = C(o["fill"]!.GetValue<string>());
                     using var f = new SKFont(
-                        SkiaFontManager.Instance.GetFont("Inter", (int)N(o, "weight", 400)),
+                        SkiaFontManager.Instance.GetFont("Inter", (int)N(o, "fontWeight", 400)),
                         (float)t.FontSize
                     );
                     t.Margin = new Thickness(0, N(o, "y") * s + f.Metrics.Ascent, 0, 0);

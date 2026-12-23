@@ -7,22 +7,21 @@ import ArcAngles from '../../../components/ArcAngles.astro';
 import ArcCases from '../../../components/ArcCases.astro';
 import ArcLab from '../../../components/ArcLab.astro';
 import Decision from '../../../components/Decision.astro';
-import FillOptions from '../../../components/FillOptions.astro';
 import PropertyTable from '../../../components/PropertyTable.astro';
 import drawnui from '../../../assets/engines/arc-drawnui.png';
 import ferroui from '../../../assets/engines/arc-ferroui.png';
 
 `Arc` draws part of a circle's outline. You give it a center, a radius, the angle where it starts, and how far it
-sweeps from there. Gauges, progress rings and donut charts are its main uses.
+sweeps from there. Gauges and progress rings are its main uses. For a slice
+of a pie or donut chart, use [`Sector`](/shapes/#sector).
 
 <ArcLab />
 
 ## Properties
 
-<PropertyTable type="Arc" only={['cx', 'cy', 'radius', 'startAngle', 'sweepAngle', 'stroke', 'fill']} />
+<PropertyTable type="Arc" only={['cx', 'cy', 'r', 'startAngle', 'sweepAngle']} />
 
-Like every element, an arc can also have `opacity`, `transform`, `accessibility`, `key`, `transition`, `enter` and
-`exit`.
+An arc also has a [stroke](/paint/#stroke), and [what every element has](/drawing/#what-every-element-has).
 
 ## Behavior
 
@@ -37,10 +36,10 @@ Angles are in degrees and go clockwise, with 0 at 3 o'clock.
 
 ### Stroke
 
-The stroke is centered on the radius. With a `radius` of 80 and a stroke `width` of 16, the arc covers the space from 72
-to 88 units from the center.
+The stroke is centered on the radius. With an `r` of 80 and a `strokeWidth` of 16, the arc covers the space from 72 to
+88 units from the center.
 
-`cap` applies to both ends. A full circle has no ends, so it has no caps.
+`strokeLinecap` applies to both ends. A full circle has no ends, so it has no caps.
 
 ### Animation
 
@@ -76,74 +75,37 @@ Two details that surprise people:
 
 ## Why this way
 
-<Decision id="arc-sweep" choice="Start and sweep, not start and end" status="Leaning">
-  <p slot="why">The sign of the sweep gives the direction, so no flag is needed. A gauge changes one number. DrawnUI, FerroUI and Flutter do the same.</p>
-  <p slot="against">In a pie chart each slice ends where the next begins, so start and end is more natural there. SwiftUI, canvas and D3 use it.</p>
-</Decision>
-
-<Decision id="arc-degrees" choice="Degrees, not radians" status="Leaning">
-  <p slot="why">Degrees are easy to read and write in data, and both engines already use them.</p>
-  <p slot="against">Canvas, Flutter and D3 use radians, and so do most math libraries, so programs there have to convert.</p>
-</Decision>
-
-<Decision id="arc-zero" choice="Zero at 3 o'clock" status="Leaning">
-  <p slot="why">Every platform above that uses angles puts zero here, except D3.</p>
-  <p slot="against">People describe clocks, progress rings and pie charts from the top, so many arcs will start at -90.</p>
-</Decision>
-
-<Decision id="arc-center" choice="Center and radius, not a bounding box" status="Leaning">
-  <p slot="why">It matches <code>Circle</code>, and the arc stays in place when the stroke width changes.</p>
-  <p slot="against">DrawnUI, FerroUI and Flutter use a box, so their adapters have to convert. A box can also describe an elliptical arc.</p>
-</Decision>
-
-<Decision id="arc-circular" choice="Circular arcs only" status="Leaning">
-  <p slot="why">Gauges, rings and charts are circular. <code>Path</code> can draw an elliptical arc when one is needed.</p>
-  <p slot="against">FerroUI, Flutter, SVG and WPF all draw elliptical arcs. As a path, the angles of one can't animate.</p>
-</Decision>
-
-<Decision id="arc-shape" choice="A shape of its own, not a path" status="Leaning">
-  <p slot="why">The engine can animate the angles. From path text it can't tell which part is the angle, so a gauge would jump.</p>
-  <p slot="against">It is one more shape for every engine to support, and other curves still have to jump.</p>
-</Decision>
-
-<Decision id="arc-empty" choice="A sweep of 0 draws nothing" status="Leaning">
-  <p slot="why">A gauge at 0% should look empty. DrawnUI and FerroUI both draw nothing, even with round caps.</p>
-  <p slot="against">SVG <a href="https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/stroke-linecap">draws a dot</a> for a zero-length line with round caps. With nothing drawn, the dot appears suddenly as the value leaves 0.</p>
-</Decision>
-
-<Decision id="arc-fill" choice="What does a filled arc look like?" status="Open">
-  <p slot="why">The draft lets an arc have a <code>fill</code>, but doesn't say what area it covers. Neither engine draws one today.</p>
-  <p slot="against">Close it straight across, close it through the center, or don't let an arc have a fill and leave pie slices to a later shape.</p>
-  <FillOptions />
-</Decision>
+<Decision id="arc-sweep" />
+<Decision id="arc-fill" />
+<Decision id="arc-degrees" />
+<Decision id="arc-zero" />
+<Decision id="arc-center" />
+<Decision id="arc-circular" />
+<Decision id="arc-empty" />
 
 ## Engine notes
 
 Both engines have a matching shape. Each adapter turns the center and radius into a box that is
-`2 × radius + width` on each side.
+`2 × r + strokeWidth` on each side.
 
 | PortableUI | DrawnUI | FerroUI |
 | --- | --- | --- |
 | `Arc` | `SkiaShape` with `Type` set to `Arc` | `Arc` |
 | `startAngle` | `Value1` | `StartAngle` |
 | `sweepAngle` | `Value2` | `SweepAngle` |
-| `fill` | Not drawn | Not drawn |
 
 These pictures come from [the same file](https://github.com/PortableUI/spec/blob/main/graphics/examples/arcs.json): a
-quarter with butt caps, a negative sweep with round caps, square caps, a full circle, an empty arc with round caps,
-and a filled arc.
+quarter with butt caps, a negative sweep with round caps, square caps, a full circle, and an empty arc with round
+caps.
 
 **DrawnUI**
 
-<Image src={drawnui} alt="Drawn by DrawnUI: five arcs. The empty one is not visible, and the filled one shows only its outline" loading="eager" class="engine-picture" />
+<Image src={drawnui} alt="Drawn by DrawnUI: four arcs, and a space where the empty one is" loading="eager" class="engine-picture" />
 
 **FerroUI**
 
-<Image src={ferroui} alt="Drawn by FerroUI: the same five arcs. The empty one is not visible, and the filled one shows only its outline" loading="eager" class="engine-picture" />
+<Image src={ferroui} alt="Drawn by FerroUI: the same four arcs and space" loading="eager" class="engine-picture" />
 
 **This page**
 
 <ArcCases />
-
-Only the last one is filled, because this page closes a fill straight across as a stand-in until that question is
-settled.

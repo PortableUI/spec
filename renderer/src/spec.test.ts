@@ -17,9 +17,10 @@ const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, folde
 
 /** The value on screen for a JSON Pointer into the drawing. */
 function shown(scene: Scene, pointer: string): number | string | undefined {
-  const [, , index, ...path] = pointer.split('/');
-  const item = scene.items[Number(index)];
-  return path.join('/') === 'stroke/paint/color' ? item.color('stroke') : item.number(path.join('/'));
+  return pointer
+    .split('/')
+    .slice(1)
+    .reduce<any>((value, name) => value?.[name], scene.shown);
 }
 
 const channels = (color: string): number[] => color.slice(1).match(/../g)!.map((pair) => parseInt(pair, 16));

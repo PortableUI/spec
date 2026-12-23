@@ -1,24 +1,28 @@
 ---
 /** One choice in the spec: what it is, why, and the best case against it. */
+import { decisions } from '../decisions.ts';
+import { withCode } from '../text.ts';
+
 interface Props {
   id: string;
-  choice: string;
-  status: 'Open' | 'Leaning' | 'Agreed';
 }
 
-const { id, choice, status } = Astro.props;
-const title = encodeURIComponent(`${id}: ${choice}`);
+const decision = decisions.find(({ id }) => id === Astro.props.id);
+if (!decision || !Astro.url.pathname.startsWith(decision.page)) {
+  throw new Error(`No decision ${Astro.props.id} belongs on this page`);
+}
+const { id, choice, status, why, against } = decision;
+const title = encodeURIComponent(`${id}: ${choice.replaceAll('`', '')}`);
 ---
 
 <section class="decision not-content" id={id}>
   <header>
-    <h3>{choice}</h3>
+    <h3 set:html={withCode(choice)} />
     <span class:list={['status', status.toLowerCase()]}>{status}</span>
   </header>
   <div class="sides">
-    <div><h4>{status === 'Open' ? 'The question' : 'Why'}</h4><slot name="why" /></div>
-    <div><h4>{status === 'Open' ? 'The options' : 'The case against'}</h4><slot name="against" /></div>
+    <div><h4>Why</h4><p set:html={withCode(why)} /></div>
+    <div><h4>The case against</h4><p set:html={withCode(against)} /></div>
   </div>
-  <slot />
   <a href={`https://github.com/PortableUI/spec/issues/new?title=${title}`}>Discuss this choice</a>
 </section>

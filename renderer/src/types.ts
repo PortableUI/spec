@@ -1,11 +1,27 @@
-/** The part of PortableUI Graphics that the live examples draw. The schema in graphics/ is the full definition. */
+/** PortableUI Graphics as TypeScript sees it. The NX files in graphics/ are the definition. */
 
-export type Paint = { type: 'none' } | { type: 'color'; color: string };
+export type Color = string;
 
-export interface Stroke {
-  paint: Paint;
-  width?: number;
-  cap?: 'butt' | 'round' | 'square';
+export interface GradientStop {
+  offset: number;
+  color: Color;
+}
+
+interface Gradient {
+  stops: GradientStop[];
+  units?: 'box' | 'local';
+}
+
+export type LinearGradient = Gradient & { type: 'linearGradient'; x1?: number; y1?: number; x2?: number; y2?: number };
+export type RadialGradient = Gradient & { type: 'radialGradient'; cx?: number; cy?: number; r?: number };
+export type ConicGradient = Gradient & { type: 'conicGradient'; cx?: number; cy?: number; startAngle?: number };
+export type Paint = Color | LinearGradient | RadialGradient | ConicGradient;
+
+export interface Shadow {
+  color: Color;
+  x?: number;
+  y?: number;
+  blur?: number;
 }
 
 export type Timing =
@@ -18,38 +34,122 @@ export interface Transition {
   appearance?: Timing;
 }
 
-export interface Arc {
-  type: 'Arc';
+export type Transform =
+  | { type: 'translate'; x?: number; y?: number }
+  | { type: 'scale'; x?: number; y?: number; cx?: number; cy?: number }
+  | { type: 'rotate'; degrees: number; cx?: number; cy?: number }
+  | { type: 'matrix'; a: number; b: number; c: number; d: number; e: number; f: number };
+
+interface Base {
   key?: string;
-  cx: number;
-  cy: number;
-  radius: number;
-  startAngle?: number;
-  sweepAngle: number;
-  fill?: Paint;
-  stroke?: Stroke;
+  opacity?: number;
+  transform?: Transform[];
+  clip?: FilledShape;
   transition?: Transition;
 }
 
-export interface TextLine {
-  type: 'TextLine';
-  key?: string;
+interface Stroked extends Base {
+  stroke?: Paint;
+  strokeWidth?: number;
+  strokeLinecap?: 'butt' | 'round' | 'square';
+  strokeLinejoin?: 'miter' | 'round' | 'bevel';
+  strokeMiterlimit?: number;
+  strokeDasharray?: number[];
+  strokeDashoffset?: number;
+  shadows?: Shadow[];
+}
+
+interface Filled extends Stroked {
+  fill?: Paint;
+}
+
+export interface Point {
   x: number;
   y: number;
-  size?: number;
-  weight?: number;
-  anchor?: 'start' | 'middle' | 'end';
-  fill?: Paint;
-  text: string;
-  transition?: Transition;
 }
 
-export type Element = Arc | TextLine;
+export interface CornerRadii {
+  topLeft?: number;
+  topRight?: number;
+  bottomRight?: number;
+  bottomLeft?: number;
+}
+
+export type Rectangle = Filled & {
+  type: 'Rectangle';
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  cornerRadius?: number;
+  cornerRadii?: CornerRadii;
+};
+export type Circle = Filled & { type: 'Circle'; cx: number; cy: number; r: number };
+export type Ellipse = Filled & { type: 'Ellipse'; cx: number; cy: number; rx: number; ry: number };
+export type Line = Stroked & { type: 'Line'; x1: number; y1: number; x2: number; y2: number };
+export type Polyline = Filled & { type: 'Polyline'; points: Point[]; fillRule?: 'nonzero' | 'evenodd' };
+export type Polygon = Filled & { type: 'Polygon'; points: Point[]; fillRule?: 'nonzero' | 'evenodd' };
+export type Path = Filled & { type: 'Path'; d: string; fillRule?: 'nonzero' | 'evenodd' };
+export type Arc = Stroked & {
+  type: 'Arc';
+  cx: number;
+  cy: number;
+  r: number;
+  startAngle?: number;
+  sweepAngle: number;
+};
+export type Sector = Filled & {
+  type: 'Sector';
+  cx: number;
+  cy: number;
+  outerRadius: number;
+  innerRadius?: number;
+  startAngle?: number;
+  sweepAngle: number;
+};
+export type FilledShape = Rectangle | Circle | Ellipse | Polyline | Polygon | Path | Sector;
+export type Shape = FilledShape | Line | Arc;
+
+export type TextLine = Base & {
+  type: 'TextLine';
+  x: number;
+  y: number;
+  textAnchor?: 'start' | 'middle' | 'end';
+  verticalAnchor?: 'baseline' | 'middle';
+  fontSize?: number;
+  fontWeight?: number;
+  fontFamily?: string;
+  fontStyle?: 'normal' | 'italic';
+  letterSpacing?: number;
+  fill?: Paint;
+  shadows?: Shadow[];
+  text: string;
+};
+export type Fit = 'contain' | 'cover' | 'fill';
+export type Image = Base & {
+  type: 'Image';
+  x?: number;
+  y?: number;
+  width: number;
+  height: number;
+  source: string;
+  fit?: Fit;
+};
+export type Group = Base & { type: 'Group'; children?: Element[] };
+export type Element = Shape | TextLine | Image | Group;
+
+export interface ViewBox {
+  x?: number;
+  y?: number;
+  width: number;
+  height: number;
+}
 
 export interface Drawing {
   type: 'Drawing';
-  viewWidth: number;
-  viewHeight: number;
+  viewBox?: ViewBox;
+  fit?: Fit;
+  clipToBounds?: boolean;
   accessibility?: { label?: string; description?: string; hidden?: boolean };
-  children: Element[];
+  children?: Element[];
 }

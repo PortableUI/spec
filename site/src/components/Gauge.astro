@@ -11,7 +11,7 @@ import gauge from '../../../graphics/examples/gauge.json';
 </level-gauge>
 
 <script>
-  import { DrawingView } from '@portableui/renderer/svg.ts';
+  import { DrawingView } from '@portableui/renderer/view.ts';
   import type { Arc, Drawing, TextLine } from '@portableui/renderer/types.ts';
 
   customElements.define('level-gauge', class extends HTMLElement {
@@ -20,7 +20,7 @@ import gauge from '../../../graphics/examples/gauge.json';
         const drawing: Drawing = JSON.parse(this.dataset.drawing!);
         const [, arc, label] = drawing.children as [Arc, Arc, TextLine];
         arc.sweepAngle = level * 2.7;
-        arc.stroke!.paint = { type: 'color', color: level > 80 ? '#dc2626' : '#2563eb' };
+        arc.stroke = level > 80 ? '#dc2626' : '#2563eb';
         label.text = drawing.accessibility!.description = `${level}%`;
         return drawing;
       };

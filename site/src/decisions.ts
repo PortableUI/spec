@@ -1,0 +1,345 @@
+/**
+ * The choices in the spec that people may disagree with. Each page shows its own, and the decisions page lists them all.
+ * Backticks mark code.
+ */
+export interface Decision {
+  id: string;
+  /** The page that explains it. */
+  page: '/drawing/' | '/shapes/' | '/shapes/arc/' | '/paint/' | '/text-and-images/' | '/animation/' | '/svg/';
+  choice: string;
+  /** Open means there is a proposal, but no strong view. */
+  status: 'Open' | 'Leaning' | 'Agreed';
+  why: string;
+  against: string;
+  /** One of the few to settle first, because much else depends on it. */
+  first?: boolean;
+}
+
+export const decisions: Decision[] = [
+  // The whole definition
+  {
+    id: 'svg-names',
+    page: '/svg/',
+    choice: "Use SVG’s names",
+    status: 'Leaning',
+    first: true,
+    why: 'Anything SVG already has keeps its name: `cx`, `r`, `strokeWidth`, `d`. People, design tools and AI models know them, and one rule settles most naming questions.',
+    against: 'Some are terse. WPF, SwiftUI and Flutter spell out center and radius, which reads better to people who have never used SVG.'
+  },
+  {
+    id: 'flat-stroke',
+    page: '/svg/',
+    choice: 'Stroke settings sit on the shape',
+    status: 'Leaning',
+    first: true,
+    why: '`stroke` is a paint and `strokeWidth` is its neighbor, as in SVG, DrawnUI and FerroUI. It is shorter, and one setting can change alone.',
+    against: 'SwiftUI and Compose keep a stroke’s settings in one value, which can be named and shared. That would also leave room for several strokes on a shape.'
+  },
+  {
+    id: 'color-string',
+    page: '/svg/',
+    choice: 'A plain color is just its string',
+    status: 'Leaning',
+    why: '`"fill": "#2563eb"` is by far the most common paint, so it should be the shortest. Only gradients are objects.',
+    against: 'A paint then has two forms, a string or an object, which typed languages have to handle as a special case.'
+  },
+  {
+    id: 'lists',
+    page: '/svg/',
+    choice: 'Points and transforms are lists, not text',
+    status: 'Leaning',
+    why: 'An engine can animate each number, and check them without a parser. Only `Path` keeps SVG’s text.',
+    against: '`"0,0 10,20"` is about a third the size of the same points as objects, which matters for a long line or for AI output.'
+  },
+  // Drawing
+  {
+    id: 'drawing-name',
+    page: '/drawing/',
+    choice: 'Call it `Drawing`, not `Canvas`',
+    status: 'Leaning',
+    why: 'In HTML, SwiftUI, Flutter and Compose, a canvas is something code draws on, step by step. This is a description that stays.',
+    against: '`Canvas` is the word most people would look for.'
+  },
+  {
+    id: 'clip-to-bounds',
+    page: '/drawing/',
+    choice: 'A drawing doesn’t cut off its edges by default',
+    status: 'Open',
+    why: 'Shadows and focus rings behind a button need to reach past it. Compose and Flutter work this way.',
+    against: 'SVG on a web page and the browser’s canvas both cut off. A web engine has to make its canvas larger than the drawing to allow this.'
+  },
+  {
+    id: 'no-inheritance',
+    page: '/drawing/',
+    choice: 'Groups don’t pass paint to their children',
+    status: 'Leaning',
+    why: 'Each shape says how it looks, so it can be moved, replaced or animated without knowing its parents.',
+    against: 'SVG passes it down. An icon with twenty paths sets its color once there, and twenty times here.'
+  },
+  {
+    id: 'transform-pivot',
+    page: '/drawing/',
+    choice: 'Turning and scaling are about 0,0 unless a point is given',
+    status: 'Leaning',
+    first: true,
+    why: 'This is SVG’s rule, so converted artwork lands where it should. `cx` and `cy` give another point. SVG has them only for turning, and this adds them to scaling.',
+    against: 'CSS, SwiftUI, Compose and Flutter widgets turn about the element’s own center, which is what people usually want.'
+  },
+  {
+    id: 'clip-shape',
+    page: '/drawing/',
+    choice: 'Clip with a shape, not path text',
+    status: 'Leaning',
+    why: 'Round avatars and rounded pictures need no path. The clip’s own numbers can animate, so a picture can be revealed smoothly. DrawnUI also clips with a control.',
+    against: 'Path text is one plain value that every engine can already clip with. FerroUI takes a geometry.'
+  },
+  {
+    id: 'stretch',
+    page: '/drawing/',
+    choice: 'Only `Rectangle` stretches to fit',
+    status: 'Open',
+    why: 'It covers boxes, pills and rings, which is what most backgrounds are.',
+    against: 'Coordinates as fractions of the size would let any shape stretch.'
+  },
+  {
+    id: 'pointer',
+    page: '/drawing/',
+    choice: 'The engine can say which element is at a point',
+    status: 'Open',
+    first: true,
+    why: 'A chart needs to know which slice was tapped. An engine could return the `key` of the top element there, and the app decides what a tap means. This isn’t in the definition yet.',
+    against: 'Elements could take tap handlers, as in SVG and most UI frameworks. That is easier to use, but plain data can’t hold a handler.'
+  },
+  // Shapes
+  {
+    id: 'built-in-shapes',
+    page: '/shapes/',
+    choice: 'Build in a shape only if SVG has it, or if it couldn’t animate otherwise',
+    status: 'Leaning',
+    first: true,
+    why: '`Arc` and `Sector` qualify, because a path can’t animate an angle. Stars, arrows and regular polygons are `Polygon`s that a program works out, and their points still animate.',
+    against: 'Figma has stars, arrows and polygons built in. Without them, each language needs its own helpers.'
+  },
+  {
+    id: 'no-default-fill',
+    page: '/shapes/',
+    choice: 'Without a fill or stroke, a shape draws nothing',
+    status: 'Leaning',
+    why: 'A black shape is rarely wanted, and it surprises people who only meant to draw a line.',
+    against: 'SVG fills with black, so forgetting the fill is easy to notice there. Converted artwork has to add it.'
+  },
+  {
+    id: 'sector',
+    page: '/shapes/',
+    choice: 'Include `Sector`, for pies and donuts',
+    status: 'Leaning',
+    why: 'Charts need slices whose angles animate. FerroUI, ECharts and Recharts all have a shape with this name.',
+    against: 'SVG and DrawnUI don’t have one, and FerroUI’s has no inner radius. It could wait for a later version.'
+  },
+  {
+    id: 'corner-radius',
+    page: '/shapes/',
+    choice: 'One corner radius, or four',
+    status: 'Leaning',
+    why: 'Tabs, sheets and chat bubbles round only some corners. CSS and Figma work this way.',
+    against: 'SVG’s `rx` and `ry` allow stretched corners, which this can’t draw. FerroUI’s `Rectangle` has the same two.'
+  },
+  {
+    id: 'smooth-lines',
+    page: '/shapes/',
+    choice: 'A `Polyline` has straight lines only',
+    status: 'Open',
+    why: 'Libraries smooth lines in different ways, and a program can use a `Path` until one is agreed.',
+    against: 'Smooth line charts are common, and a path can’t animate. DrawnUI’s `SmoothPoints` and D3’s curves are examples to follow.'
+  },
+  {
+    id: 'path-morph',
+    page: '/shapes/',
+    choice: 'Path data jumps to its new value',
+    status: 'Leaning',
+    why: 'Every engine would need to break the text into numbers in exactly the same way.',
+    against: 'CSS animates between paths that have the same commands, so a play button can turn into a pause button.'
+  },
+  // Arc
+  {
+    id: 'arc-sweep',
+    page: '/shapes/arc/',
+    choice: 'Start and sweep, not start and end',
+    status: 'Leaning',
+    why: 'The sign of the sweep gives the direction, so no flag is needed. A gauge changes one number. DrawnUI, FerroUI and Flutter do the same.',
+    against: 'In a pie chart each slice ends where the next begins, so start and end is more natural there. SwiftUI, canvas and D3 use it.'
+  },
+  {
+    id: 'arc-degrees',
+    page: '/shapes/arc/',
+    choice: 'Degrees, not radians',
+    status: 'Leaning',
+    why: 'Degrees are easy to read and write in data. SVG and both engines already use them.',
+    against: 'Canvas, Flutter and D3 use radians, and so do most math libraries, so programs there have to convert.'
+  },
+  {
+    id: 'arc-zero',
+    page: '/shapes/arc/',
+    choice: 'Zero at 3 o’clock',
+    status: 'Leaning',
+    why: 'Every platform above that uses angles puts zero here, except D3.',
+    against: 'People describe clocks, progress rings and pie charts from the top, so many arcs will start at -90.'
+  },
+  {
+    id: 'arc-center',
+    page: '/shapes/arc/',
+    choice: 'Center and radius, not a bounding box',
+    status: 'Leaning',
+    why: 'It matches `Circle`, and the arc stays in place when the stroke width changes.',
+    against: 'DrawnUI, FerroUI and Flutter use a box, so their adapters have to convert. A box can also describe an elliptical arc.'
+  },
+  {
+    id: 'arc-circular',
+    page: '/shapes/arc/',
+    choice: 'Circular arcs only',
+    status: 'Leaning',
+    why: 'Gauges, rings and charts are circular. `Path` can draw an elliptical arc when one is needed.',
+    against: 'FerroUI, Flutter, SVG and WPF all draw elliptical arcs. As a path, the angles of one can’t animate.'
+  },
+  {
+    id: 'arc-empty',
+    page: '/shapes/arc/',
+    choice: 'A sweep of 0 draws nothing',
+    status: 'Leaning',
+    why: 'A gauge at 0% should look empty. DrawnUI and FerroUI both draw nothing, even with round caps.',
+    against: 'SVG draws a dot for a zero-length line with round caps. With nothing drawn, the dot appears suddenly as the value leaves 0.'
+  },
+  {
+    id: 'arc-fill',
+    page: '/shapes/arc/',
+    choice: 'An arc has no fill',
+    status: 'Leaning',
+    why: 'Platforms disagree on what it would cover, and neither engine draws one. A pie slice is a `Sector`.',
+    against: 'Closing the arc straight across, as SVG and canvas do, has its uses, and now needs a path.'
+  },
+  // Paint and stroke
+  {
+    id: 'gradient-units',
+    page: '/paint/',
+    choice: 'Gradients are measured by the shape’s box',
+    status: 'Leaning',
+    why: 'The same gradient then works on a shape of any size. SVG, CSS, DrawnUI and Figma do this.',
+    against: 'Compose uses the shape’s own coordinates, which this offers as `local`. That suits a gradient shared by several shapes.'
+  },
+  {
+    id: 'gradient-angle',
+    page: '/paint/',
+    choice: 'The bands of a linear gradient stay square to its line',
+    status: 'Leaning',
+    why: 'CSS, Flutter and Skia do this, so both engines get it without extra work.',
+    against: 'SVG slants the bands when the box isn’t square, so a diagonal gradient copied from an SVG file looks a little different.'
+  },
+  {
+    id: 'conic-gradient',
+    page: '/paint/',
+    choice: 'Include conic gradients',
+    status: 'Leaning',
+    why: 'A gauge that changes color along its arc needs one. DrawnUI, FerroUI, CSS, canvas and Figma have them. The name comes from CSS.',
+    against: 'SVG doesn’t have them, so drawings that use one can’t be saved as plain SVG. Skia calls it a sweep gradient.'
+  },
+  {
+    id: 'gradient-mixing',
+    page: '/paint/',
+    choice: 'Gradients mix in sRGB, unlike animated colors',
+    status: 'Open',
+    why: 'It is what browsers and Skia do unless told otherwise, and what designers see in their tools.',
+    against: 'Animated colors here mix in OKLab, which avoids a gray middle. Using it for gradients too would be more consistent and often look better.'
+  },
+  {
+    id: 'stroke-center',
+    page: '/paint/',
+    choice: 'Strokes are centered on the edge',
+    status: 'Open',
+    first: true,
+    why: 'Every platform can do this for any shape. A border inside a box can be drawn by moving the box in by half the width.',
+    against: 'CSS borders are inside the box, and Figma offers inside, center and outside. For buttons and cards, inside is what people want.'
+  },
+  {
+    id: 'shadow-blur',
+    page: '/paint/',
+    choice: 'Shadow blur means what it does in CSS and Figma',
+    status: 'Leaning',
+    why: 'Designers can copy the number across. It is twice the blur’s standard deviation.',
+    against: 'SVG and DrawnUI use the standard deviation itself, so the same number looks twice as soft there.'
+  },
+  {
+    id: 'wide-color',
+    page: '/paint/',
+    choice: 'Colors are sRGB for now',
+    status: 'Open',
+    why: 'Every engine can show them, and a hex string is enough.',
+    against: 'Most new phones and laptops show more color. CSS writes it as `color(display-p3 …)` or `oklch(…)`, and adding it later changes what a color is.'
+  },
+  // Text and images
+  {
+    id: 'text-wrap',
+    page: '/text-and-images/',
+    choice: 'Text in a drawing is one line, in one style',
+    status: 'Open',
+    first: true,
+    why: 'Engines break and measure lines differently, so wrapping belongs with layout, in PortableUI Components. The name `TextLine` keeps `Text` free for that.',
+    against: 'A label in a diagram box often needs to wrap, and a program can’t know where without measuring the font. An optional `width` could allow it.'
+  },
+  {
+    id: 'text-middle',
+    page: '/text-and-images/',
+    choice: '`middle` centers the capital letters',
+    status: 'Leaning',
+    why: 'Numbers and labels look centered in a circle or button, whatever the font. CSS can now do the same, with `text-box`.',
+    against: 'SVG’s `middle` uses half the height of a small x, and canvas uses the middle of the font’s box. Neither centers capitals. Scripts without capitals may sit a little high or low.'
+  },
+  {
+    id: 'image-source',
+    page: '/text-and-images/',
+    choice: 'An image source is a string that the app looks up',
+    status: 'Leaning',
+    why: 'The app decides whether it is a file, a web address or a name, and which ones are safe to load.',
+    against: 'A drawing that says which kind it means can be checked, and moves between apps more easily.'
+  },
+  {
+    id: 'image-alt',
+    page: '/text-and-images/',
+    choice: 'Images have no required description',
+    status: 'Leaning',
+    why: 'Every element can already have one through `accessibility`, and a drawing is usually described as a whole.',
+    against: 'HTML’s `alt` shows the value of asking every time, above all for UI made by AI.'
+  },
+  // Animation
+  {
+    id: 'timing-groups',
+    page: '/animation/',
+    choice: 'Two timings: one for movement, one for appearance',
+    status: 'Leaning',
+    why: 'Things that move suit a spring, and fades suit a short tween. Two settings cover most designs.',
+    against: 'Some designs need a separate timing for one property, as CSS transitions allow.'
+  },
+  {
+    id: 'animate-by-default',
+    page: '/animation/',
+    choice: 'Nothing animates without a `transition`',
+    status: 'Leaning',
+    why: 'A program that says nothing gets no surprises, and drawings that never change cost nothing.',
+    against: 'Animating by default looks livelier with less work.'
+  },
+  {
+    id: 'exit-return',
+    page: '/animation/',
+    choice: 'An item that returns during its exit enters as new',
+    status: 'Open',
+    why: 'It is simple, and the engine doesn’t have to match the old element with the new one.',
+    against: 'Turning the exit around looks better when someone changes their mind quickly.'
+  },
+  {
+    id: 'shaders',
+    page: '/animation/',
+    choice: 'Custom shaders come later, as an optional part',
+    status: 'Open',
+    why: 'Shader languages differ between engines, so a shared one is a project of its own.',
+    against: 'Effects are a strength of both engines, and leaving them out hides what drawn UI does best.'
+  }
+];

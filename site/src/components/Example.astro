@@ -1,0 +1,29 @@
+---
+/** A picture of a drawing from graphics/examples, with the data for some of its elements. */
+import { drawingSvg } from '@portableui/renderer/svg.ts';
+import type { Element } from '@portableui/renderer/types.ts';
+import { example, images } from '../drawings.ts';
+import { formatJson } from '../text.ts';
+
+interface Props {
+  name: string;
+  /** The keys of the elements to show data for. */
+  code?: string[];
+}
+
+const { name, code = [] } = Astro.props;
+const drawing = example(name);
+const elements = code.map((key) => {
+  const element = drawing.children?.find((child) => child.key === key);
+  if (!element) {
+    throw new Error(`${name} has no element with the key ${key}`);
+  }
+  const { key: _, ...shown } = element;
+  return formatJson(shown satisfies Element);
+});
+---
+
+<figure class="example not-content">
+  <div class="engine-picture" set:html={drawingSvg(drawing, name, images)} />
+  {elements.length > 0 && <pre tabindex="0"><code>{elements.join('\n\n')}</code></pre>}
+</figure>

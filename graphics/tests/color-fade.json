@@ -3,10 +3,10 @@
   "drawing": "../examples/gauge.json",
   "steps": [
     { "at": 0, "update": "../examples/gauge-90.json" },
-    { "at": 0, "shows": { "/children/1/stroke/paint/color": "#2563eb" } },
-    { "at": 20, "shows": { "/children/1/stroke/paint/color": "#5366d1" } },
-    { "at": 40, "shows": { "/children/1/stroke/paint/color": "#935f95" } },
-    { "at": 80, "shows": { "/children/1/stroke/paint/color": "#c0495c" } },
-    { "at": 200, "shows": { "/children/1/stroke/paint/color": "#dc2626" } }
+    { "at": 0, "shows": { "/children/1/stroke": "#2563eb" } },
+    { "at": 20, "shows": { "/children/1/stroke": "#5366d1" } },
+    { "at": 40, "shows": { "/children/1/stroke": "#935f95" } },
+    { "at": 80, "shows": { "/children/1/stroke": "#c0495c" } },
+    { "at": 200, "shows": { "/children/1/stroke": "#dc2626" } }
   ]
 }

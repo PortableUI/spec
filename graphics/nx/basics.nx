@@ -37,12 +37,26 @@ export type Offstage = {
   scale: float64 where finite && >= 0.0 = 1
 }
 
-/// A change to how an element is drawn. It never affects layout. Scaling and rotation are about the
-/// origin of the drawing, or the given point.
+/// A change to how an element is drawn. It never affects layout. In a list, the last step acts on the shape first, as
+/// in SVG. Scaling and rotation are about the point (cx, cy) in the element's own coordinates.
 export type Transform =
   | translate { x: float64 where finite = 0  y: float64 where finite = 0 }
-  | scale { x: float64 where finite = 1  y?: float64 where finite }
+  | scale {
+      x: float64 where finite = 1
+      y?: float64 where finite    /// The same as x when omitted.
+      cx: float64 where finite = 0
+      cy: float64 where finite = 0
+    }
   | rotate { degrees: float64 where finite  cx: float64 where finite = 0  cy: float64 where finite = 0 }
+  /// Moves the point (x, y) to (a*x + c*y + e, b*x + d*y + f).
+  | matrix {
+      a: float64 where finite
+      b: float64 where finite
+      c: float64 where finite
+      d: float64 where finite
+      e: float64 where finite
+      f: float64 where finite
+    }
 
 /// What every element has.
 export abstract external component <PortableElement

@@ -1,0 +1,42 @@
+{
+  "type": "Drawing",
+  "viewBox": { "width": 480, "height": 110 },
+  "accessibility": { "label": "Three rectangles: square corners, one radius, and a radius for each corner" },
+  "children": [
+    {
+      "type": "Rectangle",
+      "key": "plain",
+      "x": 20,
+      "y": 20,
+      "width": 120,
+      "height": 70,
+      "fill": "#bfdbfe",
+      "stroke": "#2563eb",
+      "strokeWidth": 3
+    },
+    {
+      "type": "Rectangle",
+      "key": "rounded",
+      "x": 180,
+      "y": 20,
+      "width": 120,
+      "height": 70,
+      "cornerRadius": 16,
+      "fill": "#bfdbfe",
+      "stroke": "#2563eb",
+      "strokeWidth": 3
+    },
+    {
+      "type": "Rectangle",
+      "key": "corners",
+      "x": 340,
+      "y": 20,
+      "width": 120,
+      "height": 70,
+      "cornerRadii": { "topLeft": 30, "topRight": 30, "bottomRight": 6 },
+      "fill": "#bfdbfe",
+      "stroke": "#2563eb",
+      "strokeWidth": 3
+    }
+  ]
+}

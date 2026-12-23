@@ -1,0 +1,54 @@
+---
+title: Compared with SVG
+description: What PortableUI Graphics takes from SVG, and where it differs.
+---
+import Decision from '../../components/Decision.astro';
+
+**If you know SVG, you know most of PortableUI Graphics.** Geometry, strokes, path syntax, fill rules and transforms all
+follow it. This page lists what differs, so that converting a drawing holds no surprises.
+
+## Names
+
+Anything SVG already has keeps its name, with two adjustments:
+
+- **Element types are full words:** `rect` is `Rectangle` and `g` is `Group`. The rest only gain a capital, as in
+  `Circle` and `Path`.
+- **Hyphenated names are joined,** as React does: `stroke-width` is `strokeWidth`, and `stroke-linecap` is
+  `strokeLinecap`.
+
+## What differs
+
+| | SVG | PortableUI | Why |
+| --- | --- | --- | --- |
+| Shape without a fill | Black | Not filled | [Black is rarely wanted](/shapes/#no-default-fill) |
+| Style | Passed down from groups, and set by CSS | Always on the element | [Each shape stands alone](/drawing/#no-inheritance) |
+| `viewBox`, `points`, `transform` | Text to parse | Objects and lists | [An engine can animate the numbers](#lists) |
+| Gradients, clips | Named elsewhere and referred to by id | Written where they are used | No ids to keep unique |
+| Diagonal gradient in a wide box | Slanted bands | Bands square to its line | [As in CSS, Flutter and Skia](/paint/#gradient-angle) |
+| Rounded corners | `rx` and `ry` | One radius, or one for each corner | [Tabs and sheets need it](/shapes/#corner-radius) |
+| `rect` without a size | Not drawn | Stretches with the drawing | [Backgrounds of any size](/drawing/#stretch) |
+| Centering text vertically | `dominant-baseline`, by the height of a small x | `verticalAnchor`, by the height of a capital | [Labels look centered](/text-and-images/#text-middle) |
+| Fitting the view box | `preserveAspectRatio="xMidYMid meet"` | `fit` of `contain`, `cover` or `fill` | The words CSS uses for images |
+| Image address | `href` | `source` | [The app decides what it leads to](/text-and-images/#image-source) |
+| Shadow | A filter, blurred by standard deviation | `shadows`, blurred as in CSS | [Numbers copy across from design tools](/paint/#shadow-blur) |
+
+## What it adds
+
+- **[Animation](/animation/)** is part of the definition, so it works the same without CSS or scripts.
+- **[`Arc`](/shapes/arc/) and [`Sector`](/shapes/#sector)** have angles, which a path can't animate.
+- **[Conic gradients](/paint/#gradients)** go around a point.
+- **Scaling about a point** takes one step, not three.
+
+## What it leaves out
+
+- **CSS, scripts and links.** A drawing is only data.
+- **Reuse, with `defs`, `use` and `symbol`.** The program that makes the drawing can repeat things itself.
+- **Filters, masks, patterns, markers and text along a path.** Some may [come later](/decisions/#left-for-later).
+- **Units other than logical units,** such as `em` and `%`.
+
+## Why this way
+
+<Decision id="svg-names" />
+<Decision id="flat-stroke" />
+<Decision id="color-string" />
+<Decision id="lists" />

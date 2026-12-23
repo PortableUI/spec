@@ -1,0 +1,91 @@
+{
+  "type": "Drawing",
+  "viewBox": { "width": 480, "height": 130 },
+  "accessibility": { "label": "The same picture in a square box: contained, covering and stretched" },
+  "children": [
+    {
+      "type": "Image",
+      "key": "contain",
+      "x": 50,
+      "y": 10,
+      "width": 90,
+      "height": 90,
+      "source": "lake",
+      "fit": "contain"
+    },
+    {
+      "type": "Rectangle",
+      "x": 50,
+      "y": 10,
+      "width": 90,
+      "height": 90,
+      "stroke": "#9ca3af",
+      "strokeDasharray": [4, 4]
+    },
+    {
+      "type": "Image",
+      "key": "cover",
+      "x": 195,
+      "y": 10,
+      "width": 90,
+      "height": 90,
+      "source": "lake",
+      "fit": "cover"
+    },
+    {
+      "type": "Rectangle",
+      "x": 195,
+      "y": 10,
+      "width": 90,
+      "height": 90,
+      "stroke": "#9ca3af",
+      "strokeDasharray": [4, 4]
+    },
+    {
+      "type": "Image",
+      "key": "fill",
+      "x": 340,
+      "y": 10,
+      "width": 90,
+      "height": 90,
+      "source": "lake",
+      "fit": "fill"
+    },
+    {
+      "type": "Rectangle",
+      "x": 340,
+      "y": 10,
+      "width": 90,
+      "height": 90,
+      "stroke": "#9ca3af",
+      "strokeDasharray": [4, 4]
+    },
+    {
+      "type": "TextLine",
+      "x": 95,
+      "y": 120,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "contain"
+    },
+    {
+      "type": "TextLine",
+      "x": 240,
+      "y": 120,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "cover"
+    },
+    {
+      "type": "TextLine",
+      "x": 385,
+      "y": 120,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "fill"
+    }
+  ]
+}

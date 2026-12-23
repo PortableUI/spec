@@ -183,31 +183,13 @@
   fill: var(--sl-color-white);
   font-size: 13px;
 }
-figure.angles,
-.fill-options figure {
+figure.angles {
   margin: 1rem 0;
   text-align: center;
 }
 figcaption {
   font-size: var(--sl-text-sm);
   color: var(--sl-color-gray-2);
-}
-.fill-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: 1rem;
-}
-.fill-options svg {
-  width: 9rem;
-  max-width: 100%;
-}
-.fill-options .fill {
-  fill: color-mix(in srgb, #2563eb 35%, transparent);
-}
-.fill-options .edge {
-  fill: none;
-  stroke: #2563eb;
-  stroke-width: 5;
 }
 .engine-picture {
   display: block;
@@ -219,6 +201,32 @@ figcaption {
 .engine-picture svg {
   display: block;
   width: 100%;
+}
+.engine-picture text {
+  font-family: var(--sl-font-system);
+}
+.example {
+  margin-block: 1.25rem;
+}
+.example pre {
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  font-size: var(--sl-text-xs);
+  line-height: 1.6;
+}
+.live {
+  display: block;
+  max-width: 26rem;
+  margin: 1.5rem auto;
+}
+.live.square {
+  max-width: 18rem;
+}
+.live .presets {
+  padding: 0.75rem 0 0;
 }
 
 /* Choices */
@@ -257,6 +265,18 @@ figcaption {
 }
 .decision p {
   line-height: 1.55;
+}
+.decisions {
+  font-size: var(--sl-text-sm);
+}
+.decisions td {
+  vertical-align: top;
+}
+.decisions td:first-child {
+  min-width: 11rem;
+}
+.decisions td:last-child {
+  min-width: 15rem;
 }
 .status {
   flex: none;

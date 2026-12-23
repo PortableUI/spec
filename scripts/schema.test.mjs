@@ -14,14 +14,19 @@ for (const file of readdirSync(new URL('examples/', graphics))) {
 }
 
 const drawing = (element) => ({ type: 'Drawing', children: [element] });
-const arc = { type: 'Arc', cx: 0, cy: 0, radius: 1, sweepAngle: 90 };
+const arc = { type: 'Arc', cx: 0, cy: 0, r: 1, sweepAngle: 90 };
+const circle = { type: 'Circle', cx: 0, cy: 0, r: 1 };
 const invalid = {
   'an unknown property': { type: 'Drawing', color: 'red' },
   'an unknown element': drawing({ type: 'Star' }),
-  'a view width without a height': { type: 'Drawing', viewWidth: 100 },
+  'a view box without a height': { type: 'Drawing', viewBox: { width: 100 } },
   'a sweep over 360': drawing({ ...arc, sweepAngle: 400 }),
-  'a missing radius': drawing({ ...arc, radius: undefined }),
-  'a named color': drawing({ ...arc, fill: { type: 'color', color: 'red' } }),
+  'a missing radius': drawing({ ...arc, r: undefined }),
+  'a fill on an arc': drawing({ ...arc, fill: '#ff0000' }),
+  'a line as a clip': drawing({ ...circle, clip: { type: 'Line', x1: 0, y1: 0, x2: 1, y2: 1 } }),
+  'a named color': drawing({ ...arc, stroke: 'red' }),
+  'a color with a type': drawing({ ...arc, stroke: { type: 'color', color: '#ff0000' } }),
+  'a gradient without stops': drawing({ ...arc, stroke: { type: 'linearGradient' } }),
   'a bounce of 1': drawing({ ...arc, transition: { movement: { type: 'spring', bounce: 1 } } })
 };
 for (const [name, value] of Object.entries(invalid)) {
@@ -30,3 +35,4 @@ for (const [name, value] of Object.entries(invalid)) {
   });
 }
 test('an arc is valid', () => assert.ok(validate(drawing(arc))));
+test('a clip is a shape', () => assert.ok(validate(drawing({ ...arc, clip: circle }))));

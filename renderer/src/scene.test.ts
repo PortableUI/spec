@@ -1,14 +1,24 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { arcPath } from './arc.ts';
 import { fromLab, toLab } from './color.ts';
 import { Scene } from './scene.ts';
-import type { Drawing } from './types.ts';
+import type { Arc, Drawing, Element, Polyline, Rectangle } from './types.ts';
 
 const load = (name: string): Drawing =>
   JSON.parse(readFileSync(new URL(`../../graphics/examples/${name}.json`, import.meta.url), 'utf8'));
-const sweep = (scene: Scene) => scene.items[1].number('sweepAngle').toFixed(3);
+const viewBox = { width: 100, height: 100 };
+const drawing = (...children: Element[]): Drawing => ({ type: 'Drawing', viewBox, children });
+const transition = { movement: { type: 'tween', duration: 100, easing: { x1: 0.5, y1: 0.5, x2: 0.5, y2: 0.5 } } } as const;
+
+/** The first element halfway through a change that moves evenly. */
+function halfway<T extends Element>(from: T, to: T): T {
+  const scene = new Scene(drawing({ ...from, transition }));
+  scene.update(drawing({ ...to, transition }));
+  scene.tick(0);
+  scene.tick(50);
+  return scene.shown.children![0] as T;
+}
 
 test('the frame rate does not change the result', () => {
   const scene = new Scene(load('gauge'));
@@ -16,33 +26,52 @@ test('the frame rate does not change the result', () => {
   for (let t = 0; t <= 200; t += 8) {
     scene.tick(t);
   }
-  assert.equal(sweep(scene), '205.508');
+  assert.equal((scene.shown.children![1] as Arc).sweepAngle.toFixed(3), '205.508');
 });
 
 test('without a transition, a change is immediate', () => {
-  const at = (sweepAngle: number): Drawing => ({
-    type: 'Drawing',
-    viewWidth: 100,
-    viewHeight: 100,
-    children: [{ type: 'Arc', cx: 50, cy: 50, radius: 40, sweepAngle }]
-  });
+  const at = (sweepAngle: number) => drawing({ type: 'Arc', cx: 50, cy: 50, r: 40, sweepAngle });
   const scene = new Scene(at(10));
   scene.update(at(200));
   assert.equal(scene.tick(0), false);
-  assert.equal(scene.items[0].number('sweepAngle'), 200);
+  assert.equal((scene.shown.children![0] as Arc).sweepAngle, 200);
+});
+
+test('points move one by one, or jump when their number changes', () => {
+  const line = (...ys: number[]): Polyline => ({ type: 'Polyline', points: ys.map((y, x) => ({ x, y })) });
+  assert.deepEqual(halfway(line(0, 10), line(10, 30)).points.map(({ y }) => Math.round(y)), [5, 20]);
+  assert.deepEqual(halfway(line(0, 10), line(10, 30, 50)).points.map(({ y }) => y), [10, 30, 50]);
+});
+
+test('transforms move step by step, or jump when the steps differ', () => {
+  const box = (transform: Rectangle['transform']): Rectangle => ({ type: 'Rectangle', transform });
+  const [turn] = halfway(box([{ type: 'rotate', degrees: 0 }]), box([{ type: 'rotate', degrees: 90 }])).transform!;
+  assert.equal(turn.type === 'rotate' && turn.degrees.toFixed(3), '45.000');
+  const scaled = halfway(box([{ type: 'rotate', degrees: 0 }]), box([{ type: 'scale', x: 2 }]));
+  assert.deepEqual(scaled.transform, [{ type: 'scale', x: 2, y: 2, cx: 0, cy: 0 }]);
+});
+
+test('elements in groups and clips move too', () => {
+  const at = (r: number): Drawing => {
+    const circle = { type: 'Circle', cx: 0, cy: 0, r } as const;
+    return drawing({ type: 'Group', clip: { ...circle, transition }, children: [{ ...circle, transition }] });
+  };
+  const scene = new Scene(at(10));
+  scene.update(at(20));
+  scene.tick(0);
+  scene.tick(50);
+  const [group] = scene.shown.children as [any];
+  assert.equal(Math.round(group.clip.r), 15);
+  assert.equal(Math.round(group.children[0].r), 15);
+});
+
+test('a rectangle that stretches keeps stretching', () => {
+  const scene = new Scene(drawing({ type: 'Rectangle', x: 2 }));
+  assert.equal((scene.shown.children![0] as Rectangle).width, undefined);
 });
 
 test('colors survive a round trip', () => {
   for (const color of ['#2563eb', '#dc2626', '#000000', '#ffffff', '#2563eb80']) {
     assert.equal(fromLab(toLab(color)), color);
   }
-});
-
-test('arc paths go the way the sweep says', () => {
-  assert.equal(arcPath(50, 50, 40, 0, 90), 'M90 50A40 40 0 0 1 50 90');
-  assert.equal(arcPath(50, 50, 40, 0, -90), 'M90 50A40 40 0 0 0 50 10');
-  assert.equal(arcPath(50, 50, 40, 135, 270).split(' 0 ')[1].slice(0, 3), '1 1');
-  assert.equal(arcPath(50, 50, 40, 0, 0), '');
-  assert.match(arcPath(50, 50, 40, 0, 360), /Z$/);
-  assert.equal(arcPath(50, 50, 40, 0, 400), arcPath(50, 50, 40, 0, 360));
 });

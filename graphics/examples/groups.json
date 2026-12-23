@@ -1,0 +1,36 @@
+{
+  "type": "Drawing",
+  "viewBox": { "width": 480, "height": 120 },
+  "accessibility": { "label": "Two overlapping circles, faded one by one and faded as a group" },
+  "children": [
+    { "type": "Circle", "cx": 110, "cy": 50, "r": 34, "fill": "#2563eb", "opacity": 0.5 },
+    { "type": "Circle", "cx": 148, "cy": 50, "r": 34, "fill": "#f59e0b", "opacity": 0.5 },
+    {
+      "type": "Group",
+      "key": "group",
+      "opacity": 0.5,
+      "children": [
+        { "type": "Circle", "cx": 320, "cy": 50, "r": 34, "fill": "#2563eb" },
+        { "type": "Circle", "cx": 358, "cy": 50, "r": 34, "fill": "#f59e0b" }
+      ]
+    },
+    {
+      "type": "TextLine",
+      "x": 129,
+      "y": 108,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "each circle at 0.5"
+    },
+    {
+      "type": "TextLine",
+      "x": 339,
+      "y": 108,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "the group at 0.5"
+    }
+  ]
+}

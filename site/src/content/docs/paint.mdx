@@ -1,0 +1,77 @@
+---
+title: Paint and stroke
+description: Colors, gradients, strokes and shadows.
+---
+import Decision from '../../components/Decision.astro';
+import Example from '../../components/Example.astro';
+import PropertyTable from '../../components/PropertyTable.astro';
+
+A shape can have a `fill`, a `stroke`, or both. Neither is drawn unless given. Each takes a paint, which is a color or
+a gradient. Shadows are drawn first, then the fill, then the stroke.
+
+## Colors
+
+A color is a string: `#rrggbb`, or `#rrggbbaa` with transparency. Colors are sRGB.
+
+## Gradients
+
+<Example name="gradients" code={['linear', 'conic']} />
+
+| Gradient | Placed by | When left out |
+| --- | --- | --- |
+| `linearGradient` | The line from `x1`, `y1` to `x2`, `y2` | Left to right |
+| `radialGradient` | A center `cx`, `cy` and a radius `r` | From the middle to the edges |
+| `conicGradient` | A center `cx`, `cy` and a `startAngle`, going clockwise for a full turn | Around the middle, from 3 o'clock |
+
+- **Stops** have an `offset` from 0 to 1 and a `color`. Offsets never go down, and two equal ones make a sharp edge.
+- **Past the first and last stops,** the end colors continue.
+- **Colors mix in sRGB,** with premultiplied alpha. A color that fades to transparent keeps its hue.
+
+### Units
+
+By default, 0 to 1 spans the box around the shape. With `units` set to `local`, coordinates are the shape's own, so
+several shapes can share one gradient:
+
+<Example name="gradient-units" />
+
+- **The box ignores the stroke.** For an `Arc` or `Sector` it is the box of the whole circle, so the colors stay still
+  while the angle animates.
+- **In a box that isn't square,** a radial gradient becomes an ellipse. A linear one keeps its bands square to its line.
+- **A box with no width or height** still works for a linear gradient, such as along a horizontal `Line`.
+
+## Stroke
+
+<Example name="strokes" code={['dots']} />
+
+<PropertyTable
+  type="Rectangle"
+  only={[
+    'stroke',
+    'strokeWidth',
+    'strokeLinecap',
+    'strokeLinejoin',
+    'strokeMiterlimit',
+    'strokeDasharray',
+    'strokeDashoffset'
+  ]}
+/>
+
+These mean what they do in SVG. A width of 0 draws nothing. An odd number of dash lengths repeats, so `[4]` is the same
+as `[4, 4]`.
+
+## Shadows
+
+<Example name="shadows" code={['card']} />
+
+`shadows` is a list, with the first on top. Each has a `color`, an `x` and `y` that move it, and a `blur`. A shadow is
+cast by the fill and stroke together. Design systems often use two, one tight and one wide, as the card above does.
+
+## Why this way
+
+<Decision id="stroke-center" />
+<Decision id="gradient-units" />
+<Decision id="gradient-angle" />
+<Decision id="gradient-mixing" />
+<Decision id="conic-gradient" />
+<Decision id="shadow-blur" />
+<Decision id="wide-color" />

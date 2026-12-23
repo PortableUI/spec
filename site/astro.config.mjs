@@ -14,9 +14,18 @@ export default defineConfig({
       plugins: [starlightLinksValidator()],
       expressiveCode: { shiki: { langs: [{ ...nxGrammar, name: 'nx' }] } },
       sidebar: [
-        { label: 'Start here', items: [{ label: 'About this spec', link: '/' }, 'engines', 'decisions'] },
-        { label: 'Basics', items: ['drawing', 'paint', 'animation'] },
-        { label: 'Shapes', items: [{ label: 'Arc', link: '/shapes/arc/' }] }
+        { label: 'Start here', items: [{ label: 'About this spec', link: '/' }, 'svg', 'decisions', 'engines'] },
+        {
+          label: 'The definition',
+          items: [
+            'drawing',
+            { label: 'Shapes', link: '/shapes/' },
+            { label: 'Arc in detail', link: '/shapes/arc/' },
+            'paint',
+            'text-and-images',
+            'animation'
+          ]
+        }
       ]
     })
   ]

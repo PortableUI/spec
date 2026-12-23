@@ -10,7 +10,7 @@ An engine supports PortableUI Graphics when it passes
 loads a drawing, sends an update, moves a test clock forward and checks the values shown. So an engine needs two hooks
 for testing, one to move the clock and one to read a shown value.
 
-The first tests cover springs, interruption, color mixing and reduced motion. Stretching, `enter`, `exit` and
+The first tests cover springs, interruption, lists of points, color mixing and reduced motion. Stretching, `enter`, `exit` and
 gradients don't have tests yet.
 
 An engine reads plain JSON, defined by a
@@ -51,14 +51,21 @@ Both also pass the
 
 ## How the types map
 
-This comes from the trial and from reading the source on December 21, 2026
+This comes from the trial and from reading the source
 ([DrawnUI for .NET](https://github.com/DrawnUi/DrawnUi.Net/tree/26ba96e),
 [FerroUI](https://github.com/wieslawsoltes/FerroUI/tree/cefafa5)). Corrections from the maintainers are welcome.
+Most of the definition has a close match in both.
 
 | PortableUI | DrawnUI | FerroUI | Gap to close |
 | --- | --- | --- | --- |
 | `Drawing` | `SkiaLayer` | `Canvas` in a `Viewbox` | DrawnUI's adapter scales the coordinates |
 | [`Arc`](/shapes/arc/) | `SkiaShape` of type `Arc` | `Arc` | None found |
+| `Sector` | None found | `Sector`, with no inner radius | A path, built again when an angle changes |
+| `Polyline`, `Polygon` | `SkiaShape` of type `Line` or `Polygon` | The same names | No fill rule found in DrawnUI |
+| `strokeLinejoin`, `strokeMiterlimit`, `strokeDashoffset` | The join follows the cap. No limit or offset found | The same names, nearly | Three settings in DrawnUI |
+| `conicGradient` | `Sweep` | `ConicGradientBrush` | None found |
+| `shadows` | A list of `SkiaShadow` | `DropShadowEffect`, one for each element, or a list on a `Border` | Several shadows in FerroUI. The two blur by different amounts |
+| `clip` | `ClipWith`, another control | `Clip`, a geometry | The adapter turns a shape into a geometry for FerroUI |
 | `Rectangle` that stretches | `SkiaShape` set to fill | `Rectangle` in a `Panel` | The adapter turns `x` and `y` into margins, allowing for the stroke width |
 | Start on a property change | Animations are started by calls | Implicit animations exist for composition visuals | One new layer, as in the trial adapters |
 | Color mixing in OKLab | To check | Has an ARGB mixer | The adapter does it |

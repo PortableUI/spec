@@ -25,7 +25,7 @@ dotnet run --project drawnui -- --tests ../graphics/tests <font folder>
 cargo run --manifest-path ferroui/Cargo.toml -- --tests ../graphics/tests
 ```
 
-Both pass every test except `reduced-motion`, which they skip because they don't support it yet.
+Both pass every test except `reduced-motion` and `points`, which they skip because they don't support them yet.
 
 ## Drawing pictures
 

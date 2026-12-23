@@ -1,0 +1,77 @@
+---
+title: Shapes
+description: Every shape, what places it, and why these ones are built in.
+---
+import Decision from '../../../components/Decision.astro';
+import Example from '../../../components/Example.astro';
+import LiveExample from '../../../components/LiveExample.astro';
+import PropertyTable from '../../../components/PropertyTable.astro';
+
+Every shape has an outline, which can take a [stroke](/paint/#stroke) and shadows. All but `Line` and `Arc` also have an
+inside, which can take a [fill](/paint/).
+
+## Rectangle
+
+<Example name="rectangles" code={['corners']} />
+
+<PropertyTable type="Rectangle" only={['x', 'y', 'width', 'height', 'cornerRadius', 'cornerRadii']} />
+
+A rectangle without a size [stretches](/drawing/#stretching) with the drawing.
+
+## Circle and Ellipse
+
+<Example name="circles" code={['circle', 'ellipse']} />
+
+## Line, Polyline and Polygon
+
+<Example name="lines" code={['line', 'polyline']} />
+
+A `Polyline` is open and a `Polygon` closes back to its first point. If a `Polyline` has a fill, the fill closes
+straight across, as in SVG.
+
+When the number of points stays the same, each point moves on its own. This chart is a `Polyline` over a `Polygon`:
+
+<LiveExample versions={{ 'This week': 'line-chart', 'Last week': 'line-chart-2' }} />
+
+## Arc
+
+Part of a circle's outline, for gauges and progress rings. [Arc](/shapes/arc/) has a page of its own.
+
+## Sector
+
+A slice of a circle or ring, for pie and donut charts. Its angles work as they do in [Arc](/shapes/arc/#angles).
+
+<Example name="sectors" code={['ring-slice']} />
+
+<PropertyTable type="Sector" only={['cx', 'cy', 'outerRadius', 'innerRadius', 'startAngle', 'sweepAngle']} />
+
+The angles animate, so the slices of a donut chart can slide to their new sizes:
+
+<LiveExample versions={{ '2025': 'donut', '2026': 'donut-2' }} />
+
+If `innerRadius` isn't smaller than `outerRadius`, nothing is drawn.
+
+## Path
+
+Any outline, in [SVG path syntax](https://www.w3.org/TR/SVG2/paths.html). All of SVG's commands work, in upper and
+lower case.
+
+<Example name="paths" code={['heart', 'hole']} />
+
+`fillRule` decides what counts as inside when an outline crosses itself or holds another. `nonzero` and `evenodd` mean
+what they do in SVG. `Polyline` and `Polygon` have it too.
+
+## Small print
+
+- **A size of 0** draws nothing, not even a stroke. This covers a rectangle's width or height, and any radius.
+- **A negative size** isn't valid.
+- **Too few points,** meaning one in a `Polyline` or two in a `Polygon`, draw nothing.
+
+## Why this way
+
+<Decision id="built-in-shapes" />
+<Decision id="sector" />
+<Decision id="no-default-fill" />
+<Decision id="corner-radius" />
+<Decision id="smooth-lines" />
+<Decision id="path-morph" />

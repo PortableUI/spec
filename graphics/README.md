@@ -7,7 +7,7 @@ This folder is the exact, machine-readable half of the spec. The half for people
 | --- | --- |
 | [`nx/`](nx) | The definition, in [NX](https://github.com/nx-lang/nx). This is the one to edit |
 | [`schema.json`](schema.json) | What an engine receives, as JSON Schema 2020-12. Generated from the NX files |
-| [`examples/`](examples) | The gauge as an engine receives it, at 25% and 90%, and a set of test arcs |
+| [`examples/`](examples) | Drawings as an engine receives them. The site shows them all |
 | [`tests/`](tests) | What an engine has to get right |
 
 **An engine never needs NX.** It reads plain JSON, and the schema says exactly what can be in it.

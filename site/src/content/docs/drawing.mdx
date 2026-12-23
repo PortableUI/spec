@@ -1,0 +1,116 @@
+---
+title: Drawing
+description: The whole picture, how it fits its space, and what every element has.
+---
+import Decision from '../../components/Decision.astro';
+import Example from '../../components/Example.astro';
+import PropertyTable from '../../components/PropertyTable.astro';
+
+A `Drawing` is the whole picture. It holds [shapes](/shapes/), [text and images](/text-and-images/), and groups of
+them, each at exact coordinates. x goes right, y goes down, and later elements are drawn on top.
+
+<PropertyTable type="Drawing" only={['viewBox', 'fit', 'clipToBounds']} />
+
+It works in one of two ways:
+
+- **With a `viewBox`,** it has its own coordinates, which are scaled to the space it is given. `viewBox` has a `width`
+  and `height`, and an `x` and `y` that are 0 unless given.
+- **Without one,** coordinates are logical units from the top left corner, and the drawing fills its space.
+
+## An example
+
+This gauge shows how full a tank is. Here it is in NX, the language the definition is written in:
+
+```nx
+component <Gauge value: float64 where in 0.0..=1.0 label: string /> = {
+  <Drawing viewBox=<ViewBox width=200 height=200 />
+    accessibility=<Accessibility label="Tank level" description={label} />>
+    <Arc cx=100 cy=100 r=80 startAngle=135 sweepAngle=270
+      stroke=<Paint.color color=#e5e7eb /> strokeWidth=16 strokeLinecap=round
+    />
+    <Arc cx=100 cy=100 r=80 startAngle=135 sweepAngle={value * 270.0}
+      stroke=<Paint.color color={if value > 0.8 { #dc2626 } else { #2563eb }} /> strokeWidth=16 strokeLinecap=round
+      transition=<Transition movement=<Timing.spring duration=500 bounce=0.15 /> />
+    />
+    <TextLine x=100 y=112 textAnchor=middle fontSize=36 fontWeight=600 fill=<Paint.color color=#111827 />>
+      {label}
+    </TextLine>
+  </Drawing>
+}
+```
+
+An engine never sees that source. It receives plain data, which any language could produce. This is the moving arc
+at 25%:
+
+```json
+{
+  "type": "Arc",
+  "cx": 100,
+  "cy": 100,
+  "r": 80,
+  "startAngle": 135,
+  "sweepAngle": 67.5,
+  "stroke": "#2563eb",
+  "strokeWidth": 16,
+  "strokeLinecap": "round",
+  "transition": { "movement": { "type": "spring", "duration": 500, "bounce": 0.15 } }
+}
+```
+
+When the level rises to 90%, the program sends a sweep angle of 243, the color red and the new label. The arc springs
+to its new angle, its color fades from blue to red, and the label changes at once.
+
+## What every element has
+
+| Property | Meaning |
+| --- | --- |
+| `key` | Identifies the element when siblings are added, removed or reordered. Without one, position decides |
+| `opacity` | 0 to 1, applied to the element and its children as a whole |
+| `transform` | Steps that move, scale or turn it |
+| `clip` | A filled shape. Only the part inside it is drawn |
+| `accessibility` | A `label`, a `description`, or `hidden` for decoration |
+| `transition`, `enter`, `exit` | How changes, arrival and removal animate, as described in [Animation](/animation/) |
+
+A `Group` has nothing else, except its children. Its opacity applies to them together, so the parts that overlap don't
+show through:
+
+<Example name="groups" />
+
+## Transforms
+
+`transform` is a list of steps. As in SVG, the last step acts on the shape first.
+
+<Example name="transforms" code={['rotate', 'scale']} />
+
+| Step | Properties |
+| --- | --- |
+| `translate` | `x`, `y` |
+| `scale` | `x`, and `y` if it differs. `cx` and `cy` are the point that stays in place |
+| `rotate` | `degrees`, clockwise. `cx` and `cy` are the point it turns about |
+| `matrix` | `a` to `f`, in the same order as SVG. It covers anything else, such as slanting |
+
+A stroke scales along with its shape.
+
+## Clipping
+
+`clip` takes any filled shape, in the element's own coordinates. The clip's own fill, stroke and opacity are ignored.
+Its numbers can animate, if the clip has a `transition`.
+
+<Example name="clips" code={['circle']} />
+
+## Stretching
+
+A `Rectangle` without a `width` spans the drawing, leaving the same space on the right as `x` leaves on the left.
+`height` and `y` work the same way. This lets one drawing fit behind content of any size.
+
+<Example name="stretch" code={['box']} />
+
+## Why this way
+
+<Decision id="pointer" />
+<Decision id="transform-pivot" />
+<Decision id="clip-to-bounds" />
+<Decision id="clip-shape" />
+<Decision id="no-inheritance" />
+<Decision id="stretch" />
+<Decision id="drawing-name" />

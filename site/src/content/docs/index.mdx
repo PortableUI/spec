@@ -12,7 +12,7 @@ shapes and changes their values. The engine draws them and animates each change.
 
 Pick a level, then pick another while the arc is still moving. The program only sends the new angle, color and label.
 
-It covers shapes, paint, transforms and animation. It leaves out layout, controls, text editing and anything about how
+It covers shapes, paint, text, images and animation. It leaves out layout, controls, text editing and anything about how
 an engine works inside. An engine keeps its own API and supports this as an extra way in.
 
 ## Why not SVG or Lottie?
@@ -24,27 +24,26 @@ an engine works inside. An engine keeps its own API and supports this as an extr
 | PortableUI Graphics | A drawing that a program keeps updating, where the engine animates each change |
 
 A gauge that follows live data shows the difference. The program sends a new angle, and the arc moves there smoothly,
-even if the value changes again halfway. Where this draft overlaps with SVG, it uses SVG's names and geometry.
+even if the value changes again halfway. Where PortableUI
+overlaps with SVG, it [uses SVG's names and geometry](/svg/).
 
 ## About this spec
 
-This is a draft, written to be changed. Pages about one type, such as [Arc](/shapes/arc/), have a live example, its
-properties, its exact behavior, how other platforms do the same thing, and why PortableUI chose what it did.
+This is a draft, written to be changed. Each page shows what something does, then why PortableUI chose it, with the best
+case against. [Arc](/shapes/arc/) goes further, and shows how other platforms do the same thing.
 
 The most useful feedback answers three questions:
 
 1. What here would be painful or wrong in your engine?
-2. Which [open decisions](/decisions/) do you feel strongly about?
+2. Which [decisions](/decisions/) do you feel strongly about?
 3. What is missing that you would need before trying it?
 
 Every choice has a status:
 
 | Status | Meaning |
 | --- | --- |
-| **Open** | No strong view yet, and ideas are wanted |
+| **Open** | There is a proposal, but the other side may well be better |
 | **Leaning** | A choice is in the draft, and a good argument can change it |
 | **Agreed** | Reviewed by people from at least two engines, with no open objection |
 
 Nothing is Agreed yet. If you disagree with a choice, use the link under it to say so.
-
-[Arc](/shapes/arc/) is the first shape with a page of its own. The others are summed up in [Drawing](/drawing/).

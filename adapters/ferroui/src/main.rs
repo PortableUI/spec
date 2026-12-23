@@ -209,13 +209,13 @@ impl View {
     fn apply(self: &Rc<Self>, d: &Value) {
         let mut items = self.items.borrow_mut();
         let first = items.is_empty();
-        let s = self.window.width() / n(d, "viewWidth", 200.);
+        let s = self.window.width() / n(&d["viewBox"], "width", 200.);
         for (i, o) in d["children"].as_array().unwrap().iter().enumerate() {
             match o["type"].as_str().unwrap() {
                 "Arc" => {
-                    let sw = n(&o["stroke"], "width", 1.) * s;
-                    let r = n(o, "radius", 0.) * s;
-                    let color = to_lab(hex(o["stroke"]["paint"]["color"].as_str().unwrap()));
+                    let sw = n(o, "strokeWidth", 1.) * s;
+                    let r = n(o, "r", 0.) * s;
+                    let color = to_lab(hex(o["stroke"].as_str().unwrap()));
                     if first {
                         let a = Arc::new();
                         self.canvas.children().add(a.clone().upcast::<Control>());
@@ -233,12 +233,11 @@ impl View {
                     Canvas::set_left(a, n(o, "cx", 0.) * s - r - sw / 2.);
                     Canvas::set_top(a, n(o, "cy", 0.) * s - r - sw / 2.);
                     a.set_stroke_thickness(sw);
-                    a.set_stroke_line_cap(match o["stroke"]["cap"].as_str() {
+                    a.set_stroke_line_cap(match o["strokeLinecap"].as_str() {
                         Some("round") => PenLineCap::Round,
                         Some("square") => PenLineCap::Square,
                         _ => PenLineCap::Flat,
                     });
-                    a.set_fill(o["fill"]["color"].as_str().map(|c| brush(hex(c)) as _));
                     a.set_start_angle(n(o, "startAngle", 0.));
                     sweep.retarget(vec![n(o, "sweepAngle", 0.)], o["transition"]["movement"].clone());
                     col.retarget(color, o["transition"]["appearance"].clone());
@@ -250,11 +249,11 @@ impl View {
                         items.push(Item::Text(t))
                     }
                     let Item::Text(t) = &items[i] else { panic!() };
-                    let size = n(o, "size", 16.) * s;
+                    let size = n(o, "fontSize", 16.) * s;
                     t.set_text(o["text"].as_str());
                     t.set_font_size(size);
                     t.set_font_weight(FontWeight::SemiBold);
-                    t.set_foreground(Some(brush(hex(o["fill"]["color"].as_str().unwrap()))));
+                    t.set_foreground(Some(brush(hex(o["fill"].as_str().unwrap()))));
                     t.set_width(200.);
                     t.set_text_alignment(TextAlignment::Center);
                     Canvas::set_left(t, n(o, "x", 0.) * s - 100.);
@@ -308,7 +307,7 @@ impl View {
                 let shown = a.sweep_angle();
                 (shown.to_string(), (shown - expected.as_f64()?).abs() <= 0.001)
             }
-            "stroke/paint/color" => {
+            "stroke" => {
                 let shown = from_lab(&color.shown);
                 let same = shown.iter().zip(hex(expected.as_str()?)).all(|(x, y)| (x - y).abs() <= 1.01 / 255.);
                 (format!("{shown:?}"), same)
@@ -373,7 +372,12 @@ fn run_test(file: &Path) -> Option<Vec<String>> {
         return None;
     }
     let sibling = |path: &Value| load(&file.parent().unwrap().join(path.as_str().unwrap()));
-    let view = make(&sibling(&test["drawing"]));
+    let drawing = sibling(&test["drawing"]);
+    let mut elements = drawing["children"].as_array().unwrap().iter();
+    if !elements.all(|e| e["type"] == "Arc" || e["type"] == "TextLine") {
+        return None;
+    }
+    let view = make(&drawing);
     let mut problems = vec![];
     let mut now = 0.;
     for step in test["steps"].as_array().unwrap() {
@@ -416,7 +420,7 @@ fn main() {
         // --still <drawing.json> <out.png>: draws one picture, at two pixels per unit.
         "--still" => {
             let d = load(Path::new(&a[2]));
-            make_sized(&d, n(&d, "viewWidth", 200.), n(&d, "viewHeight", 200.)).save(&a[3]);
+            make_sized(&d, n(&d["viewBox"], "width", 200.), n(&d["viewBox"], "height", 200.)).save(&a[3]);
         }
         // --tests <folder>: runs the spec's tests. Exits with 1 if any fails.
         "--tests" => {

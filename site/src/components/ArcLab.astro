@@ -3,8 +3,8 @@
 const sliders = [
   { name: 'startAngle', min: -180, max: 360, value: 135 },
   { name: 'sweepAngle', min: -360, max: 360, value: 200 },
-  { name: 'radius', min: 20, max: 84, value: 70 },
-  { name: 'width', min: 1, max: 32, value: 16 }
+  { name: 'r', min: 20, max: 84, value: 70 },
+  { name: 'strokeWidth', min: 1, max: 32, value: 16 }
 ];
 const presets = [
   { label: 'Gauge at 25%', startAngle: 135, sweepAngle: 67.5 },
@@ -37,8 +37,8 @@ const presets = [
       </label>
     ))}
     <div class="row">
-      <label><code>cap</code>
-        <select name="cap"><option>round</option><option>butt</option><option>square</option></select>
+      <label><code>strokeLinecap</code>
+        <select name="strokeLinecap"><option>round</option><option>butt</option><option>square</option></select>
       </label>
       <label><code>movement</code>
         <select name="movement"><option>spring</option><option>tween</option><option>none</option></select>
@@ -59,8 +59,8 @@ const presets = [
 </arc-lab>
 
 <script>
-  import { pointAt } from '@portableui/renderer/arc.ts';
-  import { DrawingView } from '@portableui/renderer/svg.ts';
+  import { pointAt } from '@portableui/renderer/shapes.ts';
+  import { DrawingView } from '@portableui/renderer/view.ts';
   import type { Arc, Drawing, Timing } from '@portableui/renderer/types.ts';
 
   const compact = (value: unknown): string =>
@@ -86,21 +86,18 @@ const presets = [
           type: 'Arc',
           cx: 100,
           cy: 100,
-          radius: number('radius'),
+          r: number('r'),
           startAngle: number('startAngle'),
           sweepAngle: this.#exact ?? number('sweepAngle'),
-          stroke: {
-            paint: { type: 'color', color: '#2563eb' },
-            width: number('width'),
-            cap: field('cap').value as 'round'
-          },
+          stroke: '#2563eb',
+          strokeWidth: number('strokeWidth'),
+          strokeLinecap: field('strokeLinecap').value as 'round',
           transition: { movement }
         };
       };
       const drawing = (element: Arc): Drawing => ({
         type: 'Drawing',
-        viewWidth: 200,
-        viewHeight: 200,
+        viewBox: { width: 200, height: 200 },
         accessibility: {
           label: 'Example arc',
           description: `starts at ${element.startAngle} degrees and sweeps ${element.sweepAngle} degrees`
@@ -108,13 +105,11 @@ const presets = [
         children: [element]
       });
       const view = new DrawingView(find('.drawing'), drawing(arc()));
-      view.onFrame = (scene) => {
-        const [item] = scene.items;
-        const start = item.number('startAngle');
-        const sweep = Math.min(360, Math.max(-360, item.number('sweepAngle')));
-        const ray = (angle: number) => `M100 100L${pointAt(100, 100, item.number('radius'), angle).join(' ')}`;
-        find('.ray.start').setAttribute('d', ray(start));
-        find('.ray.end').setAttribute('d', ray(start + sweep));
+      view.onFrame = ({ children }) => {
+        const { r, startAngle = 0, sweepAngle } = children![0] as Arc;
+        const ray = (angle: number) => `M100 100L${pointAt(100, 100, r, angle).join(' ')}`;
+        find('.ray.start').setAttribute('d', ray(startAngle));
+        find('.ray.end').setAttribute('d', ray(startAngle + sweepAngle));
       };
       const refresh = () => {
         const next = arc();

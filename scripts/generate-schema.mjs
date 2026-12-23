@@ -1,7 +1,7 @@
 // Writes graphics/schema.json from the NX files in graphics/nx. With --check, only reports whether it is up to date.
 //
 // NX reads the files and lists what they declare. This turns that list into the JSON an engine receives: each element
-// and union case names itself in `type`, and a color is a hex string.
+// and union case names itself in `type`, and a color is a hex string, also where it is a whole paint.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createNxHost, loadNxModule } from '@nx-lang/sdk-wasm';
 
@@ -72,10 +72,16 @@ function typeSchema(type, bounds) {
 
 /** A default as JSON. Defaults are literals, case names, or an element whose attributes are literals. */
 function defaultValue(text) {
+  if (/^#[0-9a-fA-F]{6}$/.test(text)) {
+    return text;
+  }
   const element = /^<([\w.]+)((?:\s+\w+=[^\s"<>{}]+)*)\s*\/>$/.exec(text);
   if (element) {
     const [union, unionCase] = element[1].split('.');
     const fields = [...element[2].matchAll(/(\w+)=(\S+)/g)].map(([, name, value]) => [name, defaultValue(value)]);
+    if (element[1] === 'Paint.color') {
+      return fields[0][1];
+    }
     const isCase = declarations.get(union)?.kind === 'union';
     return { ...(isCase ? { type: unionCase } : {}), ...Object.fromEntries(fields) };
   }
@@ -120,6 +126,10 @@ function declarationSchema(declaration) {
       return { ...typeSchema(target?.type ?? type, bounds), ...described(declaration.doc ?? target?.doc) };
     }
     case 'union':
+      if (name === 'Paint') {
+        const [, ...gradients] = cases;
+        return { oneOf: [ref('Color'), ...gradients.map(({ name, properties }) => objectSchema(properties, name))] };
+      }
       return cases.some((unionCase) => unionCase.properties)
         ? { oneOf: cases.map((unionCase) => objectSchema(unionCase.properties, unionCase.name)) }
         : { enum: cases.map((unionCase) => unionCase.name) };
@@ -162,8 +172,6 @@ for (const name of used) {
   const schema = declarationSchema(declaration);
   definitions.set(name, { ...schema, ...(schema.description ? {} : described(declaration.doc)) });
 }
-// NX can't yet say that two properties go together.
-definitions.get('Drawing').dependentRequired = { viewWidth: ['viewHeight'], viewHeight: ['viewWidth'] };
 
 const schema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',

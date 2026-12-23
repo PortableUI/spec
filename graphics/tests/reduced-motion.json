@@ -4,8 +4,8 @@
   "drawing": "../examples/gauge.json",
   "steps": [
     { "at": 0, "update": "../examples/gauge-90.json" },
-    { "at": 0, "shows": { "/children/1/sweepAngle": 243, "/children/1/stroke/paint/color": "#2563eb" } },
-    { "at": 40, "shows": { "/children/1/stroke/paint/color": "#935f95" } },
-    { "at": 200, "shows": { "/children/1/stroke/paint/color": "#dc2626" } }
+    { "at": 0, "shows": { "/children/1/sweepAngle": 243, "/children/1/stroke": "#2563eb" } },
+    { "at": 40, "shows": { "/children/1/stroke": "#935f95" } },
+    { "at": 200, "shows": { "/children/1/stroke": "#dc2626" } }
   ]
 }

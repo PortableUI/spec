@@ -1,0 +1,55 @@
+---
+title: Decisions to review
+description: Every choice that people may disagree with, with a proposal and the best case against it.
+---
+import DecisionList from '../../components/DecisionList.astro';
+
+Every choice here has a proposal, and none is settled. **Leaning** means there is a clear preference. **Open** means the
+other side may well be better. Follow a link for the reasons, and to say what you think.
+
+## Settle these first
+
+Much else depends on these, or they affect what people can build.
+
+<DecisionList first />
+
+## All of them
+
+### Names and form
+
+<DecisionList page="/svg/" />
+
+### Drawing
+
+<DecisionList page="/drawing/" />
+
+### Shapes
+
+<DecisionList page="/shapes/" />
+
+### Arc
+
+<DecisionList page="/shapes/arc/" />
+
+### Paint and stroke
+
+<DecisionList page="/paint/" />
+
+### Text and images
+
+<DecisionList page="/text-and-images/" />
+
+### Animation and effects
+
+<DecisionList page="/animation/" />
+
+## Left for later
+
+These aren't in the draft, and nothing in it should rule them out. Say so if you need one before trying PortableUI.
+
+- **Effects:** blur, blending one element into another, masks, inner shadows, and custom shaders.
+- **Shapes:** smooth "squircle" corners, rounded corners on a `Polygon` or `Sector`, and arrowheads.
+- **Paint:** repeating gradients, pictures and patterns as paint, several fills or strokes on one shape, and strokes that
+  keep their width when scaled.
+- **Text:** several styles in a line, outlined text, text along a path, and digits of equal width.
+- **Animation:** looping timelines, and values that a program changes every frame.

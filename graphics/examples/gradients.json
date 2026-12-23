@@ -1,0 +1,77 @@
+{
+  "type": "Drawing",
+  "viewBox": { "width": 480, "height": 130 },
+  "accessibility": { "label": "A linear, a radial and a conic gradient" },
+  "children": [
+    {
+      "type": "Rectangle",
+      "key": "linear",
+      "x": 20,
+      "y": 10,
+      "width": 130,
+      "height": 90,
+      "cornerRadius": 10,
+      "fill": {
+        "type": "linearGradient",
+        "x2": 1,
+        "y2": 1,
+        "stops": [{ "offset": 0, "color": "#2563eb" }, { "offset": 1, "color": "#f472b6" }]
+      }
+    },
+    {
+      "type": "Rectangle",
+      "key": "radial",
+      "x": 175,
+      "y": 10,
+      "width": 130,
+      "height": 90,
+      "cornerRadius": 10,
+      "fill": {
+        "type": "radialGradient",
+        "stops": [{ "offset": 0, "color": "#2563eb" }, { "offset": 1, "color": "#f472b6" }]
+      }
+    },
+    {
+      "type": "Arc",
+      "key": "conic",
+      "cx": 395,
+      "cy": 55,
+      "r": 38,
+      "startAngle": -90,
+      "sweepAngle": 300,
+      "stroke": {
+        "type": "conicGradient",
+        "startAngle": -90,
+        "stops": [{ "offset": 0, "color": "#2563eb" }, { "offset": 1, "color": "#f472b6" }]
+      },
+      "strokeWidth": 14
+    },
+    {
+      "type": "TextLine",
+      "x": 85,
+      "y": 120,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "linear"
+    },
+    {
+      "type": "TextLine",
+      "x": 240,
+      "y": 120,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "radial"
+    },
+    {
+      "type": "TextLine",
+      "x": 395,
+      "y": 120,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "conic"
+    }
+  ]
+}

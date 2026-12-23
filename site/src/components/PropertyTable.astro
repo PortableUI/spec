@@ -10,6 +10,8 @@ interface Props {
 interface Property {
   $ref?: string;
   type?: string;
+  enum?: string[];
+  items?: Property;
   minimum?: number;
   maximum?: number;
   default?: unknown;
@@ -23,10 +25,27 @@ if (!definition?.properties) {
   throw new Error(`The schema has no type named ${type}`);
 }
 
+const PLURALS: Record<string, string> = { Length: 'numbers, 0 or more', Point: 'points', Shadow: 'shadows' };
+
 function describe(property: Property): string {
   const name = property.$ref?.replace('#/$defs/', '');
   const target = name ? defs[name] : property;
-  if (target.type !== 'number') {
+  if (target.enum) {
+    return target.enum.join(', ');
+  }
+  if (target.type === 'array') {
+    return `list of ${PLURALS[target.items?.$ref?.replace('#/$defs/', '') ?? ''] ?? 'values'}`;
+  }
+  if (name === 'Paint') {
+    return 'color or gradient';
+  }
+  if (target.type === 'boolean') {
+    return 'true or false';
+  }
+  if (target.type === 'string') {
+    return 'text';
+  }
+  if (target.type !== 'number' && target.type !== 'integer') {
     return name ?? target.type ?? '';
   }
   if (target.minimum !== undefined && target.maximum !== undefined) {
@@ -40,7 +59,7 @@ const rows = only.map((name) => {
   if (!property?.description) {
     throw new Error(`${type}.${name} is missing from the schema, or has no description`);
   }
-  const fallback = property.default === undefined ? 'None' : JSON.stringify(property.default);
+  const fallback = property.default === undefined ? 'None' : String(property.default);
   return { name, property, value: describe(property), fallback: definition.required?.includes(name) ? 'Required' : fallback };
 });
 ---
