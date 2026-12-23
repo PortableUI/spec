@@ -69,16 +69,16 @@ SVG on both.
 | Text | Several lines | One line, one style | <Why id="text" /> |
 | Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
 | Clip | A geometry | A shape | <Why id="clip" /> |
-| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/animation/#timing-groups) |
+| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/foundation/animation/#timing-groups) |
 
 Images fit inside their box by default in both.
 
 ## What FerroUI has that PortableUI doesn't
 
-- **Elliptical arcs and sectors.** A [`Path`](/shapes/path/) can draw them here.
+- **Elliptical arcs and sectors.** A [`Path`](/graphics/shapes/path/) can draw them here.
 - **Shadows with spread, and inner shadows,** on a `Border`. Inner shadows are [left for later](/decisions/#left-for-later).
 - **Radial gradients with two radii and an off-center origin.**
-- **Springs described by mass, stiffness and damping.** PortableUI uses [duration and bounce](/animation/).
+- **Springs described by mass, stiffness and damping.** PortableUI uses [duration and bounce](/foundation/animation/).
 - **Layout, input and controls.** They are outside what a drawing describes.
 
 ## What an adapter has to do

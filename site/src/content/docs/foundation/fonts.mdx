@@ -1,0 +1,15 @@
+---
+title: Fonts
+description: The settings that every piece of text shares.
+---
+import Definition from '../../../components/Definition.astro';
+
+A [`TextLine`](/graphics/text-line/) has these settings for its letters:
+
+<Definition
+  of={['TextLine']}
+  only={['fontSize', 'fontWeight', 'fontFamily', 'fontStyle', 'letterSpacing', 'fill', 'shadows']}
+/>
+
+- **Text is black unless it has a `fill`.** Shapes have no default, but text without a color is always a mistake.
+- **Widths differ a little between engines,** even with the same font. Engines shape text in their own way.

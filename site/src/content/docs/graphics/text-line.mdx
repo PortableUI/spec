@@ -2,9 +2,9 @@
 title: TextLine
 description: One line of text in one style, placed at a point.
 ---
-import Decision from '../../components/Decision.astro';
-import Definition from '../../components/Definition.astro';
-import Examples from '../../components/Examples.astro';
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Examples from '../../../components/Examples.astro';
 
 `TextLine` is SVG's `text`, kept to one line in one style. It can also be centered on the height of its capitals.
 
@@ -16,9 +16,8 @@ import Examples from '../../components/Examples.astro';
 
 ## Details
 
-- **Text is black unless it has a `fill`.** Shapes have no default, but text without a color is always a mistake.
 - **`start` is the left end** for text that reads left to right, and the right end for text that reads right to left.
-- **Widths differ a little between engines,** even with the same font. Engines shape text in their own way.
+- **The settings for its letters** are described in [Fonts](/foundation/fonts/).
 
 ## Why this way
 

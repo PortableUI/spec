@@ -58,14 +58,14 @@ shapes are placed by layout and that dashes are counted in stroke widths.
 | Blur of 10 | Standard deviation of about 3.4 | Standard deviation of 5 | <Why id="blur" /> |
 | Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
 | Clip | A geometry | A shape | <Why id="clip" /> |
-| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/animation/#timing-groups) |
+| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/foundation/animation/#timing-groups) |
 | Text | Wraps | One line, one style | <Why id="text" /> |
 
 Images fit inside their box by default in both.
 
 ## What Avalonia has that PortableUI doesn't
 
-- **Elliptical arcs and sectors.** A [`Path`](/shapes/path/) can draw them here.
+- **Elliptical arcs and sectors.** A [`Path`](/graphics/shapes/path/) can draw them here.
 - **Radial gradients with two radii and an off-center origin.**
 - **Shadows with spread, and inner shadows,** on a `Border`. Inner shadows are [left for later](/decisions/#left-for-later).
 - **Layout, input and controls.** They are outside what a drawing describes.

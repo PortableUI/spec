@@ -70,7 +70,7 @@ export const decisions: Decision[] = [
   // Drawing
   {
     id: 'drawing-name',
-    page: '/drawing/',
+    page: '/graphics/drawing/',
     choice: 'Call it `Drawing`, not `Canvas`',
     status: 'Leaning',
     why: 'In HTML, SwiftUI, Flutter and Compose, a canvas is something code draws on, step by step. This is a description that stays.',
@@ -78,7 +78,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'clip-to-bounds',
-    page: '/drawing/',
+    page: '/graphics/drawing/',
     choice: 'A drawing doesn’t cut off its edges by default',
     status: 'Open',
     why: 'Shadows and focus rings behind a button need to reach past it. Compose and Flutter work this way.',
@@ -86,7 +86,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'no-inheritance',
-    page: '/group/',
+    page: '/graphics/group/',
     choice: 'Groups don’t pass paint to their children',
     status: 'Leaning',
     why: 'Each shape says how it looks, so it can be moved, replaced or animated without knowing its parents. Sharing a style belongs a level up, in NX or other code.',
@@ -94,7 +94,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'transform-pivot',
-    page: '/transforms/',
+    page: '/foundation/transforms/',
     choice: 'Turning and scaling are about 0,0 unless a point is given',
     status: 'Leaning',
     first: true,
@@ -103,7 +103,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'clip-shape',
-    page: '/clipping/',
+    page: '/graphics/clipping/',
     choice: 'Clip with a shape, not path text',
     status: 'Leaning',
     why: 'Round avatars and rounded pictures need no path. The clip’s own numbers can animate, so a picture can be revealed smoothly. DrawnUI also clips with a control.',
@@ -111,7 +111,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'stretch',
-    page: '/shapes/rectangle/',
+    page: '/graphics/shapes/rectangle/',
     choice: 'Only `Rectangle` stretches to fit',
     status: 'Open',
     why: 'It covers boxes, pills and rings, which is what most backgrounds are.',
@@ -119,7 +119,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'pointer',
-    page: '/drawing/',
+    page: '/graphics/drawing/',
     choice: 'The engine says which element was tapped',
     status: 'Leaning',
     first: true,
@@ -128,7 +128,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'key-name',
-    page: '/common-properties/',
+    page: '/foundation/any-element/',
     choice: 'Call it `key`, not `id`',
     status: 'Leaning',
     why: 'It only has to be unique among siblings, which is what `key` means in React, Vue, Flutter and Compose, and in NX’s own loops. A program can then draw the same piece twice without renaming anything in it.',
@@ -137,7 +137,7 @@ export const decisions: Decision[] = [
   // Shapes
   {
     id: 'built-in-shapes',
-    page: '/shapes/',
+    page: '/graphics/shapes/',
     choice: 'Build in a shape only if SVG has it, or if it couldn’t animate otherwise',
     status: 'Leaning',
     first: true,
@@ -146,7 +146,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'no-default-fill',
-    page: '/shapes/',
+    page: '/graphics/shapes/',
     choice: 'Without a fill or stroke, a shape draws nothing',
     status: 'Leaning',
     why: 'A black shape is rarely wanted, and it surprises people who only meant to draw a line.',
@@ -154,7 +154,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'sector',
-    page: '/shapes/sector/',
+    page: '/graphics/shapes/sector/',
     choice: 'Include `Sector`, for pies and donuts',
     status: 'Leaning',
     why: 'Charts need slices whose angles animate. FerroUI, ECharts and Recharts all have a shape with this name.',
@@ -162,7 +162,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'corner-radius',
-    page: '/shapes/rectangle/',
+    page: '/graphics/shapes/rectangle/',
     choice: 'One corner radius, or four',
     status: 'Leaning',
     why: 'Tabs, sheets and chat bubbles round only some corners. CSS and Figma work this way.',
@@ -170,7 +170,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'smooth-lines',
-    page: '/shapes/polyline/',
+    page: '/graphics/shapes/polyline/',
     choice: 'A `Polyline` has straight lines only',
     status: 'Open',
     why: 'Libraries smooth lines in different ways, and a program can use a `Path` until one is agreed.',
@@ -178,7 +178,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'path-data',
-    page: '/shapes/path/',
+    page: '/graphics/shapes/path/',
     choice: 'Call the outline `data`, not `d`',
     status: 'Leaning',
     why: 'Nobody could guess what `d` means. WPF, .NET MAUI, Avalonia, FerroUI and Konva say `data`, and DrawnUI and Android say `pathData`. The text in it is the same as SVG’s.',
@@ -186,7 +186,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'path-morph',
-    page: '/shapes/path/',
+    page: '/graphics/shapes/path/',
     choice: 'Path data jumps to its new value',
     status: 'Leaning',
     why: 'Every engine would need to break the text into numbers in exactly the same way.',
@@ -195,7 +195,7 @@ export const decisions: Decision[] = [
   // Arc
   {
     id: 'arc-sweep',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Start and sweep, not start and end',
     status: 'Leaning',
     why: 'The sign of the sweep gives the direction, so no flag is needed. A gauge changes one number. DrawnUI, FerroUI and Flutter do the same.',
@@ -203,7 +203,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-degrees',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Degrees, not radians',
     status: 'Leaning',
     why: 'Degrees are easy to read and write in data. SVG and both engines already use them.',
@@ -211,7 +211,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-zero',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Zero at 3 o’clock',
     status: 'Leaning',
     why: 'Every framework on the comparison pages that gives an arc angles puts zero here, so nobody has to convert.',
@@ -219,7 +219,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-center',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Center and radius, not a bounding box',
     status: 'Leaning',
     why: 'It matches `Circle`, and the arc stays in place when the stroke width changes.',
@@ -227,7 +227,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-circular',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Circular arcs only',
     status: 'Leaning',
     why: 'Gauges, rings and charts are circular. `Path` can draw an elliptical arc when one is needed.',
@@ -235,7 +235,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-empty',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'A sweep of 0 draws nothing',
     status: 'Leaning',
     why: 'A gauge at 0% should look empty. DrawnUI and FerroUI both draw nothing, even with round caps.',
@@ -243,7 +243,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-fill',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'An arc has no fill',
     status: 'Leaning',
     why: 'Platforms disagree on what it would cover, and neither engine draws one. A pie slice is a `Sector`.',
@@ -252,7 +252,7 @@ export const decisions: Decision[] = [
   // Paint and stroke
   {
     id: 'gradient-units',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'Gradients are measured by the shape’s box',
     status: 'Leaning',
     why: 'The same gradient then works on a shape of any size. SVG, CSS, DrawnUI and Figma do this.',
@@ -260,7 +260,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'gradient-angle',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'The bands of a linear gradient stay square to its line',
     status: 'Leaning',
     why: 'CSS, Flutter and Skia do this, so both engines get it without extra work.',
@@ -268,7 +268,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'conic-gradient',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'Include conic gradients',
     status: 'Leaning',
     why: 'A gauge that changes color along its arc needs one. DrawnUI, FerroUI, CSS, canvas and Figma have them. The name comes from CSS.',
@@ -276,7 +276,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'gradient-mixing',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'Gradients mix in sRGB, unlike animated colors',
     status: 'Open',
     why: 'It is what browsers and Skia do unless told otherwise, and what designers see in their tools.',
@@ -284,7 +284,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'stroke-center',
-    page: '/stroke/',
+    page: '/graphics/stroke/',
     choice: 'Strokes are centered on the edge',
     status: 'Open',
     first: true,
@@ -293,7 +293,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'shadow-blur',
-    page: '/shadows/',
+    page: '/foundation/shadows/',
     choice: 'Shadow blur means what it does in CSS and Figma',
     status: 'Leaning',
     why: 'Designers can copy the number across. It is twice the blur’s standard deviation.',
@@ -301,7 +301,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'wide-color',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'Colors are sRGB for now',
     status: 'Open',
     why: 'Every engine can show them, and a hex string is enough.',
@@ -310,7 +310,7 @@ export const decisions: Decision[] = [
   // Text and images
   {
     id: 'text-wrap',
-    page: '/text-line/',
+    page: '/graphics/text-line/',
     choice: 'Text in a drawing is one line, in one style',
     status: 'Open',
     first: true,
@@ -319,7 +319,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'text-middle',
-    page: '/text-line/',
+    page: '/graphics/text-line/',
     choice: '`middle` centers the capital letters',
     status: 'Leaning',
     why: 'Numbers and labels look centered in a circle or button, whatever the font. CSS can now do the same, with `text-box`.',
@@ -327,7 +327,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'image-source',
-    page: '/image/',
+    page: '/graphics/image/',
     choice: 'An image source is a string that the app looks up',
     status: 'Leaning',
     why: 'The app decides whether it is a file, a web address or a name, and which ones are safe to load.',
@@ -335,7 +335,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'image-alt',
-    page: '/image/',
+    page: '/graphics/image/',
     choice: 'Images have no required description',
     status: 'Leaning',
     why: 'Every element can already have one through `accessibility`, and a drawing is usually described as a whole.',
@@ -344,7 +344,7 @@ export const decisions: Decision[] = [
   // Animation
   {
     id: 'timing-groups',
-    page: '/animation/',
+    page: '/foundation/animation/',
     choice: 'Two timings: one for movement, one for appearance',
     status: 'Leaning',
     why: 'Things that move suit a spring, and fades suit a short tween. Two settings cover most designs.',
@@ -352,7 +352,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'animate-by-default',
-    page: '/animation/',
+    page: '/foundation/animation/',
     choice: 'Nothing animates without a `transition`',
     status: 'Leaning',
     why: 'A program that says nothing gets no surprises, and drawings that never change cost nothing.',
@@ -360,7 +360,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'exit-return',
-    page: '/animation/',
+    page: '/foundation/animation/',
     choice: 'An item that returns during its exit enters as new',
     status: 'Open',
     why: 'It is simple, and the engine doesn’t have to match the old element with the new one.',
@@ -368,7 +368,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'shaders',
-    page: '/animation/',
+    page: '/foundation/animation/',
     choice: 'Custom shaders come later, as an optional part',
     status: 'Open',
     why: 'Shader languages differ between engines, so a shared one is a project of its own.',

@@ -4,60 +4,12 @@
 // words, so rect is Rectangle and g is Group. Hyphenated names are joined, with a
 // capital for each word, so stroke-linejoin is strokeLineJoin. The d of a path
 // is data.
-import "./basics.nx"
+import "../../foundation/nx/foundation.nx"
 
 /// A place in the shape's own coordinates. x goes right and y goes down.
 export type Point = {
   x: Coordinate
   y: Coordinate
-}
-
-/// A color at a place along a gradient.
-export type GradientStop = {
-  offset: float64 where in 0.0..=1.0  /// From 0 to 1. Never less than the stop before.
-  color: Color                        /// The color there.
-}
-
-/// With box, 0 to 1 spans the box around the shape. With local, they are the shape's
-/// own coordinates.
-export type GradientUnits = box | local
-
-/// A color or a gradient. As JSON, a plain color is just its string.
-export type Paint =
-  | color { color: Color }
-  /// Changes along the line from (x1, y1) to (x2, y2).
-  | linearGradient {
-      x1: Coordinate = 0          /// The start, across.
-      y1: Coordinate = 0          /// The start, down.
-      x2: Coordinate = 1          /// The end, across.
-      y2: Coordinate = 0          /// The end, down.
-      stops: GradientStop+        /// The colors along the way.
-      units: GradientUnits = box  /// What the coordinates count in.
-    }
-  /// Changes outward from (cx, cy).
-  | radialGradient {
-      cx: Coordinate = 0.5                    /// The center, across.
-      cy: Coordinate = 0.5                    /// The center, down.
-      r: float64 where finite && > 0.0 = 0.5  /// How far out the last color is.
-      stops: GradientStop+                    /// The colors along the way.
-      units: GradientUnits = box              /// What the coordinates count in.
-    }
-  /// Changes clockwise around (cx, cy), through one full turn.
-  | conicGradient {
-      cx: Coordinate = 0.5        /// The center, across.
-      cy: Coordinate = 0.5        /// The center, down.
-      startAngle: Angle = 0       /// Where the first color begins.
-      stops: GradientStop+        /// The colors along the way.
-      units: GradientUnits = box  /// What the coordinates count in.
-    }
-
-/// A soft copy of the shape, drawn behind it. The blur is twice its standard
-/// deviation.
-export type Shadow = {
-  color: Color       /// Usually partly transparent.
-  x: Coordinate = 0  /// How far it moves right.
-  y: Coordinate = 0  /// How far it moves down.
-  blur: Length = 0   /// How far the edge spreads, as in CSS and Figma.
 }
 
 export type LineCap = butt | round | square
@@ -71,8 +23,6 @@ export type TextAnchor = start | middle | end
 
 /// The baseline, or the middle of a capital letter.
 export type VerticalAnchor = baseline | middle
-
-export type FontStyle = normal | italic
 
 /// Contain shows all of it, cover fills the space and lets the rest go past the
 /// edge, and fill stretches it.
@@ -103,14 +53,6 @@ export abstract external component <FilledShape extends Shape
 export external component <Group extends GraphicsElement
   content children?: GraphicsElement+  /// Drawn in order, so later ones are on top.
 />
-
-/// Radii for each corner of a rectangle.
-export type CornerRadii = {
-  topLeft: Length = 0
-  topRight: Length = 0
-  bottomRight: Length = 0
-  bottomLeft: Length = 0
-}
 
 export external component <Rectangle extends FilledShape
   x: Coordinate = 0          /// The left edge.

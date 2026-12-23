@@ -1,0 +1,22 @@
+---
+title: Units and values
+description: What a number means, and how values are written.
+---
+
+A number means the same thing wherever its type appears. The tables on each page use these descriptions:
+
+| Type | Shown as | Meaning |
+| --- | --- | --- |
+| `Length` | number ≥&nbsp;0 | A size in logical units |
+| `Coordinate` | number | A position in logical units. x goes right and y goes down |
+| `Angle` | number, in degrees | Clockwise. As a direction, 0 is 3 o'clock |
+| `Duration` | number, in milliseconds | 1000 is one second |
+| `Opacity` | number from&nbsp;0 to&nbsp;1 | 0 can't be seen, and 1 is solid |
+| `Color` | color | [`#rrggbb` or `#rrggbbaa`](/foundation/paint/#colors) |
+
+**A logical unit** is 1 pixel on a standard-density display, and 2 or 3 pixels on a sharper one. It is a `px` in CSS, a
+`dp` on Android and a point on iOS.
+
+- **Numbers have no units written with them,** so there is no `12px` or `50%`.
+- **They can have a fraction.** An engine may line up edges with whole pixels when it draws.
+- **They are always finite.** JSON has no way to write infinity, and NX rejects it.

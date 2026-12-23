@@ -23,22 +23,22 @@ Anything SVG already has keeps its name, with three adjustments:
 
 | | SVG | PortableUI | Why |
 | --- | --- | --- | --- |
-| Shape without a fill | Black | Not filled | [Black is rarely wanted](/shapes/#no-default-fill) |
+| Shape without a fill | Black | Not filled | [Black is rarely wanted](/graphics/shapes/#no-default-fill) |
 | `viewBox`, `points`, `transform` | Text to parse | Objects and lists | [An engine can animate the numbers](#lists) |
 | Gradients, clips | Named elsewhere and referred to by id | Written where they are used | No ids to keep unique |
-| Diagonal gradient in a wide box | Slanted bands | Bands square to its line | [As in CSS, Flutter and Skia](/paint/#gradient-angle) |
-| Rounded corners | `rx` and `ry` | One radius, or one for each corner | [Tabs and sheets need it](/shapes/rectangle/#corner-radius) |
-| `rect` without a size | Not drawn | Stretches with the drawing | [Backgrounds of any size](/shapes/rectangle/#stretch) |
-| Centering text vertically | `dominant-baseline`, by the height of a small x | `verticalAnchor`, by the height of a capital | [Labels look centered](/text-line/#text-middle) |
+| Diagonal gradient in a wide box | Slanted bands | Bands square to its line | [As in CSS, Flutter and Skia](/foundation/paint/#gradient-angle) |
+| Rounded corners | `rx` and `ry` | One radius, or one for each corner | [Tabs and sheets need it](/graphics/shapes/rectangle/#corner-radius) |
+| `rect` without a size | Not drawn | Stretches with the drawing | [Backgrounds of any size](/graphics/shapes/rectangle/#stretch) |
+| Centering text vertically | `dominant-baseline`, by the height of a small x | `verticalAnchor`, by the height of a capital | [Labels look centered](/graphics/text-line/#text-middle) |
 | Fitting the view box | `preserveAspectRatio="xMidYMid meet"` | `fit` of `contain`, `cover` or `fill` | The words CSS uses for images |
-| Image address | `href` | `source` | [The app decides what it leads to](/image/#image-source) |
-| Shadow | A filter, blurred by standard deviation | `shadows`, blurred as in CSS | [Numbers copy across from design tools](/shadows/#shadow-blur) |
+| Image address | `href` | `source` | [The app decides what it leads to](/graphics/image/#image-source) |
+| Shadow | A filter, blurred by standard deviation | `shadows`, blurred as in CSS | [Numbers copy across from design tools](/foundation/shadows/#shadow-blur) |
 
 ## What it adds
 
-- **[Animation](/animation/)** is part of the definition, so it works the same without CSS or scripts.
-- **[`Arc`](/shapes/arc/) and [`Sector`](/shapes/sector/)** have angles, which a path can't animate.
-- **[Conic gradients](/paint/#gradients)** go around a point.
+- **[Animation](/foundation/animation/)** is part of the definition, so it works the same without CSS or scripts.
+- **[`Arc`](/graphics/shapes/arc/) and [`Sector`](/graphics/shapes/sector/)** have angles, which a path can't animate.
+- **[Conic gradients](/foundation/paint/#gradients)** go around a point.
 - **Scaling about a point** takes one step, not three.
 
 ## What it leaves out

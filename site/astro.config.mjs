@@ -14,8 +14,8 @@ const frameworks = [
 export default defineConfig({
   integrations: [
     starlight({
-      title: 'PortableUI Graphics',
-      description: 'The PortableUI Graphics spec: what each type means, and why it is defined that way.',
+      title: 'PortableUI',
+      description: 'The PortableUI spec: what each type means, and why it is defined that way.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/PortableUI/spec' }],
       customCss: ['./src/styles/custom.css'],
       editLink: { baseUrl: 'https://github.com/PortableUI/spec/edit/main/site' },
@@ -25,14 +25,30 @@ export default defineConfig({
         styleOverrides: { codeFontSize: '0.72rem', borderRadius: '0.5rem' }
       },
       sidebar: [
-        { label: 'Start here', items: [{ label: 'About this spec', link: '/' }, 'decisions', 'engines'] },
-        { label: 'Elements', items: ['drawing', 'group', 'text-line', 'image'] },
+        { label: 'Start here', items: [{ label: 'About PortableUI', link: '/' }, 'decisions', 'engines'] },
         {
-          label: 'Shapes',
-          items: [{ label: 'All shapes', link: '/shapes/' }, ...shapes.map((shape) => `shapes/${shape}`)]
+          label: 'Foundation',
+          items: ['any-element', 'units', 'paint', 'shadows', 'fonts', 'transforms', 'animation'].map(
+            (page) => `foundation/${page}`
+          )
         },
-        { label: 'Paint', items: ['paint', 'stroke', 'shadows'] },
-        { label: 'Any element', items: ['common-properties', 'transforms', 'clipping', 'animation'] },
+        {
+          label: 'Graphics',
+          items: [
+            { label: 'Overview', link: '/graphics/' },
+            'graphics/drawing',
+            'graphics/group',
+            {
+              label: 'Shapes',
+              collapsed: true,
+              items: [
+                { label: 'All shapes', link: '/graphics/shapes/' },
+                ...shapes.map((shape) => `graphics/shapes/${shape}`)
+              ]
+            },
+            ...['stroke', 'text-line', 'image', 'clipping'].map((page) => `graphics/${page}`)
+          ]
+        },
         {
           label: 'Compared with',
           items: [{ label: 'All frameworks', link: '/compare/' }, ...frameworks.map((name) => `compare/${name}`)]

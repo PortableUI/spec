@@ -2,15 +2,17 @@
 title: Clipping
 description: Showing only the part of an element inside a shape.
 ---
-import Decision from '../../components/Decision.astro';
-import Definition from '../../components/Definition.astro';
-import Examples from '../../components/Examples.astro';
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Examples from '../../../components/Examples.astro';
 
 `clip` takes any filled shape, and only the part of the element inside it is drawn.
 
 <Examples of={{ 'By a circle': 'clip-circle', 'By a rounded rectangle': 'clip-rounded' }} />
 
 ## Definition
+
+Every element in a drawing has this property:
 
 <Definition of={['GraphicsElement']} />
 

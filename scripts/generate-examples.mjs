@@ -1,19 +1,22 @@
-// Turns the NX files in graphics/examples into the JSON an engine receives, by path from graphics.
+// Turns the NX examples of a part into the JSON an engine receives.
 import { evaluateComponent, evaluateFunction, linkNxIrProgram, prepareNxIrModule } from '@nx-lang/ir-runtime';
-import { host, nxFiles } from './nx.mjs';
+import { definition, host, nxFiles } from './nx.mjs';
 
 /** The examples as JSON text. The schema says which values are defaults, which are left out. */
-export function generateExamples(schema) {
-  const examples = nxFiles('examples');
-  const modules = [...nxFiles('nx'), ...examples];
+export function generateExamples(part, { $defs }) {
+  const examples = nxFiles(`${part.name}/examples`);
+  const modules = [...definition(part), ...examples];
   return examples.map(({ identity }) => {
-    const drawing = json(evaluate(modules, identity), schema.$defs.Drawing, schema.$defs);
-    return { path: identity.replace(/\.nx$/, '.json'), text: `${JSON.stringify(drawing, null, 2)}\n` };
+    const element = evaluate(modules, identity, $defs);
+    const text = `${JSON.stringify(json(element, $defs[typeName(element)], $defs), null, 2)}\n`;
+    return { path: identity.replace(/\.nx$/, '.json'), text };
   });
 }
 
+const typeName = ({ $type }) => $type.split('.').at(-1);
+
 /** The element at the end of a file. If it is a component written in NX, this is what the component draws. */
-function evaluate(modules, entry) {
+function evaluate(modules, entry, defs) {
   const artifact = host.buildWorkspaceArtifact({ modules, entry });
   const prepared = new Map(
     artifact.generateNxIr({ modules: [] }).map(({ bytes, metadata }) => [metadata.identity, prepareNxIrModule(bytes)])
@@ -21,7 +24,7 @@ function evaluate(modules, entry) {
   artifact.dispose();
   const link = (identity) => linkNxIrProgram(prepared.get(identity), { resolve: (name) => prepared.get(name) });
   const { $type, ...props } = evaluateFunction(link(entry), 'root');
-  if ($type === 'Drawing') {
+  if ($type in defs) {
     return { $type, ...props };
   }
   const home = [...prepared.keys()].find((name) =>
@@ -47,7 +50,7 @@ function json(value, schema, defs) {
   if (value.$type === 'Color.srgb') {
     return hex(value);
   }
-  const type = value.$type.split('.').at(-1);
+  const type = typeName(value);
   const shape = objectSchema(schema, type, defs);
   const properties = Object.entries(value)
     .filter(([name]) => name !== '$type')

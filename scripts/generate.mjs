@@ -1,17 +1,23 @@
-// Writes the JSON files in graphics from the NX files beside them. With --check, only reports whether they are up to date.
+// Writes each part's JSON files from the NX files beside them. With --check, only reports whether they are up to date.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { generateExamples } from './generate-examples.mjs';
-import { schema } from './generate-schema.mjs';
-import { graphics, host } from './nx.mjs';
+import { generateSchema } from './generate-schema.mjs';
+import { host, parts, root } from './nx.mjs';
 
-const outputs = [{ path: 'schema.json', text: `${JSON.stringify(schema, null, 2)}\n` }, ...generateExamples(schema)];
-for (const { path, text } of outputs) {
-  const url = new URL(path, graphics);
-  if (!process.argv.includes('--check')) {
-    writeFileSync(url, text);
-  } else if (readFileSync(url, 'utf8') !== text) {
-    console.error(`graphics/${path} is out of date. Run "npm run generate" and commit the result.`);
-    process.exitCode = 1;
+for (const part of parts) {
+  const schema = generateSchema(part);
+  const outputs = [
+    { path: `${part.name}/schema.json`, text: `${JSON.stringify(schema, null, 2)}\n` },
+    ...generateExamples(part, schema)
+  ];
+  for (const { path, text } of outputs) {
+    const url = new URL(path, root);
+    if (!process.argv.includes('--check')) {
+      writeFileSync(url, text);
+    } else if (readFileSync(url, 'utf8') !== text) {
+      console.error(`${path} is out of date. Run "npm run generate" and commit the result.`);
+      process.exitCode = 1;
+    }
   }
 }
 host.dispose();

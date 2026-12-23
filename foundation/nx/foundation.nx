@@ -1,4 +1,4 @@
-// PortableUI Graphics, draft: shared basics.
+// PortableUI Foundation, draft: what the other parts share.
 import "@nx/color" as colors
 import "@nx/design" as design
 
@@ -14,6 +14,64 @@ export type Angle = float64 where finite
 
 /// A length in logical units: 1 unit is 1 pixel on a standard-density display.
 export type Length = float64 where finite && >= 0.0
+
+/// A color at a place along a gradient.
+export type GradientStop = {
+  offset: float64 where in 0.0..=1.0  /// From 0 to 1. Never less than the stop before.
+  color: Color                        /// The color there.
+}
+
+/// With box, 0 to 1 spans the box around the shape. With local, they are the shape's
+/// own coordinates.
+export type GradientUnits = box | local
+
+/// A color or a gradient. As JSON, a plain color is just its string.
+export type Paint =
+  | color { color: Color }
+  /// Changes along the line from (x1, y1) to (x2, y2).
+  | linearGradient {
+      x1: Coordinate = 0          /// The start, across.
+      y1: Coordinate = 0          /// The start, down.
+      x2: Coordinate = 1          /// The end, across.
+      y2: Coordinate = 0          /// The end, down.
+      stops: GradientStop+        /// The colors along the way.
+      units: GradientUnits = box  /// What the coordinates count in.
+    }
+  /// Changes outward from (cx, cy).
+  | radialGradient {
+      cx: Coordinate = 0.5                    /// The center, across.
+      cy: Coordinate = 0.5                    /// The center, down.
+      r: float64 where finite && > 0.0 = 0.5  /// How far out the last color is.
+      stops: GradientStop+                    /// The colors along the way.
+      units: GradientUnits = box              /// What the coordinates count in.
+    }
+  /// Changes clockwise around (cx, cy), through one full turn.
+  | conicGradient {
+      cx: Coordinate = 0.5        /// The center, across.
+      cy: Coordinate = 0.5        /// The center, down.
+      startAngle: Angle = 0       /// Where the first color begins.
+      stops: GradientStop+        /// The colors along the way.
+      units: GradientUnits = box  /// What the coordinates count in.
+    }
+
+/// A soft copy of the shape, drawn behind it. The blur is twice its standard
+/// deviation.
+export type Shadow = {
+  color: Color       /// Usually partly transparent.
+  x: Coordinate = 0  /// How far it moves right.
+  y: Coordinate = 0  /// How far it moves down.
+  blur: Length = 0   /// How far the edge spreads, as in CSS and Figma.
+}
+
+/// Radii for each corner of a rectangle.
+export type CornerRadii = {
+  topLeft: Length = 0
+  topRight: Length = 0
+  bottomRight: Length = 0
+  bottomLeft: Length = 0
+}
+
+export type FontStyle = normal | italic
 
 /// What a screen reader says about an element beyond what its type and text already
 /// tell it.

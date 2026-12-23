@@ -1,5 +1,5 @@
 ---
-/** The properties of some types as tables, and their NX. Both come from graphics, so the page can't drift from it. */
+/** The properties of some types as tables, and their NX. Both come from the definition, so the page can't drift from it. */
 import { alsoHas, sections } from '../definition.ts';
 import { declaration } from '../nx.ts';
 import { withCode } from '../text.ts';
@@ -8,13 +8,15 @@ import Nx from './Nx.astro';
 interface Props {
   /** The type the page is about, and then those it uses. */
   of: string[];
+  /** Shows only these properties of an element. */
+  only?: string[];
 }
 
-const { of } = Astro.props;
-const also = alsoHas(of[0]);
+const { of, only } = Astro.props;
+const also = only ? [] : alsoHas(of[0]);
 ---
 
-{sections(of).map(({ name, description, groups }, index) => {
+{sections(of, only).map(({ name, description, groups }, index) => {
   const described = groups.some(({ properties }) => properties.some(({ description }) => description));
   return (
     <>
@@ -54,7 +56,9 @@ const also = alsoHas(of[0]);
     </>
   );
 })}
-<details>
-  <summary>In NX</summary>
-  <Nx code={of.map(declaration).join('\n\n')} />
-</details>
+{!only && (
+  <details>
+    <summary>In NX</summary>
+    <Nx code={of.map(declaration).join('\n\n')} />
+  </details>
+)}

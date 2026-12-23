@@ -2,9 +2,9 @@
 title: Path
 description: Any outline, written in SVG path syntax.
 ---
-import Decision from '../../../components/Decision.astro';
-import Definition from '../../../components/Definition.astro';
-import Examples from '../../../components/Examples.astro';
+import Decision from '../../../../components/Decision.astro';
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
 
 `Path` is SVG's `path`, with `data` instead of `d`. It covers what the other shapes can't, such as curves and holes.
 
@@ -26,8 +26,8 @@ import Examples from '../../../components/Examples.astro';
 ## Animation
 
 A path's stroke, fill and transforms animate, but `data` jumps to its new value. Use
-[`Polyline`](/shapes/polyline/#animation) for lines that move, and [`Arc`](/shapes/arc/) or
-[`Sector`](/shapes/sector/) for angles.
+[`Polyline`](/graphics/shapes/polyline/#animation) for lines that move, and [`Arc`](/graphics/shapes/arc/) or
+[`Sector`](/graphics/shapes/sector/) for angles.
 
 ## Why this way
 

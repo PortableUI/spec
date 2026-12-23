@@ -75,7 +75,7 @@ layout, and that one `SkiaShape` type covers them all.
 
 ## What DrawnUI has that PortableUI doesn't
 
-- **`SmoothPoints`,** which rounds a line or polygon. Whether to add this is [still open](/shapes/polyline/#smooth-lines).
+- **`SmoothPoints`,** which rounds a line or polygon. Whether to add this is [still open](/graphics/shapes/polyline/#smooth-lines).
 - **Blend modes, skew and perspective.** Blending is [left for later](/decisions/#left-for-later).
 - **More ways to fit an image,** including tiling.
 - **Layout, gestures, Lottie and SVG controls.** They are outside what a drawing describes.
@@ -85,7 +85,7 @@ layout, and that one `SkiaShape` type covers them all.
 DrawnUI already draws most of the definition. These are the gaps we found:
 
 - **Coordinates:** scale the view box, and turn centers and radii into boxes that allow for the stroke.
-- **[`Sector`](/shapes/sector/):** draw it as a path, and build the path again whenever an angle changes.
+- **[`Sector`](/graphics/shapes/sector/):** draw it as a path, and build the path again whenever an angle changes.
 - **Strokes:** `strokeLineJoin`, `strokeMiterLimit` and `strokeDashOffset` have no setting of their own.
 - **Fill rule:** none found for `Path`, `Polygon` or `Polyline`.
 - **Animation:** start it when a value changes, as [the trial adapter](/engines/#first-trial) does.
