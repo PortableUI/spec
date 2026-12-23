@@ -1,0 +1,38 @@
+---
+/** Drawings from graphics/examples, each beside the NX or JSON for exactly what its picture shows. */
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import { example } from '../drawings.ts';
+import { exampleChildren } from '../nx.ts';
+import { formatJson } from '../text.ts';
+import Nx from './Nx.astro';
+import Picture from './Picture.astro';
+
+interface Props {
+  /** The example file for each caption. */
+  of: Record<string, string>;
+}
+
+const examples = Object.entries(Astro.props.of).map(([caption, name]) => ({ caption, name }));
+const json = (name: string) => example(name).children!.map((child) => formatJson(child, 48)).join(',\n');
+---
+
+<div class="examples">
+  <Tabs syncKey="example">
+    <TabItem label="NX">
+      {examples.map(({ caption, name }) => (
+        <div class="example">
+          <figure><Picture name={name} copy="-nx" /><figcaption>{caption}</figcaption></figure>
+          <Nx code={exampleChildren(name)} />
+        </div>
+      ))}
+    </TabItem>
+    <TabItem label="JSON">
+      {examples.map(({ caption, name }) => (
+        <div class="example">
+          <figure><Picture name={name} copy="-json" /><figcaption>{caption}</figcaption></figure>
+          <Code code={json(name)} lang="json" frame="none" wrap />
+        </div>
+      ))}
+    </TabItem>
+  </Tabs>
+</div>

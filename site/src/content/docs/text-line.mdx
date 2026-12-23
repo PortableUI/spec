@@ -4,11 +4,11 @@ description: One line of text in one style, placed at a point.
 ---
 import Decision from '../../components/Decision.astro';
 import Definition from '../../components/Definition.astro';
-import Example from '../../components/Example.astro';
+import Examples from '../../components/Examples.astro';
 
 `TextLine` is SVG's `text`, kept to one line in one style. It can also be centered on the height of its capitals.
 
-<Example name="text" code={['middle', 'capitals']} />
+<Examples of={{ 'Centered across': 'text-across', 'Centered down': 'text-down' }} />
 
 ## Definition
 

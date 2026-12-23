@@ -1,0 +1,28 @@
+{
+  "type": "Drawing",
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "accessibility": {
+    "label": "Two overlapping circles faded one by one, so that both show where they overlap"
+  },
+  "children": [
+    {
+      "type": "Circle",
+      "opacity": 0.5,
+      "fill": "#2563eb",
+      "cx": 60,
+      "cy": 60,
+      "r": 36
+    },
+    {
+      "type": "Circle",
+      "opacity": 0.5,
+      "fill": "#f59e0b",
+      "cx": 100,
+      "cy": 60,
+      "r": 36
+    }
+  ]
+}

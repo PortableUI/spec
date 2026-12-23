@@ -1,0 +1,23 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A wide picture shown whole in a square box, with space above and below" />
+>
+  <Rectangle
+    x=30
+    y=10
+    width=100
+    height=100
+    fill=<Paint.color color=#e5e7eb />
+  />
+  <Image
+    x=30
+    y=10
+    width=100
+    height=100
+    source="lake"
+    fit=contain
+  />
+</Drawing>

@@ -1,0 +1,15 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A circle with a hard shadow" />
+>
+  <Circle
+    cx=78
+    cy=56
+    r=40
+    fill=<Paint.color color=#f59e0b />
+    shadows=<Shadow color=#92400e x=6 y=6 />
+  />
+</Drawing>

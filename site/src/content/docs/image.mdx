@@ -4,11 +4,11 @@ description: A picture, scaled to fit a box.
 ---
 import Decision from '../../components/Decision.astro';
 import Definition from '../../components/Definition.astro';
-import Example from '../../components/Example.astro';
+import Examples from '../../components/Examples.astro';
 
 `Image` is SVG's `image`, with simpler words for how the picture fits its box.
 
-<Example name="image-fits" code={['contain', 'cover']} />
+<Examples of={{ contain: 'image-contain', cover: 'image-cover', fill: 'image-fill' }} />
 
 ## Definition
 

@@ -1,0 +1,33 @@
+{
+  "type": "Drawing",
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "accessibility": {
+    "label": "A gradient from the middle outward"
+  },
+  "children": [
+    {
+      "type": "Rectangle",
+      "fill": {
+        "type": "radialGradient",
+        "stops": [
+          {
+            "offset": 0,
+            "color": "#2563eb"
+          },
+          {
+            "offset": 1,
+            "color": "#f472b6"
+          }
+        ]
+      },
+      "x": 10,
+      "y": 15,
+      "width": 140,
+      "height": 90,
+      "cornerRadius": 10
+    }
+  ]
+}

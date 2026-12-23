@@ -4,12 +4,12 @@ description: A box, with square or rounded corners.
 ---
 import Decision from '../../../components/Decision.astro';
 import Definition from '../../../components/Definition.astro';
-import Example from '../../../components/Example.astro';
+import Examples from '../../../components/Examples.astro';
 
 `Rectangle` is SVG's `rect`, with two differences: each corner can have its own radius, and it can [stretch](#stretching) with
 the drawing.
 
-<Example name="rectangles" code={['rounded', 'corners']} />
+<Examples of={{ 'One radius': 'rectangle-rounded', 'A radius for each corner': 'rectangle-corners' }} />
 
 ## Definition
 
@@ -25,7 +25,7 @@ the drawing.
 A rectangle without a `width` spans the drawing, leaving the same space on the right as `x` leaves on the left.
 `height` and `y` work the same way. This lets one drawing fit behind content of any size.
 
-<Example name="stretch" code={['box']} />
+<Examples of={{ '10 units on every side': 'rectangle-stretched' }} />
 
 ## Why this way
 

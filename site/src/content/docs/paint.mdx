@@ -4,12 +4,13 @@ description: What fills a shape or runs along its outline.
 ---
 import Decision from '../../components/Decision.astro';
 import Definition from '../../components/Definition.astro';
-import Example from '../../components/Example.astro';
+import Examples from '../../components/Examples.astro';
+import Picture from '../../components/Picture.astro';
 
 A shape can have a `fill`, a [`stroke`](/stroke/), or both. Neither is drawn unless given. Each takes a paint, which is
 a color or a gradient. [Shadows](/shadows/) are drawn first, then the fill, then the stroke.
 
-<Example name="gradients" code={['linear', 'conic']} />
+<Examples of={{ Linear: 'gradient-linear', Radial: 'gradient-radial', Conic: 'gradient-conic' }} />
 
 ## Definition
 
@@ -34,7 +35,7 @@ clockwise from 3 o'clock.
 By default, 0 to 1 spans the box around the shape. With `units` set to `local`, coordinates are the shape's own, so
 several shapes can share one gradient:
 
-<Example name="gradient-units" />
+<Picture name="gradient-units" />
 
 - **The box ignores the stroke.** For an `Arc` or `Sector` it is the box of the whole circle, so the colors stay still
   while the angle animates.

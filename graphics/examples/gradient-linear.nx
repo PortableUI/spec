@@ -1,0 +1,23 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A gradient from the top left to the bottom right" />
+>
+  <Rectangle
+    x=10
+    y=15
+    width=140
+    height=90
+    cornerRadius=10
+    fill=<Paint.linearGradient
+      x2=1
+      y2=1
+      stops={
+        <GradientStop offset=0 color=#2563eb />
+        <GradientStop offset=1 color=#f472b6 />
+      }
+    />
+  />
+</Drawing>

@@ -1,0 +1,20 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A white card with a soft shadow" />
+>
+  <Rectangle
+    x=20
+    y=20
+    width=120
+    height=70
+    cornerRadius=12
+    fill=<Paint.color color=#ffffff />
+    shadows={
+      <Shadow color=#0000001f y=1 blur=3 />
+      <Shadow color=#00000029 y=10 blur=24 />
+    }
+  />
+</Drawing>

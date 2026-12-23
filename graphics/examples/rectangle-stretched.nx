@@ -1,0 +1,16 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A rounded box that leaves 10 units on every side" />
+>
+  <Rectangle
+    x=10
+    y=10
+    cornerRadius=16
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+  />
+</Drawing>

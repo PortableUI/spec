@@ -1,0 +1,15 @@
+---
+/** A picture of a drawing from graphics/examples. */
+import { drawingSvg } from '@portableui/renderer/svg.ts';
+import { example, images } from '../drawings.ts';
+
+interface Props {
+  name: string;
+  /** Tells copies of the same picture on a page apart. */
+  copy?: string;
+}
+
+const { name, copy = '' } = Astro.props;
+---
+
+<div class="engine-picture not-content" set:html={drawingSvg(example(name), name + copy, images)} />

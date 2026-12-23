@@ -1,0 +1,25 @@
+{
+  "type": "Drawing",
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "accessibility": {
+    "label": "A dashed line"
+  },
+  "children": [
+    {
+      "type": "Line",
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "strokeDasharray": [
+        10,
+        6
+      ],
+      "x1": 30,
+      "y1": 95,
+      "x2": 130,
+      "y2": 25
+    }
+  ]
+}

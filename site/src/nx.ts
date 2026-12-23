@@ -43,19 +43,11 @@ export function exampleSource(name: string): string {
   return source.replace(/^(?:import .*\n)*\n/, '').trimEnd();
 }
 
-/** The element that follows the comment `label` in an NX example, and its place among the drawing's children. */
-export function exampleElement(name: string, label: string): { source: string; index: number } {
-  const lines = exampleSource(name).split('\n');
-  const start = lines.findIndex((line) => line.trim() === `// ${label}`) + 1;
-  if (start === 0) {
-    throw new Error(`The example ${name} has no comment "${label}"`);
+/** The NX of everything inside the drawing of an example. */
+export function exampleChildren(name: string): string {
+  const children = /^>\n(.*)\n<\/Drawing>$/ms.exec(exampleSource(name))?.[1];
+  if (!children) {
+    throw new Error(`The example ${name} isn't a drawing with children`);
   }
-  const indent = lines[start].search(/\S/);
-  const ends = (line: string) => line.search(/\S/) === indent && /(?:\/>|<\/\w+>)$/.test(line);
-  const end = lines.findIndex((line, index) => index >= start && ends(line));
-  const opens = (line: string) => line.search(/\S/) === indent && /^\s*<\w/.test(line);
-  return {
-    source: lines.slice(start, end + 1).map((line) => line.slice(indent)).join('\n'),
-    index: lines.slice(0, start).filter(opens).length
-  };
+  return children.replace(/^  /gm, '');
 }

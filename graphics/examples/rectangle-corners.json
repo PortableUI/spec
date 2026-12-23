@@ -1,0 +1,27 @@
+{
+  "type": "Drawing",
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "accessibility": {
+    "label": "A rectangle with large round corners at the top and one small one below"
+  },
+  "children": [
+    {
+      "type": "Rectangle",
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "fill": "#bfdbfe",
+      "x": 20,
+      "y": 25,
+      "width": 120,
+      "height": 70,
+      "cornerRadii": {
+        "topLeft": 30,
+        "topRight": 30,
+        "bottomRight": 6
+      }
+    }
+  ]
+}

@@ -4,11 +4,12 @@ description: How a shape's outline is drawn.
 ---
 import Decision from '../../components/Decision.astro';
 import Definition from '../../components/Definition.astro';
-import Example from '../../components/Example.astro';
+import Examples from '../../components/Examples.astro';
+import Picture from '../../components/Picture.astro';
 
 The stroke settings have SVG's names and mean the same. Every shape has them.
 
-<Example name="strokes" code={['round', 'dots']} />
+<Picture name="strokes" />
 
 ## Definition
 
@@ -19,6 +20,9 @@ The stroke settings have SVG's names and mean the same. Every shape has them.
 - **`stroke` takes [a color or a gradient](/paint/).** Without one, no outline is drawn.
 - **A width of 0** draws nothing.
 - **An odd number of dash lengths** repeats, so `{4}` is the same as `{4 4}`.
+- **Dashes of 0 with round caps** make dots:
+
+<Examples of={{ Dots: 'stroke-dots' }} />
 
 ## Why this way
 

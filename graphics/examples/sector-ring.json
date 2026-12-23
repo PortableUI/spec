@@ -1,0 +1,24 @@
+{
+  "type": "Drawing",
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "accessibility": {
+    "label": "A slice of a ring"
+  },
+  "children": [
+    {
+      "type": "Sector",
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "fill": "#bfdbfe",
+      "cx": 80,
+      "cy": 60,
+      "outerRadius": 48,
+      "innerRadius": 27,
+      "startAngle": -90,
+      "sweepAngle": 250
+    }
+  ]
+}

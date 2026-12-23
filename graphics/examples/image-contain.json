@@ -1,0 +1,28 @@
+{
+  "type": "Drawing",
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "accessibility": {
+    "label": "A wide picture shown whole in a square box, with space above and below"
+  },
+  "children": [
+    {
+      "type": "Rectangle",
+      "fill": "#e5e7eb",
+      "x": 30,
+      "y": 10,
+      "width": 100,
+      "height": 100
+    },
+    {
+      "type": "Image",
+      "x": 30,
+      "y": 10,
+      "width": 100,
+      "height": 100,
+      "source": "lake"
+    }
+  ]
+}

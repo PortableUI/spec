@@ -4,13 +4,13 @@ description: Elements that are moved, faded or clipped as one.
 ---
 import Decision from '../../components/Decision.astro';
 import Definition from '../../components/Definition.astro';
-import Example from '../../components/Example.astro';
+import Examples from '../../components/Examples.astro';
 
 `Group` is SVG's `g`, except that it doesn't pass a fill or stroke down to its children.
 
 Its opacity applies to the children together, so the parts that overlap don't show through:
 
-<Example name="groups" code={['group']} />
+<Examples of={{ 'The group at 0.5': 'group-together', 'Each circle at 0.5': 'group-apart' }} />
 
 ## Definition
 
