@@ -2,6 +2,7 @@
 title: Common properties
 description: What every element has, whatever it draws.
 ---
+import Decision from '../../components/Decision.astro';
 import Definition from '../../components/Definition.astro';
 
 Every element has these properties, from a `Circle` to a `Group`.
@@ -12,6 +13,12 @@ Every element has these properties, from a `Circle` to a `Group`.
 
 ## Details
 
-- **Without a `key`,** an element is matched by its position among its siblings.
+- **`key`** lets the engine match an element with its earlier self when a drawing changes, so it can animate between
+  the two. It has to be unique among siblings, not in the whole drawing. Without one, an element is matched by its
+  position.
 - **`transform`** is described in [Transforms](/transforms/), and **`clip`** in [Clipping](/clipping/).
 - **`transition`, `enter` and `exit`** are described in [Animation](/animation/).
+
+## Why this way
+
+<Decision id="key-name" />

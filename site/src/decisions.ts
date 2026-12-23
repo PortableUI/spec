@@ -120,11 +120,19 @@ export const decisions: Decision[] = [
   {
     id: 'pointer',
     page: '/drawing/',
-    choice: 'The engine can say which element is at a point',
-    status: 'Open',
+    choice: 'The engine says which element was tapped',
+    status: 'Leaning',
     first: true,
-    why: 'A chart needs to know which slice was tapped. An engine could return the `key` of the top element there, and the app decides what a tap means. This isn’t in the definition yet.',
+    why: 'A chart needs to know which slice was tapped. The spec would say which element is hit, and each engine would return it, with the groups around it, in the form that suits its language. Inside a program that is the element itself. Where the drawing was sent as JSON, it is the keys. This isn’t in the definition yet.',
     against: 'Elements could take tap handlers, as in SVG and most UI frameworks. That is easier to use, but plain data can’t hold a handler.'
+  },
+  {
+    id: 'key-name',
+    page: '/common-properties/',
+    choice: 'Call it `key`, not `id`',
+    status: 'Leaning',
+    why: 'It only has to be unique among siblings, which is what `key` means in React, Vue, Flutter and Compose, and in NX’s own loops. A program can then draw the same piece twice without renaming anything in it.',
+    against: 'SVG’s name is `id`, and so is SwiftUI’s. An `id` that is unique in the whole drawing could also point to one element from outside, as a link or an update might.'
   },
   // Shapes
   {
