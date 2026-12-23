@@ -736,7 +736,7 @@
         "source"
       ],
       "additionalProperties": false,
-      "description": "A picture, scaled to fit a box. It is centered, and cut off at the box's edges."
+      "description": "A picture, scaled to fit a box. It is centered, and cut off at the edges."
     },
     "Length": {
       "type": "number",
@@ -1759,7 +1759,7 @@
         "fill": {
           "$ref": "#/$defs/Paint",
           "default": "#000000",
-          "description": "The color or gradient of the letters."
+          "description": "What the letters are painted with."
         },
         "shadows": {
           "type": "array",

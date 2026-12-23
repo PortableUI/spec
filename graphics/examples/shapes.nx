@@ -1,0 +1,93 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=1080 height=100 />
+  accessibility=<Accessibility label="One of each shape" />
+>
+  <Rectangle
+    x=20
+    y=20
+    width=80
+    height=60
+    cornerRadius=8
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+  />
+  <Circle
+    cx=180
+    cy=50
+    r=34
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+  />
+  <Ellipse
+    cx=300
+    cy=50
+    rx=44
+    ry=28
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+  />
+  <Line x1=384 y1=78 x2=456 y2=22 stroke=<Paint.color color=#2563eb /> strokeWidth=3 />
+  <Polyline
+    points={
+      <Point x=496 y=78 />
+      <Point x=522 y=36 />
+      <Point x=548 y=62 />
+      <Point x=584 y=22 />
+    }
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+    strokeLinejoin=round
+  />
+  <Polygon
+    points={
+      <Point x=660.0 y=11.3 />
+      <Point x=670.1 y=38.6 />
+      <Point x=699.3 y=39.9 />
+      <Point x=676.3 y=57.9 />
+      <Point x=684.3 y=85.9 />
+      <Point x=660.0 y=69.8 />
+      <Point x=635.7 y=85.9 />
+      <Point x=643.7 y=57.9 />
+      <Point x=620.7 y=39.9 />
+      <Point x=649.9 y=38.6 />
+    }
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+    strokeLinejoin=round
+  />
+  <Path
+    d="M780 84C730 50 736 16 758 16C770 16 778 26 780 34C782 26 790 16 802 16C824 16 830 50 780 84Z"
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+    strokeLinejoin=round
+  />
+  <Arc
+    cx=900
+    cy=54
+    r=32
+    startAngle=135
+    sweepAngle=270
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=8
+    strokeLinecap=round
+  />
+  <Sector
+    cx=1020
+    cy=50
+    outerRadius=36
+    innerRadius=16
+    startAngle=-90
+    sweepAngle=250
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+  />
+</Drawing>

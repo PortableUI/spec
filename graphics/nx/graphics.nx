@@ -100,7 +100,9 @@ export abstract external component <FilledShape extends Shape
 />
 
 /// Elements that are moved, faded or clipped as one.
-export external component <Group extends GraphicsElement content children?: GraphicsElement+ />
+export external component <Group extends GraphicsElement
+  content children?: GraphicsElement+
+/>
 
 /// Radii for each corner of a rectangle.
 export type CornerRadii = {
@@ -161,8 +163,8 @@ export external component <Arc extends Shape
   sweepAngle: float64 where in -360.0..=360.0  /// Negative is counterclockwise.
 />
 
-/// A slice of a circle, or of a ring when it has an inner radius. Angles work as in
-/// Arc.
+/// A slice of a circle, or of a ring when it has an inner radius. Angles work as
+/// in Arc.
 export external component <Sector extends FilledShape
   cx: Coordinate                               /// The center, across.
   cy: Coordinate                               /// The center, down.
@@ -188,12 +190,12 @@ export external component <TextLine extends GraphicsElement
   fontFamily?: string                          /// Without it, the app's usual font.
   fontStyle: FontStyle = normal                /// Upright or slanted.
   letterSpacing: float64 where finite = 0      /// Extra space after each letter.
-  fill: Paint = <Paint.color color=#000000 />  /// The color or gradient of the letters.
+  fill: Paint = <Paint.color color=#000000 />  /// What the letters are painted with.
   shadows?: Shadow+                            /// The first is on top.
   content text: string                         /// Line breaks count as spaces.
 />
 
-/// A picture, scaled to fit a box. It is centered, and cut off at the box's edges.
+/// A picture, scaled to fit a box. It is centered, and cut off at the edges.
 export external component <Image extends GraphicsElement
   x: Coordinate = 0   /// The left edge of the box.
   y: Coordinate = 0   /// The top edge of the box.
@@ -211,8 +213,8 @@ export type ViewBox = {
   height: float64 where finite && > 0.0
 }
 
-/// A whole picture. Without a view box, coordinates are logical units from the top
-/// left corner.
+/// A whole picture. Without a view box, coordinates are logical units from the
+/// top left corner.
 export external component <Drawing
   viewBox?: ViewBox              /// Its own coordinates, scaled to its space.
   fit: Fit = contain             /// How the view box is scaled.

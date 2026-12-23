@@ -1,0 +1,21 @@
+---
+title: Polygon
+description: Straight lines through a list of points, closed back to the first.
+---
+import Declaration from '../../../components/Declaration.astro';
+import Example from '../../../components/Example.astro';
+
+`Polygon` is SVG's `polygon`, with its points as a list instead of text. Triangles, stars and arrows are all polygons.
+
+<Example name="polygons" code={['triangle', 'evenodd']} />
+
+## Definition
+
+<Declaration of={['Polygon', 'Point']} />
+
+## Details
+
+- **It closes by itself.** The first point doesn't have to be repeated at the end.
+- **One or two points** draw nothing.
+- **`fillRule`** works as it does in [`Path`](/shapes/path/#fill-rule).
+- **Points animate** as they do in a [`Polyline`](/shapes/polyline/#animation).

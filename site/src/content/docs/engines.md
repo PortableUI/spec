@@ -25,7 +25,8 @@ engine's public API. Neither engine was changed.
 
 ![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](../../assets/engines/gauge.png)
 
-The level rises from 25% to 90%, using the spring in the [gauge example](/drawing/#an-example). These are the sweep angles in degrees:
+The level rises from 25% to 90%, using the spring in the [gauge example](/drawing/#an-example). These are the
+sweep angles in degrees:
 
 | Time | Formula | DrawnUI | FerroUI |
 | --- | --- | --- | --- |
@@ -60,13 +61,13 @@ Most of the definition has a close match in both.
 | --- | --- | --- | --- |
 | `Drawing` | `SkiaLayer` | `Canvas` in a `Viewbox` | DrawnUI's adapter scales the coordinates |
 | [`Arc`](/shapes/arc/) | `SkiaShape` of type `Arc` | `Arc` | None found |
-| `Sector` | None found | `Sector`, with no inner radius | A path, built again when an angle changes |
-| `Polyline`, `Polygon` | `SkiaShape` of type `Line` or `Polygon` | The same names | No fill rule found in DrawnUI |
+| [`Sector`](/shapes/sector/) | None found | `Sector`, with no inner radius | A path, built again when an angle changes |
+| [`Polyline`](/shapes/polyline/), [`Polygon`](/shapes/polygon/) | `SkiaShape` of type `Line` or `Polygon` | The same names | No fill rule found in DrawnUI |
 | `strokeLinejoin`, `strokeMiterlimit`, `strokeDashoffset` | The join follows the cap. No limit or offset found | The same names, nearly | Three settings in DrawnUI |
 | `conicGradient` | `Sweep` | `ConicGradientBrush` | None found |
 | `shadows` | A list of `SkiaShadow` | `DropShadowEffect`, one for each element, or a list on a `Border` | Several shadows in FerroUI. The two blur by different amounts |
 | `clip` | `ClipWith`, another control | `Clip`, a geometry | The adapter turns a shape into a geometry for FerroUI |
-| `Rectangle` that stretches | `SkiaShape` set to fill | `Rectangle` in a `Panel` | The adapter turns `x` and `y` into margins, allowing for the stroke width |
+| [`Rectangle`](/shapes/rectangle/) that stretches | `SkiaShape` set to fill | `Rectangle` in a `Panel` | The adapter turns `x` and `y` into margins, allowing for the stroke width |
 | Start on a property change | Animations are started by calls | Implicit animations exist for composition visuals | One new layer, as in the trial adapters |
 | Color mixing in OKLab | To check | Has an ARGB mixer | The adapter does it |
 | Reduced motion | No support found | Reads the system setting | DrawnUI needs the setting |

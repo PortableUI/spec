@@ -1,0 +1,25 @@
+---
+title: Stroke
+description: How a shape's outline is drawn.
+---
+import Decision from '../../components/Decision.astro';
+import Declaration from '../../components/Declaration.astro';
+import Example from '../../components/Example.astro';
+
+The stroke settings have SVG's names and mean the same. Every shape has them.
+
+<Example name="strokes" code={['round', 'dots']} />
+
+## Definition
+
+<Declaration of={['Shape', 'LineCap', 'LineJoin', 'MiterLimit']} />
+
+## Details
+
+- **`stroke` takes [a color or a gradient](/paint/).** Without one, no outline is drawn.
+- **A width of 0** draws nothing.
+- **An odd number of dash lengths** repeats, so `{4}` is the same as `{4 4}`.
+
+## Why this way
+
+<Decision id="stroke-center" />

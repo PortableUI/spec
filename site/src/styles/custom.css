@@ -223,6 +223,34 @@ figcaption {
   padding: 0.75rem 0 0;
 }
 
+.shapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.shapes a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  line-height: 1.5;
+  text-decoration: none;
+}
+.shapes a:hover {
+  border-color: var(--sl-color-text-accent);
+}
+.shapes strong {
+  margin-top: 0.6rem;
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-base);
+}
+
 /* Choices */
 .decision {
   margin-block: 1rem;

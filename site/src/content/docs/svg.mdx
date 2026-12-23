@@ -24,17 +24,17 @@ Anything SVG already has keeps its name, with two adjustments:
 | `viewBox`, `points`, `transform` | Text to parse | Objects and lists | [An engine can animate the numbers](#lists) |
 | Gradients, clips | Named elsewhere and referred to by id | Written where they are used | No ids to keep unique |
 | Diagonal gradient in a wide box | Slanted bands | Bands square to its line | [As in CSS, Flutter and Skia](/paint/#gradient-angle) |
-| Rounded corners | `rx` and `ry` | One radius, or one for each corner | [Tabs and sheets need it](/shapes/#corner-radius) |
-| `rect` without a size | Not drawn | Stretches with the drawing | [Backgrounds of any size](/drawing/#stretch) |
-| Centering text vertically | `dominant-baseline`, by the height of a small x | `verticalAnchor`, by the height of a capital | [Labels look centered](/text-and-images/#text-middle) |
+| Rounded corners | `rx` and `ry` | One radius, or one for each corner | [Tabs and sheets need it](/shapes/rectangle/#corner-radius) |
+| `rect` without a size | Not drawn | Stretches with the drawing | [Backgrounds of any size](/shapes/rectangle/#stretch) |
+| Centering text vertically | `dominant-baseline`, by the height of a small x | `verticalAnchor`, by the height of a capital | [Labels look centered](/text-line/#text-middle) |
 | Fitting the view box | `preserveAspectRatio="xMidYMid meet"` | `fit` of `contain`, `cover` or `fill` | The words CSS uses for images |
-| Image address | `href` | `source` | [The app decides what it leads to](/text-and-images/#image-source) |
-| Shadow | A filter, blurred by standard deviation | `shadows`, blurred as in CSS | [Numbers copy across from design tools](/paint/#shadow-blur) |
+| Image address | `href` | `source` | [The app decides what it leads to](/image/#image-source) |
+| Shadow | A filter, blurred by standard deviation | `shadows`, blurred as in CSS | [Numbers copy across from design tools](/shadows/#shadow-blur) |
 
 ## What it adds
 
 - **[Animation](/animation/)** is part of the definition, so it works the same without CSS or scripts.
-- **[`Arc`](/shapes/arc/) and [`Sector`](/shapes/#sector)** have angles, which a path can't animate.
+- **[`Arc`](/shapes/arc/) and [`Sector`](/shapes/sector/)** have angles, which a path can't animate.
 - **[Conic gradients](/paint/#gradients)** go around a point.
 - **Scaling about a point** takes one step, not three.
 

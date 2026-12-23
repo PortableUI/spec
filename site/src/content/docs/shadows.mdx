@@ -1,0 +1,24 @@
+---
+title: Shadows
+description: Soft copies of a shape, drawn behind it.
+---
+import Decision from '../../components/Decision.astro';
+import Declaration from '../../components/Declaration.astro';
+import Example from '../../components/Example.astro';
+
+A shape or a [`TextLine`](/text-line/) can have one or more shadows. Their numbers mean what they do in CSS and Figma.
+
+<Example name="shadows" code={['card']} />
+
+## Definition
+
+<Declaration of={['Shadow']} />
+
+## Details
+
+- **The fill and stroke** cast one shadow together.
+- **Several shadows** can be combined. Design systems often use one tight and one wide, as the card above does.
+
+## Why this way
+
+<Decision id="shadow-blur" />

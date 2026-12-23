@@ -1,0 +1,17 @@
+---
+title: Common properties
+description: What every element has, whatever it draws.
+---
+import Declaration from '../../components/Declaration.astro';
+
+Every element has these properties, from a `Circle` to a `Group`.
+
+## Definition
+
+<Declaration of={['PortableElement', 'GraphicsElement', 'Accessibility']} />
+
+## Details
+
+- **Without a `key`,** an element is matched by its position among its siblings.
+- **`transform`** is described in [Transforms](/transforms/), and **`clip`** in [Clipping](/clipping/).
+- **`transition`, `enter` and `exit`** are described in [Animation](/animation/).

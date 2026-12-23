@@ -1,0 +1,34 @@
+---
+title: Path
+description: Any outline, written in SVG path syntax.
+---
+import Decision from '../../../components/Decision.astro';
+import Declaration from '../../../components/Declaration.astro';
+import Example from '../../../components/Example.astro';
+
+`Path` is the same as SVG's `path`. It covers what the other shapes can't, such as curves and holes.
+
+<Example name="paths" code={['heart', 'hole']} />
+
+## Definition
+
+<Declaration of={['Path', 'FillRule']} />
+
+`d` takes [SVG path syntax](https://www.w3.org/TR/SVG2/paths.html), with all of its commands, in upper and lower case.
+
+## Fill rule
+
+`fillRule` decides what counts as inside when an outline crosses itself or holds another. As in SVG:
+
+- **`nonzero`** looks at which way each outline goes. An inner outline is a hole only if it goes the other way around.
+- **`evenodd`** alternates. The first outline is filled, the next one inside it is a hole, and so on.
+
+## Animation
+
+A path's stroke, fill and transforms animate, but `d` jumps to its new value. Use
+[`Polyline`](/shapes/polyline/#animation) for lines that move, and [`Arc`](/shapes/arc/) or
+[`Sector`](/shapes/sector/) for angles.
+
+## Why this way
+
+<Decision id="path-morph" />

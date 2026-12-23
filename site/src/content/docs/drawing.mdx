@@ -1,14 +1,16 @@
 ---
 title: Drawing
-description: The whole picture, how it fits its space, and what every element has.
+description: The whole picture, and how it fits its space.
 ---
 import Decision from '../../components/Decision.astro';
 import Declaration from '../../components/Declaration.astro';
-import Example from '../../components/Example.astro';
 import ExampleSource from '../../components/ExampleSource.astro';
 
-A `Drawing` is the whole picture. It holds [shapes](/shapes/), [text and images](/text-and-images/), and groups of
-them, each at exact coordinates. x goes right, y goes down, and later elements are drawn on top.
+A `Drawing` is the whole picture, like SVG's `svg`. It holds [shapes](/shapes/), [text](/text-line/),
+[images](/image/) and [groups](/group/), each at exact coordinates. x goes right, y goes down, and later elements are
+drawn on top.
+
+## Definition
 
 <Declaration of={['Drawing', 'ViewBox', 'Fit']} />
 
@@ -44,47 +46,8 @@ This is the moving arc:
 When the level rises to 90%, the program sends a sweep angle of 243, the color red and the new label. The arc springs
 to its new angle, its color fades from blue to red, and the label changes at once.
 
-## What every element has
-
-<Declaration of={['PortableElement', 'GraphicsElement', 'Accessibility']} />
-
-- **Without a `key`,** an element is matched by its position among its siblings.
-- **`transition`, `enter` and `exit`** are described in [Animation](/animation/).
-
-A `Group` adds only its children. Its opacity applies to them together, so the parts that overlap don't
-show through:
-
-<Example name="groups" />
-
-## Transforms
-
-<Declaration of={['Transform']} />
-
-<Example name="transforms" code={['rotate', 'scale']} />
-
-`matrix` covers anything else, such as slanting, and takes its numbers in the same order as SVG. A stroke scales along
-with its shape.
-
-## Clipping
-
-`clip` takes any filled shape, in the element's own coordinates. The clip's own fill, stroke and opacity are ignored.
-Its numbers can animate, if the clip has a `transition`.
-
-<Example name="clips" code={['circle']} />
-
-## Stretching
-
-A `Rectangle` without a `width` spans the drawing, leaving the same space on the right as `x` leaves on the left.
-`height` and `y` work the same way. This lets one drawing fit behind content of any size.
-
-<Example name="stretch" code={['box']} />
-
 ## Why this way
 
 <Decision id="pointer" />
-<Decision id="transform-pivot" />
 <Decision id="clip-to-bounds" />
-<Decision id="clip-shape" />
-<Decision id="no-inheritance" />
-<Decision id="stretch" />
 <Decision id="drawing-name" />

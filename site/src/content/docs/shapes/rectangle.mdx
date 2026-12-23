@@ -1,0 +1,33 @@
+---
+title: Rectangle
+description: A box, with square or rounded corners.
+---
+import Decision from '../../../components/Decision.astro';
+import Declaration from '../../../components/Declaration.astro';
+import Example from '../../../components/Example.astro';
+
+`Rectangle` is SVG's `rect`, with two differences: each corner can have its own radius, and it can [stretch](#stretching) with
+the drawing.
+
+<Example name="rectangles" code={['rounded', 'corners']} />
+
+## Definition
+
+<Declaration of={['Rectangle', 'CornerRadii']} />
+
+## Details
+
+- **A radius that is too large** becomes half the shorter side. A large number therefore always gives a pill.
+- **With both `cornerRadius` and `cornerRadii`,** only `cornerRadii` counts. A corner it leaves out is square.
+
+## Stretching
+
+A rectangle without a `width` spans the drawing, leaving the same space on the right as `x` leaves on the left.
+`height` and `y` work the same way. This lets one drawing fit behind content of any size.
+
+<Example name="stretch" code={['box']} />
+
+## Why this way
+
+<Decision id="stretch" />
+<Decision id="corner-radius" />

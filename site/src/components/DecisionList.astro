@@ -4,16 +4,16 @@ import { decisions } from '../decisions.ts';
 import { withCode } from '../text.ts';
 
 interface Props {
-  /** Only those on this page. */
-  page?: string;
+  /** Only those on these pages. */
+  pages?: string[];
   /** Only the ones to settle first. */
   first?: boolean;
 }
 
-const { page, first } = Astro.props;
-const shown = decisions.filter((decision) => (first ? decision.first : decision.page === page));
+const { pages = [], first } = Astro.props;
+const shown = decisions.filter((decision) => (first ? decision.first : pages.includes(decision.page)));
 if (shown.length === 0) {
-  throw new Error(`No decisions belong on ${page}`);
+  throw new Error(`No decisions belong on ${pages}`);
 }
 ---
 

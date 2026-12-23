@@ -5,7 +5,7 @@
 export interface Decision {
   id: string;
   /** The page that explains it. */
-  page: '/' | '/drawing/' | '/shapes/' | '/shapes/arc/' | '/paint/' | '/text-and-images/' | '/animation/' | '/svg/';
+  page: `/${string}`;
   choice: string;
   /** Open means there is a proposal, but no strong view. */
   status: 'Open' | 'Leaning' | 'Agreed';
@@ -78,7 +78,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'no-inheritance',
-    page: '/drawing/',
+    page: '/group/',
     choice: 'Groups don’t pass paint to their children',
     status: 'Leaning',
     why: 'Each shape says how it looks, so it can be moved, replaced or animated without knowing its parents. Sharing a style belongs a level up, in NX or other code.',
@@ -86,7 +86,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'transform-pivot',
-    page: '/drawing/',
+    page: '/transforms/',
     choice: 'Turning and scaling are about 0,0 unless a point is given',
     status: 'Leaning',
     first: true,
@@ -95,7 +95,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'clip-shape',
-    page: '/drawing/',
+    page: '/clipping/',
     choice: 'Clip with a shape, not path text',
     status: 'Leaning',
     why: 'Round avatars and rounded pictures need no path. The clip’s own numbers can animate, so a picture can be revealed smoothly. DrawnUI also clips with a control.',
@@ -103,7 +103,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'stretch',
-    page: '/drawing/',
+    page: '/shapes/rectangle/',
     choice: 'Only `Rectangle` stretches to fit',
     status: 'Open',
     why: 'It covers boxes, pills and rings, which is what most backgrounds are.',
@@ -138,7 +138,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'sector',
-    page: '/shapes/',
+    page: '/shapes/sector/',
     choice: 'Include `Sector`, for pies and donuts',
     status: 'Leaning',
     why: 'Charts need slices whose angles animate. FerroUI, ECharts and Recharts all have a shape with this name.',
@@ -146,7 +146,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'corner-radius',
-    page: '/shapes/',
+    page: '/shapes/rectangle/',
     choice: 'One corner radius, or four',
     status: 'Leaning',
     why: 'Tabs, sheets and chat bubbles round only some corners. CSS and Figma work this way.',
@@ -154,7 +154,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'smooth-lines',
-    page: '/shapes/',
+    page: '/shapes/polyline/',
     choice: 'A `Polyline` has straight lines only',
     status: 'Open',
     why: 'Libraries smooth lines in different ways, and a program can use a `Path` until one is agreed.',
@@ -162,7 +162,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'path-morph',
-    page: '/shapes/',
+    page: '/shapes/path/',
     choice: 'Path data jumps to its new value',
     status: 'Leaning',
     why: 'Every engine would need to break the text into numbers in exactly the same way.',
@@ -260,7 +260,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'stroke-center',
-    page: '/paint/',
+    page: '/stroke/',
     choice: 'Strokes are centered on the edge',
     status: 'Open',
     first: true,
@@ -269,7 +269,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'shadow-blur',
-    page: '/paint/',
+    page: '/shadows/',
     choice: 'Shadow blur means what it does in CSS and Figma',
     status: 'Leaning',
     why: 'Designers can copy the number across. It is twice the blur’s standard deviation.',
@@ -286,7 +286,7 @@ export const decisions: Decision[] = [
   // Text and images
   {
     id: 'text-wrap',
-    page: '/text-and-images/',
+    page: '/text-line/',
     choice: 'Text in a drawing is one line, in one style',
     status: 'Open',
     first: true,
@@ -295,7 +295,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'text-middle',
-    page: '/text-and-images/',
+    page: '/text-line/',
     choice: '`middle` centers the capital letters',
     status: 'Leaning',
     why: 'Numbers and labels look centered in a circle or button, whatever the font. CSS can now do the same, with `text-box`.',
@@ -303,7 +303,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'image-source',
-    page: '/text-and-images/',
+    page: '/image/',
     choice: 'An image source is a string that the app looks up',
     status: 'Leaning',
     why: 'The app decides whether it is a file, a web address or a name, and which ones are safe to load.',
@@ -311,7 +311,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'image-alt',
-    page: '/text-and-images/',
+    page: '/image/',
     choice: 'Images have no required description',
     status: 'Leaning',
     why: 'Every element can already have one through `accessibility`, and a drawing is usually described as a whole.',
