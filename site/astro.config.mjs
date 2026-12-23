@@ -8,15 +8,15 @@ const shapes = ['rectangle', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
 
 // The two engines in the trial first, then the web, then app frameworks.
 const frameworks = [
-  'drawnui', 'ferroui', 'svg', 'html-canvas', 'swiftui', 'flutter', 'wpf', 'avalonia', 'maui', 'uno'
+  'drawnui', 'ferroui', 'svg', 'css', 'html-canvas', 'swiftui', 'flutter', 'wpf', 'avalonia', 'maui', 'uno'
 ];
 
 export default defineConfig({
   site: 'https://portableui.org',
   integrations: [
     starlight({
-      title: 'PortableUI Graphics',
-      description: 'The PortableUI Graphics spec: what each type means, and why it is defined that way.',
+      title: 'PortableUI',
+      description: 'The PortableUI spec: what each type means, and why it is defined that way.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/PortableUI/spec' }],
       customCss: ['./src/styles/custom.css'],
       head: [
@@ -30,14 +30,39 @@ export default defineConfig({
         styleOverrides: { codeFontSize: '0.72rem', borderRadius: '0.5rem' }
       },
       sidebar: [
-        { label: 'Start here', items: [{ label: 'About this spec', link: '/' }, 'decisions', 'engines'] },
-        { label: 'Elements', items: ['drawing', 'group', 'text-line', 'image'] },
+        { label: 'Start here', items: [{ label: 'About PortableUI', link: '/' }, 'parts', 'decisions', 'engines'] },
         {
-          label: 'Shapes',
-          items: [{ label: 'All shapes', link: '/shapes/' }, ...shapes.map((shape) => `shapes/${shape}`)]
+          label: 'Foundation',
+          items: ['any-element', 'units', 'paint', 'shadows', 'fonts', 'transforms', 'animation'].map(
+            (page) => `foundation/${page}`
+          )
         },
-        { label: 'Paint', items: ['paint', 'stroke', 'shadows'] },
-        { label: 'Any element', items: ['common-properties', 'transforms', 'clipping', 'animation'] },
+        {
+          label: 'Graphics',
+          items: [
+            { label: 'Overview', link: '/graphics/' },
+            'graphics/drawing',
+            'graphics/group',
+            {
+              label: 'Shapes',
+              collapsed: true,
+              items: [
+                { label: 'All shapes', link: '/graphics/shapes/' },
+                ...shapes.map((shape) => `graphics/shapes/${shape}`)
+              ]
+            },
+            ...['stroke', 'text-line', 'image', 'clipping'].map((page) => `graphics/${page}`)
+          ]
+        },
+        {
+          label: 'Layout',
+          items: [
+            { label: 'Overview', link: '/layout/' },
+            ...['row', 'column', 'box', 'text', 'size', 'placing', 'look', 'sizing-rules'].map(
+              (page) => `layout/${page}`
+            )
+          ]
+        },
         {
           label: 'Compared with',
           items: [{ label: 'All frameworks', link: '/compare/' }, ...frameworks.map((name) => `compare/${name}`)]

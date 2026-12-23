@@ -28,10 +28,15 @@ const own: Record<Element['type'], string[]> = {
   Sector: ['cx', 'cy', 'outerRadius', 'innerRadius', 'startAngle', 'sweepAngle'],
   TextLine: ['x', 'y', 'fontSize', 'letterSpacing'],
   Image: ['x', 'y', 'width', 'height'],
-  Group: []
+  Group: [],
+  // Changes to a layout aren't animated here yet.
+  Row: [],
+  Column: [],
+  Box: [],
+  Text: []
 };
 const stroked = ['strokeWidth', 'strokeMiterLimit', 'strokeDashOffset'];
-const unstroked = ['TextLine', 'Image', 'Group'];
+const unstroked = ['TextLine', 'Image', 'Group', 'Row', 'Column', 'Box', 'Text'];
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 

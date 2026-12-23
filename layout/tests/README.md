@@ -1,0 +1,19 @@
+# Tests
+
+**An engine supports PortableUI Layout when it passes these tests, and those of [Graphics](../../graphics/tests).** They
+compare numbers, not pictures.
+
+Each file has an element, the space the app gives it, and where everything ends up:
+
+| Property | Meaning |
+| --- | --- |
+| `width`, `height` | The space the app gives. Without a `height`, the element is as tall as it needs to be |
+| `element` | The outermost element, as an engine receives it |
+| `places` | The place of some elements, as `[x, y, width, height]` from the top left of the outermost one. Each name is a [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) into `element` |
+
+A place may differ by 0.001.
+
+**Text uses a made-up font,** so that no engine depends on another's fonts. Every character, a space included, is half
+the font size wide. The ascent is 0.8 of the font size, and the descent is 0.2.
+
+The [web renderer](../../renderer/src/layout.ts) has the rules as code, and runs these tests.

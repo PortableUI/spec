@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "Five arcs, showing cases an engine has to get right"
+  },
   "viewBox": {
     "width": 500,
     "height": 100
-  },
-  "accessibility": {
-    "label": "Five arcs, showing cases an engine has to get right"
   },
   "children": [
     {

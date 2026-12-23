@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "Three line caps, three line joins, and two dashed lines"
+  },
   "viewBox": {
     "width": 480,
     "height": 165
-  },
-  "accessibility": {
-    "label": "Three line caps, three line joins, and two dashed lines"
   },
   "children": [
     {

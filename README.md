@@ -12,11 +12,12 @@ can support alongside their own APIs.
 
 | Stage | What becomes shared | Status |
 | --- | --- | --- |
-| 1. Graphics | Shapes, paint, text, images and animation | [Draft spec](site/src/content/docs/index.mdx) |
-| 2. Components | Layout, text, buttons, text fields and more, drawn from stage 1 | Direction only |
+| 1. Graphics | Shapes, paint, text, images and animation | [Draft](site/src/content/docs/graphics/index.mdx) |
+| 2. Layout | Rows, columns, boxes and text that wraps | [First proposal](site/src/content/docs/layout/index.mdx) |
+| 3. Components | Buttons, text fields and more, made from the first two | Direction only |
 
-Only stage 1 is up for agreement now. It is useful alone, for gauges, charts, icons and custom drawing. Stage 2 shows
-the direction, and will change with what stage 1 teaches.
+Graphics comes first. It is useful alone, for gauges, charts, icons and custom drawing. The later stages show the
+direction, and will change with what the earlier ones teach.
 
 A first trial already works: DrawnUI and FerroUI both
 [drew the same animated gauge](site/src/content/docs/engines.mdx#first-trial) from the same data, using small prototype
@@ -32,7 +33,9 @@ against](site/src/content/docs/decisions.mdx).
 | Folder | What it holds |
 | --- | --- |
 | [`site/`](site) | The spec for people to read: what each type means, how other platforms do it, and why |
-| [`graphics/`](graphics) | The exact definition, with examples and the tests an engine has to pass |
+| [`foundation/`](foundation) | The exact definition of what the other parts share |
+| [`graphics/`](graphics) | The exact definition of drawings, with examples and the tests an engine has to pass |
+| [`layout/`](layout) | The same for layout |
 | [`renderer/`](renderer) | A small web renderer that draws the site's live examples |
 | [`adapters/`](adapters) | Prototype adapters for DrawnUI and FerroUI |
 

@@ -1,0 +1,27 @@
+---
+title: Image
+description: A picture, scaled to fit a box.
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Examples from '../../../components/Examples.astro';
+
+`Image` is SVG's `image`, with simpler words for how the picture fits its box.
+
+<Examples of={{ contain: 'image-contain', cover: 'image-cover', fill: 'image-fill' }} />
+
+## Definition
+
+<Definition of={['Image', 'Fit']} />
+
+## Details
+
+- **Without a `width` or `height`,** it spans the drawing in that direction, as a [`Rectangle`](/graphics/shapes/rectangle/#stretching)
+  does. In a [layout](/layout/size/#sizes-of-other-elements), its parent can stretch it.
+- **While a picture loads,** or if it can't be loaded, nothing is drawn.
+- **For rounded corners,** [clip](/graphics/clipping/) it with a shape.
+
+## Why this way
+
+<Decision id="image-source" />
+<Decision id="image-alt" />

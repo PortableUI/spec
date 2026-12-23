@@ -1,0 +1,27 @@
+{
+  "type": "Row",
+  "justifyContent": "center",
+  "children": [
+    {
+      "type": "Rectangle",
+      "fill": "#93c5fd",
+      "width": 36,
+      "height": 36,
+      "cornerRadius": 6
+    },
+    {
+      "type": "Rectangle",
+      "fill": "#2563eb",
+      "width": 36,
+      "height": 36,
+      "cornerRadius": 6
+    },
+    {
+      "type": "Rectangle",
+      "fill": "#1e3a8a",
+      "width": 36,
+      "height": 36,
+      "cornerRadius": 6
+    }
+  ]
+}

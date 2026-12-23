@@ -1,6 +1,6 @@
 ---
 title: Compared with Avalonia
-description: How PortableUI Graphics differs from Avalonia's shapes, and why.
+description: How PortableUI differs from Avalonia's shapes, and why.
 sidebar:
   label: Avalonia
 ---
@@ -58,17 +58,37 @@ shapes are placed by layout and that dashes are counted in stroke widths.
 | Blur of 10 | Standard deviation of about 3.4 | Standard deviation of 5 | <Why id="blur" /> |
 | Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
 | Clip | A geometry | A shape | <Why id="clip" /> |
-| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/animation/#timing-groups) |
-| Text | Wraps | One line, one style | <Why id="text" /> |
+| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/foundation/animation/#timing-groups) |
+| Text | Wraps | `TextLine` is one line, one style | <Why id="text" /> |
 
 Images fit inside their box by default in both.
 
+### Layout
+
+| PortableUI | Avalonia |
+| --- | --- |
+| `Row`, `Column` | `StackPanel`, or `WrapPanel` where it wraps |
+| `Box` | `Border` with one child, or `Panel` |
+| `Text` | `TextBlock` |
+| `gap` | `Spacing` |
+| `grow` | `Grid`, with `*` sizes |
+| `alignSelf`, `justifySelf` | `HorizontalAlignment`, `VerticalAlignment` |
+
+| | Avalonia | PortableUI | Why |
+| --- | --- | --- | --- |
+| Background | On every panel | On every container | <Why id="look" /> |
+| Border, corners, padding and shadows | On a separate `Border` | On every container | <Why id="look" /> |
+| Margins | On every element | None | <Why id="margin" /> |
+| Settings a parent reads | Attached properties, such as `Grid.Row` | Plain settings on the child | <Why id="placement" /> |
+| Spreading children out | None on `StackPanel` | `justifyContent` | <Why id="spreading" /> |
+| A shape | Can stretch to its space | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
+
 ## What Avalonia has that PortableUI doesn't
 
-- **Elliptical arcs and sectors.** A [`Path`](/shapes/path/) can draw them here.
+- **Elliptical arcs and sectors.** A [`Path`](/graphics/shapes/path/) can draw them here.
 - **Radial gradients with two radii and an off-center origin.**
 - **Shadows with spread, and inner shadows,** on a `Border`. Inner shadows are [left for later](/decisions/#left-for-later).
-- **Layout, input and controls.** They are outside what a drawing describes.
+- **Input and controls.** They are left to components.
 
 ## Where this comes from
 

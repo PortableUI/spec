@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "The same gradient on three bars, measured by each bar and by the drawing"
+  },
   "viewBox": {
     "width": 480,
     "height": 130
-  },
-  "accessibility": {
-    "label": "The same gradient on three bars, measured by each bar and by the drawing"
   },
   "children": [
     {

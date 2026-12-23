@@ -1,12 +1,12 @@
 {
   "type": "Drawing",
-  "viewBox": {
-    "width": 200,
-    "height": 200
-  },
   "accessibility": {
     "label": "Tank level",
     "description": "25%"
+  },
+  "viewBox": {
+    "width": 200,
+    "height": 200
   },
   "children": [
     {

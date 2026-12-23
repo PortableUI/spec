@@ -1,4 +1,4 @@
-import "../nx/basics.nx"
+import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
 /// How full a tank is, from 0 to 1.

@@ -1,6 +1,6 @@
 ---
 title: Compared with DrawnUI
-description: How PortableUI Graphics differs from DrawnUI, why, and what an adapter has to do.
+description: How PortableUI differs from DrawnUI, why, and what an adapter has to do.
 sidebar:
   label: DrawnUI
 ---
@@ -66,26 +66,45 @@ layout, and that one `SkiaShape` type covers them all.
 
 | | DrawnUI | PortableUI | Why |
 | --- | --- | --- | --- |
-| Text | Wraps, and can mix styles | One line, one style | <Why id="text" /> |
+| Text | Wraps, and can mix styles | `TextLine` is one line, one style | <Why id="text" /> |
 | `CharacterSpacing` | 1 means no change | `letterSpacing` of 0 means no change | <Why id="letter-spacing" /> |
 | Image by default | Covers its box | Fits inside its box | <Why id="contain" /> |
 | Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
 | Animation | Started by a call, such as `FadeToAsync` | Follows from a changed value | <Why id="transition" /> |
 | Taps | Events on each control | Not in the definition yet | <Why id="pointer" /> |
 
+### Layout
+
+| PortableUI | DrawnUI |
+| --- | --- |
+| `Row`, `Column` | `SkiaRow`, `SkiaStack`, or `SkiaWrap` where it wraps |
+| `Box` | `SkiaLayer`, or a `SkiaShape` around its content |
+| `Text` | `SkiaLabel` |
+| `gap` | `Spacing` |
+| `alignSelf`, `justifySelf` | `HorizontalOptions`, `VerticalOptions` |
+
+| | DrawnUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Border, corners and shadows | On a `SkiaShape` around the content | On every container | <Why id="look" /> |
+| Content past rounded corners | Always cut off | Only with `clipToBounds` | <Why id="bounds" /> |
+| `gap` by default | 8 | 0 | <Why id="no-gap" /> |
+| Alignment by default | Start, on most controls | `stretch` | <Why id="stretch" /> |
+| Margins | On every control | None | <Why id="margin" /> |
+| A shape | Can fill its space | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
+
 ## What DrawnUI has that PortableUI doesn't
 
-- **`SmoothPoints`,** which rounds a line or polygon. Whether to add this is [still open](/shapes/polyline/#smooth-lines).
+- **`SmoothPoints`,** which rounds a line or polygon. Whether to add this is [still open](/graphics/shapes/polyline/#smooth-lines).
 - **Blend modes, skew and perspective.** Blending is [left for later](/decisions/#left-for-later).
 - **More ways to fit an image,** including tiling.
-- **Layout, gestures, Lottie and SVG controls.** They are outside what a drawing describes.
+- **Gestures, Lottie and SVG controls.** They are left to components.
 
 ## What an adapter has to do
 
 DrawnUI already draws most of the definition. These are the gaps we found:
 
 - **Coordinates:** scale the view box, and turn centers and radii into boxes that allow for the stroke.
-- **[`Sector`](/shapes/sector/):** draw it as a path, and build the path again whenever an angle changes.
+- **[`Sector`](/graphics/shapes/sector/):** draw it as a path, and build the path again whenever an angle changes.
 - **Strokes:** `strokeLineJoin`, `strokeMiterLimit` and `strokeDashOffset` have no setting of their own.
 - **Fill rule:** none found for `Path`, `Polygon` or `Polyline`.
 - **Animation:** start it when a value changes, as [the trial adapter](/engines/#first-trial) does.

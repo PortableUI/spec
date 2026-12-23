@@ -1,0 +1,57 @@
+---
+title: Arc
+description: Part of a circle's outline, from a start angle through a sweep.
+---
+import ArcAngles from '../../../../components/ArcAngles.astro';
+import ArcLab from '../../../../components/ArcLab.astro';
+import Decision from '../../../../components/Decision.astro';
+import Definition from '../../../../components/Definition.astro';
+
+`Arc` draws part of a circle's outline. You give it a center, a radius, the angle where it starts, and how far it
+sweeps from there. Gauges and progress rings are its main uses. For a slice of a pie or donut chart, use
+[`Sector`](/graphics/shapes/sector/).
+
+<ArcLab />
+
+## Definition
+
+<Definition of={['Arc', 'Angle']} />
+
+## Behavior
+
+### Angles
+
+Angles are in degrees and go clockwise, with 0 at 3 o'clock.
+
+<ArcAngles />
+
+- `startAngle` can be any number. An arc looks the same starting at -45 or 315.
+- `sweepAngle` is from -360 to 360. Either end draws a full circle, and 0 draws nothing.
+
+### Stroke
+
+The stroke is centered on the radius. With an `r` of 80 and a `strokeWidth` of 16, the arc covers the space from 72 to
+88 units from the center.
+
+`strokeLineCap` applies to both ends. A full circle has no ends, so it has no caps.
+
+### Animation
+
+The center, radius, angles and stroke width all use the `movement` timing. Each number moves separately, and an angle
+is treated as a plain number:
+
+- **It doesn't look for the shorter way around.** Going from 350 to 10 turns back through 180. Send 370 to carry on
+  clockwise.
+- **A bouncing sweep stops at a full circle.** If a spring carries it past 360, the engine draws 360 until it comes back.
+
+## Why this way
+
+Other frameworks place arcs in different ways. [This table](/compare/#arcs) compares them.
+
+<Decision id="arc-sweep" />
+<Decision id="arc-fill" />
+<Decision id="arc-degrees" />
+<Decision id="arc-zero" />
+<Decision id="arc-center" />
+<Decision id="arc-circular" />
+<Decision id="arc-empty" />

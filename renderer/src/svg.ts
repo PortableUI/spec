@@ -1,15 +1,58 @@
+import { layoutHtml } from './html.ts';
+import { isLayout } from './layout.ts';
 import { arcPath, pointAt, rectanglePath, sectorPath } from './shapes.ts';
-import type { ConicGradient, Drawing, Element, Fit, GradientStop, Paint, Shadow, Transform, ViewBox } from './types.ts';
+import type { Child, ConicGradient, Drawing, Element, Fit, GradientStop, LayoutElement, Paint, Shadow, Transform, ViewBox } from './types.ts';
 
 type Attributes = Record<string, string | number | undefined>;
-type Box = [x: number, y: number, width: number, height: number];
+type Rect = [x: number, y: number, width: number, height: number];
 
-const escape = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const tag = (name: string, attributes: Attributes, content = '') => {
+export const escape = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+export const tag = (name: string, attributes: Attributes, content = '') => {
   const list = Object.entries(attributes).filter(([, value]) => value !== undefined);
   return `<${name}${list.map(([key, value]) => ` ${key}="${escape(String(value))}"`).join('')}>${content}</${name}>`;
 };
-const aspect: Record<Fit, string | undefined> = { contain: undefined, cover: 'xMidYMid slice', fill: 'none' };
+export const aspect: Record<Fit, string | undefined> = { contain: undefined, cover: 'xMidYMid slice', fill: 'none' };
+
+/**
+ * The box around a shape, without its stroke or transform. Gradients and layout both use it. Undefined where only the
+ * browser can tell. `view` is the space that a shape without a size of its own spans.
+ */
+export function shapeBox(e: Child, view: Required<ViewBox> = { x: 0, y: 0, width: 0, height: 0 }): Rect | undefined {
+  switch (e.type) {
+    case 'Rectangle':
+    case 'Image': {
+      const { x = 0, y = 0 } = e;
+      // Without a size of its own, it leaves the same space on the far side as on the near side.
+      return [x, y, e.width ?? view.width - 2 * (x - view.x), e.height ?? view.height - 2 * (y - view.y)];
+    }
+    case 'Circle':
+    case 'Arc':
+      return [(e.cx ?? 0) - e.r, (e.cy ?? 0) - e.r, e.r * 2, e.r * 2];
+    case 'Sector':
+      return [(e.cx ?? 0) - e.outerRadius, (e.cy ?? 0) - e.outerRadius, e.outerRadius * 2, e.outerRadius * 2];
+    case 'Ellipse':
+      return [(e.cx ?? 0) - e.rx, (e.cy ?? 0) - e.ry, e.rx * 2, e.ry * 2];
+    case 'Line':
+      return around([[e.x1, e.y1], [e.x2, e.y2]]);
+    case 'Polyline':
+    case 'Polygon':
+      return around(e.points.map(({ x, y }) => [x, y]));
+    case 'Group': {
+      const boxes = (e.children ?? []).map((child) => shapeBox(child, view));
+      return boxes.every((box) => box !== undefined)
+        ? around(boxes.flatMap(([x, y, width, height]) => [[x, y], [x + width, y + height]]))
+        : undefined;
+    }
+    default:
+      return undefined;
+  }
+}
+
+function around(points: [x: number, y: number][]): Rect {
+  const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  return [x, y, Math.max(...xs) - x, Math.max(...ys) - y];
+}
 
 /** Draws one drawing as SVG text. */
 class Writer {
@@ -17,6 +60,7 @@ class Writer {
   readonly #view: Required<ViewBox>;
   readonly #prefix: string;
   readonly #images: Record<string, string>;
+  #layouts = 0;
 
   constructor(view: ViewBox, prefix: string, images: Record<string, string>) {
     this.#view = { x: 0, y: 0, ...view };
@@ -37,35 +81,6 @@ class Writer {
     return `url(#${id})`;
   }
 
-  /** The box around a shape that gradients are measured by. Undefined where only the browser can tell. */
-  #box(e: Element): Box | undefined {
-    switch (e.type) {
-      case 'Rectangle': {
-        const { x = 0, y = 0 } = e;
-        const view = this.#view;
-        // Without a size of its own, it leaves the same space on the far side as on the near side.
-        return [x, y, e.width ?? view.width - 2 * (x - view.x), e.height ?? view.height - 2 * (y - view.y)];
-      }
-      case 'Circle':
-      case 'Arc':
-        return [e.cx - e.r, e.cy - e.r, e.r * 2, e.r * 2];
-      case 'Sector':
-        return [e.cx - e.outerRadius, e.cy - e.outerRadius, e.outerRadius * 2, e.outerRadius * 2];
-      case 'Ellipse':
-        return [e.cx - e.rx, e.cy - e.ry, e.rx * 2, e.ry * 2];
-      case 'Line':
-        return [Math.min(e.x1, e.x2), Math.min(e.y1, e.y2), Math.abs(e.x2 - e.x1), Math.abs(e.y2 - e.y1)];
-      case 'Polyline':
-      case 'Polygon': {
-        const [xs, ys] = [e.points.map(({ x }) => x), e.points.map(({ y }) => y)];
-        const [x, y] = [Math.min(...xs), Math.min(...ys)];
-        return [x, y, Math.max(...xs) - x, Math.max(...ys) - y];
-      }
-      default:
-        return undefined;
-    }
-  }
-
   #paint(paint: Paint | undefined, e: Element): string {
     if (paint === undefined || typeof paint === 'string') {
       return paint ?? 'none';
@@ -73,7 +88,7 @@ class Writer {
     const stops = premultiplied(paint.stops)
       .map(({ offset, color }) => tag('stop', { offset, 'stop-color': color }))
       .join('');
-    const box = this.#box(e);
+    const box = shapeBox(e, this.#view);
     if (paint.type === 'radialGradient') {
       const { cx = 0.5, cy = 0.5, r = 0.5, units } = paint;
       return this.#define('radialGradient', { cx, cy, r, gradientUnits: svgUnits(units) }, stops);
@@ -92,7 +107,7 @@ class Writer {
   }
 
   /** SVG has no conic gradient, so this makes one from thin slices. */
-  #conic({ cx = 0.5, cy = 0.5, startAngle = 0, stops, units }: ConicGradient, box: Box | undefined): string {
+  #conic({ cx = 0.5, cy = 0.5, startAngle = 0, stops, units }: ConicGradient, box: Rect | undefined): string {
     const view = this.#view;
     const [bx, by, width, height] = box ?? [view.x, view.y, view.width, view.height];
     const [x, y] = units === 'local' ? [cx, cy] : [bx + cx * width, by + cy * height];
@@ -130,11 +145,11 @@ class Writer {
 
   /** The tag and geometry of a shape. Undefined when there is nothing to draw. */
   #geometry(
-    e: Exclude<Element, { type: 'Group' }>
+    e: Exclude<Element, LayoutElement | { type: 'Group' }>
   ): [name: string, attributes: Attributes, content?: string] | undefined {
     switch (e.type) {
       case 'Rectangle': {
-        const [x, y, width, height] = this.#box(e)!;
+        const [x, y, width, height] = shapeBox(e, this.#view)!;
         if (width <= 0 || height <= 0) {
           return undefined;
         }
@@ -143,9 +158,9 @@ class Writer {
           : ['rect', { x, y, width, height, rx: Math.min(e.cornerRadius ?? 0, width / 2, height / 2) }];
       }
       case 'Circle':
-        return ['circle', { cx: e.cx, cy: e.cy, r: e.r }];
+        return ['circle', { cx: e.cx ?? 0, cy: e.cy ?? 0, r: e.r }];
       case 'Ellipse':
-        return ['ellipse', { cx: e.cx, cy: e.cy, rx: e.rx, ry: e.ry }];
+        return ['ellipse', { cx: e.cx ?? 0, cy: e.cy ?? 0, rx: e.rx, ry: e.ry }];
       case 'Line':
         return ['line', { x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2 }];
       case 'Polyline':
@@ -156,15 +171,15 @@ class Writer {
       case 'Path':
         return ['path', { d: e.data, 'fill-rule': e.fillRule, 'clip-rule': e.fillRule }];
       case 'Arc':
-        return ['path', { d: arcPath(e.cx, e.cy, e.r, e.startAngle ?? 0, e.sweepAngle) }];
+        return ['path', { d: arcPath(e.cx ?? 0, e.cy ?? 0, e.r, e.startAngle ?? 0, e.sweepAngle) }];
       case 'Sector': {
-        const d = sectorPath(e.cx, e.cy, e.outerRadius, e.innerRadius ?? 0, e.startAngle ?? 0, e.sweepAngle);
+        const d = sectorPath(e.cx ?? 0, e.cy ?? 0, e.outerRadius, e.innerRadius ?? 0, e.startAngle ?? 0, e.sweepAngle);
         return ['path', { d }];
       }
       case 'TextLine': {
         const attributes = {
-          x: e.x,
-          y: e.y,
+          x: e.x ?? 0,
+          y: e.y ?? 0,
           // SVG can't measure from the middle of a capital, so this uses the usual height of one.
           dy: e.verticalAnchor === 'middle' ? '0.36em' : undefined,
           'text-anchor': e.textAnchor,
@@ -177,7 +192,8 @@ class Writer {
         return ['text', attributes, escape(e.text)];
       }
       case 'Image': {
-        const { x = 0, y = 0, width, height, source, fit = 'contain' } = e;
+        const [x, y, width, height] = shapeBox(e, this.#view)!;
+        const { source, fit = 'contain' } = e;
         const href = this.#images[source] ?? source;
         return ['image', { x, y, width, height, href, preserveAspectRatio: aspect[fit] }];
       }
@@ -188,6 +204,10 @@ class Writer {
     let drawn: string;
     if (e.type === 'Group') {
       drawn = (e.children ?? []).map((child) => this.element(child)).join('');
+    } else if (isLayout(e)) {
+      const { x = 0, y = 0 } = e;
+      const html = layoutHtml(e, `${this.#prefix}-${this.#layouts++}`, this.#images);
+      drawn = tag('foreignObject', { x, y, width: 1, height: 1, style: 'overflow:visible' }, html);
     } else {
       const shape = this.#geometry(e);
       if (!shape) {
@@ -281,9 +301,14 @@ function premultiplied(stops: GradientStop[]): GradientStop[] {
 
 /**
  * A drawing as SVG text. `prefix` has to differ between drawings on one page, because SVG refers to gradients and clips
- * by page-wide ids. `images` says where each image source is found.
+ * by page-wide ids. `images` says where each image source is found, and `style` adds CSS to the whole picture.
  */
-export function drawingSvg(drawing: Drawing, prefix: string, images: Record<string, string> = {}): string {
+export function drawingSvg(
+  drawing: Drawing,
+  prefix: string,
+  images: Record<string, string> = {},
+  style?: string
+): string {
   const { viewBox, fit = 'contain', clipToBounds, accessibility, children = [] } = drawing;
   if (!viewBox) {
     throw new Error('Only drawings with a view box can be drawn as SVG so far');
@@ -295,7 +320,7 @@ export function drawingSvg(drawing: Drawing, prefix: string, images: Record<stri
       xmlns: 'http://www.w3.org/2000/svg',
       viewBox: `${viewBox.x ?? 0} ${viewBox.y ?? 0} ${viewBox.width} ${viewBox.height}`,
       preserveAspectRatio: aspect[fit],
-      style: clipToBounds ? undefined : 'overflow:visible',
+      style: [style, clipToBounds ? 'overflow:hidden' : 'overflow:visible'].filter(Boolean).join(';'),
       role: accessibility?.hidden ? undefined : 'img',
       'aria-hidden': accessibility?.hidden || undefined ? 'true' : undefined,
       'aria-label': [accessibility?.label, accessibility?.description].filter(Boolean).join(': ') || undefined

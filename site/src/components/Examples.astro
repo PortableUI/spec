@@ -1,5 +1,5 @@
 ---
-/** Drawings from graphics/examples, each beside the NX or JSON for exactly what its picture shows. */
+/** Examples, each beside the NX or JSON for exactly what its picture shows. */
 import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import { example } from '../drawings.ts';
 import { exampleChildren } from '../nx.ts';
@@ -13,7 +13,11 @@ interface Props {
 }
 
 const examples = Object.entries(Astro.props.of).map(([caption, name]) => ({ caption, name }));
-const json = (name: string) => example(name).children!.map((child) => formatJson(child, 48)).join(',\n');
+const json = (name: string) => {
+  const element = example(name);
+  const shown = element.type === 'Drawing' ? element.children! : [element];
+  return shown.map((child) => formatJson(child, 48)).join(',\n');
+};
 ---
 
 <div class="examples">

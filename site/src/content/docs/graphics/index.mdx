@@ -1,0 +1,34 @@
+---
+title: Graphics
+description: A live 2D drawing that a program keeps updating.
+---
+
+PortableUI Graphics describes a drawing: shapes, text and images, each at exact coordinates. It is useful alone, for
+gauges, charts, icons and custom drawing. It leaves out controls, text editing and anything about how an engine works
+inside. [Layout](/layout/) is a part of its own, and builds on this one.
+
+## Elements
+
+| Element | What it is |
+| --- | --- |
+| [`Drawing`](/graphics/drawing/) | The whole picture |
+| [`Group`](/graphics/group/) | Elements that are moved, faded or clipped as one |
+| [Shapes](/graphics/shapes/) | `Rectangle`, `Circle`, `Ellipse`, `Line`, `Polyline`, `Polygon`, `Path`, `Arc` and `Sector` |
+| [`TextLine`](/graphics/text-line/) | One line of text at a point |
+| [`Image`](/graphics/image/) | A picture, scaled to fit a box |
+
+They all have [what every element has](/foundation/any-element/), such as opacity and animation. Those in a drawing can
+also be [clipped](/graphics/clipping/).
+
+## Why not SVG or Lottie?
+
+| Format | What it is for |
+| --- | --- |
+| SVG | Describes a picture. Animation usually comes from CSS or scripts, which need a browser |
+| Lottie | Plays an animation that a designer recorded in advance |
+| PortableUI Graphics | A drawing that a program keeps updating, where the engine animates each change |
+
+A gauge that follows live data shows the difference. The program sends a new angle, and the arc moves there smoothly,
+even if the value changes again halfway. Where PortableUI overlaps with SVG, it
+[uses SVG's names and geometry](/compare/svg/). [Other pages](/compare/) compare it with DrawnUI, FerroUI, SwiftUI, WPF
+and more.

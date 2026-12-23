@@ -1,10 +1,10 @@
-const files = import.meta.glob<string>('../../graphics/{nx,examples}/*.nx', {
+const files = import.meta.glob<string>('../../{foundation,graphics,layout}/{nx,examples}/*.nx', {
   eager: true,
   query: '?raw',
   import: 'default'
 });
 
-/** Every declaration in graphics/nx as it is written there, comments included. */
+/** Every declaration in the definition as it is written there, comments included. */
 const declarations = new Map(
   Object.entries(files)
     .filter(([path]) => path.includes('/nx/'))
@@ -19,7 +19,7 @@ const declarations = new Map(
 export function declaration(name: string): string {
   const text = declarations.get(name);
   if (!text) {
-    throw new Error(`Nothing in graphics/nx declares ${name}`);
+    throw new Error(`Nothing in the definition declares ${name}`);
   }
   return text;
 }
@@ -36,18 +36,16 @@ export function bases(name: string): string[] {
 
 /** The part of an NX example between the imports and the end. */
 export function exampleSource(name: string): string {
-  const source = files[`../../graphics/examples/${name}.nx`];
+  const source = Object.entries(files).find(([path]) => path.endsWith(`/examples/${name}.nx`))?.[1];
   if (!source) {
     throw new Error(`There is no example named ${name}`);
   }
   return source.replace(/^(?:import .*\n)*\n/, '').trimEnd();
 }
 
-/** The NX of everything inside the drawing of an example. */
+/** The NX of an example. For a drawing, this is only what is inside it. */
 export function exampleChildren(name: string): string {
-  const children = /^>\n(.*)\n<\/Drawing>$/ms.exec(exampleSource(name))?.[1];
-  if (!children) {
-    throw new Error(`The example ${name} isn't a drawing with children`);
-  }
-  return children.replace(/^  /gm, '');
+  const source = exampleSource(name);
+  const children = /^<Drawing\n.*?^>\n(.*)\n<\/Drawing>$/ms.exec(source)?.[1];
+  return children ? children.replace(/^  /gm, '') : source;
 }

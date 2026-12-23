@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "A wide picture that fills a square box, with its sides cut off"
+  },
   "viewBox": {
     "width": 160,
     "height": 120
-  },
-  "accessibility": {
-    "label": "A wide picture that fills a square box, with its sides cut off"
   },
   "children": [
     {

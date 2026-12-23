@@ -19,31 +19,40 @@ Much else depends on these, or they affect what people can build.
 
 <DecisionList pages={['/', '/compare/svg/']} />
 
-### Drawings and what every element has
+### Drawings and elements
 
-<DecisionList pages={['/drawing/', '/common-properties/', '/group/', '/transforms/', '/clipping/']} />
+<DecisionList pages={['/graphics/drawing/', '/foundation/any-element/', '/graphics/group/', '/foundation/transforms/', '/graphics/clipping/']} />
 
 ### Shapes
 
 <DecisionList
-  pages={['/shapes/', '/shapes/rectangle/', '/shapes/polyline/', '/shapes/path/', '/shapes/sector/']}
+  pages={['/graphics/shapes/', '/graphics/shapes/rectangle/', '/graphics/shapes/polyline/', '/graphics/shapes/path/', '/graphics/shapes/sector/']}
 />
 
 ### Arc
 
-<DecisionList pages={['/shapes/arc/']} />
+<DecisionList pages={['/graphics/shapes/arc/']} />
 
 ### Paint and stroke
 
-<DecisionList pages={['/paint/', '/stroke/', '/shadows/']} />
+<DecisionList pages={['/foundation/paint/', '/graphics/stroke/', '/foundation/shadows/']} />
 
 ### Text and images
 
-<DecisionList pages={['/text-line/', '/image/']} />
+<DecisionList pages={['/graphics/text-line/', '/graphics/image/']} />
+
+### Layout
+
+<DecisionList
+  pages={[
+    '/layout/', '/layout/row/', '/layout/box/', '/layout/text/', '/layout/size/', '/layout/placing/', '/layout/look/',
+    '/layout/sizing-rules/'
+  ]}
+/>
 
 ### Animation and effects
 
-<DecisionList pages={['/animation/']} />
+<DecisionList pages={['/foundation/animation/']} />
 
 ## Left for later
 
@@ -54,4 +63,5 @@ These aren't in the draft, and nothing in it should rule them out. Say so if you
 - **Paint:** repeating gradients, pictures and patterns as paint, several fills or strokes on one shape, and strokes that
   keep their width when scaled.
 - **Text:** several styles in a line, outlined text, text along a path, and digits of equal width.
+- **Layout:** [a grid, sizes as a part of the parent, and scrolling](/layout/#left-for-later).
 - **Animation:** looping timelines, and values that a program changes every frame.

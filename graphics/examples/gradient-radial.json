@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "A gradient from the middle outward"
+  },
   "viewBox": {
     "width": 160,
     "height": 120
-  },
-  "accessibility": {
-    "label": "A gradient from the middle outward"
   },
   "children": [
     {

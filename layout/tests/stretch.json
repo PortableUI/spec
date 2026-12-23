@@ -1,0 +1,15 @@
+{
+  "description": "A child stretches only in a direction where it has no size",
+  "width": 300,
+  "element": {"type": "Column", "width": 100, "children": [
+    {"type": "Rectangle", "height": 10},
+    {"type": "Rectangle", "width": 30, "height": 10},
+    {"type": "Circle", "r": 5}
+  ]},
+  "places": {
+    "": [0, 0, 100, 30],
+    "/children/0": [0, 0, 100, 10],
+    "/children/1": [0, 10, 30, 10],
+    "/children/2": [0, 20, 10, 10]
+  }
+}

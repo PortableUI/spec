@@ -3,20 +3,20 @@
 import { getEntry } from 'astro:content';
 import { drawingSvg } from '@portableui/renderer/svg.ts';
 import type { Drawing } from '@portableui/renderer/types.ts';
-import { example } from '../drawings.ts';
+import { drawing as example } from '../drawings.ts';
 
 /** The example gives each shape a space of this size, in one row. */
 const [width, height] = [120, 100];
 
 const shapes = await Promise.all(
   example('shapes').children!.map(async (shape, index) => {
-    const slug = `shapes/${shape.type.toLowerCase()}`;
+    const slug = `graphics/shapes/${shape.type.toLowerCase()}`;
     const page = await getEntry('docs', slug);
     if (!page) {
       throw new Error(`${shape.type} has no page`);
     }
     const drawing: Drawing = { type: 'Drawing', viewBox: { x: index * width, width, height }, children: [shape] };
-    return { href: `/${slug}/`, ...page.data, picture: drawingSvg(drawing, slug.replace('/', '-')) };
+    return { href: `/${slug}/`, ...page.data, picture: drawingSvg(drawing, slug.replaceAll('/', '-')) };
   })
 );
 ---

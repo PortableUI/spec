@@ -1,0 +1,5 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Text>Text wraps to the width it is given, and gets taller to fit.</Text>

@@ -1,0 +1,14 @@
+{
+  "description": "A shape takes up its box, whatever its position, stroke or transform",
+  "width": 200,
+  "element": {"type": "Row", "gap": 10, "children": [
+    {"type": "Circle", "cx": 99, "r": 10, "stroke": "#000000", "strokeWidth": 4, "transform": [{"type": "scale", "x": 2}]},
+    {"type": "Arc", "r": 15, "sweepAngle": 90},
+    {"type": "Line", "x1": 5, "y1": 5, "x2": 25, "y2": 5}
+  ]},
+  "places": {
+    "/children/0": [0, 0, 20, 20],
+    "/children/1": [30, 0, 30, 30],
+    "/children/2": [70, 0, 20, 0]
+  }
+}

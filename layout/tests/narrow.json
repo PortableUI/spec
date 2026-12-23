@@ -1,0 +1,15 @@
+{
+  "description": "In a row that is too narrow, text gives way and the rest doesn't",
+  "width": 190,
+  "element": {"type": "Row", "gap": 10, "children": [
+    {"type": "Rectangle", "width": 40, "height": 20},
+    {"type": "Text", "text": "xxxx xxxx xxxx", "fontSize": 20},
+    {"type": "Rectangle", "width": 40, "height": 20}
+  ]},
+  "places": {
+    "": [0, 0, 190, 60],
+    "/children/0": [0, 0, 40, 20],
+    "/children/1": [50, 0, 90, 60],
+    "/children/2": [150, 0, 40, 20]
+  }
+}

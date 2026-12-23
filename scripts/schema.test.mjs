@@ -3,14 +3,26 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 
-const graphics = new URL('../graphics/', import.meta.url);
-const read = (path) => JSON.parse(readFileSync(new URL(path, graphics), 'utf8'));
-const validate = new Ajv2020({ strict: false }).compile(read('schema.json'));
+const root = new URL('../', import.meta.url);
+const read = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
+const files = (folder) =>
+  readdirSync(new URL(folder, root)).filter((file) => file.endsWith('.json')).map((file) => folder + file);
+const compile = (part) => new Ajv2020({ strict: false }).compile(read(`${part}/schema.json`));
+const validate = compile('graphics');
+const validateLayout = compile('layout');
+const isValid = (check, value) => assert.ok(check(value), JSON.stringify(check.errors));
 
-for (const file of readdirSync(new URL('examples/', graphics)).filter((file) => file.endsWith('.json'))) {
-  test(`${file} is valid`, () => {
-    assert.ok(validate(read(`examples/${file}`)), JSON.stringify(validate.errors));
+for (const file of files('graphics/examples/')) {
+  test(`${file} is valid, alone and in a layout`, () => {
+    isValid(validate, read(file));
+    isValid(validateLayout, { type: 'Row', children: [read(file)] });
   });
+}
+for (const file of files('layout/examples/')) {
+  test(`${file} is valid`, () => isValid(validateLayout, read(file)));
+}
+for (const file of files('layout/tests/')) {
+  test(`${file} is valid`, () => isValid(validateLayout, read(file).element));
 }
 
 const drawing = (element) => ({ type: 'Drawing', children: [element] });
@@ -36,3 +48,20 @@ for (const [name, value] of Object.entries(invalid)) {
 }
 test('an arc is valid', () => assert.ok(validate(drawing(arc))));
 test('a clip is a shape', () => assert.ok(validate(drawing({ ...arc, clip: circle }))));
+
+const invalidLayouts = {
+  'a drawing in a drawing': drawing({ type: 'Drawing' }),
+  'a gap in a box': { type: 'Box', gap: 8 },
+  'a column that wraps': { type: 'Column', wrap: true },
+  'a negative padding': { type: 'Row', padding: -1 },
+  'a size as text': { type: 'Row', width: '50%' },
+  'a setting of an arc on text': { type: 'Text', text: 'a', sweepAngle: 1 }
+};
+for (const [name, value] of Object.entries(invalidLayouts)) {
+  test(`${name} is not valid`, () => assert.equal(validateLayout(value), false));
+}
+const row = { type: 'Row', x: 10, children: [{ ...arc, grow: 1 }] };
+test('a row in a drawing is valid in a layout only', () => {
+  isValid(validateLayout, drawing(row));
+  assert.equal(validate(drawing(row)), false);
+});

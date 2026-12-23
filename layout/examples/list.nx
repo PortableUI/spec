@@ -1,0 +1,10 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Column gap=8>
+  <Text fontWeight=600>Shopping</Text>
+  <Rectangle height=1 fill=<Paint.color color=#d1d5db /> />
+  <Text>Bread</Text>
+  <Text>Tomatoes</Text>
+</Column>

@@ -1,0 +1,29 @@
+---
+title: Shapes
+description: Every shape, and what they have in common.
+---
+import Decision from '../../../../components/Decision.astro';
+import Definition from '../../../../components/Definition.astro';
+import ShapeGallery from '../../../../components/ShapeGallery.astro';
+
+<ShapeGallery />
+
+## What they share
+
+- **An outline,** which can take a [stroke](/graphics/stroke/) and [shadows](/foundation/shadows/).
+- **An inside,** which can take a [fill](/foundation/paint/). `Line` and `Arc` don't have one.
+- **An order of drawing:** shadows first, then the fill, then the stroke. None is drawn unless given.
+- **[What every element has](/foundation/any-element/),** such as opacity and transforms.
+- **Sizes that behave alike.** A width, height or radius of 0 draws nothing, not even a stroke. A negative one isn't
+  valid.
+
+## Definition
+
+A shape with an inside adds one property to those of [every shape](/graphics/stroke/):
+
+<Definition of={['FilledShape']} />
+
+## Why this way
+
+<Decision id="built-in-shapes" />
+<Decision id="no-default-fill" />

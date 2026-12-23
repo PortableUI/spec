@@ -70,7 +70,7 @@ export const decisions: Decision[] = [
   // Drawing
   {
     id: 'drawing-name',
-    page: '/drawing/',
+    page: '/graphics/drawing/',
     choice: 'Call it `Drawing`, not `Canvas`',
     status: 'Leaning',
     why: 'In HTML, SwiftUI, Flutter and Compose, a canvas is something code draws on, step by step. This is a description that stays.',
@@ -78,7 +78,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'clip-to-bounds',
-    page: '/drawing/',
+    page: '/graphics/drawing/',
     choice: 'A drawing doesn’t cut off its edges by default',
     status: 'Open',
     why: 'Shadows and focus rings behind a button need to reach past it. Compose and Flutter work this way.',
@@ -86,7 +86,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'no-inheritance',
-    page: '/group/',
+    page: '/graphics/group/',
     choice: 'Groups don’t pass paint to their children',
     status: 'Leaning',
     why: 'Each shape says how it looks, so it can be moved, replaced or animated without knowing its parents. Sharing a style belongs a level up, in NX or other code.',
@@ -94,7 +94,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'transform-pivot',
-    page: '/transforms/',
+    page: '/foundation/transforms/',
     choice: 'Turning and scaling are about 0,0 unless a point is given',
     status: 'Leaning',
     first: true,
@@ -103,7 +103,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'clip-shape',
-    page: '/clipping/',
+    page: '/graphics/clipping/',
     choice: 'Clip with a shape, not path text',
     status: 'Leaning',
     why: 'Round avatars and rounded pictures need no path. The clip’s own numbers can animate, so a picture can be revealed smoothly. DrawnUI also clips with a control.',
@@ -111,7 +111,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'stretch',
-    page: '/shapes/rectangle/',
+    page: '/graphics/shapes/rectangle/',
     choice: 'Only `Rectangle` stretches to fit',
     status: 'Open',
     why: 'It covers boxes, pills and rings, which is what most backgrounds are.',
@@ -119,7 +119,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'pointer',
-    page: '/drawing/',
+    page: '/graphics/drawing/',
     choice: 'The engine says which element was tapped',
     status: 'Leaning',
     first: true,
@@ -128,7 +128,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'key-name',
-    page: '/common-properties/',
+    page: '/foundation/any-element/',
     choice: 'Call it `key`, not `id`',
     status: 'Leaning',
     why: 'It only has to be unique among siblings, which is what `key` means in React, Vue, Flutter and Compose, and in NX’s own loops. A program can then draw the same piece twice without renaming anything in it.',
@@ -137,7 +137,7 @@ export const decisions: Decision[] = [
   // Shapes
   {
     id: 'built-in-shapes',
-    page: '/shapes/',
+    page: '/graphics/shapes/',
     choice: 'Build in a shape only if SVG has it, or if it couldn’t animate otherwise',
     status: 'Leaning',
     first: true,
@@ -146,7 +146,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'no-default-fill',
-    page: '/shapes/',
+    page: '/graphics/shapes/',
     choice: 'Without a fill or stroke, a shape draws nothing',
     status: 'Leaning',
     why: 'A black shape is rarely wanted, and it surprises people who only meant to draw a line.',
@@ -154,7 +154,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'sector',
-    page: '/shapes/sector/',
+    page: '/graphics/shapes/sector/',
     choice: 'Include `Sector`, for pies and donuts',
     status: 'Leaning',
     why: 'Charts need slices whose angles animate. FerroUI, ECharts and Recharts all have a shape with this name.',
@@ -162,7 +162,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'corner-radius',
-    page: '/shapes/rectangle/',
+    page: '/graphics/shapes/rectangle/',
     choice: 'One corner radius, or four',
     status: 'Leaning',
     why: 'Tabs, sheets and chat bubbles round only some corners. CSS and Figma work this way.',
@@ -170,7 +170,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'smooth-lines',
-    page: '/shapes/polyline/',
+    page: '/graphics/shapes/polyline/',
     choice: 'A `Polyline` has straight lines only',
     status: 'Open',
     why: 'Libraries smooth lines in different ways, and a program can use a `Path` until one is agreed.',
@@ -178,7 +178,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'path-data',
-    page: '/shapes/path/',
+    page: '/graphics/shapes/path/',
     choice: 'Call the outline `data`, not `d`',
     status: 'Leaning',
     why: 'Nobody could guess what `d` means. WPF, .NET MAUI, Avalonia, FerroUI and Konva say `data`, and DrawnUI and Android say `pathData`. The text in it is the same as SVG’s.',
@@ -186,7 +186,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'path-morph',
-    page: '/shapes/path/',
+    page: '/graphics/shapes/path/',
     choice: 'Path data jumps to its new value',
     status: 'Leaning',
     why: 'Every engine would need to break the text into numbers in exactly the same way.',
@@ -195,7 +195,7 @@ export const decisions: Decision[] = [
   // Arc
   {
     id: 'arc-sweep',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Start and sweep, not start and end',
     status: 'Leaning',
     why: 'The sign of the sweep gives the direction, so no flag is needed. A gauge changes one number. DrawnUI, FerroUI and Flutter do the same.',
@@ -203,7 +203,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-degrees',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Degrees, not radians',
     status: 'Leaning',
     why: 'Degrees are easy to read and write in data. SVG and both engines already use them.',
@@ -211,7 +211,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-zero',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Zero at 3 o’clock',
     status: 'Leaning',
     why: 'Every framework on the comparison pages that gives an arc angles puts zero here, so nobody has to convert.',
@@ -219,7 +219,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-center',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Center and radius, not a bounding box',
     status: 'Leaning',
     why: 'It matches `Circle`, and the arc stays in place when the stroke width changes.',
@@ -227,7 +227,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-circular',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'Circular arcs only',
     status: 'Leaning',
     why: 'Gauges, rings and charts are circular. `Path` can draw an elliptical arc when one is needed.',
@@ -235,7 +235,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-empty',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'A sweep of 0 draws nothing',
     status: 'Leaning',
     why: 'A gauge at 0% should look empty. DrawnUI and FerroUI both draw nothing, even with round caps.',
@@ -243,7 +243,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'arc-fill',
-    page: '/shapes/arc/',
+    page: '/graphics/shapes/arc/',
     choice: 'An arc has no fill',
     status: 'Leaning',
     why: 'Platforms disagree on what it would cover, and neither engine draws one. A pie slice is a `Sector`.',
@@ -252,7 +252,7 @@ export const decisions: Decision[] = [
   // Paint and stroke
   {
     id: 'gradient-units',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'Gradients are measured by the shape’s box',
     status: 'Leaning',
     why: 'The same gradient then works on a shape of any size. SVG, CSS, DrawnUI and Figma do this.',
@@ -260,7 +260,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'gradient-angle',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'The bands of a linear gradient stay square to its line',
     status: 'Leaning',
     why: 'CSS, Flutter and Skia do this, so both engines get it without extra work.',
@@ -268,7 +268,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'conic-gradient',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'Include conic gradients',
     status: 'Leaning',
     why: 'A gauge that changes color along its arc needs one. DrawnUI, FerroUI, CSS, canvas and Figma have them. The name comes from CSS.',
@@ -276,7 +276,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'gradient-mixing',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'Gradients mix in sRGB, unlike animated colors',
     status: 'Open',
     why: 'It is what browsers and Skia do unless told otherwise, and what designers see in their tools.',
@@ -284,16 +284,16 @@ export const decisions: Decision[] = [
   },
   {
     id: 'stroke-center',
-    page: '/stroke/',
+    page: '/graphics/stroke/',
     choice: 'Strokes are centered on the edge',
     status: 'Open',
     first: true,
-    why: 'Every platform can do this for any shape. A border inside a box can be drawn by moving the box in by half the width.',
+    why: 'Every platform can do this for any shape. In a layout, a container’s border is inside its edge.',
     against: 'CSS borders are inside the box, and Figma offers inside, center and outside. For buttons and cards, inside is what people want.'
   },
   {
     id: 'shadow-blur',
-    page: '/shadows/',
+    page: '/foundation/shadows/',
     choice: 'Shadow blur means what it does in CSS and Figma',
     status: 'Leaning',
     why: 'Designers can copy the number across. It is twice the blur’s standard deviation.',
@@ -301,7 +301,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'wide-color',
-    page: '/paint/',
+    page: '/foundation/paint/',
     choice: 'Colors are sRGB for now',
     status: 'Open',
     why: 'Every engine can show them, and a hex string is enough.',
@@ -310,16 +310,16 @@ export const decisions: Decision[] = [
   // Text and images
   {
     id: 'text-wrap',
-    page: '/text-line/',
-    choice: 'Text in a drawing is one line, in one style',
+    page: '/graphics/text-line/',
+    choice: 'A `TextLine` is one line, in one style',
     status: 'Open',
     first: true,
-    why: 'Engines break and measure lines differently, so wrapping belongs with layout, in PortableUI Components. The name `TextLine` keeps `Text` free for that.',
-    against: 'A label in a diagram box often needs to wrap, and a program can’t know where without measuring the font. An optional `width` could allow it.'
+    why: 'A label at a point is simple, and every engine can draw it. Wrapping belongs with layout, where `Text` does it. A `Text` can also sit in a drawing.',
+    against: 'An engine that supports Graphics but not Layout can’t wrap a label. An optional `width` on `TextLine` would allow it.'
   },
   {
     id: 'text-middle',
-    page: '/text-line/',
+    page: '/graphics/text-line/',
     choice: '`middle` centers the capital letters',
     status: 'Leaning',
     why: 'Numbers and labels look centered in a circle or button, whatever the font. CSS can now do the same, with `text-box`.',
@@ -327,7 +327,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'image-source',
-    page: '/image/',
+    page: '/graphics/image/',
     choice: 'An image source is a string that the app looks up',
     status: 'Leaning',
     why: 'The app decides whether it is a file, a web address or a name, and which ones are safe to load.',
@@ -335,16 +335,164 @@ export const decisions: Decision[] = [
   },
   {
     id: 'image-alt',
-    page: '/image/',
+    page: '/graphics/image/',
     choice: 'Images have no required description',
     status: 'Leaning',
     why: 'Every element can already have one through `accessibility`, and a drawing is usually described as a whole.',
     against: 'HTML’s `alt` shows the value of asking every time, above all for UI made by AI.'
   },
+  // Layout
+  {
+    id: 'css-names',
+    page: '/layout/',
+    choice: 'Use CSS’s names for layout',
+    status: 'Open',
+    why: 'Web developers, React Native developers and AI models know them. Graphics follows SVG for the same reason.',
+    against: 'WPF, Avalonia and .NET MAUI say `Spacing` and `HorizontalAlignment`, and Flutter has `mainAxisAlignment`. CSS’s names take time to learn.'
+  },
+  {
+    id: 'justify-names',
+    page: '/layout/row/',
+    choice: '`justifyContent` and `alignItems`, not `justify` and `align`',
+    status: 'Open',
+    why: 'They say that they are about the children. A plain `align` could be read as the row’s own place in its parent, which is what `HorizontalAlignment` means in XAML.',
+    against: 'A2UI, OpenUI and ChatKit widgets, which describe UI made by AI, use the short names.'
+  },
+  {
+    id: 'wrap',
+    page: '/layout/row/',
+    choice: 'A row can wrap',
+    status: 'Open',
+    why: 'Tags, buttons and cards need it on narrow screens, and it stands in for a grid in the simpler cases.',
+    against: 'Compose, Flutter, WPF and Avalonia have a separate element for it. A grid would do the job of even columns better.'
+  },
+  {
+    id: 'box-name',
+    page: '/layout/box/',
+    choice: 'Call it `Box`',
+    status: 'Open',
+    why: 'Compose has a `Box` that works like this one. The name also suits a frame around one child.',
+    against: 'In ChatKit widgets and MUI, a `Box` is a plain container that places its children like a row or column. Flutter calls this a `Stack`, SwiftUI a `ZStack`.'
+  },
+  {
+    id: 'box-alignment',
+    page: '/layout/box/',
+    choice: 'Two settings place a child in a box, one for each direction',
+    status: 'Open',
+    why: 'They are CSS grid’s, and `alignItems` then means “top to bottom” in a `Row` and a `Box` alike. A child can stretch in one direction only.',
+    against: 'Compose, SwiftUI and Flutter have one setting with nine values, such as `bottomEnd`. That is shorter for the common cases.'
+  },
+  {
+    id: 'line-height',
+    page: '/layout/text/',
+    choice: 'Lines are 1.5 times the font size by default',
+    status: 'Open',
+    why: 'A fixed number gives text the same height on every engine. It suits running text, and the font’s own spacing would differ between engines.',
+    against: 'Most frameworks use the font’s own spacing. For large headings, 1.5 is too loose, so they have to set it.'
+  },
+  {
+    id: 'no-margin',
+    page: '/layout/size/',
+    choice: 'There is no `margin`',
+    status: 'Open',
+    why: 'The space between elements is up to their parent, through `gap` and `padding`. An element then works anywhere without bringing its own space.',
+    against: 'CSS, Flutter and all the XAML frameworks have it. Uneven spaces need an extra `Box` with padding.'
+  },
+  {
+    id: 'parent-places',
+    page: '/layout/placing/',
+    choice: 'The parent places a shape, and the shape keeps its own size',
+    status: 'Open',
+    first: true,
+    why: 'There is one way to describe a circle, and it works in a chart and beside text. A `Row` can hold a shape without a `Drawing` around it.',
+    against: 'In XAML and SwiftUI, layout can also stretch an ellipse. Here that takes a `Drawing` with a `viewBox`. It may also surprise people that `cx` has no effect in a row.'
+  },
+  {
+    id: 'child-settings',
+    page: '/layout/placing/',
+    choice: 'Plain settings on a child, not attached properties',
+    status: 'Open',
+    first: true,
+    why: 'There are only three. `grow` is shorter than `Row.grow`, and still works when a `Row` becomes a `Column`. CSS and React Native do the same.',
+    against: 'XAML’s `Grid.Row` says which parent reads it, and lets anyone’s own container add settings. Here, one that no parent reads is ignored without a warning.'
+  },
+  {
+    id: 'shape-space',
+    page: '/layout/placing/',
+    choice: 'A shape’s stroke doesn’t count in layout',
+    status: 'Open',
+    why: 'It is the same box that gradients use, and neighbors stay in place when the stroke changes.',
+    against: 'XAML counts it. A ring with a thick stroke reaches into the gap beside it, and a `Line` takes up no height at all.'
+  },
+  {
+    id: 'grow-adds',
+    page: '/layout/placing/',
+    choice: '`grow` adds to a child’s own size',
+    status: 'Open',
+    why: 'It is what `flex-grow` does in CSS, so it works together with `width` and `wrap`.',
+    against: 'Compose’s `weight`, Flutter’s `Expanded` and XAML’s `*` give equal shares whatever the content. Here that also takes `width=0`.'
+  },
+  {
+    id: 'own-look',
+    page: '/layout/look/',
+    choice: 'Containers have their own background and border',
+    status: 'Open',
+    why: 'A card is one element, as in CSS and WinUI. Any engine can draw it, with an extra element where it needs one.',
+    against: 'In WPF and Avalonia, a separate `Border` does this, which keeps the containers simpler.'
+  },
+  {
+    id: 'border-space',
+    page: '/layout/look/',
+    choice: 'A border takes up space inside the edge',
+    status: 'Open',
+    why: 'Content never runs under it. CSS, WPF, Avalonia and Flutter work this way.',
+    against: 'In Compose and SwiftUI, a border is drawn over the content’s space, so adding one moves nothing. A container and a shape also differ here.'
+  },
+  {
+    id: 'padding-sides',
+    page: '/layout/look/',
+    choice: 'Padding is set by direction, not for each side',
+    status: 'Open',
+    why: '`paddingHorizontal` and `paddingVertical` cover most designs, and nothing changes for languages that read right to left. React Native has the same names.',
+    against: 'CSS and XAML set all four sides. A header with more space on top needs a second container.'
+  },
+  {
+    id: 'one-algorithm',
+    page: '/layout/sizing-rules/',
+    choice: 'The steps are exact, and the same for every engine',
+    status: 'Open',
+    first: true,
+    why: 'A screen should look the same everywhere, and tests can compare numbers. The steps fit in one file, and a browser follows them already.',
+    against: 'Engines have layouts of their own, which may be faster and work with their controls. They would need a second one, or have to match this.'
+  },
+  {
+    id: 'who-narrows',
+    page: '/layout/sizing-rules/',
+    choice: 'Only text and containers give way in a full row',
+    status: 'Open',
+    why: 'Icons and pictures keep their shape, and a `width` means what it says.',
+    against: 'In CSS, a child with a `width` narrows too unless told not to. In Compose, the first children get what they want and the last ones what is left.'
+  },
+  {
+    id: 'layout-moves',
+    page: '/layout/sizing-rules/',
+    choice: 'Layout changes at once, and elements move to their new places',
+    status: 'Open',
+    why: 'Sizes are worked out once for each change, not on every frame, and text doesn’t break differently while it moves.',
+    against: 'In CSS, SwiftUI and Compose, a size can animate and its neighbors follow it. Here each neighbor needs its own `transition`, or it jumps.'
+  },
+  {
+    id: 'drawing-size',
+    page: '/graphics/drawing/',
+    choice: 'In a layout, a view box is also a size',
+    status: 'Open',
+    why: 'An icon with a `viewBox` of 24 by 24 is then 24 units wide without saying so again.',
+    against: 'A view box can count in anything, such as years and dollars in a chart. That one needs a size, or a parent that stretches it.'
+  },
   // Animation
   {
     id: 'timing-groups',
-    page: '/animation/',
+    page: '/foundation/animation/',
     choice: 'Two timings: one for movement, one for appearance',
     status: 'Leaning',
     why: 'Things that move suit a spring, and fades suit a short tween. Two settings cover most designs.',
@@ -352,7 +500,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'animate-by-default',
-    page: '/animation/',
+    page: '/foundation/animation/',
     choice: 'Nothing animates without a `transition`',
     status: 'Leaning',
     why: 'A program that says nothing gets no surprises, and drawings that never change cost nothing.',
@@ -360,7 +508,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'exit-return',
-    page: '/animation/',
+    page: '/foundation/animation/',
     choice: 'An item that returns during its exit enters as new',
     status: 'Open',
     why: 'It is simple, and the engine doesn’t have to match the old element with the new one.',
@@ -368,7 +516,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'shaders',
-    page: '/animation/',
+    page: '/foundation/animation/',
     choice: 'Custom shaders come later, as an optional part',
     status: 'Open',
     why: 'Shader languages differ between engines, so a shared one is a project of its own.',

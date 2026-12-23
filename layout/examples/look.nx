@@ -1,0 +1,14 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Box
+  paddingHorizontal=16
+  paddingVertical=8
+  background=<Paint.color color=#f0fdf4 />
+  border=<Paint.color color=#16a34a />
+  borderWidth=2
+  cornerRadius=10
+>
+  <Text>Saved</Text>
+</Box>

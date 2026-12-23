@@ -1,0 +1,13 @@
+{
+  "description": "Text of two sizes sits on one line",
+  "width": 200,
+  "element": {"type": "Row", "alignItems": "baseline", "children": [
+    {"type": "Text", "text": "xx", "fontSize": 40, "lineHeight": 1},
+    {"type": "Text", "text": "xxxx", "fontSize": 10, "lineHeight": 1}
+  ]},
+  "places": {
+    "": [0, 0, 200, 40],
+    "/children/0": [0, 0, 40, 40],
+    "/children/1": [40, 24, 20, 10]
+  }
+}

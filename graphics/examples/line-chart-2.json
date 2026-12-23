@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "A line chart with eight points"
+  },
   "viewBox": {
     "width": 320,
     "height": 160
-  },
-  "accessibility": {
-    "label": "A line chart with eight points"
   },
   "children": [
     {

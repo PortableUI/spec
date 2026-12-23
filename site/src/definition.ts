@@ -1,7 +1,7 @@
-import schema from '../../graphics/schema.json';
+import schema from '../../layout/schema.json';
 import { bases, declaration, propertyNames } from './nx.ts';
 
-/** The parts of JSON Schema that graphics/schema.json uses. */
+/** The parts of JSON Schema that the generated schemas use. */
 interface Schema {
   $ref?: string;
   const?: string;
@@ -41,15 +41,16 @@ const target = ({ $ref }: Schema) => $ref?.replace('#/$defs/', '');
 
 /** Where the types that have a page or section of their own are explained, and what a table calls them. */
 const linked: Record<string, [text: string, href: string]> = {
-  Paint: ['color or gradient', '/paint/'],
-  Color: ['color', '/paint/#colors'],
-  Shadow: ['`Shadow`', '/shadows/'],
-  Transform: ['`Transform`', '/transforms/'],
-  Transition: ['`Transition`', '/animation/#changes'],
-  Offstage: ['`Offstage`', '/animation/#arrival-and-removal'],
-  Accessibility: ['`Accessibility`', '/common-properties/#accessibility'],
-  FilledShape: ['shape with an inside', '/shapes/'],
-  GraphicsElement: ['element', '/common-properties/']
+  Paint: ['color or gradient', '/foundation/paint/'],
+  Color: ['color', '/foundation/paint/#colors'],
+  Shadow: ['`Shadow`', '/foundation/shadows/'],
+  Transform: ['`Transform`', '/foundation/transforms/'],
+  Transition: ['`Transition`', '/foundation/animation/#changes'],
+  Offstage: ['`Offstage`', '/foundation/animation/#arrival-and-removal'],
+  Accessibility: ['`Accessibility`', '/foundation/any-element/#accessibility'],
+  FilledShape: ['shape with an inside', '/graphics/shapes/'],
+  DrawingElement: ['element', '/graphics/#elements'],
+  PortableElement: ['element', '/foundation/any-element/']
 };
 const units: Record<string, string> = {
   Coordinate: 'number',
@@ -128,15 +129,18 @@ function rows({ properties = {}, required = [] }: Schema, names: string[]): Prop
 
 const fieldNames = ({ properties = {} }: Schema) => Object.keys(properties).filter((name) => name !== 'type');
 
-/** The properties that types add to what they extend, as tables. Types that only name a set of values have none. */
-export function sections(types: string[]): Section[] {
+/**
+ * The properties that types add to what they extend, as tables. Types that only name a set of values have none. `only`
+ * leaves out an element's other properties.
+ */
+export function sections(types: string[], only?: string[]): Section[] {
   const result: Section[] = [];
   for (const type of types) {
     const definition = definitions[type];
     const component = / component </.test(declaration(type));
     if (component) {
       // The schema has no abstract types, but whatever extends one has its properties.
-      const names = propertyNames(type);
+      const names = propertyNames(type).filter((name) => !only || only.includes(name));
       const owner = [definition, ...Object.values(definitions)].find((one) =>
         names.every((name) => one?.properties?.[name])
       );
@@ -168,9 +172,12 @@ export function sections(types: string[]): Section[] {
 }
 
 const inherited: Record<string, [text: string, href: string]> = {
-  FilledShape: ['a fill', '/paint/'],
-  Shape: ['a stroke and shadows', '/stroke/'],
-  PortableElement: ['the common properties', '/common-properties/']
+  FilledShape: ['a fill', '/graphics/shapes/#definition'],
+  Shape: ['a stroke and shadows', '/graphics/stroke/'],
+  Container: ['padding and a look', '/layout/look/'],
+  LayoutElement: ['a size', '/layout/size/'],
+  PortableElement: ['the common properties', '/foundation/any-element/'],
+  LayoutChild: ['settings for its parent', '/layout/placing/']
 };
 
 /** What an element has besides its own properties, each with where it is explained. */

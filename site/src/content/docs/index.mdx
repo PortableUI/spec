@@ -1,6 +1,6 @@
 ---
-title: PortableUI Graphics
-description: One small definition of a live 2D drawing that several engines can show.
+title: PortableUI
+description: One UI definition that many engines can show.
 tableOfContents: false
 ---
 import Decision from '../../components/Decision.astro';
@@ -8,28 +8,24 @@ import Definition from '../../components/Definition.astro';
 import Examples from '../../components/Examples.astro';
 import Gauge from '../../components/Gauge.astro';
 
-PortableUI Graphics is one small definition of a live 2D drawing that several engines can show. A program describes
-shapes and changes their values. The engine draws them and animates each change.
+**One UI definition, many engines.** Today, a gauge or a screen made for one UI engine has to be rewritten for the next.
+PortableUI is a small shared definition that engines can support alongside their own APIs. A program describes what to
+show and changes the values. The engine draws it and animates each change.
 
 <Gauge />
 
 Pick a level, then pick another while the arc is still moving. The program only sends the new angle, color and label.
 
-It covers shapes, paint, text, images and animation. It leaves out layout, controls, text editing and anything about how
-an engine works inside. An engine keeps its own API and supports this as an extra way in.
+## The parts
 
-## Why not SVG or Lottie?
+| Part | What it covers | Status |
+| --- | --- | --- |
+| [Foundation](/foundation/any-element/) | What the other parts share: units, paint, shadows, fonts, transforms and animation | Draft |
+| [Graphics](/graphics/) | Drawings made of shapes, text and images at exact coordinates | Draft |
+| [Layout](/layout/) | Rows, columns and boxes that place their content themselves | First proposal |
+| Components | Buttons, text fields and more | Later |
 
-| Format | What it is for |
-| --- | --- |
-| SVG | Describes a picture. Animation usually comes from CSS or scripts, which need a browser |
-| Lottie | Plays an animation that a designer recorded in advance |
-| PortableUI Graphics | A drawing that a program keeps updating, where the engine animates each change |
-
-A gauge that follows live data shows the difference. The program sends a new angle, and the arc moves there smoothly,
-even if the value changes again halfway. Where PortableUI
-overlaps with SVG, it [uses SVG's names and geometry](/compare/svg/).
-[Other pages](/compare/) compare it with DrawnUI, FerroUI, SwiftUI, WPF and more.
+[How the parts fit together](/parts/) says what depends on what, and what an engine supports.
 
 ## How it is written
 
@@ -40,9 +36,11 @@ Each page lists what a type has in a table, and shows examples in two forms. Her
 <Examples of={{ 'A circle': 'circle' }} />
 
 - **JSON** is what an engine can read, and any language can produce it.
-  [A JSON Schema](https://github.com/PortableUI/spec/blob/main/graphics/schema.json) says what can be in it.
+  A JSON Schema says what can be in it, for
+  [Graphics](https://github.com/PortableUI/spec/blob/main/graphics/schema.json) and for
+  [Layout](https://github.com/PortableUI/spec/blob/main/layout/schema.json).
 - **[NX](https://github.com/nx-lang/nx)** is a small typed language for data and UI. The definition itself is written in
-  it, and the tables and the schema are generated from that.
+  it, and the tables and the schemas are generated from that.
 
 You don't need NX to read this spec, or to support it in an engine.
 
@@ -51,7 +49,7 @@ You don't need NX to read this spec, or to support it in an engine.
 ## About this spec
 
 This is a draft, written to be changed. Each page shows what something does, then why PortableUI chose it, with the best
-case against. [Arc](/shapes/arc/) also shows how other platforms do the same thing.
+case against. [Arc](/graphics/shapes/arc/) also shows how other platforms do the same thing.
 
 The most useful feedback answers three questions:
 

@@ -1,0 +1,15 @@
+{
+  "type": "Box",
+  "paddingHorizontal": 16,
+  "paddingVertical": 8,
+  "background": "#f0fdf4",
+  "border": "#16a34a",
+  "borderWidth": 2,
+  "cornerRadius": 10,
+  "children": [
+    {
+      "type": "Text",
+      "text": "Saved"
+    }
+  ]
+}

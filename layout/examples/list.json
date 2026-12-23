@@ -1,0 +1,24 @@
+{
+  "type": "Column",
+  "gap": 8,
+  "children": [
+    {
+      "type": "Text",
+      "fontWeight": 600,
+      "text": "Shopping"
+    },
+    {
+      "type": "Rectangle",
+      "fill": "#d1d5db",
+      "height": 1
+    },
+    {
+      "type": "Text",
+      "text": "Bread"
+    },
+    {
+      "type": "Text",
+      "text": "Tomatoes"
+    }
+  ]
+}

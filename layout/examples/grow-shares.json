@@ -1,0 +1,19 @@
+{
+  "type": "Row",
+  "gap": 8,
+  "children": [
+    {
+      "type": "Rectangle",
+      "grow": 1,
+      "fill": "#93c5fd",
+      "height": 36,
+      "cornerRadius": 6
+    },
+    {
+      "type": "Rectangle",
+      "grow": 2,
+      "fill": "#2563eb",
+      "cornerRadius": 6
+    }
+  ]
+}

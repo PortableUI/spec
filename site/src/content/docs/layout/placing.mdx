@@ -1,0 +1,61 @@
+---
+title: Placing a child
+description: What a child can ask of the row, column or box it is in.
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Examples from '../../../components/Examples.astro';
+
+A parent places its children. These settings go on a child, and its parent reads them.
+
+<Definition of={['LayoutChild']} />
+
+| Setting | Read by |
+| --- | --- |
+| `grow` | `Row`, `Column` |
+| `alignSelf` | `Row`, `Column`, `Box` |
+| `justifySelf` | `Box` |
+
+**Any element can have them, and any other parent ignores them.** An element in a `Drawing` is placed by its coordinates.
+
+## Growing
+
+A child with `grow` takes the space that is left over. If several have it, they share the space in proportion to their
+numbers.
+
+<Examples of={{ 'The middle one grows': 'grow', 'One and two shares': 'grow-shares' }} />
+
+- **The space is added to the child's own size.** To give children equal widths whatever is in them, also set
+  `width=0`.
+- **Numbers that add up to less than 1** leave part of the space free. `grow=0.5` alone takes half of it. This is CSS's
+  rule, and it lets `grow` change smoothly from 0.
+- **A shape other than `Rectangle`, a `Group` or a `TextLine`** keeps its size, so `grow` does nothing on it.
+
+## Shapes in a layout
+
+**A shape always describes itself with its own numbers, and its parent decides where it goes.** In a `Drawing` or `Group`,
+its coordinates count. In a `Row`, `Column` or `Box`, it takes up the space of the box around it, and is moved to its place.
+
+<Examples of={{ 'A circle beside text': 'status' }} />
+
+- **Its position has no effect there.** `cx` and `cy` can be left out.
+- **The box is the one that [gradients use](/foundation/paint/#units).** It ignores the stroke, so the neighbors don't move
+  when a stroke gets wider. For an `Arc` or `Sector` it is the box of the whole circle, so they don't move when an angle
+  changes either.
+- **Transforms never affect layout.** A shape that is turned or scaled still takes up its own box.
+- **To keep several shapes in place relative to each other,** put them in a [`Group`](/graphics/group/) or a `Drawing`,
+  which is placed as one.
+
+## Settings on your own components
+
+`grow`, `alignSelf`, `justifySelf` and `key` can also go on a component written in NX. They then apply to the outermost
+element that the component draws, so the component doesn't have to know about them:
+
+<Examples of={{ 'The second tag grows': 'tag-grows' }} />
+
+## Why this way
+
+<Decision id="parent-places" />
+<Decision id="child-settings" />
+<Decision id="shape-space" />
+<Decision id="grow-adds" />

@@ -1,6 +1,6 @@
 ---
 title: Compared with FerroUI
-description: How PortableUI Graphics differs from FerroUI, why, and what an adapter has to do.
+description: How PortableUI differs from FerroUI, why, and what an adapter has to do.
 sidebar:
   label: FerroUI
 ---
@@ -66,20 +66,38 @@ SVG on both.
 
 | | FerroUI | PortableUI | Why |
 | --- | --- | --- | --- |
-| Text | Several lines | One line, one style | <Why id="text" /> |
+| Text | Several lines | `TextLine` is one line, one style | <Why id="text" /> |
 | Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
 | Clip | A geometry | A shape | <Why id="clip" /> |
-| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/animation/#timing-groups) |
+| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/foundation/animation/#timing-groups) |
 
 Images fit inside their box by default in both.
 
+### Layout
+
+| PortableUI | FerroUI |
+| --- | --- |
+| `Row`, `Column` | `FlexPanel`, or `StackPanel` |
+| `Box` | `Border` with one child, or `Panel` |
+| `Text` | `TextBlock` |
+| `gap` | `ColumnSpacing` and `RowSpacing`, on a `FlexPanel` |
+| `justifyContent`, `alignItems`, `wrap` | The same, on a `FlexPanel` |
+| `grow`, `alignSelf` | `Flex.Grow`, `Flex.AlignSelf` |
+
+| | FerroUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Border, corners and padding | On a separate `Border`, or a `LayoutPanel` | On every container | <Why id="look" /> |
+| Margins | On every element | None | <Why id="margin" /> |
+| Settings a parent reads | Attached properties | Plain settings on the child | <Why id="placement" /> |
+| A shape | Can stretch to its space | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
+
 ## What FerroUI has that PortableUI doesn't
 
-- **Elliptical arcs and sectors.** A [`Path`](/shapes/path/) can draw them here.
+- **Elliptical arcs and sectors.** A [`Path`](/graphics/shapes/path/) can draw them here.
 - **Shadows with spread, and inner shadows,** on a `Border`. Inner shadows are [left for later](/decisions/#left-for-later).
 - **Radial gradients with two radii and an off-center origin.**
-- **Springs described by mass, stiffness and damping.** PortableUI uses [duration and bounce](/animation/).
-- **Layout, input and controls.** They are outside what a drawing describes.
+- **Springs described by mass, stiffness and damping.** PortableUI uses [duration and bounce](/foundation/animation/).
+- **Input and controls.** They are left to components.
 
 ## What an adapter has to do
 

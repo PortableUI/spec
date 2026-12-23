@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "One of each shape"
+  },
   "viewBox": {
     "width": 1080,
     "height": 100
-  },
-  "accessibility": {
-    "label": "One of each shape"
   },
   "children": [
     {
