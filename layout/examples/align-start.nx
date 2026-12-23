@@ -1,0 +1,9 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Row height=64 gap=8 alignItems=start>
+  <Rectangle width=36 fill=<Paint.color color=#93c5fd /> />
+  <Rectangle width=36 height=40 fill=<Paint.color color=#2563eb /> />
+  <Rectangle width=36 height=20 fill=<Paint.color color=#1e3a8a /> />
+</Row>

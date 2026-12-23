@@ -1,7 +1,7 @@
-import schema from '../../graphics/schema.json';
+import schema from '../../layout/schema.json';
 import { bases, declaration, propertyNames } from './nx.ts';
 
-/** The parts of JSON Schema that graphics/schema.json uses. */
+/** The parts of JSON Schema that the generated schemas use. */
 interface Schema {
   $ref?: string;
   const?: string;
@@ -49,7 +49,8 @@ const linked: Record<string, [text: string, href: string]> = {
   Offstage: ['`Offstage`', '/foundation/animation/#arrival-and-removal'],
   Accessibility: ['`Accessibility`', '/foundation/any-element/#accessibility'],
   FilledShape: ['shape with an inside', '/graphics/shapes/'],
-  GraphicsElement: ['element', '/graphics/#elements']
+  DrawingElement: ['element', '/graphics/#elements'],
+  PortableElement: ['element', '/foundation/any-element/']
 };
 const units: Record<string, string> = {
   Coordinate: 'number',
@@ -173,7 +174,10 @@ export function sections(types: string[], only?: string[]): Section[] {
 const inherited: Record<string, [text: string, href: string]> = {
   FilledShape: ['a fill', '/graphics/shapes/#definition'],
   Shape: ['a stroke and shadows', '/graphics/stroke/'],
-  PortableElement: ['the common properties', '/foundation/any-element/']
+  Container: ['padding and a look', '/layout/look/'],
+  LayoutElement: ['a size', '/layout/size/'],
+  PortableElement: ['the common properties', '/foundation/any-element/'],
+  LayoutChild: ['settings for its parent', '/layout/placing/']
 };
 
 /** What an element has besides its own properties, each with where it is explained. */

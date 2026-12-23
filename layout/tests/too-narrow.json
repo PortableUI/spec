@@ -1,0 +1,14 @@
+{
+  "description": "Text gets no narrower than its longest word, and the row runs past its end",
+  "width": 100,
+  "element": {"type": "Row", "gap": 10, "justifyContent": "center", "children": [
+    {"type": "Rectangle", "width": 40, "height": 20},
+    {"type": "Text", "text": "xxxxxxxx", "fontSize": 20},
+    {"type": "Rectangle", "width": 40, "height": 20}
+  ]},
+  "places": {
+    "": [0, 0, 100, 30],
+    "/children/1": [50, 0, 80, 30],
+    "/children/2": [140, 0, 40, 20]
+  }
+}

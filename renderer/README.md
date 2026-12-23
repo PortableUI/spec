@@ -1,10 +1,14 @@
 # Web renderer
 
-This draws the live examples on [the site](../site), as SVG. It covers only what the pages need, which is `Arc`,
-`TextLine`, springs, tweens and solid colors.
+This draws the examples on [the site](../site). Drawings become SVG, and layouts become HTML that the browser lays out. It
+covers only what the pages need.
+
+[`layout.ts`](src/layout.ts) has [the sizing rules](../site/src/content/docs/layout/sizing-rules.mdx) as code. The site
+doesn't use it, because only a browser can measure its text. It is there to test the rules.
 
 **It isn't a reference implementation, and it doesn't count as an engine.** If it disagrees with the spec, it has the
-bug. It runs the same [tests](../graphics/tests) as an engine to keep it honest.
+bug. It runs the same tests as an engine, for [graphics](../graphics/tests) and [layout](../layout/tests), to keep it
+honest.
 
 ```sh
 npm install   # once, at the top of the repository

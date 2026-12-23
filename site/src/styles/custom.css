@@ -261,6 +261,13 @@ figcaption {
 .engine-picture text {
   font-family: var(--sl-font-system);
 }
+.engine-picture.layout {
+  padding: 1rem;
+  font-family: var(--sl-font-system);
+}
+.engine-picture.plain > div {
+  outline: 1px dashed #9ca3af;
+}
 .sl-markdown-content .example {
   display: grid;
   grid-template-columns: 13rem minmax(0, 1fr);

@@ -1,0 +1,49 @@
+---
+title: How the parts fit together
+description: What each part of PortableUI covers, and what depends on what.
+---
+import Examples from '../../components/Examples.astro';
+
+PortableUI is one spec with one version, in four parts. Each part builds only on the ones above it.
+
+| Part | What's in it | Builds on |
+| --- | --- | --- |
+| **Foundation** | [What every element has](/foundation/any-element/), [units](/foundation/units/), [paint](/foundation/paint/), [shadows](/foundation/shadows/), [fonts](/foundation/fonts/), [transforms](/foundation/transforms/), [animation](/foundation/animation/) | Nothing |
+| **Graphics** | [`Drawing`](/graphics/drawing/), [`Group`](/graphics/group/), [shapes](/graphics/shapes/), [`TextLine`](/graphics/text-line/), [`Image`](/graphics/image/) | Foundation |
+| **Layout** | [`Row`](/layout/row/), [`Column`](/layout/column/), [`Box`](/layout/box/), [`Text`](/layout/text/) | Foundation. `Drawing` connects it to Graphics |
+| **Components** | Buttons, text fields and more, made from the parts above | All of them. Later |
+
+## What an engine supports
+
+An engine supports **Graphics**, or **Graphics and Layout**. Foundation isn't something to support by itself. It is what
+the others are described with.
+
+[Engines](/engines/) says how support is tested.
+
+## Two ways to place an element
+
+**The parent decides where an element goes.** There are two kinds of parents:
+
+| In a | An element goes | Good for |
+| --- | --- | --- |
+| `Drawing` or `Group` | At its own coordinates | Charts, icons, gauges |
+| `Row`, `Column` or `Box` | Where the parent puts it | Cards, lists, screens |
+
+The two can be mixed. A `Drawing` can be a child of a `Column`, such as a chart in a card. A `Row` can sit at a point in a
+`Drawing`, such as a legend in a chart. [A shape](/layout/placing/#shapes-in-a-layout) can go straight into either.
+
+<Examples of={{ 'A chart with a title': 'chart' }} />
+
+## Where text goes
+
+- **[`TextLine`](/graphics/text-line/)** is in Graphics. It is one line at a point, like a label on a chart.
+- **[`Text`](/layout/text/)** is in Layout, because its height depends on the width it is given.
+
+Both have the same [settings for their letters](/foundation/fonts/).
+
+## What components will add
+
+- **Behavior and look are separate.** A button knows about pressing, focus and accessibility. A template draws it from the
+  parts above, so it looks the same on every engine and anyone can restyle it.
+- **Native controls still have a place.** An app can choose the platform's own button or date picker instead.
+- **A component can travel too.** Written in [NX](https://github.com/nx-lang/nx), one version should work on every engine.

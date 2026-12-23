@@ -1,0 +1,45 @@
+---
+title: Layout
+description: Rows, columns and boxes that place their content themselves.
+---
+import Decision from '../../../components/Decision.astro';
+import Examples from '../../../components/Examples.astro';
+
+**This part is a first proposal.** Every choice in it is marked Open.
+
+In a [drawing](/graphics/drawing/), a program gives every element its place. In a layout, the parent works out the
+places, so content can change and the space can be any size.
+
+<Examples of={{ 'A card': 'card' }} />
+
+## Elements
+
+| Element | How it places its children |
+| --- | --- |
+| [`Row`](/layout/row/) | Side by side |
+| [`Column`](/layout/column/) | One below another |
+| [`Box`](/layout/box/) | In the same space, on top of each other |
+| [`Text`](/layout/text/) | It has none. It is text that wraps |
+
+Rows, columns and boxes are containers. A container can hold other containers, `Text`, a `Drawing`, and
+[any shape, image or group](/layout/placing/#shapes-in-a-layout).
+
+## If you know CSS
+
+**`Row` and `Column` are flexboxes, and `Box` is a grid with one cell.** The settings have CSS's names, and mean the same.
+[The CSS page](/compare/css/) lists what differs. The main points are:
+
+- **Sizes include the padding and border,** as with `box-sizing: border-box`.
+- **There is no `margin`.** `gap` and `padding` make the space.
+- **Only text and containers get narrower** when a row is too full.
+
+## Left for later
+
+- **A grid,** for columns that line up across rows. A `Row` that [wraps](/layout/row/#wrapping) covers the simpler cases.
+- **Sizes as a part of the parent,** such as 50%. [`grow`](/layout/placing/) covers most uses.
+- **Scrolling.** It needs input, so it belongs with components.
+- **Text in several styles.**
+
+## Why this way
+
+<Decision id="css-names" />

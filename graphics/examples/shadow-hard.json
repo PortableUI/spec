@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "A circle with a hard shadow"
+  },
   "viewBox": {
     "width": 160,
     "height": 120
-  },
-  "accessibility": {
-    "label": "A circle with a hard shadow"
   },
   "children": [
     {

@@ -13,9 +13,12 @@ export function generateExamples(part, { $defs }) {
   });
 }
 
+/** What a parent reads from a component is passed to the outermost element the component draws. */
+const handedOn = ['key', 'grow', 'alignSelf', 'justifySelf'];
+
 const typeName = ({ $type }) => $type.split('.').at(-1);
 
-/** The element at the end of a file. If it is a component written in NX, this is what the component draws. */
+/** The element at the end of a file, with what each component written in NX draws in place of the component. */
 function evaluate(modules, entry, defs) {
   const artifact = host.buildWorkspaceArtifact({ modules, entry });
   const prepared = new Map(
@@ -23,14 +26,24 @@ function evaluate(modules, entry, defs) {
   );
   artifact.dispose();
   const link = (identity) => linkNxIrProgram(prepared.get(identity), { resolve: (name) => prepared.get(name) });
-  const { $type, ...props } = evaluateFunction(link(entry), 'root');
-  if ($type in defs) {
-    return { $type, ...props };
-  }
-  const home = [...prepared.keys()].find((name) =>
-    modules.some(({ identity, source }) => identity === name && source.includes(`component <${$type} `))
-  );
-  return evaluateComponent(link(home), $type, props, {}).rendered;
+  const expand = (value) => {
+    if (Array.isArray(value)) {
+      return value.map(expand);
+    }
+    if (typeof value !== 'object') {
+      return value;
+    }
+    const { $type, ...props } = value;
+    const home = [...prepared.keys()].find((name) =>
+      modules.some(({ identity, source }) => identity === name && source.includes(`component <${$type} `))
+    );
+    if ($type in defs || !home) {
+      return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, expand(item)]));
+    }
+    const outermost = expand(evaluateComponent(link(home), $type, props, {}).rendered);
+    return { ...outermost, ...Object.fromEntries(handedOn.filter((name) => props[name]).map((name) => [name, props[name]])) };
+  };
+  return expand(evaluateFunction(link(entry), 'root'));
 }
 
 /** An NX value in the form the schema gives it, without the properties that have their default value. */

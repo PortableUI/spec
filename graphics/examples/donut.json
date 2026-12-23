@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "A donut chart with four slices"
+  },
   "viewBox": {
     "width": 200,
     "height": 200
-  },
-  "accessibility": {
-    "label": "A donut chart with four slices"
   },
   "children": [
     {

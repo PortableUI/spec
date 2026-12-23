@@ -7,7 +7,8 @@ export const host = createNxHost(await loadNxModule());
 
 /** The parts an engine can support: the folders that define each one, and the type of what an engine receives. */
 export const parts = [
-  { name: 'graphics', title: 'PortableUI Graphics', folders: ['foundation', 'graphics'], receives: 'Drawing' }
+  { name: 'graphics', title: 'PortableUI Graphics', folders: ['foundation', 'graphics'], receives: 'Drawing' },
+  { name: 'layout', title: 'PortableUI Layout', folders: ['foundation', 'graphics', 'layout'], receives: 'PortableElement' }
 ];
 
 /** The NX files in a folder, named by their path from the top of the repository. */

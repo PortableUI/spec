@@ -43,11 +43,9 @@ export function exampleSource(name: string): string {
   return source.replace(/^(?:import .*\n)*\n/, '').trimEnd();
 }
 
-/** The NX of everything inside the drawing of an example. */
+/** The NX of an example. For a drawing, this is only what is inside it. */
 export function exampleChildren(name: string): string {
-  const children = /^>\n(.*)\n<\/Drawing>$/ms.exec(exampleSource(name))?.[1];
-  if (!children) {
-    throw new Error(`The example ${name} isn't a drawing with children`);
-  }
-  return children.replace(/^  /gm, '');
+  const source = exampleSource(name);
+  const children = /^<Drawing\n.*?^>\n(.*)\n<\/Drawing>$/ms.exec(source)?.[1];
+  return children ? children.replace(/^  /gm, '') : source;
 }

@@ -1,0 +1,5 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Text maxLines=2>After two lines, the rest of this text gives way to an ellipsis at the end.</Text>

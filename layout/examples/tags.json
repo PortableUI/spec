@@ -1,0 +1,67 @@
+{
+  "type": "Row",
+  "gap": 8,
+  "wrap": true,
+  "children": [
+    {
+      "type": "Box",
+      "paddingHorizontal": 10,
+      "paddingVertical": 2,
+      "background": "#dbeafe",
+      "cornerRadius": 14,
+      "children": [
+        {
+          "type": "Text",
+          "fontSize": 14,
+          "fill": "#1e40af",
+          "text": "Design"
+        }
+      ]
+    },
+    {
+      "type": "Box",
+      "paddingHorizontal": 10,
+      "paddingVertical": 2,
+      "background": "#dbeafe",
+      "cornerRadius": 14,
+      "children": [
+        {
+          "type": "Text",
+          "fontSize": 14,
+          "fill": "#1e40af",
+          "text": "Research"
+        }
+      ]
+    },
+    {
+      "type": "Box",
+      "paddingHorizontal": 10,
+      "paddingVertical": 2,
+      "background": "#dbeafe",
+      "cornerRadius": 14,
+      "children": [
+        {
+          "type": "Text",
+          "fontSize": 14,
+          "fill": "#1e40af",
+          "text": "Engineering"
+        }
+      ]
+    },
+    {
+      "type": "Box",
+      "paddingHorizontal": 10,
+      "paddingVertical": 2,
+      "background": "#dbeafe",
+      "cornerRadius": 14,
+      "children": [
+        {
+          "type": "Text",
+          "fontSize": 14,
+          "fill": "#1e40af",
+          "text": "Support"
+        }
+      ]
+    }
+  ]
+}

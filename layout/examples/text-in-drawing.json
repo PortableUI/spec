@@ -1,0 +1,30 @@
+{
+  "type": "Drawing",
+  "accessibility": {
+    "label": "A box in a diagram, with a label on two lines"
+  },
+  "viewBox": {
+    "width": 200,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Rectangle",
+      "stroke": "#2563eb",
+      "fill": "#eff6ff",
+      "x": 40,
+      "y": 20,
+      "width": 120,
+      "height": 80,
+      "cornerRadius": 8
+    },
+    {
+      "type": "Text",
+      "x": 50,
+      "y": 36,
+      "width": 100,
+      "textAlign": "center",
+      "text": "Check the address"
+    }
+  ]
+}

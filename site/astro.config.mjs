@@ -8,7 +8,7 @@ const shapes = ['rectangle', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
 
 // The two engines in the trial first, then the web, then app frameworks.
 const frameworks = [
-  'drawnui', 'ferroui', 'svg', 'html-canvas', 'swiftui', 'flutter', 'wpf', 'avalonia', 'maui', 'uno'
+  'drawnui', 'ferroui', 'svg', 'css', 'html-canvas', 'swiftui', 'flutter', 'wpf', 'avalonia', 'maui', 'uno'
 ];
 
 export default defineConfig({
@@ -25,7 +25,7 @@ export default defineConfig({
         styleOverrides: { codeFontSize: '0.72rem', borderRadius: '0.5rem' }
       },
       sidebar: [
-        { label: 'Start here', items: [{ label: 'About PortableUI', link: '/' }, 'decisions', 'engines'] },
+        { label: 'Start here', items: [{ label: 'About PortableUI', link: '/' }, 'parts', 'decisions', 'engines'] },
         {
           label: 'Foundation',
           items: ['any-element', 'units', 'paint', 'shadows', 'fonts', 'transforms', 'animation'].map(
@@ -47,6 +47,15 @@ export default defineConfig({
               ]
             },
             ...['stroke', 'text-line', 'image', 'clipping'].map((page) => `graphics/${page}`)
+          ]
+        },
+        {
+          label: 'Layout',
+          items: [
+            { label: 'Overview', link: '/layout/' },
+            ...['row', 'column', 'box', 'text', 'size', 'placing', 'look', 'sizing-rules'].map(
+              (page) => `layout/${page}`
+            )
           ]
         },
         {

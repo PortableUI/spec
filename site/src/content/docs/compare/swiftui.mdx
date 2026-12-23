@@ -1,6 +1,6 @@
 ---
 title: Compared with SwiftUI
-description: How PortableUI Graphics differs from SwiftUI's shapes and drawing, and why.
+description: How PortableUI differs from SwiftUI's shapes and drawing, and why.
 sidebar:
   label: SwiftUI
 ---
@@ -26,6 +26,8 @@ its settings are modifiers in Swift code. PortableUI's have coordinates, and are
 
 ## What differs
 
+### Graphics
+
 | | SwiftUI | PortableUI | Why |
 | --- | --- | --- | --- |
 | Placing a shape | Fits the frame from layout | Coordinates | <Why id="coordinates" /> |
@@ -37,11 +39,30 @@ its settings are modifiers in Swift code. PortableUI's have coordinates, and are
 | Several shadows | One modifier after another | A list | <Why id="shadows" /> |
 | Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
 | Opacity on a group | Needs `.compositingGroup()` to act as one | Always acts as one | <Why id="opacity" /> |
-| Text | Wraps | One line, one style | <Why id="text" /> |
+| Text | Wraps | `TextLine` is one line, one style | <Why id="text" /> |
 
 **The clockwise flag in SwiftUI looks reversed.** Its y axis points down, so asking for a clockwise arc
 [draws a counterclockwise one](https://developer.apple.com/documentation/swiftui/path/addarc(center:radius:startangle:endangle:clockwise:transform:)).
 Here, a positive sweep is always clockwise.
+
+### Layout
+
+| PortableUI | SwiftUI |
+| --- | --- |
+| `Row`, `Column`, `Box` | `HStack`, `VStack`, `ZStack` |
+| `Text` | `Text` |
+| `gap` | `spacing` |
+| `width`, `height`, `maxWidth` | `frame` |
+| `padding`, `background`, `border` | Modifiers of the same names |
+
+| | SwiftUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| `alignItems` by default | `center` | `stretch` | <Why id="stretch" /> |
+| Leftover space | Goes to a `Spacer` | `grow`, or `justifyContent` | <Why id="spreading" /> |
+| Border | Drawn over the content’s space | Takes up space | <Why id="border-inside" /> |
+| Aligning in a `ZStack` | One setting for both directions | One for each | <Why id="box-align" /> |
+| `gap` by default | Chosen by the system | 0 | <Why id="no-gap" /> |
+| A shape | Fits the space it is offered | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
 
 ## What PortableUI adds
 
@@ -52,7 +73,7 @@ Here, a positive sweep is always clockwise.
 
 - **`strokeBorder()`,** which keeps a stroke inside the shape. This is [an open question](/graphics/stroke/#stroke-center).
 - **Your own shapes that animate,** through `Animatable`.
-- **Layout, gestures and controls.** They are outside what a drawing describes.
+- **Gestures and controls.** They are left to components.
 
 ## Where this comes from
 

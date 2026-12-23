@@ -1,6 +1,8 @@
 ---
-/** A picture of a drawing from graphics/examples. */
+/** A picture of an example. */
+import { elementHtml } from '@portableui/renderer/html.ts';
 import { drawingSvg } from '@portableui/renderer/svg.ts';
+import type { Drawing } from '@portableui/renderer/types.ts';
 import { example, images } from '../drawings.ts';
 
 interface Props {
@@ -10,6 +12,10 @@ interface Props {
 }
 
 const { name, copy = '' } = Astro.props;
+const element = example(name);
+const picture = (element.type === 'Drawing' ? drawingSvg : elementHtml)(element as Drawing, name + copy, images);
+/** A container that draws nothing itself gets a dashed line, so that its size shows. */
+const plain = ['Row', 'Column', 'Box'].includes(element.type) && !('background' in element) && !('border' in element);
 ---
 
-<div class="engine-picture not-content" set:html={drawingSvg(example(name), name + copy, images)} />
+<div class:list={['engine-picture', 'not-content', { layout: element.type !== 'Drawing', plain }]} set:html={picture} />

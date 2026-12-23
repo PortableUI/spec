@@ -1,0 +1,95 @@
+---
+title: How sizes are worked out
+description: The steps that make every engine give the same result.
+---
+import Examples from '../../../components/Examples.astro';
+import Decision from '../../../components/Decision.astro';
+
+**Two engines that follow these steps put everything in the same place.** The steps are those of CSS flexbox, cut down to
+what this spec has. An engine only adds how wide its letters are.
+
+[The web renderer](https://github.com/PortableUI/spec/blob/main/renderer/src/layout.ts) has the steps as code, and
+[the tests](https://github.com/PortableUI/spec/tree/main/layout/tests) check them with a made-up font.
+
+## Order
+
+Widths come first, because the height of text depends on its width. A width never depends on a height that has to be worked
+out.
+
+1. **Natural widths,** from the innermost elements out.
+2. **Final widths,** from the outermost element in.
+3. **Natural heights,** from the innermost elements out.
+4. **Final heights and places,** from the outermost element in.
+
+Each result is kept within the element's own limits. Where an element sets its size, that is both its natural and its final
+size, unless it grows.
+
+## 1. Natural widths
+
+An element has a natural width, with room to spare, and a narrowest one, which its content just fits in.
+
+| | Natural | Narrowest |
+| --- | --- | --- |
+| `Text` | Its longest line, broken only where the text has line breaks | Its longest word |
+| `Row` | Its children and gaps together | The same with their narrowest widths. If it wraps, only the widest of those |
+| `Column`, `Box` | Its widest child | The widest of its children's narrowest widths |
+| Anything else | [Its own size](/layout/size/#sizes-of-other-elements) | The same |
+
+A container adds its padding and border to both.
+
+## 2. Final widths
+
+**A `Row`** starts with its children at their natural widths. If it wraps, a child that doesn't fit on a line starts the next
+one. Then, for each line:
+
+- **If space is left over,** children with `grow` share it. What a child can't take because of its `maxWidth` goes to the
+  others.
+- **If there is too little,** `Text` and containers without a `width` get narrower, in proportion to the width inside their
+  padding and border. None gets narrower than its narrowest width, or than its `minWidth` if it has one. What it can't give
+  up comes from the others.
+
+<Examples of={{ 'Only the text gives way': 'narrow' }} />
+
+**A `Column` or `Box`** looks at each child by itself. One that [stretches](#stretching) gets the whole width inside. Any other
+gets its natural width, or less if that doesn't fit, but at least its narrowest.
+
+## 3. Natural heights
+
+| | Natural height |
+| --- | --- |
+| `Text` | Its lines at its final width |
+| `Row` | Its tallest child, or the lines and the gaps between them. Where children are on a baseline, there is room for the highest part above it and the lowest part below |
+| `Column` | Its children and gaps together |
+| `Box` | Its tallest child |
+| `Drawing` with a `viewBox` | What keeps the proportions at its final width |
+| Anything else | [Its own size](/layout/size/#sizes-of-other-elements) |
+
+A container adds its padding and border here too.
+
+## 4. Final heights and places
+
+- **In a `Row`,** a child that stretches gets the height of the line. Then the space left over across is given out by
+  `justifyContent`.
+- **In a `Column`,** children with `grow` share the height left over, and `justifyContent` gives out the rest.
+- **In a `Box`,** a child that stretches gets the whole height inside.
+- **Any other child** keeps its natural height, and is placed by its alignment.
+
+## Stretching
+
+A child stretches if its alignment is `stretch` and it has no size of its own in that direction. This goes for containers,
+`Text`, `Drawing`, `Image` and `Rectangle`. Anything else is placed at the start instead, and so is a `Drawing` with a
+`viewBox` if its other side is set.
+
+## Details
+
+- **Nothing is rounded.** An engine may line up edges with whole pixels when it draws, but not while it works out sizes.
+- **On the web,** the browser's own flexbox and grid give the same result. We compared about 3,000 random layouts with
+  Chromium. The exception is a `Box` that is too small: a child that is too wide also moves the others there.
+- **When a layout changes,** the new places are worked out at once. An element with a
+  [`transition`](/foundation/animation/) moves to its new place and size, and one without jumps there.
+
+## Why this way
+
+<Decision id="one-algorithm" />
+<Decision id="who-narrows" />
+<Decision id="layout-moves" />

@@ -1,0 +1,32 @@
+---
+title: Background and border
+description: Padding, and how a container looks.
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Examples from '../../../components/Examples.astro';
+
+Every `Row`, `Column` and `Box` can have padding, a background, a border, rounded corners and shadows. No separate
+element is needed around it.
+
+<Examples of={{ 'A background and border': 'look', 'Content cut off at the corners': 'look-clipped' }} />
+
+## Definition
+
+<Definition of={['Container', 'CornerRadii']} />
+
+## Details
+
+- **From back to front,** there are the shadows, the background, the border and the children.
+- **The border is inside the edge, and takes up space.** A [stroke](/graphics/stroke/) is centered on the edge of a shape and
+  takes up none, which is why the names differ.
+- **Without a `border` paint,** there is no border, and `borderWidth` takes up no space.
+- **The shadow** is that of the background and border, not of the children. Without either, there is none.
+- **`paddingHorizontal` and `paddingVertical`** each replace `padding` in their direction.
+- **To draw something else behind the content,** such as a picture, put both in a [`Box`](/layout/box/).
+
+## Why this way
+
+<Decision id="own-look" />
+<Decision id="border-space" />
+<Decision id="padding-sides" />

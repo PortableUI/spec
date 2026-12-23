@@ -11,7 +11,7 @@ export const reasons = {
   // Form
   kept: { text: 'The engine can animate it, test it and describe it to a screen reader' },
   types: { text: 'Each type lists only the settings it uses' },
-  coordinates: { text: 'It is a picture. Layout is left to PortableUI Components' },
+  coordinates: { text: 'A drawing is a picture. In a layout, the parent places it', link: '/layout/placing/#shapes-in-a-layout' },
   points: { text: 'Every shape is placed the same way, and no size is needed first' },
   'path-size': { text: 'An outline means the same everywhere, as in SVG' },
   names: { text: 'SVG’s names, which people, design tools and AI models know', link: '/compare/svg/#svg-names' },
@@ -59,8 +59,22 @@ export const reasons = {
   transition: { text: 'The program only sends new values', link: '/foundation/animation/' },
   pointer: { text: 'Plain data can’t hold a handler', link: '/graphics/drawing/#pointer' },
   // Text and images
-  text: { text: 'Engines wrap text differently, so that belongs with layout', link: '/graphics/text-line/#text-wrap' },
+  text: { text: 'Wrapping belongs with layout, in `Text`', link: '/layout/text/' },
   middle: { text: 'Labels look centered in any font', link: '/graphics/text-line/#text-middle' },
   'letter-spacing': { text: 'As in CSS, 0 means no change' },
-  contain: { text: 'Nothing is cut off unless you ask' }
+  contain: { text: 'Nothing is cut off unless you ask' },
+  // Layout
+  look: { text: 'A card is one element', link: '/layout/look/#own-look' },
+  margin: { text: 'The parent makes the space', link: '/layout/size/#no-margin' },
+  placement: { text: 'Shorter, and there are only three', link: '/layout/placing/#child-settings' },
+  spreading: { text: 'Buttons and headers often need it' },
+  grow: { text: 'As in CSS, so it works with `width` and `wrap`', link: '/layout/placing/#grow-adds' },
+  narrows: { text: 'Icons keep their shape, and a `width` means what it says', link: '/layout/sizing-rules/#who-narrows' },
+  stretch: { text: 'CSS’s default' },
+  'no-gap': { text: 'Nothing is added that you didn’t ask for' },
+  sides: { text: 'Covers most designs, in any reading direction', link: '/layout/look/#padding-sides' },
+  'line-height': { text: 'The same height on every engine', link: '/layout/text/#line-height' },
+  'shape-stretch': { text: 'One way to describe a shape', link: '/layout/placing/#parent-places' },
+  'border-inside': { text: 'Content never runs under it', link: '/layout/look/#border-space' },
+  'box-align': { text: '`alignItems` means the same in a `Row`', link: '/layout/box/#box-alignment' }
 } satisfies Record<string, Reason>;

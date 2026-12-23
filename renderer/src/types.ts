@@ -1,4 +1,4 @@
-/** PortableUI Graphics as TypeScript sees it. The NX files in graphics/ are the definition. */
+/** PortableUI as TypeScript sees it. The NX files are the definition. */
 
 export type Color = string;
 
@@ -40,7 +40,14 @@ export type Transform =
   | { type: 'rotate'; degrees: number; cx?: number; cy?: number }
   | { type: 'matrix'; a: number; b: number; c: number; d: number; e: number; f: number };
 
-interface Base {
+/** What a Row, Column or Box reads from its children. */
+interface LayoutChild {
+  grow?: number;
+  alignSelf?: Alignment;
+  justifySelf?: Alignment;
+}
+
+interface Base extends LayoutChild {
   key?: string;
   opacity?: number;
   transform?: Transform[];
@@ -84,24 +91,24 @@ export type Rectangle = Filled & {
   cornerRadius?: number;
   cornerRadii?: CornerRadii;
 };
-export type Circle = Filled & { type: 'Circle'; cx: number; cy: number; r: number };
-export type Ellipse = Filled & { type: 'Ellipse'; cx: number; cy: number; rx: number; ry: number };
+export type Circle = Filled & { type: 'Circle'; cx?: number; cy?: number; r: number };
+export type Ellipse = Filled & { type: 'Ellipse'; cx?: number; cy?: number; rx: number; ry: number };
 export type Line = Stroked & { type: 'Line'; x1: number; y1: number; x2: number; y2: number };
 export type Polyline = Filled & { type: 'Polyline'; points: Point[]; fillRule?: 'nonzero' | 'evenodd' };
 export type Polygon = Filled & { type: 'Polygon'; points: Point[]; fillRule?: 'nonzero' | 'evenodd' };
 export type Path = Filled & { type: 'Path'; data: string; fillRule?: 'nonzero' | 'evenodd' };
 export type Arc = Stroked & {
   type: 'Arc';
-  cx: number;
-  cy: number;
+  cx?: number;
+  cy?: number;
   r: number;
   startAngle?: number;
   sweepAngle: number;
 };
 export type Sector = Filled & {
   type: 'Sector';
-  cx: number;
-  cy: number;
+  cx?: number;
+  cy?: number;
   outerRadius: number;
   innerRadius?: number;
   startAngle?: number;
@@ -112,8 +119,8 @@ export type Shape = FilledShape | Line | Arc;
 
 export type TextLine = Base & {
   type: 'TextLine';
-  x: number;
-  y: number;
+  x?: number;
+  y?: number;
   textAnchor?: 'start' | 'middle' | 'end';
   verticalAnchor?: 'baseline' | 'middle';
   fontSize?: number;
@@ -130,13 +137,13 @@ export type Image = Base & {
   type: 'Image';
   x?: number;
   y?: number;
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
   source: string;
   fit?: Fit;
 };
 export type Group = Base & { type: 'Group'; children?: Element[] };
-export type Element = Shape | TextLine | Image | Group;
+export type Element = Shape | TextLine | Image | Group | LayoutElement;
 
 export interface ViewBox {
   x?: number;
@@ -145,11 +152,64 @@ export interface ViewBox {
   height: number;
 }
 
-export interface Drawing {
+export interface Drawing extends LayoutChild {
   type: 'Drawing';
+  width?: number;
+  height?: number;
   viewBox?: ViewBox;
   fit?: Fit;
   clipToBounds?: boolean;
   accessibility?: { label?: string; description?: string; hidden?: boolean };
   children?: Element[];
 }
+
+export type Alignment = 'stretch' | 'start' | 'center' | 'end' | 'baseline';
+export type JustifyContent = 'start' | 'center' | 'end' | 'spaceBetween' | 'spaceAround' | 'spaceEvenly';
+
+interface Sized extends Base {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  minWidth?: number;
+  maxWidth?: number;
+  minHeight?: number;
+  maxHeight?: number;
+}
+
+interface ContainerBase extends Sized {
+  padding?: number;
+  paddingHorizontal?: number;
+  paddingVertical?: number;
+  background?: Paint;
+  border?: Paint;
+  borderWidth?: number;
+  cornerRadius?: number;
+  cornerRadii?: CornerRadii;
+  shadows?: Shadow[];
+  clipToBounds?: boolean;
+  alignItems?: Alignment;
+  children?: Child[];
+}
+
+export type Row = ContainerBase & { type: 'Row'; gap?: number; wrap?: boolean; justifyContent?: JustifyContent };
+export type Column = ContainerBase & { type: 'Column'; gap?: number; justifyContent?: JustifyContent };
+export type Box = ContainerBase & { type: 'Box'; justifyItems?: Alignment };
+export type Container = Row | Column | Box;
+export type Text = Sized & {
+  type: 'Text';
+  fontSize?: number;
+  fontWeight?: number;
+  fontFamily?: string;
+  fontStyle?: 'normal' | 'italic';
+  letterSpacing?: number;
+  lineHeight?: number;
+  textAlign?: 'start' | 'center' | 'end';
+  maxLines?: number;
+  fill?: Paint;
+  shadows?: Shadow[];
+  text: string;
+};
+export type LayoutElement = Container | Text;
+/** What a Row, Column or Box can hold. */
+export type Child = Element | Drawing;

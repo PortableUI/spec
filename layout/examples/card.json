@@ -1,0 +1,53 @@
+{
+  "type": "Column",
+  "padding": 16,
+  "background": "#ffffff",
+  "border": "#e5e7eb",
+  "cornerRadius": 12,
+  "shadows": [
+    {
+      "color": "#0000001f",
+      "y": 2,
+      "blur": 8
+    }
+  ],
+  "gap": 12,
+  "children": [
+    {
+      "type": "Row",
+      "justifyContent": "spaceBetween",
+      "alignItems": "baseline",
+      "children": [
+        {
+          "type": "Text",
+          "fontWeight": 600,
+          "text": "Storage"
+        },
+        {
+          "type": "Text",
+          "fontSize": 14,
+          "fill": "#6b7280",
+          "text": "82% full"
+        }
+      ]
+    },
+    {
+      "type": "Row",
+      "height": 8,
+      "background": "#e5e7eb",
+      "cornerRadius": 4,
+      "children": [
+        {
+          "type": "Rectangle",
+          "grow": 82,
+          "fill": "#2563eb",
+          "cornerRadius": 4
+        },
+        {
+          "type": "Box",
+          "grow": 18
+        }
+      ]
+    }
+  ]
+}

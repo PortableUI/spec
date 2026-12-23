@@ -1,0 +1,52 @@
+---
+title: Compared with CSS
+description: What PortableUI Layout takes from CSS, and where it differs.
+sidebar:
+  label: CSS
+---
+
+**If you know flexbox, you know most of PortableUI Layout.** Settings that CSS has keep their names, with a capital in place
+of each hyphen: `justify-content` is `justifyContent`. This page lists what differs.
+
+## Names
+
+| PortableUI | CSS |
+| --- | --- |
+| `Row` | `display: flex` |
+| `Column` | `display: flex` with `flex-direction: column` |
+| `Box` | `display: grid`, with every child in the same cell |
+| `gap`, `padding`, `background`, `border` | The same |
+| `justifyContent`, `alignItems`, `alignSelf`, `justifyItems`, `justifySelf` | The same, joined |
+| `spaceBetween`, `spaceAround`, `spaceEvenly` | The same, joined |
+| `grow`, `wrap` | `flex-grow`, `flex-wrap` |
+| `paddingHorizontal`, `paddingVertical` | `padding-inline`, `padding-block` |
+| `cornerRadius`, `shadows` | `border-radius`, `box-shadow` |
+| `clipToBounds` | `overflow: hidden` |
+| `maxLines` | `line-clamp` |
+
+## What differs
+
+| | CSS | PortableUI | Why |
+| --- | --- | --- | --- |
+| `width` | Leaves out the padding and border, unless `box-sizing` says otherwise | Includes them | Most sites already switch to this |
+| `margin` | On every element | None | [The parent makes the space](/layout/size/#no-margin) |
+| A row that is too full | Every child narrows, unless told not to | Only text and containers without a `width` do | [Icons keep their shape](/layout/sizing-rules/#who-narrows) |
+| Centered children that don't fit | Run past both ends | Run past the end only | The start can always be read |
+| Lines in a row with more height than it needs | Share the height | Start at the top | Lines keep their distance |
+| Line height by default | Up to the font | 1.5 | [The same height on every engine](/layout/text/#line-height) |
+| Sizes in `%`, `em` and so on | Many units | Logical units only | [Left for later](/layout/#left-for-later), or up to the program |
+| Position | `absolute`, `sticky` and others | A `Box`, or a `Drawing` | One way for each job |
+
+## What it leaves out
+
+- **Grid with rows and columns,** which may [come later](/layout/#left-for-later).
+- **`order`, `flex-shrink` and `flex-basis`.** `width` is the size to start from, and `minWidth` says how far a child can
+  narrow.
+- **Styles passed down,** such as a font set on the whole page. [Each element says how it
+  looks](/graphics/group/#no-inheritance), and sharing belongs to the program.
+- **Media queries.** The program picks a layout for the space it has.
+
+## Where this comes from
+
+The specifications for [flexbox](https://www.w3.org/TR/css-flexbox-1/) and [grid](https://www.w3.org/TR/css-grid-1/). We also
+compared about 3,000 random layouts with Chromium, as [the sizing rules](/layout/sizing-rules/#details) describe.

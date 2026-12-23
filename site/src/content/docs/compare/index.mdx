@@ -1,19 +1,20 @@
 ---
 title: Compared with other frameworks
-description: How PortableUI Graphics relates to ten other ways to draw, side by side.
+description: How PortableUI relates to eleven other ways to describe UI, side by side.
 ---
 
 Each framework has a page that lists its matching names, every difference we know of, and the reason for each one.
 
 - **The two engines in the trial:** [DrawnUI](/compare/drawnui/) and [FerroUI](/compare/ferroui/). These pages also say
   what an adapter has to do.
-- **The web:** [SVG](/compare/svg/), which most of the names come from, and [HTML Canvas](/compare/html-canvas/).
+- **The web:** [SVG](/compare/svg/), which most of the Graphics names come from,
+  [CSS](/compare/css/), which most of the Layout names come from, and [HTML Canvas](/compare/html-canvas/).
 - **App frameworks:** [SwiftUI](/compare/swiftui/), [Flutter](/compare/flutter/), [WPF](/compare/wpf/),
   [Avalonia](/compare/avalonia/), [.NET MAUI](/compare/maui/) and [Uno](/compare/uno/).
 
-## At a glance
+## Graphics at a glance
 
-These choices affect a conversion the most.
+These choices affect converting a drawing the most.
 
 | | A shape is placed by | Turns about | Dashes count in | Fill rule by default |
 | --- | --- | --- | --- | --- |
@@ -28,6 +29,25 @@ These choices affect a conversion the most.
 | [Avalonia](/compare/avalonia/) | Layout | Its center | Stroke widths | Even-odd |
 | [.NET MAUI](/compare/maui/) | Layout | Its center | Stroke widths | Even-odd |
 | [Uno](/compare/uno/) | Layout | Its top left | Stroke widths | Even-odd |
+
+## Layout at a glance
+
+This is how a row works in each. A space is what separates two children.
+
+| | A row | Children across it, by default | Growing to fill | Space |
+| --- | --- | --- | --- | --- |
+| **PortableUI** | `Row` | Stretch | `grow` | `gap` |
+| [CSS](/compare/css/) | `display: flex` | Stretch | `flex-grow` | `gap` |
+| [DrawnUI](/compare/drawnui/) | `SkiaRow` | Start | `SkiaGrid` | `Spacing` |
+| [FerroUI](/compare/ferroui/) | `FlexPanel` | Stretch | `Flex.Grow` | `ColumnSpacing` |
+| [SwiftUI](/compare/swiftui/) | `HStack` | Center | `Spacer` | `spacing` |
+| [Flutter](/compare/flutter/) | `Row` | Center | `Expanded` | `spacing` |
+| [WPF](/compare/wpf/) | `StackPanel` | Stretch | `Grid` | `Margin` |
+| [Avalonia](/compare/avalonia/) | `StackPanel` | Stretch | `Grid` | `Spacing` |
+| [.NET MAUI](/compare/maui/) | `FlexLayout` | Stretch | `FlexLayout.Grow` | `Margin` |
+| [Uno](/compare/uno/) | `StackPanel` | Stretch | `Grid` | `Spacing` |
+
+SVG and HTML Canvas have no layout.
 
 ## Arcs
 

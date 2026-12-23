@@ -1,0 +1,17 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+/// A label in a rounded frame.
+component <Tag extends PortableElement label: string /> = {
+  <Box paddingHorizontal=10 paddingVertical=2 background=<Paint.color color=#dbeafe /> cornerRadius=14>
+    <Text fontSize=14 fill=<Paint.color color=#1e40af />>{label}</Text>
+  </Box>
+}
+
+<Row wrap=true gap=8>
+  <Tag label="Design" />
+  <Tag label="Research" />
+  <Tag label="Engineering" />
+  <Tag label="Support" />
+</Row>

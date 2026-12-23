@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "A white card with a soft shadow"
+  },
   "viewBox": {
     "width": 160,
     "height": 120
-  },
-  "accessibility": {
-    "label": "A white card with a soft shadow"
   },
   "children": [
     {

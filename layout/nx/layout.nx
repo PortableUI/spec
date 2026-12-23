@@ -1,0 +1,74 @@
+// PortableUI Layout, draft.
+//
+// Where CSS has the same thing, this uses CSS's name for it, with a capital in place of
+// each hyphen, so justify-content is justifyContent.
+import "../../foundation/nx/foundation.nx"
+
+export type JustifyContent = start | center | end | spaceBetween | spaceAround | spaceEvenly
+
+export type TextAlign = start | center | end
+
+/// An element whose size can follow from what is in it.
+export abstract external component <LayoutElement extends DrawingElement
+  x: Coordinate = 0   /// The left edge. Only in a drawing.
+  y: Coordinate = 0   /// The top edge. Only in a drawing.
+  width?: Length      /// Without it, the content and the parent decide.
+  height?: Length     /// Without it, the content and the parent decide.
+  minWidth?: Length   /// Never narrower than this.
+  maxWidth?: Length   /// Never wider than this.
+  minHeight?: Length  /// Never shorter than this.
+  maxHeight?: Length  /// Never taller than this.
+/>
+
+/// An element that places others, and can have a look of its own.
+export abstract external component <Container extends LayoutElement
+  padding: Length = 0            /// Space inside every edge.
+  paddingHorizontal?: Length     /// For the left and right, instead.
+  paddingVertical?: Length       /// For the top and bottom, instead.
+  background?: Paint             /// Paint behind the content.
+  border?: Paint                 /// Paint along the inside of the edge.
+  borderWidth: Length = 1        /// The border takes up this much space, if there is one.
+  cornerRadius: Length = 0       /// Never more than half the shorter side.
+  cornerRadii?: CornerRadii      /// One for each corner, instead.
+  shadows?: Shadow+              /// The first is on top.
+  clipToBounds: boolean = false  /// True cuts off content at the inside of the border.
+/>
+
+/// Children side by side.
+export external component <Row extends Container
+  gap: Length = 0                         /// Space between children, and between lines.
+  wrap: boolean = false                   /// True starts a new line when one is full.
+  justifyContent: JustifyContent = start  /// Where space that is left over goes.
+  alignItems: Alignment = stretch         /// Where each child sits, top to bottom.
+  content children?: PortableElement+     /// From start to end.
+/>
+
+/// Children one below another.
+export external component <Column extends Container
+  gap: Length = 0                         /// Space between children.
+  justifyContent: JustifyContent = start  /// Where space that is left over goes.
+  alignItems: Alignment = stretch         /// Where each child sits, side to side.
+  content children?: PortableElement+     /// From top to bottom.
+/>
+
+/// Children in the same space, on top of each other. With one child, a frame around it.
+export external component <Box extends Container
+  justifyItems: Alignment = stretch    /// Where each child sits, side to side.
+  alignItems: Alignment = stretch      /// Where each child sits, top to bottom.
+  content children?: PortableElement+  /// Later ones are on top.
+/>
+
+/// Text in one style that wraps to the width it is given.
+export external component <Text extends LayoutElement
+  fontSize: Length = 16                            /// In logical units.
+  fontWeight: int where in 1..=1000 = 400          /// 400 is regular, and 700 is bold.
+  fontFamily?: string                              /// Without it, the app's usual font.
+  fontStyle: FontStyle = normal                    /// Upright or slanted.
+  letterSpacing: float64 where finite = 0          /// Extra space after each letter.
+  lineHeight: float64 where finite && > 0.0 = 1.5  /// The height of a line, in font sizes.
+  textAlign: TextAlign = start                     /// Where each line sits.
+  maxLines?: int where >= 1                        /// Text past this many lines ends in an ellipsis.
+  fill: Paint = <Paint.color color=#000000 />      /// What the letters are painted with.
+  shadows?: Shadow+                                /// The first is on top.
+  content text: string                             /// A line break starts a new line.
+/>

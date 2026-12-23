@@ -1,0 +1,8 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Row gap=6 alignItems=baseline>
+  <Text fontSize=36 fontWeight=600>82</Text>
+  <Text fontSize=14>percent</Text>
+</Row>

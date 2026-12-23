@@ -1,11 +1,11 @@
 {
   "type": "Drawing",
+  "accessibility": {
+    "label": "A wide picture shown whole in a square box, with space above and below"
+  },
   "viewBox": {
     "width": 160,
     "height": 120
-  },
-  "accessibility": {
-    "label": "A wide picture shown whole in a square box, with space above and below"
   },
   "children": [
     {

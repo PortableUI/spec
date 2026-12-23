@@ -28,7 +28,7 @@ export type VerticalAnchor = baseline | middle
 /// edge, and fill stretches it.
 export type Fit = contain | cover | fill
 
-export abstract external component <GraphicsElement extends PortableElement
+export abstract external component <GraphicsElement extends DrawingElement
   clip?: FilledShape  /// Only the part inside is drawn.
 />
 
@@ -51,7 +51,7 @@ export abstract external component <FilledShape extends Shape
 
 /// Elements that are moved, faded or clipped as one.
 export external component <Group extends GraphicsElement
-  content children?: GraphicsElement+  /// Drawn in order, so later ones are on top.
+  content children?: DrawingElement+  /// Drawn in order, so later ones are on top.
 />
 
 export external component <Rectangle extends FilledShape
@@ -64,16 +64,16 @@ export external component <Rectangle extends FilledShape
 />
 
 export external component <Circle extends FilledShape
-  cx: Coordinate  /// The center, across.
-  cy: Coordinate  /// The center, down.
-  r: Length       /// The radius.
+  cx: Coordinate = 0  /// The center, across.
+  cy: Coordinate = 0  /// The center, down.
+  r: Length           /// The radius.
 />
 
 export external component <Ellipse extends FilledShape
-  cx: Coordinate  /// The center, across.
-  cy: Coordinate  /// The center, down.
-  rx: Length      /// The radius across.
-  ry: Length      /// The radius down.
+  cx: Coordinate = 0  /// The center, across.
+  cy: Coordinate = 0  /// The center, down.
+  rx: Length          /// The radius across.
+  ry: Length          /// The radius down.
 />
 
 export external component <Line extends Shape
@@ -98,8 +98,8 @@ export external component <Polygon extends FilledShape
 /// Part of a circle's outline. Angles are clockwise degrees from the 3 o'clock
 /// position.
 export external component <Arc extends Shape
-  cx: Coordinate                               /// The center, across.
-  cy: Coordinate                               /// The center, down.
+  cx: Coordinate = 0                           /// The center, across.
+  cy: Coordinate = 0                           /// The center, down.
   r: Length                                    /// To the middle of the stroke.
   startAngle: Angle = 0                        /// Where the arc begins.
   sweepAngle: float64 where in -360.0..=360.0  /// Negative is counterclockwise.
@@ -108,8 +108,8 @@ export external component <Arc extends Shape
 /// A slice of a circle, or of a ring when it has an inner radius. Angles work as
 /// in Arc.
 export external component <Sector extends FilledShape
-  cx: Coordinate                               /// The center, across.
-  cy: Coordinate                               /// The center, down.
+  cx: Coordinate = 0                           /// The center, across.
+  cy: Coordinate = 0                           /// The center, down.
   outerRadius: Length                          /// To the outer edge.
   innerRadius: Length = 0                      /// To the inner edge, if any.
   startAngle: Angle = 0                        /// Where the slice begins.
@@ -123,8 +123,8 @@ export external component <Path extends FilledShape
 
 /// One line of text in one style, placed at a point.
 export external component <TextLine extends GraphicsElement
-  x: Coordinate                                /// Where the text is placed, across.
-  y: Coordinate                                /// Where the text is placed, down.
+  x: Coordinate = 0                            /// Where the text is placed, across.
+  y: Coordinate = 0                            /// Where the text is placed, down.
   textAnchor: TextAnchor = start               /// Which part is at x.
   verticalAnchor: VerticalAnchor = baseline    /// Which part is at y.
   fontSize: Length = 16                        /// In logical units.
@@ -141,8 +141,8 @@ export external component <TextLine extends GraphicsElement
 export external component <Image extends GraphicsElement
   x: Coordinate = 0   /// The left edge of the box.
   y: Coordinate = 0   /// The top edge of the box.
-  width: Length       /// The width of the box.
-  height: Length      /// The height of the box.
+  width?: Length      /// Without it, spans the drawing.
+  height?: Length     /// Without it, spans the drawing.
   source: string      /// A name or address, which the app looks up.
   fit: Fit = contain  /// How it is scaled into the box.
 />
@@ -157,10 +157,11 @@ export type ViewBox = {
 
 /// A whole picture. Without a view box, coordinates are logical units from the
 /// top left corner.
-export external component <Drawing
+export external component <Drawing extends PortableElement
   viewBox?: ViewBox                    /// Its own coordinates, scaled to its space.
   fit: Fit = contain                   /// How the view box is scaled.
+  width?: Length                       /// Without it, the view box or the parent decides.
+  height?: Length                      /// Without it, the view box or the parent decides.
   clipToBounds: boolean = false        /// True cuts off anything outside its space.
-  accessibility?: Accessibility        /// What a screen reader says.
-  content children?: GraphicsElement+  /// Drawn in order, so later ones are on top.
+  content children?: DrawingElement+  /// Drawn in order, so later ones are on top.
 />

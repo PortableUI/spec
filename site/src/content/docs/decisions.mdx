@@ -41,6 +41,15 @@ Much else depends on these, or they affect what people can build.
 
 <DecisionList pages={['/graphics/text-line/', '/graphics/image/']} />
 
+### Layout
+
+<DecisionList
+  pages={[
+    '/layout/', '/layout/row/', '/layout/box/', '/layout/text/', '/layout/size/', '/layout/placing/', '/layout/look/',
+    '/layout/sizing-rules/'
+  ]}
+/>
+
 ### Animation and effects
 
 <DecisionList pages={['/foundation/animation/']} />
@@ -54,4 +63,5 @@ These aren't in the draft, and nothing in it should rule them out. Say so if you
 - **Paint:** repeating gradients, pictures and patterns as paint, several fills or strokes on one shape, and strokes that
   keep their width when scaled.
 - **Text:** several styles in a line, outlined text, text along a path, and digits of equal width.
+- **Layout:** [a grid, sizes as a part of the parent, and scrolling](/layout/#left-for-later).
 - **Animation:** looping timelines, and values that a program changes every frame.

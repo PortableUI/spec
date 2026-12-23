@@ -1,6 +1,6 @@
 ---
 title: Engines
-description: What supporting PortableUI Graphics means, and how DrawnUI and FerroUI do so far.
+description: What supporting PortableUI means, and how DrawnUI and FerroUI do so far.
 ---
 import { Image } from 'astro:assets';
 import ArcCases from '../../components/ArcCases.astro';
@@ -8,6 +8,10 @@ import drawnui from '../../assets/engines/arc-drawnui.png';
 import ferroui from '../../assets/engines/arc-ferroui.png';
 
 ## What support means
+
+An engine can support [Graphics](/graphics/) alone, or Graphics and [Layout](/layout/). Layout has
+[its own tests](https://github.com/PortableUI/spec/tree/main/layout/tests), and no engine has tried them yet. The rest of
+this page is about Graphics.
 
 An engine supports PortableUI Graphics when it passes
 [its tests](https://github.com/PortableUI/spec/tree/main/graphics/tests). They compare numbers, not pixels: each one

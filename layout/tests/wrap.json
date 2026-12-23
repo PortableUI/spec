@@ -1,0 +1,15 @@
+{
+  "description": "A child that doesn't fit starts a new line, as tall as its tallest child",
+  "width": 150,
+  "element": {"type": "Row", "wrap": true, "gap": 10, "alignItems": "center", "children": [
+    {"type": "Rectangle", "width": 60, "height": 20},
+    {"type": "Rectangle", "width": 60, "height": 40},
+    {"type": "Rectangle", "width": 60, "height": 20}
+  ]},
+  "places": {
+    "": [0, 0, 150, 70],
+    "/children/0": [0, 10, 60, 20],
+    "/children/1": [70, 0, 60, 40],
+    "/children/2": [0, 50, 60, 20]
+  }
+}

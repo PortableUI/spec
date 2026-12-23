@@ -1,0 +1,11 @@
+{
+  "description": "The border and padding are part of the width",
+  "width": 300,
+  "element": {"type": "Box", "width": 100, "padding": 10, "border": "#000000", "borderWidth": 2, "children": [
+    {"type": "Rectangle", "height": 30}
+  ]},
+  "places": {
+    "": [0, 0, 100, 54],
+    "/children/0": [12, 12, 76, 30]
+  }
+}

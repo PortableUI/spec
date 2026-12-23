@@ -1,6 +1,6 @@
 ---
 title: Compared with Flutter
-description: How PortableUI Graphics differs from Flutter's canvas and widgets, and why.
+description: How PortableUI differs from Flutter's canvas and widgets, and why.
 sidebar:
   label: Flutter
 ---
@@ -26,6 +26,8 @@ as data. Stroke defaults, the fill rule and the way an arc sweeps all match.
 
 ## What differs
 
+### Graphics
+
 | | Flutter | PortableUI | Why |
 | --- | --- | --- | --- |
 | What you write | Drawing calls | Objects that stay | <Why id="kept" /> |
@@ -44,6 +46,26 @@ as data. Stroke defaults, the fill rule and the way an arc sweeps all match.
 | Animation | A controller, or an `Animated` widget | Follows from a changed value | <Why id="transition" /> |
 
 A linear gradient runs from left to right by default in both.
+
+### Layout
+
+| PortableUI | Flutter |
+| --- | --- |
+| `Row`, `Column` | The same, or `Wrap` where it wraps |
+| `Box` | `Stack`, or a `Container` with one child |
+| `Text` | `Text` |
+| `gap` | `spacing` |
+| `justifyContent`, `alignItems` | `mainAxisAlignment`, `crossAxisAlignment` |
+| `grow` | `Expanded`, with `flex` |
+
+| | Flutter | PortableUI | Why |
+| --- | --- | --- | --- |
+| Padding and look | On a `Container` around the row | On the row itself | <Why id="look" /> |
+| `alignItems` by default | `center` | `stretch` | <Why id="stretch" /> |
+| What `grow` shares out | All the space the others leave | Only what is left over | <Why id="grow" /> |
+| Settings a parent reads | A widget around the child | Plain settings on the child | <Why id="placement" /> |
+| A row that is too full | The children run past the end | Text and containers narrow first | <Why id="narrows" /> |
+| Margins | On a `Container` | None | <Why id="margin" /> |
 
 ## What PortableUI adds
 

@@ -1,0 +1,25 @@
+{
+  "type": "Column",
+  "border": "#d1d5db",
+  "cornerRadius": 12,
+  "clipToBounds": true,
+  "children": [
+    {
+      "type": "Image",
+      "height": 80,
+      "source": "lake",
+      "fit": "cover"
+    },
+    {
+      "type": "Box",
+      "padding": 10,
+      "children": [
+        {
+          "type": "Text",
+          "fontSize": 14,
+          "text": "A lake at dawn"
+        }
+      ]
+    }
+  ]
+}
