@@ -64,7 +64,7 @@ export const reasons = {
   'letter-spacing': { text: 'As in CSS, 0 means no change' },
   contain: { text: 'Nothing is cut off unless you ask' },
   // Layout
-  look: { text: 'A card is one element', link: '/layout/look/#own-look' },
+  look: { text: 'No extra element just for a border', link: '/layout/look/#own-look' },
   margin: { text: 'The parent makes the space', link: '/layout/size/#no-margin' },
   placement: { text: 'Shorter, and there are only three', link: '/layout/placing/#child-settings' },
   spreading: { text: 'Buttons and headers often need it' },
