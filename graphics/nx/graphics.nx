@@ -2,7 +2,8 @@
 //
 // Where SVG has the same thing, this uses SVG's name for it. Element types are full
 // words, so rect is Rectangle and g is Group. Hyphenated names are joined, with a
-// capital for each word, so stroke-linejoin is strokeLineJoin.
+// capital for each word, so stroke-linejoin is strokeLineJoin. The d of a path
+// is data.
 import "./basics.nx"
 
 /// A place in the shape's own coordinates. x goes right and y goes down.
@@ -174,7 +175,7 @@ export external component <Sector extends FilledShape
 />
 
 export external component <Path extends FilledShape
-  d: string                     /// The outline, in SVG path syntax.
+  data: string                  /// The outline, in SVG path syntax.
   fillRule: FillRule = nonzero  /// What is inside when it crosses itself.
 />
 

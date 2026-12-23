@@ -89,7 +89,7 @@ export type Ellipse = Filled & { type: 'Ellipse'; cx: number; cy: number; rx: nu
 export type Line = Stroked & { type: 'Line'; x1: number; y1: number; x2: number; y2: number };
 export type Polyline = Filled & { type: 'Polyline'; points: Point[]; fillRule?: 'nonzero' | 'evenodd' };
 export type Polygon = Filled & { type: 'Polygon'; points: Point[]; fillRule?: 'nonzero' | 'evenodd' };
-export type Path = Filled & { type: 'Path'; d: string; fillRule?: 'nonzero' | 'evenodd' };
+export type Path = Filled & { type: 'Path'; data: string; fillRule?: 'nonzero' | 'evenodd' };
 export type Arc = Stroked & {
   type: 'Arc';
   cx: number;

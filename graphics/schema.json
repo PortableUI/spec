@@ -1146,7 +1146,7 @@
           "$ref": "#/$defs/Paint",
           "description": "Paint inside the outline."
         },
-        "d": {
+        "data": {
           "type": "string",
           "description": "The outline, in SVG path syntax."
         },
@@ -1158,7 +1158,7 @@
       },
       "required": [
         "type",
-        "d"
+        "data"
       ],
       "additionalProperties": false
     },

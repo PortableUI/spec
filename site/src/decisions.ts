@@ -31,7 +31,7 @@ export const decisions: Decision[] = [
     choice: "Use SVG’s names",
     status: 'Leaning',
     first: true,
-    why: 'Anything SVG already has keeps its name: `cx`, `r`, `strokeWidth`, `d`. People, design tools and AI models know them, and one rule settles most naming questions.',
+    why: 'Anything SVG already has keeps its name: `cx`, `r`, `strokeWidth`. People, design tools and AI models know them, and one rule settles most naming questions.',
     against: 'Some are terse. WPF, SwiftUI and Flutter spell out center and radius, which reads better to people who have never used SVG.'
   },
   {
@@ -167,6 +167,14 @@ export const decisions: Decision[] = [
     status: 'Open',
     why: 'Libraries smooth lines in different ways, and a program can use a `Path` until one is agreed.',
     against: 'Smooth line charts are common, and a path can’t animate. DrawnUI’s `SmoothPoints` and D3’s curves are examples to follow.'
+  },
+  {
+    id: 'path-data',
+    page: '/shapes/path/',
+    choice: 'Call the outline `data`, not `d`',
+    status: 'Leaning',
+    why: 'Nobody could guess what `d` means. WPF, .NET MAUI, Avalonia, FerroUI and Konva say `data`, and DrawnUI and Android say `pathData`. The text in it is the same as SVG’s.',
+    against: 'Everyone who has written SVG knows `d`, and every other short name is kept.'
   },
   {
     id: 'path-morph',

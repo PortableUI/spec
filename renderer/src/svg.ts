@@ -154,7 +154,7 @@ class Writer {
         return [e.type.toLowerCase(), { points, 'fill-rule': e.fillRule, 'clip-rule': e.fillRule }];
       }
       case 'Path':
-        return ['path', { d: e.d, 'fill-rule': e.fillRule, 'clip-rule': e.fillRule }];
+        return ['path', { d: e.data, 'fill-rule': e.fillRule, 'clip-rule': e.fillRule }];
       case 'Arc':
         return ['path', { d: arcPath(e.cx, e.cy, e.r, e.startAngle ?? 0, e.sweepAngle) }];
       case 'Sector': {

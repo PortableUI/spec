@@ -13,7 +13,7 @@
       "stroke": "#2563eb",
       "strokeWidth": 3,
       "fill": "#bfdbfe",
-      "d": "M35 15H125V105H35ZM60 40H100V80H60Z",
+      "data": "M35 15H125V105H35ZM60 40H100V80H60Z",
       "fillRule": "evenodd"
     }
   ]

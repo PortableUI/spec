@@ -6,7 +6,7 @@ import "../nx/graphics.nx"
   accessibility=<Accessibility label="A square with a square hole" />
 >
   <Path
-    d="M35 15H125V105H35ZM60 40H100V80H60Z"
+    data="M35 15H125V105H35ZM60 40H100V80H60Z"
     fillRule=evenodd
     fill=<Paint.color color=#bfdbfe />
     stroke=<Paint.color color=#2563eb />

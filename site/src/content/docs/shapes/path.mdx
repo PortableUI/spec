@@ -6,7 +6,7 @@ import Decision from '../../../components/Decision.astro';
 import Definition from '../../../components/Definition.astro';
 import Examples from '../../../components/Examples.astro';
 
-`Path` is the same as SVG's `path`. It covers what the other shapes can't, such as curves and holes.
+`Path` is SVG's `path`, with `data` instead of `d`. It covers what the other shapes can't, such as curves and holes.
 
 <Examples of={{ Curves: 'path-curves', 'A hole': 'path-hole' }} />
 
@@ -14,7 +14,7 @@ import Examples from '../../../components/Examples.astro';
 
 <Definition of={['Path', 'FillRule']} />
 
-`d` takes [SVG path syntax](https://www.w3.org/TR/SVG2/paths.html), with all of its commands, in upper and lower case.
+`data` takes [SVG path syntax](https://www.w3.org/TR/SVG2/paths.html), with all of its commands, in upper and lower case.
 
 ## Fill rule
 
@@ -25,10 +25,11 @@ import Examples from '../../../components/Examples.astro';
 
 ## Animation
 
-A path's stroke, fill and transforms animate, but `d` jumps to its new value. Use
+A path's stroke, fill and transforms animate, but `data` jumps to its new value. Use
 [`Polyline`](/shapes/polyline/#animation) for lines that move, and [`Arc`](/shapes/arc/) or
 [`Sector`](/shapes/sector/) for angles.
 
 ## Why this way
 
+<Decision id="path-data" />
 <Decision id="path-morph" />
