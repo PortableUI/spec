@@ -437,7 +437,7 @@ export const decisions: Decision[] = [
     page: '/layout/look/',
     choice: 'Containers have their own background and border',
     status: 'Open',
-    why: 'A card is one element, as in CSS and WinUI. Any engine can draw it, with an extra element where it needs one.',
+    why: 'A `Row`, `Column` or `Box` can have a border without another element around it, as in CSS and WinUI. An engine that needs a second element for the border can add it out of sight.',
     against: 'In WPF and Avalonia, a separate `Border` does this, which keeps the containers simpler.'
   },
   {
