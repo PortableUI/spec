@@ -3,27 +3,27 @@ title: Paint and stroke
 description: Colors, gradients, strokes and shadows.
 ---
 import Decision from '../../components/Decision.astro';
+import Declaration from '../../components/Declaration.astro';
 import Example from '../../components/Example.astro';
-import PropertyTable from '../../components/PropertyTable.astro';
 
 A shape can have a `fill`, a `stroke`, or both. Neither is drawn unless given. Each takes a paint, which is a color or
 a gradient. Shadows are drawn first, then the fill, then the stroke.
 
+<Declaration of={['FilledShape', 'Paint', 'GradientStop', 'GradientUnits']} />
+
 ## Colors
 
-A color is a string: `#rrggbb`, or `#rrggbbaa` with transparency. Colors are sRGB.
+A color is written `#rrggbb`, or `#rrggbbaa` with transparency. Colors are sRGB. In the JSON an engine receives, a plain
+color is only that string.
 
 ## Gradients
 
 <Example name="gradients" code={['linear', 'conic']} />
 
-| Gradient | Placed by | When left out |
-| --- | --- | --- |
-| `linearGradient` | The line from `x1`, `y1` to `x2`, `y2` | Left to right |
-| `radialGradient` | A center `cx`, `cy` and a radius `r` | From the middle to the edges |
-| `conicGradient` | A center `cx`, `cy` and a `startAngle`, going clockwise for a full turn | Around the middle, from 3 o'clock |
+Left alone, a linear gradient goes from left to right, a radial one from the middle to the edges, and a conic one
+clockwise from 3 o'clock.
 
-- **Stops** have an `offset` from 0 to 1 and a `color`. Offsets never go down, and two equal ones make a sharp edge.
+- **Two equal offsets** make a sharp edge.
 - **Past the first and last stops,** the end colors continue.
 - **Colors mix in sRGB,** with premultiplied alpha. A color that fades to transparent keeps its hue.
 
@@ -41,30 +41,20 @@ several shapes can share one gradient:
 
 ## Stroke
 
+<Declaration of={['Shape', 'LineCap', 'LineJoin', 'MiterLimit']} />
+
 <Example name="strokes" code={['dots']} />
 
-<PropertyTable
-  type="Rectangle"
-  only={[
-    'stroke',
-    'strokeWidth',
-    'strokeLinecap',
-    'strokeLinejoin',
-    'strokeMiterlimit',
-    'strokeDasharray',
-    'strokeDashoffset'
-  ]}
-/>
-
-These mean what they do in SVG. A width of 0 draws nothing. An odd number of dash lengths repeats, so `[4]` is the same
-as `[4, 4]`.
+The stroke settings mean what they do in SVG. A width of 0 draws nothing. An odd number of dash lengths repeats, so
+`{4}` is the same as `{4 4}`.
 
 ## Shadows
 
+<Declaration of={['Shadow']} />
+
 <Example name="shadows" code={['card']} />
 
-`shadows` is a list, with the first on top. Each has a `color`, an `x` and `y` that move it, and a `blur`. A shadow is
-cast by the fill and stroke together. Design systems often use two, one tight and one wide, as the card above does.
+The fill and stroke cast one shadow together. Design systems often use two shadows, one tight and one wide, as the card above does.
 
 ## Why this way
 

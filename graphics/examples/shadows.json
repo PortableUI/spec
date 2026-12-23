@@ -1,27 +1,47 @@
 {
   "type": "Drawing",
-  "viewBox": { "width": 480, "height": 130 },
-  "accessibility": { "label": "A soft card shadow made of two layers, and a hard shadow under a circle" },
+  "viewBox": {
+    "width": 480,
+    "height": 130
+  },
+  "accessibility": {
+    "label": "A soft card shadow made of two layers, and a hard shadow under a circle"
+  },
   "children": [
     {
       "type": "Rectangle",
-      "key": "card",
+      "shadows": [
+        {
+          "color": "#0000001f",
+          "y": 1,
+          "blur": 3
+        },
+        {
+          "color": "#00000029",
+          "y": 10,
+          "blur": 24
+        }
+      ],
+      "fill": "#ffffff",
       "x": 60,
       "y": 25,
       "width": 150,
       "height": 75,
-      "cornerRadius": 12,
-      "fill": "#ffffff",
-      "shadows": [{ "color": "#0000001f", "y": 1, "blur": 3 }, { "color": "#00000029", "y": 10, "blur": 24 }]
+      "cornerRadius": 12
     },
     {
       "type": "Circle",
-      "key": "hard",
+      "shadows": [
+        {
+          "color": "#92400e",
+          "x": 6,
+          "y": 6
+        }
+      ],
+      "fill": "#f59e0b",
       "cx": 350,
       "cy": 60,
-      "r": 38,
-      "fill": "#f59e0b",
-      "shadows": [{ "color": "#92400e", "x": 6, "y": 6 }]
+      "r": 38
     }
   ]
 }

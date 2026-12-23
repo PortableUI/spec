@@ -1,18 +1,13 @@
-// Writes graphics/schema.json from the NX files in graphics/nx. With --check, only reports whether it is up to date.
+// Turns the NX files in graphics/nx into the JSON Schema of what an engine receives.
 //
-// NX reads the files and lists what they declare. This turns that list into the JSON an engine receives: each element
-// and union case names itself in `type`, and a color is a hex string, also where it is a whole paint.
-import { readFileSync, writeFileSync } from 'node:fs';
-import { createNxHost, loadNxModule } from '@nx-lang/sdk-wasm';
+// NX reads the files and lists what they declare. This turns that list into JSON: each element and union case names
+// itself in `type`, and a color is a hex string, also where it is a whole paint.
+import { host, nxFiles } from './nx.mjs';
 
-const graphics = new URL('../graphics/', import.meta.url);
-const files = ['basics.nx', 'graphics.nx'];
-const output = new URL('schema.json', graphics);
-
-const host = createNxHost(await loadNxModule());
+const files = nxFiles('nx').map(({ identity }) => identity);
 const uri = (file) => `nx://portableui/${file}`;
 const snapshot = host.createLanguageSnapshot(
-  files.map((file) => ({ uri: uri(file), identity: file, source: readFileSync(new URL(`nx/${file}`, graphics), 'utf8') }))
+  nxFiles('nx').map(({ identity, source }) => ({ uri: uri(identity), identity, source }))
 );
 const problems = snapshot.diagnostics().documents.flatMap(({ identity, diagnostics }) =>
   diagnostics.map(({ message }) => `${identity}: ${message}`)
@@ -98,9 +93,6 @@ function defaultValue(text) {
 function objectSchema(properties = [], type) {
   const schema = { type: 'object', properties: type ? { type: { const: type } } : {} };
   const required = type ? ['type'] : [];
-  if (declarations.get(type)?.kind === 'component') {
-    schema.properties.key = { type: 'string', description: 'Identifies the element among its siblings.' };
-  }
   for (const { name, type: propertyType, default: fallback, doc, flags, bounds } of properties) {
     schema.properties[name] = {
       ...typeSchema(propertyType, bounds),
@@ -173,19 +165,11 @@ for (const name of used) {
   definitions.set(name, { ...schema, ...(schema.description ? {} : described(declaration.doc)) });
 }
 
-const schema = {
+export const schema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   title: 'PortableUI Graphics, draft',
-  $comment: 'Generated from graphics/nx by scripts/generate-schema.mjs. Edit the NX files instead.',
+  $comment: 'Generated from graphics/nx. Edit the NX files instead.',
   $ref: '#/$defs/Drawing',
   $defs: Object.fromEntries([...definitions].sort(([a], [b]) => (a < b ? -1 : 1)))
 };
-const text = `${JSON.stringify(schema, null, 2)}\n`;
-if (!process.argv.includes('--check')) {
-  writeFileSync(output, text);
-} else if (readFileSync(output, 'utf8') !== text) {
-  console.error('graphics/schema.json is out of date. Run "npm run schema" and commit the result.');
-  process.exitCode = 1;
-}
 snapshot.dispose();
-host.dispose();

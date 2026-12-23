@@ -3,6 +3,9 @@ title: PortableUI Graphics
 description: One small definition of a live 2D drawing that several engines can show.
 tableOfContents: false
 ---
+import Decision from '../../components/Decision.astro';
+import Declaration from '../../components/Declaration.astro';
+import Example from '../../components/Example.astro';
 import Gauge from '../../components/Gauge.astro';
 
 PortableUI Graphics is one small definition of a live 2D drawing that several engines can show. A program describes
@@ -27,6 +30,32 @@ A gauge that follows live data shows the difference. The program sends a new ang
 even if the value changes again halfway. Where PortableUI
 overlaps with SVG, it [uses SVG's names and geometry](/svg/).
 
+## How it is written
+
+**The definition is written in [NX](https://github.com/nx-lang/nx),** a small typed language for describing data and UI.
+Each page shows the real declarations, and its examples are in NX too. Here is `Circle`, and a circle:
+
+<Declaration of={['Circle']} />
+
+<Example name="circles" code={['circle']} />
+
+| You'll see | It means |
+| --- | --- |
+| `r: Length` | A property and its type. It is required |
+| `width?: Length` | It can be left out |
+| `x: Coordinate = 0` | It is 0 when left out |
+| `points: Point+` | One or more, written `points={<Point … /> <Point … />}` |
+| `float64 where >= 0.0` | A number, with the values it can have |
+| <code>butt \| round \| square</code> | One of these, written `strokeLinecap=round` |
+| `extends FilledShape` | It also has everything `FilledShape` has |
+| `external` | The engine draws it. A component without this word is written in NX |
+
+An engine doesn't have to run NX. It can read the same drawing as JSON, and
+[a JSON Schema](https://github.com/PortableUI/spec/blob/main/graphics/schema.json) made from the NX says what can be in
+it.
+
+<Decision id="nx-definition" />
+
 ## About this spec
 
 This is a draft, written to be changed. Each page shows what something does, then why PortableUI chose it, with the best
@@ -46,4 +75,4 @@ Every choice has a status:
 | **Leaning** | A choice is in the draft, and a good argument can change it |
 | **Agreed** | Reviewed by people from at least two engines, with no open objection |
 
-Nothing is Agreed yet. If you disagree with a choice, use the link under it to say so.
+Nothing is Agreed yet.

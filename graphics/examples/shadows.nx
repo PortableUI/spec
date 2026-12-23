@@ -1,0 +1,28 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=480 height=130 />
+  accessibility=<Accessibility
+    label="A soft card shadow made of two layers, and a hard shadow under a circle"
+  />
+>
+  // card
+  <Rectangle
+    x=60
+    y=25
+    width=150
+    height=75
+    cornerRadius=12
+    fill=<Paint.color color=#ffffff />
+    shadows={<Shadow color=#0000001f y=1 blur=3 /> <Shadow color=#00000029 y=10 blur=24 />}
+  />
+  // hard
+  <Circle
+    cx=350
+    cy=60
+    r=38
+    fill=<Paint.color color=#f59e0b />
+    shadows=<Shadow color=#92400e x=6 y=6 />
+  />
+</Drawing>

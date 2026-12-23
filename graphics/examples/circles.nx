@@ -1,0 +1,27 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=480 height=120 />
+  accessibility=<Accessibility label="A circle and an ellipse" />
+>
+  // circle
+  <Circle
+    cx=140
+    cy=60
+    r=44
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+  />
+  // ellipse
+  <Ellipse
+    cx=330
+    cy=60
+    rx=80
+    ry=40
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+  />
+</Drawing>

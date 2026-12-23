@@ -143,6 +143,10 @@ class DrawingView : SkiaLayout
     }
 
     // The value the shape has now, for a JSON Pointer into the drawing. Null if the adapter can't read it.
+    /// <summary>A transition's timing for one group. A transition that leaves it out gets the default one.</summary>
+    static JsonNode? Timing(JsonObject? transition, string group, string fallback) =>
+        transition is null ? null : transition[group] ?? new JsonObject { ["type"] = fallback };
+
     public object? Shown(string pointer)
     {
         var parts = pointer.Split('/', 4);
@@ -207,14 +211,14 @@ class DrawingView : SkiaLayout
                     Set(
                         (idx, "sweep"),
                         new[] { N(o, "sweepAngle") },
-                        tr?["movement"],
+                        Timing(tr, "movement", "spring"),
                         v => x.Value2 = v[0],
                         first
                     );
                     Set(
                         (idx, "color"),
                         Lab.From(C(o["stroke"]!.GetValue<string>())),
-                        tr?["appearance"],
+                        Timing(tr, "appearance", "tween"),
                         v => x.StrokeColor = Lab.To(v),
                         first
                     );
@@ -333,13 +337,13 @@ class Track(double[] v, Action<double[]> put)
         else if (kind == "tween")
         {
             var d = _tm!["duration"]?.GetValue<double>() ?? 200;
-            var e = _tm["easing"]!;
+            var e = _tm["easing"];
             var p = Bezier(
                 Math.Min(1, t / d),
-                (double)e["x1"]!,
-                (double)e["y1"]!,
-                (double)e["x2"]!,
-                (double)e["y2"]!
+                (double?)e?["x1"] ?? .2,
+                (double?)e?["y1"] ?? 0,
+                (double?)e?["x2"] ?? 0,
+                (double?)e?["y2"] ?? 1
             );
             for (var i = 0; i < Target.Length; i++)
                 _shown[i] = Target[i] + _y0[i] * (1 - p);

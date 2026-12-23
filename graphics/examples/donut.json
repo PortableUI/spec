@@ -1,63 +1,88 @@
 {
   "type": "Drawing",
-  "viewBox": { "width": 200, "height": 200 },
-  "accessibility": { "label": "A donut chart with four slices" },
+  "viewBox": {
+    "width": 200,
+    "height": 200
+  },
+  "accessibility": {
+    "label": "A donut chart with four slices"
+  },
   "children": [
     {
       "type": "Sector",
       "key": "web",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "stroke": "#ffffff",
+      "strokeWidth": 2,
+      "fill": "#2563eb",
       "cx": 100,
       "cy": 100,
       "outerRadius": 84,
       "innerRadius": 54,
       "startAngle": -90,
-      "sweepAngle": 144.0,
-      "fill": "#2563eb",
-      "stroke": "#ffffff",
-      "strokeWidth": 2,
-      "transition": { "movement": { "type": "spring", "duration": 500 } }
+      "sweepAngle": 144
     },
     {
       "type": "Sector",
       "key": "phone",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "stroke": "#ffffff",
+      "strokeWidth": 2,
+      "fill": "#059669",
       "cx": 100,
       "cy": 100,
       "outerRadius": 84,
       "innerRadius": 54,
-      "startAngle": 54.0,
-      "sweepAngle": 108.0,
-      "fill": "#059669",
-      "stroke": "#ffffff",
-      "strokeWidth": 2,
-      "transition": { "movement": { "type": "spring", "duration": 500 } }
+      "startAngle": 54,
+      "sweepAngle": 108
     },
     {
       "type": "Sector",
       "key": "desktop",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "stroke": "#ffffff",
+      "strokeWidth": 2,
+      "fill": "#f59e0b",
       "cx": 100,
       "cy": 100,
       "outerRadius": 84,
       "innerRadius": 54,
-      "startAngle": 162.0,
-      "sweepAngle": 72.0,
-      "fill": "#f59e0b",
-      "stroke": "#ffffff",
-      "strokeWidth": 2,
-      "transition": { "movement": { "type": "spring", "duration": 500 } }
+      "startAngle": 162,
+      "sweepAngle": 72
     },
     {
       "type": "Sector",
       "key": "other",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "stroke": "#ffffff",
+      "strokeWidth": 2,
+      "fill": "#9ca3af",
       "cx": 100,
       "cy": 100,
       "outerRadius": 84,
       "innerRadius": 54,
-      "startAngle": 234.0,
-      "sweepAngle": 36.0,
-      "fill": "#9ca3af",
-      "stroke": "#ffffff",
-      "strokeWidth": 2,
-      "transition": { "movement": { "type": "spring", "duration": 500 } }
+      "startAngle": 234,
+      "sweepAngle": 36
     },
     {
       "type": "TextLine",

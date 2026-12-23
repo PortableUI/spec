@@ -1,0 +1,63 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=500 height=100 />
+  accessibility=<Accessibility label="Five arcs, showing cases an engine has to get right" />
+>
+  <Arc
+    key="quarter"
+    cx=50
+    cy=50
+    r=36
+    startAngle=0
+    sweepAngle=90
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=10
+    strokeLinecap=butt
+  />
+  <Arc
+    key="negative"
+    cx=150
+    cy=50
+    r=36
+    startAngle=0
+    sweepAngle=-90
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=10
+    strokeLinecap=round
+  />
+  <Arc
+    key="square"
+    cx=250
+    cy=50
+    r=36
+    startAngle=135
+    sweepAngle=270
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=10
+    strokeLinecap=square
+  />
+  <Arc
+    key="full"
+    cx=350
+    cy=50
+    r=36
+    startAngle=0
+    sweepAngle=360
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=10
+    strokeLinecap=butt
+  />
+  <Arc
+    key="empty"
+    cx=450
+    cy=50
+    r=36
+    startAngle=135
+    sweepAngle=0
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=10
+    strokeLinecap=round
+  />
+</Drawing>

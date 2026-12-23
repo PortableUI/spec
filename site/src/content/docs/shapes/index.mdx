@@ -3,28 +3,32 @@ title: Shapes
 description: Every shape, what places it, and why these ones are built in.
 ---
 import Decision from '../../../components/Decision.astro';
+import Declaration from '../../../components/Declaration.astro';
 import Example from '../../../components/Example.astro';
 import LiveExample from '../../../components/LiveExample.astro';
-import PropertyTable from '../../../components/PropertyTable.astro';
 
 Every shape has an outline, which can take a [stroke](/paint/#stroke) and shadows. All but `Line` and `Arc` also have an
 inside, which can take a [fill](/paint/).
 
 ## Rectangle
 
-<Example name="rectangles" code={['corners']} />
+<Declaration of={['Rectangle', 'CornerRadii']} />
 
-<PropertyTable type="Rectangle" only={['x', 'y', 'width', 'height', 'cornerRadius', 'cornerRadii']} />
+<Example name="rectangles" code={['corners']} />
 
 A rectangle without a size [stretches](/drawing/#stretching) with the drawing.
 
 ## Circle and Ellipse
 
-<Example name="circles" code={['circle', 'ellipse']} />
+<Declaration of={['Circle', 'Ellipse']} />
+
+<Example name="circles" code={['ellipse']} />
 
 ## Line, Polyline and Polygon
 
-<Example name="lines" code={['line', 'polyline']} />
+<Declaration of={['Line', 'Polyline', 'Polygon', 'Point']} />
+
+<Example name="lines" code={['polyline']} />
 
 A `Polyline` is open and a `Polygon` closes back to its first point. If a `Polyline` has a fill, the fill closes
 straight across, as in SVG.
@@ -41,9 +45,9 @@ Part of a circle's outline, for gauges and progress rings. [Arc](/shapes/arc/) h
 
 A slice of a circle or ring, for pie and donut charts. Its angles work as they do in [Arc](/shapes/arc/#angles).
 
-<Example name="sectors" code={['ring-slice']} />
+<Declaration of={['Sector']} />
 
-<PropertyTable type="Sector" only={['cx', 'cy', 'outerRadius', 'innerRadius', 'startAngle', 'sweepAngle']} />
+<Example name="sectors" code={['ring-slice']} />
 
 The angles animate, so the slices of a donut chart can slide to their new sizes:
 
@@ -55,6 +59,8 @@ If `innerRadius` isn't smaller than `outerRadius`, nothing is drawn.
 
 Any outline, in [SVG path syntax](https://www.w3.org/TR/SVG2/paths.html). All of SVG's commands work, in upper and
 lower case.
+
+<Declaration of={['Path', 'FillRule']} />
 
 <Example name="paths" code={['heart', 'hole']} />
 

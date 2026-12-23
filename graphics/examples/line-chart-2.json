@@ -1,53 +1,138 @@
 {
   "type": "Drawing",
-  "viewBox": { "width": 320, "height": 160 },
-  "accessibility": { "label": "A line chart with eight points" },
+  "viewBox": {
+    "width": 320,
+    "height": 160
+  },
+  "accessibility": {
+    "label": "A line chart with eight points"
+  },
   "children": [
-    { "type": "Line", "key": "axis", "x1": 20, "y1": 140, "x2": 300, "y2": 140, "stroke": "#d1d5db" },
+    {
+      "type": "Line",
+      "key": "axis",
+      "stroke": "#d1d5db",
+      "x1": 20,
+      "y1": 140,
+      "x2": 300,
+      "y2": 140
+    },
     {
       "type": "Polygon",
       "key": "area",
-      "points": [
-        { "x": 20, "y": 140 },
-        { "x": 20, "y": 60 },
-        { "x": 60, "y": 72 },
-        { "x": 100, "y": 44 },
-        { "x": 140, "y": 80 },
-        { "x": 180, "y": 100 },
-        { "x": 220, "y": 86 },
-        { "x": 260, "y": 112 },
-        { "x": 300, "y": 96 },
-        { "x": 300, "y": 140 }
-      ],
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
       "fill": {
         "type": "linearGradient",
-        "units": "local",
-        "x1": 0,
         "y1": 20,
         "x2": 0,
         "y2": 140,
-        "stops": [{ "offset": 0, "color": "#2563eb66" }, { "offset": 1, "color": "#2563eb00" }]
+        "stops": [
+          {
+            "offset": 0,
+            "color": "#2563eb66"
+          },
+          {
+            "offset": 1,
+            "color": "#2563eb00"
+          }
+        ],
+        "units": "local"
       },
-      "transition": { "movement": { "type": "spring", "duration": 500 } }
+      "points": [
+        {
+          "x": 20,
+          "y": 140
+        },
+        {
+          "x": 20,
+          "y": 60
+        },
+        {
+          "x": 60,
+          "y": 72
+        },
+        {
+          "x": 100,
+          "y": 44
+        },
+        {
+          "x": 140,
+          "y": 80
+        },
+        {
+          "x": 180,
+          "y": 100
+        },
+        {
+          "x": 220,
+          "y": 86
+        },
+        {
+          "x": 260,
+          "y": 112
+        },
+        {
+          "x": 300,
+          "y": 96
+        },
+        {
+          "x": 300,
+          "y": 140
+        }
+      ]
     },
     {
       "type": "Polyline",
       "key": "line",
-      "points": [
-        { "x": 20, "y": 60 },
-        { "x": 60, "y": 72 },
-        { "x": 100, "y": 44 },
-        { "x": 140, "y": 80 },
-        { "x": 180, "y": 100 },
-        { "x": 220, "y": 86 },
-        { "x": 260, "y": 112 },
-        { "x": 300, "y": 96 }
-      ],
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
       "stroke": "#2563eb",
       "strokeWidth": 3,
       "strokeLinecap": "round",
       "strokeLinejoin": "round",
-      "transition": { "movement": { "type": "spring", "duration": 500 } }
+      "points": [
+        {
+          "x": 20,
+          "y": 60
+        },
+        {
+          "x": 60,
+          "y": 72
+        },
+        {
+          "x": 100,
+          "y": 44
+        },
+        {
+          "x": 140,
+          "y": 80
+        },
+        {
+          "x": 180,
+          "y": 100
+        },
+        {
+          "x": 220,
+          "y": 86
+        },
+        {
+          "x": 260,
+          "y": 112
+        },
+        {
+          "x": 300,
+          "y": 96
+        }
+      ]
     }
   ]
 }

@@ -3,34 +3,28 @@ title: Text and images
 description: One line of text placed at a point, and a picture fitted into a box.
 ---
 import Decision from '../../components/Decision.astro';
+import Declaration from '../../components/Declaration.astro';
 import Example from '../../components/Example.astro';
-import PropertyTable from '../../components/PropertyTable.astro';
 
 ## TextLine
 
 One line of text, in one style, placed at a point.
 
+<Declaration of={['TextLine', 'TextAnchor', 'VerticalAnchor', 'FontStyle']} />
+
 <Example name="text" code={['middle', 'capitals']} />
 
-<PropertyTable
-  type="TextLine"
-  only={['x', 'y', 'textAnchor', 'verticalAnchor', 'fontSize', 'fontWeight', 'fontFamily', 'fontStyle', 'letterSpacing', 'fill']}
-/>
-
 - **Text is black unless it has a `fill`.** Shapes have no default, but text without a color is always a mistake.
-- **Line breaks count as spaces.**
 - **`start` is the left end** for text that reads left to right, and the right end for text that reads right to left.
 - **Widths differ a little between engines,** even with the same font. Engines shape text in their own way.
-
-It can also have `shadows`.
 
 ## Image
 
 A picture, scaled to fit a box.
 
-<Example name="image-fits" code={['cover']} />
+<Declaration of={['Image', 'Fit']} />
 
-<PropertyTable type="Image" only={['x', 'y', 'width', 'height', 'source', 'fit']} />
+<Example name="image-fits" code={['cover']} />
 
 Nothing is drawn while a picture loads, or if it can't be loaded. For rounded corners, [clip](/drawing/#clipping) it
 with a shape.

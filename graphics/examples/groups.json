@@ -1,17 +1,47 @@
 {
   "type": "Drawing",
-  "viewBox": { "width": 480, "height": 120 },
-  "accessibility": { "label": "Two overlapping circles, faded one by one and faded as a group" },
+  "viewBox": {
+    "width": 480,
+    "height": 120
+  },
+  "accessibility": {
+    "label": "Two overlapping circles, faded one by one and faded as a group"
+  },
   "children": [
-    { "type": "Circle", "cx": 110, "cy": 50, "r": 34, "fill": "#2563eb", "opacity": 0.5 },
-    { "type": "Circle", "cx": 148, "cy": 50, "r": 34, "fill": "#f59e0b", "opacity": 0.5 },
+    {
+      "type": "Circle",
+      "opacity": 0.5,
+      "fill": "#2563eb",
+      "cx": 110,
+      "cy": 50,
+      "r": 34
+    },
+    {
+      "type": "Circle",
+      "opacity": 0.5,
+      "fill": "#f59e0b",
+      "cx": 148,
+      "cy": 50,
+      "r": 34
+    },
     {
       "type": "Group",
-      "key": "group",
       "opacity": 0.5,
       "children": [
-        { "type": "Circle", "cx": 320, "cy": 50, "r": 34, "fill": "#2563eb" },
-        { "type": "Circle", "cx": 358, "cy": 50, "r": 34, "fill": "#f59e0b" }
+        {
+          "type": "Circle",
+          "fill": "#2563eb",
+          "cx": 320,
+          "cy": 50,
+          "r": 34
+        },
+        {
+          "type": "Circle",
+          "fill": "#f59e0b",
+          "cx": 358,
+          "cy": 50,
+          "r": 34
+        }
       ]
     },
     {

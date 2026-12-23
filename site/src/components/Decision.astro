@@ -12,7 +12,6 @@ if (!decision || !Astro.url.pathname.startsWith(decision.page)) {
   throw new Error(`No decision ${Astro.props.id} belongs on this page`);
 }
 const { id, choice, status, why, against } = decision;
-const title = encodeURIComponent(`${id}: ${choice.replaceAll('`', '')}`);
 ---
 
 <section class="decision not-content" id={id}>
@@ -24,5 +23,4 @@ const title = encodeURIComponent(`${id}: ${choice.replaceAll('`', '')}`);
     <div><h4>Why</h4><p set:html={withCode(why)} /></div>
     <div><h4>The case against</h4><p set:html={withCode(against)} /></div>
   </div>
-  <a href={`https://github.com/PortableUI/spec/issues/new?title=${title}`}>Discuss this choice</a>
 </section>

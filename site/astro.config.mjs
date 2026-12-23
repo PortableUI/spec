@@ -12,7 +12,10 @@ export default defineConfig({
       customCss: ['./src/styles/custom.css'],
       editLink: { baseUrl: 'https://github.com/PortableUI/spec/edit/main/site' },
       plugins: [starlightLinksValidator()],
-      expressiveCode: { shiki: { langs: [{ ...nxGrammar, name: 'nx' }] } },
+      expressiveCode: {
+        shiki: { langs: [{ ...nxGrammar, name: 'nx' }] },
+        styleOverrides: { codeFontSize: '0.72rem', borderRadius: '0.5rem' }
+      },
       sidebar: [
         { label: 'Start here', items: [{ label: 'About this spec', link: '/' }, 'svg', 'decisions', 'engines'] },
         {

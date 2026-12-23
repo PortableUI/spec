@@ -1,0 +1,49 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=480 height=130 />
+  accessibility=<Accessibility
+    label="The same picture in a square box: contained, covering and stretched"
+  />
+>
+  // contain
+  <Image x=50 y=10 width=90 height=90 source="lake" fit=contain />
+  <Rectangle
+    x=50
+    y=10
+    width=90
+    height=90
+    stroke=<Paint.color color=#9ca3af />
+    strokeDasharray={4 4}
+  />
+  // cover
+  <Image x=195 y=10 width=90 height=90 source="lake" fit=cover />
+  <Rectangle
+    x=195
+    y=10
+    width=90
+    height=90
+    stroke=<Paint.color color=#9ca3af />
+    strokeDasharray={4 4}
+  />
+  // fill
+  <Image x=340 y=10 width=90 height=90 source="lake" fit=fill />
+  <Rectangle
+    x=340
+    y=10
+    width=90
+    height=90
+    stroke=<Paint.color color=#9ca3af />
+    strokeDasharray={4 4}
+  />
+  <TextLine x=95 y=120 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+    contain
+  </TextLine>
+  <TextLine x=240 y=120 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+    cover
+  </TextLine>
+  <TextLine x=385 y=120 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+    fill
+  </TextLine>
+</Drawing>

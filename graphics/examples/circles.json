@@ -1,28 +1,31 @@
 {
   "type": "Drawing",
-  "viewBox": { "width": 480, "height": 120 },
-  "accessibility": { "label": "A circle and an ellipse" },
+  "viewBox": {
+    "width": 480,
+    "height": 120
+  },
+  "accessibility": {
+    "label": "A circle and an ellipse"
+  },
   "children": [
     {
       "type": "Circle",
-      "key": "circle",
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "fill": "#bfdbfe",
       "cx": 140,
       "cy": 60,
-      "r": 44,
-      "fill": "#bfdbfe",
-      "stroke": "#2563eb",
-      "strokeWidth": 3
+      "r": 44
     },
     {
       "type": "Ellipse",
-      "key": "ellipse",
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "fill": "#bfdbfe",
       "cx": 330,
       "cy": 60,
       "rx": 80,
-      "ry": 40,
-      "fill": "#bfdbfe",
-      "stroke": "#2563eb",
-      "strokeWidth": 3
+      "ry": 40
     }
   ]
 }

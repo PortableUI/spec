@@ -1,30 +1,35 @@
 {
   "type": "Drawing",
-  "viewBox": { "width": 480, "height": 130 },
-  "accessibility": { "label": "The same picture in a square box: contained, covering and stretched" },
+  "viewBox": {
+    "width": 480,
+    "height": 130
+  },
+  "accessibility": {
+    "label": "The same picture in a square box: contained, covering and stretched"
+  },
   "children": [
     {
       "type": "Image",
-      "key": "contain",
       "x": 50,
       "y": 10,
       "width": 90,
       "height": 90,
-      "source": "lake",
-      "fit": "contain"
+      "source": "lake"
     },
     {
       "type": "Rectangle",
+      "stroke": "#9ca3af",
+      "strokeDasharray": [
+        4,
+        4
+      ],
       "x": 50,
       "y": 10,
       "width": 90,
-      "height": 90,
-      "stroke": "#9ca3af",
-      "strokeDasharray": [4, 4]
+      "height": 90
     },
     {
       "type": "Image",
-      "key": "cover",
       "x": 195,
       "y": 10,
       "width": 90,
@@ -34,16 +39,18 @@
     },
     {
       "type": "Rectangle",
+      "stroke": "#9ca3af",
+      "strokeDasharray": [
+        4,
+        4
+      ],
       "x": 195,
       "y": 10,
       "width": 90,
-      "height": 90,
-      "stroke": "#9ca3af",
-      "strokeDasharray": [4, 4]
+      "height": 90
     },
     {
       "type": "Image",
-      "key": "fill",
       "x": 340,
       "y": 10,
       "width": 90,
@@ -53,12 +60,15 @@
     },
     {
       "type": "Rectangle",
+      "stroke": "#9ca3af",
+      "strokeDasharray": [
+        4,
+        4
+      ],
       "x": 340,
       "y": 10,
       "width": 90,
-      "height": 90,
-      "stroke": "#9ca3af",
-      "strokeDasharray": [4, 4]
+      "height": 90
     },
     {
       "type": "TextLine",

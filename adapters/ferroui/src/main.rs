@@ -45,6 +45,14 @@ struct Track {
     active: bool,
     timing: Value,
 }
+/// An element's timing for one group. A transition that leaves it out gets the default one.
+fn timing(element: &Value, group: &str, fallback: &str) -> Value {
+    match &element["transition"] {
+        Value::Null => Value::Null,
+        transition if transition[group].is_null() => serde_json::json!({ "type": fallback }),
+        transition => transition[group].clone(),
+    }
+}
 impl Track {
     fn new(v: Vec<f64>) -> Self {
         let z = vec![0.; v.len()];
@@ -103,9 +111,9 @@ impl Track {
                 let e = &tm["easing"];
                 let p = bezier(
                     (t / d).min(1.),
-                    n(e, "x1", 0.),
+                    n(e, "x1", 0.2),
                     n(e, "y1", 0.),
-                    n(e, "x2", 1.),
+                    n(e, "x2", 0.),
                     n(e, "y2", 1.),
                 );
                 for i in 0..self.target.len() {
@@ -239,8 +247,8 @@ impl View {
                         _ => PenLineCap::Flat,
                     });
                     a.set_start_angle(n(o, "startAngle", 0.));
-                    sweep.retarget(vec![n(o, "sweepAngle", 0.)], o["transition"]["movement"].clone());
-                    col.retarget(color, o["transition"]["appearance"].clone());
+                    sweep.retarget(vec![n(o, "sweepAngle", 0.)], timing(o, "movement", "spring"));
+                    col.retarget(color, timing(o, "appearance", "tween"));
                 }
                 "TextLine" => {
                     if first {

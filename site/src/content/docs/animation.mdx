@@ -3,23 +3,29 @@ title: Animation
 description: The program says where things should be, and the engine moves them there.
 ---
 import Decision from '../../components/Decision.astro';
+import Declaration from '../../components/Declaration.astro';
 
 **The program says where things should be, and the engine moves them there.** There are no start, stop or per-frame
 calls.
 
-An element without a `transition` changes at once. With one, its changes fall into two groups:
+## Changes
 
-| Setting | Applies to | Default |
-| --- | --- | --- |
-| `movement` | Position, size, points, angles, stroke width, dashes and transforms | A 400 ms spring with no bounce |
-| `appearance` | Opacity, colors, gradients and shadows | A 200 ms fade |
-| `delay` | Both, for a value at rest | 0 |
+An element without a `transition` changes at once. With one, its changes fall into two groups, each with its own timing:
 
-Each group uses one of three timings: `spring` with a `duration` and `bounce`, `tween` with a `duration` and `easing`,
-or `none`.
+<Declaration of={['Transition', 'Timing']} />
 
-`enter` says where an element comes from when it appears, and `exit` where it goes when removed. Each can set an
-opacity, an offset and a scale about the element's center.
+- **Movement** covers position, size, points, angles, stroke width, dashes and transforms.
+- **Appearance** covers opacity, colors, gradients and shadows.
+
+A duration is in milliseconds. A `Transition` with nothing set gives movement a 400 ms spring without bounce, and
+appearance a 200 ms fade.
+
+## Arrival and removal
+
+`enter` says where an element comes from when it appears, and `exit` where it goes when removed. The scale is about the
+element's center.
+
+<Declaration of={['Offstage']} />
 
 ## Rules
 

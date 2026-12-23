@@ -1,50 +1,78 @@
 {
   "type": "Drawing",
-  "viewBox": { "width": 480, "height": 130 },
-  "accessibility": { "label": "A linear, a radial and a conic gradient" },
+  "viewBox": {
+    "width": 480,
+    "height": 130
+  },
+  "accessibility": {
+    "label": "A linear, a radial and a conic gradient"
+  },
   "children": [
     {
       "type": "Rectangle",
-      "key": "linear",
+      "fill": {
+        "type": "linearGradient",
+        "y2": 1,
+        "stops": [
+          {
+            "offset": 0,
+            "color": "#2563eb"
+          },
+          {
+            "offset": 1,
+            "color": "#f472b6"
+          }
+        ]
+      },
       "x": 20,
       "y": 10,
       "width": 130,
       "height": 90,
-      "cornerRadius": 10,
-      "fill": {
-        "type": "linearGradient",
-        "x2": 1,
-        "y2": 1,
-        "stops": [{ "offset": 0, "color": "#2563eb" }, { "offset": 1, "color": "#f472b6" }]
-      }
+      "cornerRadius": 10
     },
     {
       "type": "Rectangle",
-      "key": "radial",
+      "fill": {
+        "type": "radialGradient",
+        "stops": [
+          {
+            "offset": 0,
+            "color": "#2563eb"
+          },
+          {
+            "offset": 1,
+            "color": "#f472b6"
+          }
+        ]
+      },
       "x": 175,
       "y": 10,
       "width": 130,
       "height": 90,
-      "cornerRadius": 10,
-      "fill": {
-        "type": "radialGradient",
-        "stops": [{ "offset": 0, "color": "#2563eb" }, { "offset": 1, "color": "#f472b6" }]
-      }
+      "cornerRadius": 10
     },
     {
       "type": "Arc",
-      "key": "conic",
+      "stroke": {
+        "type": "conicGradient",
+        "startAngle": -90,
+        "stops": [
+          {
+            "offset": 0,
+            "color": "#2563eb"
+          },
+          {
+            "offset": 1,
+            "color": "#f472b6"
+          }
+        ]
+      },
+      "strokeWidth": 14,
       "cx": 395,
       "cy": 55,
       "r": 38,
       "startAngle": -90,
-      "sweepAngle": 300,
-      "stroke": {
-        "type": "conicGradient",
-        "startAngle": -90,
-        "stops": [{ "offset": 0, "color": "#2563eb" }, { "offset": 1, "color": "#f472b6" }]
-      },
-      "strokeWidth": 14
+      "sweepAngle": 300
     },
     {
       "type": "TextLine",

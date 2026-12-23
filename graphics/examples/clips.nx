@@ -1,0 +1,28 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=480 height=130 />
+  accessibility=<Accessibility label="A picture clipped by a circle and by a rounded rectangle" />
+>
+  // circle
+  <Image
+    x=50
+    y=10
+    width=150
+    height=100
+    source="lake"
+    fit=cover
+    clip=<Circle cx=125 cy=60 r=50 />
+  />
+  // rounded
+  <Image
+    x=270
+    y=10
+    width=150
+    height=100
+    source="lake"
+    fit=cover
+    clip=<Rectangle x=270 y=10 width=150 height=100 cornerRadius=20 />
+  />
+</Drawing>

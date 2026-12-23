@@ -6,10 +6,17 @@ export type Color = colors.Color
 export type Opacity = design.Opacity
 export type Duration = design.Duration
 
+/// A position in logical units. x goes right and y goes down.
+export type Coordinate = float64 where finite
+
+/// Clockwise degrees. Where it is a direction, 0 is 3 o'clock.
+export type Angle = float64 where finite
+
 /// A length in logical units: 1 unit is 1 pixel on a standard-density display.
 export type Length = float64 where finite && >= 0.0
 
-/// What a screen reader says about an element beyond what its type and text already tell it.
+/// What a screen reader says about an element beyond what its type and text already
+/// tell it.
 export type Accessibility = {
   label?: string           /// The name to read instead of the visible text.
   description?: string     /// Extra detail, read after the name.
@@ -20,7 +27,10 @@ export type Accessibility = {
 export type Timing =
   | none
   | spring { duration: Duration = 400  bounce: float64 where >= 0.0 && < 1.0 = 0 }
-  | tween { duration: Duration = 200  easing: design.Easing = <design.Easing x1=0.2 y1=0 x2=0 y2=1 /> }
+  | tween {
+      duration: Duration = 200
+      easing: design.Easing = <design.Easing x1=0.2 y1=0 x2=0 y2=1 />
+    }
 
 /// How changes to an element are shown.
 export type Transition = {
@@ -32,22 +42,23 @@ export type Transition = {
 /// Where an element comes from when it appears, or goes when it is removed.
 export type Offstage = {
   opacity: Opacity = 1
-  x: float64 where finite = 0
-  y: float64 where finite = 0
+  x: Coordinate = 0
+  y: Coordinate = 0
   scale: float64 where finite && >= 0.0 = 1
 }
 
-/// A change to how an element is drawn. It never affects layout. In a list, the last step acts on the shape first, as
-/// in SVG. Scaling and rotation are about the point (cx, cy) in the element's own coordinates.
+/// A change to how an element is drawn. It never affects layout. In a list, the
+/// last step acts on the shape first, as in SVG. Scaling and rotation are about the
+/// point (cx, cy) in the element's own coordinates.
 export type Transform =
-  | translate { x: float64 where finite = 0  y: float64 where finite = 0 }
+  | translate { x: Coordinate = 0  y: Coordinate = 0 }
   | scale {
       x: float64 where finite = 1
-      y?: float64 where finite    /// The same as x when omitted.
-      cx: float64 where finite = 0
-      cy: float64 where finite = 0
+      y?: float64 where finite  /// The same as x when omitted.
+      cx: Coordinate = 0
+      cy: Coordinate = 0
     }
-  | rotate { degrees: float64 where finite  cx: float64 where finite = 0  cy: float64 where finite = 0 }
+  | rotate { degrees: Angle  cx: Coordinate = 0  cy: Coordinate = 0 }
   /// Moves the point (x, y) to (a*x + c*y + e, b*x + d*y + f).
   | matrix {
       a: float64 where finite
@@ -60,10 +71,11 @@ export type Transform =
 
 /// What every element has.
 export abstract external component <PortableElement
-  opacity: Opacity = 1
-  transform?: Transform+
-  accessibility?: Accessibility
-  transition?: Transition
-  enter?: Offstage
-  exit?: Offstage
+  key?: string                   /// Tells it apart from its siblings.
+  opacity: Opacity = 1           /// Applied to it and its children as one.
+  transform?: Transform+         /// Steps that move, scale or turn it.
+  accessibility?: Accessibility  /// What a screen reader says.
+  transition?: Transition        /// How its changes animate.
+  enter?: Offstage               /// Where it comes from when it appears.
+  exit?: Offstage                /// Where it goes when it is removed.
 />

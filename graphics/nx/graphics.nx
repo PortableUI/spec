@@ -1,23 +1,24 @@
 // PortableUI Graphics, draft.
 //
-// Where SVG has the same thing, this uses SVG's name for it. Element types are full words, so rect is Rectangle and g
-// is Group, and hyphenated names are joined, so stroke-width is strokeWidth.
+// Where SVG has the same thing, this uses SVG's name for it. Element types are full
+// words, so rect is Rectangle and g is Group, and hyphenated names are joined, so
+// stroke-width is strokeWidth.
 import "./basics.nx"
 
 /// A place in the shape's own coordinates. x goes right and y goes down.
 export type Point = {
-  x: float64 where finite
-  y: float64 where finite
+  x: Coordinate
+  y: Coordinate
 }
 
 /// A color at a place along a gradient.
 export type GradientStop = {
-  offset: float64 where in 0.0..=1.0  /// Where it is, from 0 to 1. Offsets never go down from one stop to the next.
+  offset: float64 where in 0.0..=1.0  /// Never less than the stop before.
   color: Color
 }
 
-/// What gradient coordinates count in. With box, 0 to 1 spans the box around the shape. With local, they are the
-/// shape's own coordinates.
+/// What gradient coordinates count in. With box, 0 to 1 spans the box around the
+/// shape. With local, they are the shape's own coordinates.
 export type GradientUnits = box | local
 
 /// What a shape is painted with. As JSON, a plain color is just its string.
@@ -25,63 +26,72 @@ export type Paint =
   | color { color: Color }
   /// Changes along the line from (x1, y1) to (x2, y2).
   | linearGradient {
-      x1: float64 where finite = 0
-      y1: float64 where finite = 0
-      x2: float64 where finite = 1
-      y2: float64 where finite = 0
+      x1: Coordinate = 0
+      y1: Coordinate = 0
+      x2: Coordinate = 1
+      y2: Coordinate = 0
       stops: GradientStop+
       units: GradientUnits = box
     }
   /// Changes outward from (cx, cy).
   | radialGradient {
-      cx: float64 where finite = 0.5
-      cy: float64 where finite = 0.5
+      cx: Coordinate = 0.5
+      cy: Coordinate = 0.5
       r: float64 where finite && > 0.0 = 0.5
       stops: GradientStop+
       units: GradientUnits = box
     }
   /// Changes clockwise around (cx, cy), through one full turn.
   | conicGradient {
-      cx: float64 where finite = 0.5
-      cy: float64 where finite = 0.5
-      startAngle: float64 where finite = 0
+      cx: Coordinate = 0.5
+      cy: Coordinate = 0.5
+      startAngle: Angle = 0
       stops: GradientStop+
       units: GradientUnits = box
     }
 
-/// A soft copy of the shape, drawn behind it.
+/// A soft copy of the shape, drawn behind it. The blur is twice its standard
+/// deviation.
 export type Shadow = {
   color: Color
-  x: float64 where finite = 0  /// How far it moves right.
-  y: float64 where finite = 0  /// How far it moves down.
-  blur: Length = 0             /// How far the edge spreads, as in CSS and Figma: twice the blur's standard deviation.
+  x: Coordinate = 0  /// How far it moves right.
+  y: Coordinate = 0  /// How far it moves down.
+  blur: Length = 0   /// How far the edge spreads, as in CSS and Figma.
 }
 
 export type LineCap = butt | round | square
 export type LineJoin = miter | round | bevel
+
+/// How far a sharp corner may reach, in stroke widths. A longer one is cut off.
+export type MiterLimit = float64 where finite && >= 1.0
+
 export type FillRule = nonzero | evenodd
 export type TextAnchor = start | middle | end
+
+/// The baseline, or the middle of a capital letter.
 export type VerticalAnchor = baseline | middle
+
 export type FontStyle = normal | italic
 
-/// How something is scaled into a space with another shape: contain shows all of it, cover fills the space and lets the
-/// rest go past the edge, and fill stretches it.
+/// How something is scaled into a space with another shape: contain shows all of
+/// it, cover fills the space and lets the rest go past the edge, and fill stretches
+/// it.
 export type Fit = contain | cover | fill
 
 export abstract external component <GraphicsElement extends PortableElement
-  clip?: FilledShape  /// Only the part inside this shape is drawn. The shape's own paint is ignored.
+  clip?: FilledShape  /// Only the part inside is drawn.
 />
 
 /// Anything with an outline. Without a stroke, no outline is drawn.
 export abstract external component <Shape extends GraphicsElement
-  stroke?: Paint                                        /// Paint along the outline.
-  strokeWidth: Length = 1                               /// Half of it falls on each side of the outline.
-  strokeLinecap: LineCap = butt                         /// How open ends and dashes finish.
-  strokeLinejoin: LineJoin = miter                      /// How corners are drawn.
-  strokeMiterlimit: float64 where finite && >= 1.0 = 4  /// A corner longer than this many widths is cut.
-  strokeDasharray?: Length+                             /// Lengths of dashes and gaps, in turn. The default is solid.
-  strokeDashoffset: float64 where finite = 0            /// How far into the dashes the line starts.
-  shadows?: Shadow+                                     /// Shadows of the fill and stroke together. The first is on top.
+  stroke?: Paint                              /// Paint along the outline.
+  strokeWidth: Length = 1                     /// Half falls on each side of the edge.
+  strokeLinecap: LineCap = butt               /// How open ends and dashes finish.
+  strokeLinejoin: LineJoin = miter            /// How corners are drawn.
+  strokeMiterlimit: MiterLimit = 4            /// When to cut off a sharp corner.
+  strokeDasharray?: Length+                   /// Dashes and gaps, in turn.
+  strokeDashoffset: float64 where finite = 0  /// How far into the dashes it starts.
+  shadows?: Shadow+                           /// The first is on top.
 />
 
 /// A shape with an inside. Without a fill, the inside is empty.
@@ -101,109 +111,112 @@ export type CornerRadii = {
 }
 
 export external component <Rectangle extends FilledShape
-  x: float64 where finite = 0  /// The left edge.
-  y: float64 where finite = 0  /// The top edge.
-  width?: Length               /// Without it, the rectangle spans the drawing, with the same space left on both sides.
-  height?: Length              /// Without it, the rectangle spans the drawing, with the same space above and below.
-  cornerRadius: Length = 0     /// Never more than half the shorter side.
-  cornerRadii?: CornerRadii    /// A radius for each corner, instead of cornerRadius.
+  x: Coordinate = 0          /// The left edge.
+  y: Coordinate = 0          /// The top edge.
+  width?: Length             /// Without it, spans the drawing.
+  height?: Length            /// Without it, spans the drawing.
+  cornerRadius: Length = 0   /// Never more than half the shorter side.
+  cornerRadii?: CornerRadii  /// One for each corner, instead.
 />
 
 export external component <Circle extends FilledShape
-  cx: float64 where finite  /// The center, across.
-  cy: float64 where finite  /// The center, down.
-  r: Length                 /// The radius.
+  cx: Coordinate  /// The center, across.
+  cy: Coordinate  /// The center, down.
+  r: Length       /// The radius.
 />
 
 export external component <Ellipse extends FilledShape
-  cx: float64 where finite  /// The center, across.
-  cy: float64 where finite  /// The center, down.
-  rx: Length                /// The radius across.
-  ry: Length                /// The radius down.
+  cx: Coordinate  /// The center, across.
+  cy: Coordinate  /// The center, down.
+  rx: Length      /// The radius across.
+  ry: Length      /// The radius down.
 />
 
 export external component <Line extends Shape
-  x1: float64 where finite  /// The start, across.
-  y1: float64 where finite  /// The start, down.
-  x2: float64 where finite  /// The end, across.
-  y2: float64 where finite  /// The end, down.
+  x1: Coordinate  /// The start, across.
+  y1: Coordinate  /// The start, down.
+  x2: Coordinate  /// The end, across.
+  y2: Coordinate  /// The end, down.
 />
 
 /// Straight lines from point to point, left open at the end.
 export external component <Polyline extends FilledShape
   points: Point+                /// Two or more points, in order.
-  fillRule: FillRule = nonzero  /// Which parts count as inside when the lines cross.
+  fillRule: FillRule = nonzero  /// What is inside when it crosses itself.
 />
 
 /// Straight lines from point to point, and back to the first.
 export external component <Polygon extends FilledShape
   points: Point+                /// Three or more corners, in order.
-  fillRule: FillRule = nonzero  /// Which parts count as inside when the lines cross.
+  fillRule: FillRule = nonzero  /// What is inside when it crosses itself.
 />
 
-/// Part of a circle's outline. Angles are clockwise degrees from the 3 o'clock position.
+/// Part of a circle's outline. Angles are clockwise degrees from the 3 o'clock
+/// position.
 export external component <Arc extends Shape
-  cx: float64 where finite                     /// The center, across.
-  cy: float64 where finite                     /// The center, down.
-  r: Length                                    /// From the center to the middle of the stroke.
-  startAngle: float64 where finite = 0         /// Where the arc begins, in clockwise degrees from 3 o'clock.
-  sweepAngle: float64 where in -360.0..=360.0  /// How far it goes from there. Negative goes counterclockwise.
+  cx: Coordinate                               /// The center, across.
+  cy: Coordinate                               /// The center, down.
+  r: Length                                    /// To the middle of the stroke.
+  startAngle: Angle = 0                        /// Where the arc begins.
+  sweepAngle: float64 where in -360.0..=360.0  /// Negative is counterclockwise.
 />
 
-/// A slice of a circle, or of a ring when it has an inner radius. Angles work as in Arc.
+/// A slice of a circle, or of a ring when it has an inner radius. Angles work as in
+/// Arc.
 export external component <Sector extends FilledShape
-  cx: float64 where finite                     /// The center, across.
-  cy: float64 where finite                     /// The center, down.
-  outerRadius: Length                          /// From the center to the outer edge.
-  innerRadius: Length = 0                      /// From the center to the inner edge. With 0, the slice reaches the center.
-  startAngle: float64 where finite = 0         /// Where the slice begins, in clockwise degrees from 3 o'clock.
-  sweepAngle: float64 where in -360.0..=360.0  /// How far it goes from there. Negative goes counterclockwise.
+  cx: Coordinate                               /// The center, across.
+  cy: Coordinate                               /// The center, down.
+  outerRadius: Length                          /// To the outer edge.
+  innerRadius: Length = 0                      /// To the inner edge, if any.
+  startAngle: Angle = 0                        /// Where the slice begins.
+  sweepAngle: float64 where in -360.0..=360.0  /// Negative is counterclockwise.
 />
 
 export external component <Path extends FilledShape
   d: string                     /// The outline, in SVG path syntax.
-  fillRule: FillRule = nonzero  /// Which parts count as inside when the outline crosses itself.
+  fillRule: FillRule = nonzero  /// What is inside when it crosses itself.
 />
 
 /// One line of text in one style, placed at a point.
 export external component <TextLine extends GraphicsElement
-  x: float64 where finite                      /// Where the text is placed, across.
-  y: float64 where finite                      /// Where the text is placed, down.
-  textAnchor: TextAnchor = start               /// Which part of the text is at x.
-  verticalAnchor: VerticalAnchor = baseline    /// What is at y: the baseline, or the middle of a capital.
+  x: Coordinate                                /// Where the text is placed, across.
+  y: Coordinate                                /// Where the text is placed, down.
+  textAnchor: TextAnchor = start               /// Which part is at x.
+  verticalAnchor: VerticalAnchor = baseline    /// Which part is at y.
   fontSize: Length = 16                        /// In logical units.
   fontWeight: int where in 1..=1000 = 400      /// 400 is regular, and 700 is bold.
   fontFamily?: string                          /// Without it, the app's usual font.
   fontStyle: FontStyle = normal                /// Upright or slanted.
   letterSpacing: float64 where finite = 0      /// Extra space after each letter.
   fill: Paint = <Paint.color color=#000000 />  /// The color or gradient of the letters.
-  shadows?: Shadow+
-  content text: string
+  shadows?: Shadow+                            /// The first is on top.
+  content text: string                         /// Line breaks count as spaces.
 />
 
-/// A picture, scaled to fit a box.
+/// A picture, scaled to fit a box. It is centered, and cut off at the box's edges.
 export external component <Image extends GraphicsElement
-  x: float64 where finite = 0  /// The left edge of the box.
-  y: float64 where finite = 0  /// The top edge of the box.
-  width: Length                /// The width of the box.
-  height: Length               /// The height of the box.
-  source: string               /// A name or address. The app decides what it leads to, and what is allowed.
-  fit: Fit = contain           /// How it is scaled into the box. It is centered, and cut off at the box's edges.
+  x: Coordinate = 0   /// The left edge of the box.
+  y: Coordinate = 0   /// The top edge of the box.
+  width: Length       /// The width of the box.
+  height: Length      /// The height of the box.
+  source: string      /// A name or address, which the app looks up.
+  fit: Fit = contain  /// How it is scaled into the box.
 />
 
 /// The part of the coordinates that is scaled into the space the drawing is given.
 export type ViewBox = {
-  x: float64 where finite = 0
-  y: float64 where finite = 0
+  x: Coordinate = 0
+  y: Coordinate = 0
   width: float64 where finite && > 0.0
   height: float64 where finite && > 0.0
 }
 
-/// A whole picture. Without a view box, coordinates are logical units from the top left corner.
+/// A whole picture. Without a view box, coordinates are logical units from the top
+/// left corner.
 export external component <Drawing
-  viewBox?: ViewBox              /// The drawing's own coordinates, scaled to the space it is given.
-  fit: Fit = contain             /// How the view box is scaled into the space. The result is centered.
-  clipToBounds: boolean = false  /// True cuts off anything outside the drawing's space.
+  viewBox?: ViewBox              /// Its own coordinates, scaled to its space.
+  fit: Fit = contain             /// How the view box is scaled.
+  clipToBounds: boolean = false  /// True cuts off anything outside its space.
   accessibility?: Accessibility
   content children?: GraphicsElement+
 />

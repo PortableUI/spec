@@ -1,0 +1,82 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=480 height=130 />
+  accessibility=<Accessibility
+    label="A square turned about its own center, scaled about it, and moved"
+  />
+>
+  <Rectangle
+    x=50
+    y=35
+    width=60
+    height=60
+    cornerRadius=6
+    stroke=<Paint.color color=#9ca3af />
+    strokeDasharray={4 4}
+  />
+  // rotate
+  <Rectangle
+    x=50
+    y=35
+    width=60
+    height=60
+    cornerRadius=6
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=2
+    transform=<Transform.rotate degrees=30 cx=80 cy=65 />
+  />
+  <Rectangle
+    x=200
+    y=35
+    width=60
+    height=60
+    cornerRadius=6
+    stroke=<Paint.color color=#9ca3af />
+    strokeDasharray={4 4}
+  />
+  // scale
+  <Rectangle
+    x=200
+    y=35
+    width=60
+    height=60
+    cornerRadius=6
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=2
+    transform=<Transform.scale x=0.6 cx=230 cy=65 />
+  />
+  <Rectangle
+    x=340
+    y=35
+    width=60
+    height=60
+    cornerRadius=6
+    stroke=<Paint.color color=#9ca3af />
+    strokeDasharray={4 4}
+  />
+  // translate
+  <Rectangle
+    x=340
+    y=35
+    width=60
+    height=60
+    cornerRadius=6
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=2
+    transform=<Transform.translate x=40 y=12 />
+  />
+  <TextLine x=80 y=122 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+    rotate
+  </TextLine>
+  <TextLine x=230 y=122 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+    scale
+  </TextLine>
+  <TextLine x=385 y=122 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+    translate
+  </TextLine>
+</Drawing>

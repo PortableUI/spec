@@ -5,7 +5,7 @@
 export interface Decision {
   id: string;
   /** The page that explains it. */
-  page: '/drawing/' | '/shapes/' | '/shapes/arc/' | '/paint/' | '/text-and-images/' | '/animation/' | '/svg/';
+  page: '/' | '/drawing/' | '/shapes/' | '/shapes/arc/' | '/paint/' | '/text-and-images/' | '/animation/' | '/svg/';
   choice: string;
   /** Open means there is a proposal, but no strong view. */
   status: 'Open' | 'Leaning' | 'Agreed';
@@ -17,6 +17,14 @@ export interface Decision {
 
 export const decisions: Decision[] = [
   // The whole definition
+  {
+    id: 'nx-definition',
+    page: '/',
+    choice: 'Write the definition in NX',
+    status: 'Leaning',
+    why: 'It is short enough to read as the spec. Defaults, ranges and comments are part of it, and drawings are written in the same language. Everything else is generated from it.',
+    against: 'Few people know NX yet. TypeScript types are familiar and have more tools, but can’t say what a default or a range is.'
+  },
   {
     id: 'svg-names',
     page: '/svg/',
@@ -38,10 +46,10 @@ export const decisions: Decision[] = [
   {
     id: 'color-string',
     page: '/svg/',
-    choice: 'A plain color is just its string',
+    choice: 'A plain color is a paint by itself',
     status: 'Leaning',
-    why: '`"fill": "#2563eb"` is by far the most common paint, so it should be the shortest. Only gradients are objects.',
-    against: 'A paint then has two forms, a string or an object, which typed languages have to handle as a special case.'
+    why: 'It is the most common paint by far, so it should be the shortest. The JSON has `"fill": "#2563eb"`. NX still needs `<Paint.color color=#2563eb />`, and a small change to NX could allow `fill=#2563eb`.',
+    against: 'In JSON, a paint is then a string or an object, which typed languages have to handle as a special case.'
   },
   {
     id: 'lists',
@@ -73,8 +81,8 @@ export const decisions: Decision[] = [
     page: '/drawing/',
     choice: 'Groups don’t pass paint to their children',
     status: 'Leaning',
-    why: 'Each shape says how it looks, so it can be moved, replaced or animated without knowing its parents.',
-    against: 'SVG passes it down. An icon with twenty paths sets its color once there, and twenty times here.'
+    why: 'Each shape says how it looks, so it can be moved, replaced or animated without knowing its parents. Sharing a style belongs a level up, in NX or other code.',
+    against: 'SVG passes it down. An icon with twenty paths sets its color once there. Here, the code that makes the drawing has to repeat it.'
   },
   {
     id: 'transform-pivot',

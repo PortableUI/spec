@@ -1,25 +1,28 @@
 {
   "type": "Drawing",
-  "viewBox": { "width": 480, "height": 120 },
-  "accessibility": { "label": "A heart, and a ring cut out with the evenodd rule" },
+  "viewBox": {
+    "width": 480,
+    "height": 120
+  },
+  "accessibility": {
+    "label": "A heart, and a ring cut out with the evenodd rule"
+  },
   "children": [
     {
       "type": "Path",
-      "key": "heart",
-      "d": "M140 100C90 66 84 30 112 24C128 21 138 32 140 42C142 32 152 21 168 24C196 30 190 66 140 100Z",
-      "fill": "#bfdbfe",
       "stroke": "#2563eb",
       "strokeWidth": 3,
-      "strokeLinejoin": "round"
+      "strokeLinejoin": "round",
+      "fill": "#bfdbfe",
+      "d": "M140 100C90 66 84 30 112 24C128 21 138 32 140 42C142 32 152 21 168 24C196 30 190 66 140 100Z"
     },
     {
       "type": "Path",
-      "key": "hole",
-      "d": "M290 20H380V100H290ZM315 40H355V80H315Z",
-      "fillRule": "evenodd",
-      "fill": "#bfdbfe",
       "stroke": "#2563eb",
-      "strokeWidth": 3
+      "strokeWidth": 3,
+      "fill": "#bfdbfe",
+      "d": "M290 20H380V100H290ZM315 40H355V80H315Z",
+      "fillRule": "evenodd"
     }
   ]
 }

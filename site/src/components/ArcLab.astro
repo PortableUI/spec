@@ -1,5 +1,5 @@
 ---
-/** An arc to play with, and the data an engine receives for it. */
+/** An arc to play with, in NX and as the data an engine receives for it. */
 const sliders = [
   { name: 'startAngle', min: -180, max: 360, value: 135 },
   { name: 'sweepAngle', min: -360, max: 360, value: 200 },
@@ -53,8 +53,12 @@ const presets = [
     </div>
   </div>
   <details open>
+    <summary>In NX</summary>
+    <pre tabindex="0"><code class="nx"></code></pre>
+  </details>
+  <details>
     <summary>What an engine receives</summary>
-    <pre tabindex="0"><code></code></pre>
+    <pre tabindex="0"><code class="json"></code></pre>
   </details>
 </arc-lab>
 
@@ -62,6 +66,20 @@ const presets = [
   import { pointAt } from '@portableui/renderer/shapes.ts';
   import { DrawingView } from '@portableui/renderer/view.ts';
   import type { Arc, Drawing, Timing } from '@portableui/renderer/types.ts';
+
+  /** An arc as NX, with each property on its own line. */
+  function nx({ type, stroke, transition, ...rest }: Arc): string {
+    const { type: timing, ...settings } = transition!.movement!;
+    const attributes = Object.entries(settings).map(([name, value]) => ` ${name}=${value}`).join('');
+    const lines = [
+      ...Object.entries(rest).map(([name, value]) => `${name}=${value}`),
+      `stroke=<Paint.color color=${stroke} />`,
+      'transition=<Transition',
+      `  movement=<Timing.${timing}${attributes} />`,
+      '/>'
+    ];
+    return `<${type}\n${lines.map((line) => `  ${line}\n`).join('')}/>`;
+  }
 
   const compact = (value: unknown): string =>
     typeof value === 'object' && value !== null
@@ -74,7 +92,6 @@ const presets = [
       const field = (name: string) => find<HTMLInputElement | HTMLSelectElement>(`[name=${name}]`);
       const number = (name: string) => Number(field(name).value);
       const guides = find<SVGSVGElement>('.guides');
-      const code = find<HTMLElement>('pre code');
 
       const arc = (): Arc => {
         const kind = field('movement').value as Timing['type'];
@@ -123,7 +140,8 @@ const presets = [
         view.update(drawing(next));
         // One property a line keeps the whole element in view.
         const lines = Object.entries(next).map(([name, value]) => `  "${name}": ${compact(value)}`);
-        code.textContent = `{\n${lines.join(',\n')}\n}`;
+        find('code.json').textContent = `{\n${lines.join(',\n')}\n}`;
+        find('code.nx').textContent = nx(next);
       };
       this.addEventListener('input', (event) => {
         if ((event.target as HTMLInputElement).name === 'sweepAngle') {

@@ -7,22 +7,22 @@ This folder is the exact, machine-readable half of the spec. The half for people
 | --- | --- |
 | [`nx/`](nx) | The definition, in [NX](https://github.com/nx-lang/nx). This is the one to edit |
 | [`schema.json`](schema.json) | What an engine receives, as JSON Schema 2020-12. Generated from the NX files |
-| [`examples/`](examples) | Drawings as an engine receives them. The site shows them all |
+| [`examples/`](examples) | Drawings in NX, and the same drawings as an engine receives them, in JSON. The site shows them all |
 | [`tests/`](tests) | What an engine has to get right |
 
-**An engine never needs NX.** It reads plain JSON, and the schema says exactly what can be in it.
+**An engine doesn't have to run NX.** It can read plain JSON, and the schema says exactly what can be in it.
 
 ## Changing the definition
 
 You don't need to know NX to suggest a change. [Open an issue](https://github.com/PortableUI/spec/issues) and describe
 it.
 
-To make the change yourself, edit the files in `nx/` and generate the schema again:
+To make the change yourself, edit the `.nx` files and generate the JSON again:
 
 ```sh
 npm install
-npm run schema
+npm run generate
 ```
 
-A pull request fails if the two don't match. The `///` comments become the descriptions in the schema, and the
-property tables on the site.
+A pull request fails if the two don't match. The site shows the declarations as they are
+written, and the `///` comments also become the descriptions in the schema.

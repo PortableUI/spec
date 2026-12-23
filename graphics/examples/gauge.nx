@@ -1,0 +1,44 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+/// How full a tank is, from 0 to 1.
+export component <Gauge value: float64 where in 0.0..=1.0 label: string /> = {
+  <Drawing
+    viewBox=<ViewBox width=200 height=200 />
+    accessibility=<Accessibility label="Tank level" description={label} />
+  >
+    <Arc
+      cx=100
+      cy=100
+      r=80
+      startAngle=135
+      sweepAngle=270
+      stroke=<Paint.color color=#e5e7eb />
+      strokeWidth=16
+      strokeLinecap=round
+    />
+    <Arc
+      cx=100
+      cy=100
+      r=80
+      startAngle=135
+      sweepAngle={value * 270.0}
+      stroke=<Paint.color color={if value > 0.8 { #dc2626 } else { #2563eb }} />
+      strokeWidth=16
+      strokeLinecap=round
+      transition=<Transition movement=<Timing.spring duration=500 bounce=0.15 /> />
+    />
+    <TextLine
+      x=100
+      y=112
+      textAnchor=middle
+      fontSize=36
+      fontWeight=600
+      fill=<Paint.color color=#111827 />
+    >
+      {label}
+    </TextLine>
+  </Drawing>
+}
+
+<Gauge value=0.25 label="25%" />

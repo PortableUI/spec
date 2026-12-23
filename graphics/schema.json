@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PortableUI Graphics, draft",
-  "$comment": "Generated from graphics/nx by scripts/generate-schema.mjs. Edit the NX files instead.",
+  "$comment": "Generated from graphics/nx. Edit the NX files instead.",
   "$ref": "#/$defs/Drawing",
   "$defs": {
     "Accessibility": {
@@ -24,6 +24,10 @@
       "additionalProperties": false,
       "description": "What a screen reader says about an element beyond what its type and text already tell it."
     },
+    "Angle": {
+      "type": "number",
+      "description": "Clockwise degrees. Where it is a direction, 0 is 3 o'clock."
+    },
     "Arc": {
       "type": "object",
       "properties": {
@@ -32,34 +36,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "stroke": {
           "$ref": "#/$defs/Paint",
@@ -68,7 +78,7 @@
         "strokeWidth": {
           "$ref": "#/$defs/Length",
           "default": 1,
-          "description": "Half of it falls on each side of the outline."
+          "description": "Half falls on each side of the edge."
         },
         "strokeLinecap": {
           "$ref": "#/$defs/LineCap",
@@ -81,10 +91,9 @@
           "description": "How corners are drawn."
         },
         "strokeMiterlimit": {
-          "type": "number",
-          "minimum": 1,
+          "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "A corner longer than this many widths is cut."
+          "description": "When to cut off a sharp corner."
         },
         "strokeDasharray": {
           "type": "array",
@@ -92,12 +101,12 @@
             "$ref": "#/$defs/Length"
           },
           "minItems": 1,
-          "description": "Lengths of dashes and gaps, in turn. The default is solid."
+          "description": "Dashes and gaps, in turn."
         },
         "strokeDashoffset": {
           "type": "number",
           "default": 0,
-          "description": "How far into the dashes the line starts."
+          "description": "How far into the dashes it starts."
         },
         "shadows": {
           "type": "array",
@@ -105,30 +114,30 @@
             "$ref": "#/$defs/Shadow"
           },
           "minItems": 1,
-          "description": "Shadows of the fill and stroke together. The first is on top."
+          "description": "The first is on top."
         },
         "cx": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The center, across."
         },
         "cy": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The center, down."
         },
         "r": {
           "$ref": "#/$defs/Length",
-          "description": "From the center to the middle of the stroke."
+          "description": "To the middle of the stroke."
         },
         "startAngle": {
-          "type": "number",
+          "$ref": "#/$defs/Angle",
           "default": 0,
-          "description": "Where the arc begins, in clockwise degrees from 3 o'clock."
+          "description": "Where the arc begins."
         },
         "sweepAngle": {
           "type": "number",
           "minimum": -360,
           "maximum": 360,
-          "description": "How far it goes from there. Negative goes counterclockwise."
+          "description": "Negative is counterclockwise."
         }
       },
       "required": [
@@ -149,34 +158,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "stroke": {
           "$ref": "#/$defs/Paint",
@@ -185,7 +200,7 @@
         "strokeWidth": {
           "$ref": "#/$defs/Length",
           "default": 1,
-          "description": "Half of it falls on each side of the outline."
+          "description": "Half falls on each side of the edge."
         },
         "strokeLinecap": {
           "$ref": "#/$defs/LineCap",
@@ -198,10 +213,9 @@
           "description": "How corners are drawn."
         },
         "strokeMiterlimit": {
-          "type": "number",
-          "minimum": 1,
+          "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "A corner longer than this many widths is cut."
+          "description": "When to cut off a sharp corner."
         },
         "strokeDasharray": {
           "type": "array",
@@ -209,12 +223,12 @@
             "$ref": "#/$defs/Length"
           },
           "minItems": 1,
-          "description": "Lengths of dashes and gaps, in turn. The default is solid."
+          "description": "Dashes and gaps, in turn."
         },
         "strokeDashoffset": {
           "type": "number",
           "default": 0,
-          "description": "How far into the dashes the line starts."
+          "description": "How far into the dashes it starts."
         },
         "shadows": {
           "type": "array",
@@ -222,18 +236,18 @@
             "$ref": "#/$defs/Shadow"
           },
           "minItems": 1,
-          "description": "Shadows of the fill and stroke together. The first is on top."
+          "description": "The first is on top."
         },
         "fill": {
           "$ref": "#/$defs/Paint",
           "description": "Paint inside the outline."
         },
         "cx": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The center, across."
         },
         "cy": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The center, down."
         },
         "r": {
@@ -253,6 +267,10 @@
       "type": "string",
       "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
       "description": "sRGB, #rrggbb or #rrggbbaa."
+    },
+    "Coordinate": {
+      "type": "number",
+      "description": "A position in logical units. x goes right and y goes down."
     },
     "CornerRadii": {
       "type": "object",
@@ -283,23 +301,19 @@
         "type": {
           "const": "Drawing"
         },
-        "key": {
-          "type": "string",
-          "description": "Identifies the element among its siblings."
-        },
         "viewBox": {
           "$ref": "#/$defs/ViewBox",
-          "description": "The drawing's own coordinates, scaled to the space it is given."
+          "description": "Its own coordinates, scaled to its space."
         },
         "fit": {
           "$ref": "#/$defs/Fit",
           "default": "contain",
-          "description": "How the view box is scaled into the space. The result is centered."
+          "description": "How the view box is scaled."
         },
         "clipToBounds": {
           "type": "boolean",
           "default": false,
-          "description": "True cuts off anything outside the drawing's space."
+          "description": "True cuts off anything outside its space."
         },
         "accessibility": {
           "$ref": "#/$defs/Accessibility"
@@ -364,34 +378,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "stroke": {
           "$ref": "#/$defs/Paint",
@@ -400,7 +420,7 @@
         "strokeWidth": {
           "$ref": "#/$defs/Length",
           "default": 1,
-          "description": "Half of it falls on each side of the outline."
+          "description": "Half falls on each side of the edge."
         },
         "strokeLinecap": {
           "$ref": "#/$defs/LineCap",
@@ -413,10 +433,9 @@
           "description": "How corners are drawn."
         },
         "strokeMiterlimit": {
-          "type": "number",
-          "minimum": 1,
+          "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "A corner longer than this many widths is cut."
+          "description": "When to cut off a sharp corner."
         },
         "strokeDasharray": {
           "type": "array",
@@ -424,12 +443,12 @@
             "$ref": "#/$defs/Length"
           },
           "minItems": 1,
-          "description": "Lengths of dashes and gaps, in turn. The default is solid."
+          "description": "Dashes and gaps, in turn."
         },
         "strokeDashoffset": {
           "type": "number",
           "default": 0,
-          "description": "How far into the dashes the line starts."
+          "description": "How far into the dashes it starts."
         },
         "shadows": {
           "type": "array",
@@ -437,18 +456,18 @@
             "$ref": "#/$defs/Shadow"
           },
           "minItems": 1,
-          "description": "Shadows of the fill and stroke together. The first is on top."
+          "description": "The first is on top."
         },
         "fill": {
           "$ref": "#/$defs/Paint",
           "description": "Paint inside the outline."
         },
         "cx": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The center, across."
         },
         "cy": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The center, down."
         },
         "rx": {
@@ -522,7 +541,7 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "Where it is, from 0 to 1. Offsets never go down from one stop to the next."
+          "description": "Never less than the stop before."
         },
         "color": {
           "$ref": "#/$defs/Color"
@@ -590,34 +609,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "children": {
           "type": "array",
@@ -641,42 +666,48 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "x": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0,
           "description": "The left edge of the box."
         },
         "y": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0,
           "description": "The top edge of the box."
         },
@@ -690,12 +721,12 @@
         },
         "source": {
           "type": "string",
-          "description": "A name or address. The app decides what it leads to, and what is allowed."
+          "description": "A name or address, which the app looks up."
         },
         "fit": {
           "$ref": "#/$defs/Fit",
           "default": "contain",
-          "description": "How it is scaled into the box. It is centered, and cut off at the box's edges."
+          "description": "How it is scaled into the box."
         }
       },
       "required": [
@@ -705,7 +736,7 @@
         "source"
       ],
       "additionalProperties": false,
-      "description": "A picture, scaled to fit a box."
+      "description": "A picture, scaled to fit a box. It is centered, and cut off at the box's edges."
     },
     "Length": {
       "type": "number",
@@ -720,34 +751,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "stroke": {
           "$ref": "#/$defs/Paint",
@@ -756,7 +793,7 @@
         "strokeWidth": {
           "$ref": "#/$defs/Length",
           "default": 1,
-          "description": "Half of it falls on each side of the outline."
+          "description": "Half falls on each side of the edge."
         },
         "strokeLinecap": {
           "$ref": "#/$defs/LineCap",
@@ -769,10 +806,9 @@
           "description": "How corners are drawn."
         },
         "strokeMiterlimit": {
-          "type": "number",
-          "minimum": 1,
+          "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "A corner longer than this many widths is cut."
+          "description": "When to cut off a sharp corner."
         },
         "strokeDasharray": {
           "type": "array",
@@ -780,12 +816,12 @@
             "$ref": "#/$defs/Length"
           },
           "minItems": 1,
-          "description": "Lengths of dashes and gaps, in turn. The default is solid."
+          "description": "Dashes and gaps, in turn."
         },
         "strokeDashoffset": {
           "type": "number",
           "default": 0,
-          "description": "How far into the dashes the line starts."
+          "description": "How far into the dashes it starts."
         },
         "shadows": {
           "type": "array",
@@ -793,22 +829,22 @@
             "$ref": "#/$defs/Shadow"
           },
           "minItems": 1,
-          "description": "Shadows of the fill and stroke together. The first is on top."
+          "description": "The first is on top."
         },
         "x1": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The start, across."
         },
         "y1": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The start, down."
         },
         "x2": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The end, across."
         },
         "y2": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The end, down."
         }
       },
@@ -835,6 +871,11 @@
         "bevel"
       ]
     },
+    "MiterLimit": {
+      "type": "number",
+      "minimum": 1,
+      "description": "How far a sharp corner may reach, in stroke widths. A longer one is cut off."
+    },
     "Offstage": {
       "type": "object",
       "properties": {
@@ -843,11 +884,11 @@
           "default": 1
         },
         "x": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0
         },
         "y": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0
         },
         "scale": {
@@ -877,19 +918,19 @@
               "const": "linearGradient"
             },
             "x1": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0
             },
             "y1": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0
             },
             "x2": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 1
             },
             "y2": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0
             },
             "stops": {
@@ -917,11 +958,11 @@
               "const": "radialGradient"
             },
             "cx": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0.5
             },
             "cy": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0.5
             },
             "r": {
@@ -954,15 +995,15 @@
               "const": "conicGradient"
             },
             "cx": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0.5
             },
             "cy": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0.5
             },
             "startAngle": {
-              "type": "number",
+              "$ref": "#/$defs/Angle",
               "default": 0
             },
             "stops": {
@@ -994,34 +1035,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "stroke": {
           "$ref": "#/$defs/Paint",
@@ -1030,7 +1077,7 @@
         "strokeWidth": {
           "$ref": "#/$defs/Length",
           "default": 1,
-          "description": "Half of it falls on each side of the outline."
+          "description": "Half falls on each side of the edge."
         },
         "strokeLinecap": {
           "$ref": "#/$defs/LineCap",
@@ -1043,10 +1090,9 @@
           "description": "How corners are drawn."
         },
         "strokeMiterlimit": {
-          "type": "number",
-          "minimum": 1,
+          "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "A corner longer than this many widths is cut."
+          "description": "When to cut off a sharp corner."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1054,12 +1100,12 @@
             "$ref": "#/$defs/Length"
           },
           "minItems": 1,
-          "description": "Lengths of dashes and gaps, in turn. The default is solid."
+          "description": "Dashes and gaps, in turn."
         },
         "strokeDashoffset": {
           "type": "number",
           "default": 0,
-          "description": "How far into the dashes the line starts."
+          "description": "How far into the dashes it starts."
         },
         "shadows": {
           "type": "array",
@@ -1067,7 +1113,7 @@
             "$ref": "#/$defs/Shadow"
           },
           "minItems": 1,
-          "description": "Shadows of the fill and stroke together. The first is on top."
+          "description": "The first is on top."
         },
         "fill": {
           "$ref": "#/$defs/Paint",
@@ -1080,7 +1126,7 @@
         "fillRule": {
           "$ref": "#/$defs/FillRule",
           "default": "nonzero",
-          "description": "Which parts count as inside when the outline crosses itself."
+          "description": "What is inside when it crosses itself."
         }
       },
       "required": [
@@ -1093,10 +1139,10 @@
       "type": "object",
       "properties": {
         "x": {
-          "type": "number"
+          "$ref": "#/$defs/Coordinate"
         },
         "y": {
-          "type": "number"
+          "$ref": "#/$defs/Coordinate"
         }
       },
       "required": [
@@ -1114,34 +1160,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "stroke": {
           "$ref": "#/$defs/Paint",
@@ -1150,7 +1202,7 @@
         "strokeWidth": {
           "$ref": "#/$defs/Length",
           "default": 1,
-          "description": "Half of it falls on each side of the outline."
+          "description": "Half falls on each side of the edge."
         },
         "strokeLinecap": {
           "$ref": "#/$defs/LineCap",
@@ -1163,10 +1215,9 @@
           "description": "How corners are drawn."
         },
         "strokeMiterlimit": {
-          "type": "number",
-          "minimum": 1,
+          "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "A corner longer than this many widths is cut."
+          "description": "When to cut off a sharp corner."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1174,12 +1225,12 @@
             "$ref": "#/$defs/Length"
           },
           "minItems": 1,
-          "description": "Lengths of dashes and gaps, in turn. The default is solid."
+          "description": "Dashes and gaps, in turn."
         },
         "strokeDashoffset": {
           "type": "number",
           "default": 0,
-          "description": "How far into the dashes the line starts."
+          "description": "How far into the dashes it starts."
         },
         "shadows": {
           "type": "array",
@@ -1187,7 +1238,7 @@
             "$ref": "#/$defs/Shadow"
           },
           "minItems": 1,
-          "description": "Shadows of the fill and stroke together. The first is on top."
+          "description": "The first is on top."
         },
         "fill": {
           "$ref": "#/$defs/Paint",
@@ -1204,7 +1255,7 @@
         "fillRule": {
           "$ref": "#/$defs/FillRule",
           "default": "nonzero",
-          "description": "Which parts count as inside when the lines cross."
+          "description": "What is inside when it crosses itself."
         }
       },
       "required": [
@@ -1222,34 +1273,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "stroke": {
           "$ref": "#/$defs/Paint",
@@ -1258,7 +1315,7 @@
         "strokeWidth": {
           "$ref": "#/$defs/Length",
           "default": 1,
-          "description": "Half of it falls on each side of the outline."
+          "description": "Half falls on each side of the edge."
         },
         "strokeLinecap": {
           "$ref": "#/$defs/LineCap",
@@ -1271,10 +1328,9 @@
           "description": "How corners are drawn."
         },
         "strokeMiterlimit": {
-          "type": "number",
-          "minimum": 1,
+          "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "A corner longer than this many widths is cut."
+          "description": "When to cut off a sharp corner."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1282,12 +1338,12 @@
             "$ref": "#/$defs/Length"
           },
           "minItems": 1,
-          "description": "Lengths of dashes and gaps, in turn. The default is solid."
+          "description": "Dashes and gaps, in turn."
         },
         "strokeDashoffset": {
           "type": "number",
           "default": 0,
-          "description": "How far into the dashes the line starts."
+          "description": "How far into the dashes it starts."
         },
         "shadows": {
           "type": "array",
@@ -1295,7 +1351,7 @@
             "$ref": "#/$defs/Shadow"
           },
           "minItems": 1,
-          "description": "Shadows of the fill and stroke together. The first is on top."
+          "description": "The first is on top."
         },
         "fill": {
           "$ref": "#/$defs/Paint",
@@ -1312,7 +1368,7 @@
         "fillRule": {
           "$ref": "#/$defs/FillRule",
           "default": "nonzero",
-          "description": "Which parts count as inside when the lines cross."
+          "description": "What is inside when it crosses itself."
         }
       },
       "required": [
@@ -1330,34 +1386,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "stroke": {
           "$ref": "#/$defs/Paint",
@@ -1366,7 +1428,7 @@
         "strokeWidth": {
           "$ref": "#/$defs/Length",
           "default": 1,
-          "description": "Half of it falls on each side of the outline."
+          "description": "Half falls on each side of the edge."
         },
         "strokeLinecap": {
           "$ref": "#/$defs/LineCap",
@@ -1379,10 +1441,9 @@
           "description": "How corners are drawn."
         },
         "strokeMiterlimit": {
-          "type": "number",
-          "minimum": 1,
+          "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "A corner longer than this many widths is cut."
+          "description": "When to cut off a sharp corner."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1390,12 +1451,12 @@
             "$ref": "#/$defs/Length"
           },
           "minItems": 1,
-          "description": "Lengths of dashes and gaps, in turn. The default is solid."
+          "description": "Dashes and gaps, in turn."
         },
         "strokeDashoffset": {
           "type": "number",
           "default": 0,
-          "description": "How far into the dashes the line starts."
+          "description": "How far into the dashes it starts."
         },
         "shadows": {
           "type": "array",
@@ -1403,29 +1464,29 @@
             "$ref": "#/$defs/Shadow"
           },
           "minItems": 1,
-          "description": "Shadows of the fill and stroke together. The first is on top."
+          "description": "The first is on top."
         },
         "fill": {
           "$ref": "#/$defs/Paint",
           "description": "Paint inside the outline."
         },
         "x": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0,
           "description": "The left edge."
         },
         "y": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0,
           "description": "The top edge."
         },
         "width": {
           "$ref": "#/$defs/Length",
-          "description": "Without it, the rectangle spans the drawing, with the same space left on both sides."
+          "description": "Without it, spans the drawing."
         },
         "height": {
           "$ref": "#/$defs/Length",
-          "description": "Without it, the rectangle spans the drawing, with the same space above and below."
+          "description": "Without it, spans the drawing."
         },
         "cornerRadius": {
           "$ref": "#/$defs/Length",
@@ -1434,7 +1495,7 @@
         },
         "cornerRadii": {
           "$ref": "#/$defs/CornerRadii",
-          "description": "A radius for each corner, instead of cornerRadius."
+          "description": "One for each corner, instead."
         }
       },
       "required": [
@@ -1450,34 +1511,40 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "stroke": {
           "$ref": "#/$defs/Paint",
@@ -1486,7 +1553,7 @@
         "strokeWidth": {
           "$ref": "#/$defs/Length",
           "default": 1,
-          "description": "Half of it falls on each side of the outline."
+          "description": "Half falls on each side of the edge."
         },
         "strokeLinecap": {
           "$ref": "#/$defs/LineCap",
@@ -1499,10 +1566,9 @@
           "description": "How corners are drawn."
         },
         "strokeMiterlimit": {
-          "type": "number",
-          "minimum": 1,
+          "$ref": "#/$defs/MiterLimit",
           "default": 4,
-          "description": "A corner longer than this many widths is cut."
+          "description": "When to cut off a sharp corner."
         },
         "strokeDasharray": {
           "type": "array",
@@ -1510,12 +1576,12 @@
             "$ref": "#/$defs/Length"
           },
           "minItems": 1,
-          "description": "Lengths of dashes and gaps, in turn. The default is solid."
+          "description": "Dashes and gaps, in turn."
         },
         "strokeDashoffset": {
           "type": "number",
           "default": 0,
-          "description": "How far into the dashes the line starts."
+          "description": "How far into the dashes it starts."
         },
         "shadows": {
           "type": "array",
@@ -1523,39 +1589,39 @@
             "$ref": "#/$defs/Shadow"
           },
           "minItems": 1,
-          "description": "Shadows of the fill and stroke together. The first is on top."
+          "description": "The first is on top."
         },
         "fill": {
           "$ref": "#/$defs/Paint",
           "description": "Paint inside the outline."
         },
         "cx": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The center, across."
         },
         "cy": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "The center, down."
         },
         "outerRadius": {
           "$ref": "#/$defs/Length",
-          "description": "From the center to the outer edge."
+          "description": "To the outer edge."
         },
         "innerRadius": {
           "$ref": "#/$defs/Length",
           "default": 0,
-          "description": "From the center to the inner edge. With 0, the slice reaches the center."
+          "description": "To the inner edge, if any."
         },
         "startAngle": {
-          "type": "number",
+          "$ref": "#/$defs/Angle",
           "default": 0,
-          "description": "Where the slice begins, in clockwise degrees from 3 o'clock."
+          "description": "Where the slice begins."
         },
         "sweepAngle": {
           "type": "number",
           "minimum": -360,
           "maximum": 360,
-          "description": "How far it goes from there. Negative goes counterclockwise."
+          "description": "Negative is counterclockwise."
         }
       },
       "required": [
@@ -1575,26 +1641,26 @@
           "$ref": "#/$defs/Color"
         },
         "x": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0,
           "description": "How far it moves right."
         },
         "y": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0,
           "description": "How far it moves down."
         },
         "blur": {
           "$ref": "#/$defs/Length",
           "default": 0,
-          "description": "How far the edge spreads, as in CSS and Figma: twice the blur's standard deviation."
+          "description": "How far the edge spreads, as in CSS and Figma."
         }
       },
       "required": [
         "color"
       ],
       "additionalProperties": false,
-      "description": "A soft copy of the shape, drawn behind it."
+      "description": "A soft copy of the shape, drawn behind it. The blur is twice its standard deviation."
     },
     "TextAnchor": {
       "enum": [
@@ -1611,52 +1677,58 @@
         },
         "key": {
           "type": "string",
-          "description": "Identifies the element among its siblings."
+          "description": "Tells it apart from its siblings."
         },
         "opacity": {
           "$ref": "#/$defs/Opacity",
-          "default": 1
+          "default": 1,
+          "description": "Applied to it and its children as one."
         },
         "transform": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
         },
         "accessibility": {
-          "$ref": "#/$defs/Accessibility"
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
         },
         "transition": {
-          "$ref": "#/$defs/Transition"
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
         },
         "enter": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
         },
         "exit": {
-          "$ref": "#/$defs/Offstage"
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
-          "description": "Only the part inside this shape is drawn. The shape's own paint is ignored."
+          "description": "Only the part inside is drawn."
         },
         "x": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "Where the text is placed, across."
         },
         "y": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "description": "Where the text is placed, down."
         },
         "textAnchor": {
           "$ref": "#/$defs/TextAnchor",
           "default": "start",
-          "description": "Which part of the text is at x."
+          "description": "Which part is at x."
         },
         "verticalAnchor": {
           "$ref": "#/$defs/VerticalAnchor",
           "default": "baseline",
-          "description": "What is at y: the baseline, or the middle of a capital."
+          "description": "Which part is at y."
         },
         "fontSize": {
           "$ref": "#/$defs/Length",
@@ -1694,10 +1766,12 @@
           "items": {
             "$ref": "#/$defs/Shadow"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "The first is on top."
         },
         "text": {
-          "type": "string"
+          "type": "string",
+          "description": "Line breaks count as spaces."
         }
       },
       "required": [
@@ -1782,11 +1856,11 @@
               "const": "translate"
             },
             "x": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0
             },
             "y": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0
             }
           },
@@ -1810,11 +1884,11 @@
               "description": "The same as x when omitted."
             },
             "cx": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0
             },
             "cy": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0
             }
           },
@@ -1830,14 +1904,14 @@
               "const": "rotate"
             },
             "degrees": {
-              "type": "number"
+              "$ref": "#/$defs/Angle"
             },
             "cx": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0
             },
             "cy": {
-              "type": "number",
+              "$ref": "#/$defs/Coordinate",
               "default": 0
             }
           },
@@ -1916,17 +1990,18 @@
       "enum": [
         "baseline",
         "middle"
-      ]
+      ],
+      "description": "The baseline, or the middle of a capital letter."
     },
     "ViewBox": {
       "type": "object",
       "properties": {
         "x": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0
         },
         "y": {
-          "type": "number",
+          "$ref": "#/$defs/Coordinate",
           "default": 0
         },
         "width": {

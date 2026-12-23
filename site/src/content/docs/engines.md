@@ -10,12 +10,12 @@ An engine supports PortableUI Graphics when it passes
 loads a drawing, sends an update, moves a test clock forward and checks the values shown. So an engine needs two hooks
 for testing, one to move the clock and one to read a shown value.
 
-The first tests cover springs, interruption, lists of points, color mixing and reduced motion. Stretching, `enter`, `exit` and
-gradients don't have tests yet.
+The first tests cover springs, interruption, lists of points, color mixing and reduced motion. Stretching, `enter`,
+`exit` and gradients don't have tests yet.
 
-An engine reads plain JSON, defined by a
-[JSON Schema](https://github.com/PortableUI/spec/blob/main/graphics/schema.json), and doesn't need NX. How the data
-gets there is left open. An app might pass whole drawings, send only changes, or call the engine directly.
+An engine can run NX itself, or read plain JSON that follows
+[a JSON Schema](https://github.com/PortableUI/spec/blob/main/graphics/schema.json) made from the NX. How the data gets
+there is left open. An app might pass whole drawings, send only changes, or call the engine directly.
 
 ## First trial
 

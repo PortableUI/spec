@@ -1,0 +1,54 @@
+import "../nx/basics.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=320 height=160 />
+  accessibility=<Accessibility label="A line chart with eight points" />
+>
+  <Line key="axis" x1=20 y1=140 x2=300 y2=140 stroke=<Paint.color color=#d1d5db /> />
+  <Polygon
+    key="area"
+    points={
+      <Point x=20 y=140 />
+      <Point x=20 y=110 />
+      <Point x=60 y=90 />
+      <Point x=100 y=98 />
+      <Point x=140 y=60 />
+      <Point x=180 y=72 />
+      <Point x=220 y=40 />
+      <Point x=260 y=54 />
+      <Point x=300 y=30 />
+      <Point x=300 y=140 />
+    }
+    fill=<Paint.linearGradient
+      units=local
+      x1=0
+      y1=20
+      x2=0
+      y2=140
+      stops={
+        <GradientStop offset=0 color=#2563eb66 />
+        <GradientStop offset=1 color=#2563eb00 />
+      }
+    />
+    transition=<Transition movement=<Timing.spring duration=500 /> />
+  />
+  <Polyline
+    key="line"
+    points={
+      <Point x=20 y=110 />
+      <Point x=60 y=90 />
+      <Point x=100 y=98 />
+      <Point x=140 y=60 />
+      <Point x=180 y=72 />
+      <Point x=220 y=40 />
+      <Point x=260 y=54 />
+      <Point x=300 y=30 />
+    }
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+    strokeLinecap=round
+    strokeLinejoin=round
+    transition=<Transition movement=<Timing.spring duration=500 /> />
+  />
+</Drawing>

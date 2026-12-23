@@ -7,19 +7,19 @@ import ArcAngles from '../../../components/ArcAngles.astro';
 import ArcCases from '../../../components/ArcCases.astro';
 import ArcLab from '../../../components/ArcLab.astro';
 import Decision from '../../../components/Decision.astro';
-import PropertyTable from '../../../components/PropertyTable.astro';
+import Declaration from '../../../components/Declaration.astro';
 import drawnui from '../../../assets/engines/arc-drawnui.png';
 import ferroui from '../../../assets/engines/arc-ferroui.png';
 
 `Arc` draws part of a circle's outline. You give it a center, a radius, the angle where it starts, and how far it
-sweeps from there. Gauges and progress rings are its main uses. For a slice
-of a pie or donut chart, use [`Sector`](/shapes/#sector).
+sweeps from there. Gauges and progress rings are its main uses. For a slice of a pie or donut chart, use
+[`Sector`](/shapes/#sector).
 
 <ArcLab />
 
-## Properties
+## Definition
 
-<PropertyTable type="Arc" only={['cx', 'cy', 'r', 'startAngle', 'sweepAngle']} />
+<Declaration of={['Arc', 'Angle']} />
 
 An arc also has a [stroke](/paint/#stroke), and [what every element has](/drawing/#what-every-element-has).
 
@@ -94,7 +94,7 @@ Both engines have a matching shape. Each adapter turns the center and radius int
 | `startAngle` | `Value1` | `StartAngle` |
 | `sweepAngle` | `Value2` | `SweepAngle` |
 
-These pictures come from [the same file](https://github.com/PortableUI/spec/blob/main/graphics/examples/arcs.json): a
+These pictures come from [the same file](https://github.com/PortableUI/spec/blob/main/graphics/examples/arcs.nx): a
 quarter with butt caps, a negative sweep with round caps, square caps, a full circle, and an empty arc with round
 caps.
 

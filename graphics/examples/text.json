@@ -1,27 +1,61 @@
 {
   "type": "Drawing",
-  "viewBox": { "width": 480, "height": 130 },
+  "viewBox": {
+    "width": 480,
+    "height": 130
+  },
   "accessibility": {
     "label": "Text placed by its start, middle and end, and by its baseline and the middle of its capitals"
   },
   "children": [
-    { "type": "Line", "x1": 120, "y1": 10, "x2": 120, "y2": 120, "stroke": "#f87171" },
-    { "type": "TextLine", "key": "start", "x": 120, "y": 35, "fontSize": 20, "text": "start" },
+    {
+      "type": "Line",
+      "stroke": "#f87171",
+      "x1": 120,
+      "y1": 10,
+      "x2": 120,
+      "y2": 120
+    },
     {
       "type": "TextLine",
-      "key": "middle",
+      "x": 120,
+      "y": 35,
+      "fontSize": 20,
+      "text": "start"
+    },
+    {
+      "type": "TextLine",
       "x": 120,
       "y": 70,
       "textAnchor": "middle",
       "fontSize": 20,
       "text": "middle"
     },
-    { "type": "TextLine", "key": "end", "x": 120, "y": 105, "textAnchor": "end", "fontSize": 20, "text": "end" },
-    { "type": "Line", "x1": 240, "y1": 65, "x2": 470, "y2": 65, "stroke": "#f87171" },
-    { "type": "TextLine", "key": "baseline", "x": 250, "y": 65, "fontSize": 24, "text": "Baseline" },
     {
       "type": "TextLine",
-      "key": "capitals",
+      "x": 120,
+      "y": 105,
+      "textAnchor": "end",
+      "fontSize": 20,
+      "text": "end"
+    },
+    {
+      "type": "Line",
+      "stroke": "#f87171",
+      "x1": 240,
+      "y1": 65,
+      "x2": 470,
+      "y2": 65
+    },
+    {
+      "type": "TextLine",
+      "x": 250,
+      "y": 65,
+      "fontSize": 24,
+      "text": "Baseline"
+    },
+    {
+      "type": "TextLine",
       "x": 370,
       "y": 65,
       "verticalAnchor": "middle",

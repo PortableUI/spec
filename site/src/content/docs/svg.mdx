@@ -21,7 +21,6 @@ Anything SVG already has keeps its name, with two adjustments:
 | | SVG | PortableUI | Why |
 | --- | --- | --- | --- |
 | Shape without a fill | Black | Not filled | [Black is rarely wanted](/shapes/#no-default-fill) |
-| Style | Passed down from groups, and set by CSS | Always on the element | [Each shape stands alone](/drawing/#no-inheritance) |
 | `viewBox`, `points`, `transform` | Text to parse | Objects and lists | [An engine can animate the numbers](#lists) |
 | Gradients, clips | Named elsewhere and referred to by id | Written where they are used | No ids to keep unique |
 | Diagonal gradient in a wide box | Slanted bands | Bands square to its line | [As in CSS, Flutter and Skia](/paint/#gradient-angle) |

@@ -7,7 +7,7 @@ const graphics = new URL('../graphics/', import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, graphics), 'utf8'));
 const validate = new Ajv2020({ strict: false }).compile(read('schema.json'));
 
-for (const file of readdirSync(new URL('examples/', graphics))) {
+for (const file of readdirSync(new URL('examples/', graphics)).filter((file) => file.endsWith('.json'))) {
   test(`${file} is valid`, () => {
     assert.ok(validate(read(`examples/${file}`)), JSON.stringify(validate.errors));
   });
