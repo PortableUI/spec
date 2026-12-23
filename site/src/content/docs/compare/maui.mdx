@@ -1,0 +1,79 @@
+---
+title: Compared with .NET MAUI
+description: How PortableUI Graphics differs from .NET MAUI's shapes, and why.
+sidebar:
+  label: .NET MAUI
+---
+import Why from '../../../components/Why.astro';
+
+**.NET MAUI's shapes follow [WPF](/compare/wpf/), with some of the same simplifications as PortableUI.** It has one
+setting for line caps, and a radius for each corner. The main differences are that shapes are views placed by layout,
+that dashes are counted in stroke widths, and that there is no simple arc.
+
+This page is about the shapes in `Microsoft.Maui.Controls.Shapes`. MAUI also has a `GraphicsView`, where code makes
+drawing calls much as on [an HTML canvas](/compare/html-canvas/).
+
+## Names
+
+`Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon` and `Path` are the same in both. So are `Fill`, `Stroke`,
+`StrokeLineCap`, `StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `Points`, `Data` and
+`FillRule`, apart from the first capital.
+
+| PortableUI | .NET MAUI |
+| --- | --- |
+| `Circle` | `Ellipse` |
+| `Rectangle` with `cornerRadii` | `RoundRectangle`, with a `CornerRadius` |
+| `Arc`, `Sector` | A `Path` with an `ArcSegment` |
+| `strokeWidth` | `StrokeThickness` |
+| Cap `butt` | `Flat` |
+| `linearGradient`, `radialGradient` | `LinearGradientBrush`, `RadialGradientBrush` |
+| `shadows` | `Shadow` |
+| `transform` | `TranslationX`, `Rotation`, `Scale` and others |
+| `TextLine` | `Label` |
+| `fit` | `Aspect` |
+
+## What differs
+
+### Shapes and strokes
+
+| | .NET MAUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Placing a shape | Layout | Coordinates | <Why id="coordinates" /> |
+| Arc | End point, size, a large-arc flag and a direction | Center, start and sweep | <Why id="arc-animates" /> |
+| Fill rule by default | `EvenOdd` | `nonzero` | <Why id="fill-rule" /> |
+| Dash lengths | Multiples of the stroke width | Logical units | <Why id="dashes" /> |
+| Miter limit by default | 10 | 4 | <Why id="miter" /> |
+
+A stroke is 1 wide with flat ends by default in both.
+
+### Paint, text and motion
+
+| | .NET MAUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| See-through color | `#AARRGGBB` | `#RRGGBBAA` | <Why id="color" /> |
+| Linear gradient by default | Corner to corner | Left to right | <Why id="gradient-direction" /> |
+| Conic gradient | None | `conicGradient` | <Why id="conic" /> |
+| Shadows | One for each view | A list | <Why id="shadows" /> |
+| Shadow by default | Blur 10, no offset | No offset or blur | <Why id="shadow-start" /> |
+| Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
+| Clip | A geometry | A shape | <Why id="clip" /> |
+| Animation | Started by a call, such as `FadeToAsync` | Follows from a changed value | <Why id="transition" /> |
+| Text | Wraps, and can mix styles | One line, one style | <Why id="text" /> |
+
+Images fit inside their box by default in both.
+
+## What PortableUI adds
+
+- **[`Arc`](/shapes/arc/) and [`Sector`](/shapes/sector/),** with angles that animate.
+- **Springs,** which carry on smoothly when the target changes.
+
+## What .NET MAUI has that PortableUI doesn't
+
+- **Turning in depth,** with `RotationX` and `RotationY`.
+- **Gradients as shadows.** A `Shadow` takes a brush.
+- **Layout, gestures and controls.** They are outside what a drawing describes.
+
+## Where this comes from
+
+The documentation for [shapes](https://learn.microsoft.com/en-us/dotnet/maui/user-interface/controls/shapes), and
+[.NET MAUI's source](https://github.com/dotnet/maui/tree/main/src/Controls/src/Core/Shapes). Corrections are welcome.

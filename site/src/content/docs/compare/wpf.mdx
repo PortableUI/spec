@@ -1,0 +1,84 @@
+---
+title: Compared with WPF
+description: How PortableUI Graphics differs from WPF's shapes, and why.
+sidebar:
+  label: WPF
+---
+import Why from '../../../components/Why.astro';
+
+**If you know WPF's shapes, most of the names carry over.** Both keep a tree of shapes
+with fills and strokes, and both take path data as nearly the same text. The main differences are that WPF places shapes
+by layout, counts dashes in stroke widths, and has no simple arc.
+
+[Avalonia](/compare/avalonia/), [.NET MAUI](/compare/maui/) and [Uno](/compare/uno/) grew from the same ideas, and each
+has its own page.
+
+## Names
+
+`Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon` and `Path` are the same in both. So are `Fill`, `Stroke`,
+`StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `Points`, `Data` and `FillRule`, apart from
+the first capital.
+
+| PortableUI | WPF |
+| --- | --- |
+| `Drawing`, `Group` | `Canvas`, in a `Viewbox` to scale it |
+| `Circle` | `Ellipse` |
+| `Arc`, `Sector` | A `Path` with an `ArcSegment` |
+| `strokeWidth` | `StrokeThickness` |
+| `strokeLineCap` | `StrokeStartLineCap`, `StrokeEndLineCap`, `StrokeDashCap` |
+| Cap `butt` | `Flat` |
+| `cornerRadius` | `RadiusX`, `RadiusY` |
+| `linearGradient`, `radialGradient` | `LinearGradientBrush`, `RadialGradientBrush` |
+| `shadows` | `DropShadowEffect` |
+| `transform` | `RenderTransform` |
+| `TextLine` | `TextBlock` |
+| `fit` | `Stretch` |
+
+## What differs
+
+### Shapes and strokes
+
+| | WPF | PortableUI | Why |
+| --- | --- | --- | --- |
+| Placing a shape | Layout, or `Canvas.Left` and `Top` | Coordinates | <Why id="coordinates" /> |
+| Arc | End point, radii, a large-arc flag and a direction | Center, start and sweep | <Why id="arc-animates" /> |
+| Rounded corners | `RadiusX` and `RadiusY`, for all corners | One radius, or one for each corner | <Why id="corners" /> |
+| Fill rule by default | `EvenOdd` | `nonzero` | <Why id="fill-rule" /> |
+| Stroke on a `Rectangle` | Inside its box | Centered on the edge | <Why id="centered" /> |
+| Line caps | Start, end and dashes set apart | One setting | <Why id="one-cap" /> |
+| Dash lengths | Multiples of the stroke width | Logical units | <Why id="dashes" /> |
+| Miter limit by default | 10 | 4 | <Why id="miter" /> |
+
+A stroke is 1 wide by default in both, and neither fills a shape until you ask.
+
+### Paint, text and motion
+
+| | WPF | PortableUI | Why |
+| --- | --- | --- | --- |
+| See-through color | `#AARRGGBB` | `#RRGGBBAA` | <Why id="color" /> |
+| Linear gradient by default | Corner to corner | Left to right | <Why id="gradient-direction" /> |
+| Conic gradient | None | `conicGradient` | <Why id="conic" /> |
+| Shadows | One effect for each element | A list | <Why id="shadows" /> |
+| Shadow offset | A distance and a direction | `x` and `y` | <Why id="blur" /> |
+| Shadow by default | 5 away, blur 5 | No offset or blur | <Why id="shadow-start" /> |
+| Turning and scaling | About the top left of the element's box | About 0,0 of its coordinates | <Why id="pivot" /> |
+| Clip | A geometry | A shape | <Why id="clip" /> |
+| Animation | Storyboards, started by code or triggers | Follows from a changed value | <Why id="transition" /> |
+| Text | Wraps, and can mix styles | One line, one style | <Why id="text" /> |
+
+## What PortableUI adds
+
+- **[`Arc`](/shapes/arc/) and [`Sector`](/shapes/sector/),** with angles that animate.
+- **Springs,** which carry on smoothly when the target changes.
+
+## What WPF has that PortableUI doesn't
+
+- **Radial gradients with two radii and an off-center origin.**
+- **Pictures and other elements as paint,** with `ImageBrush` and `VisualBrush`.
+- **Layout, input and controls.** They are outside what a drawing describes.
+
+## Where this comes from
+
+The documentation for [`Shape`](https://learn.microsoft.com/en-us/dotnet/api/system.windows.shapes.shape) and
+[`ArcSegment`](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.arcsegment), and
+[WPF's source](https://github.com/dotnet/wpf). Corrections are welcome.

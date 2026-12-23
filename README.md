@@ -19,7 +19,7 @@ Only stage 1 is up for agreement now. It is useful alone, for gauges, charts, ic
 the direction, and will change with what stage 1 teaches.
 
 A first trial already works: DrawnUI and FerroUI both
-[drew the same animated gauge](site/src/content/docs/engines.md#first-trial) from the same data, using small prototype
+[drew the same animated gauge](site/src/content/docs/engines.mdx#first-trial) from the same data, using small prototype
 adapters.
 
 ![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](site/src/assets/engines/gauge.png)

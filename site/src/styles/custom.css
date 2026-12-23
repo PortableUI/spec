@@ -20,6 +20,11 @@
   font-size: var(--sl-text-sm);
 }
 
+/* The last of four columns holds a sentence, so it needs room on a phone. */
+.sl-markdown-content td:nth-child(4) {
+  min-width: 11rem;
+}
+
 /* Property tables */
 .sl-markdown-content .properties {
   display: table;

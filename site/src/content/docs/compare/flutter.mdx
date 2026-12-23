@@ -1,0 +1,64 @@
+---
+title: Compared with Flutter
+description: How PortableUI Graphics differs from Flutter's canvas and widgets, and why.
+sidebar:
+  label: Flutter
+---
+import Why from '../../../components/Why.astro';
+
+**In Flutter, a drawing is code: a `CustomPainter` that makes calls on a `Canvas`.** PortableUI describes the same picture
+as data. Stroke defaults, the fill rule and the way an arc sweeps all match.
+
+## Names
+
+| PortableUI | Flutter |
+| --- | --- |
+| `Drawing` | `CustomPaint`, with a `CustomPainter` |
+| `Rectangle` with a `cornerRadius` | `drawRRect()` |
+| `Circle`, `Ellipse`, `Line`, `Path` | `drawCircle()`, `drawOval()`, `drawLine()`, `drawPath()` |
+| `Arc`, `Sector` | `drawArc()`, with `useCenter` for a slice |
+| `strokeWidth`, `strokeLineCap`, `strokeLineJoin`, `strokeMiterLimit` | `strokeWidth`, `strokeCap`, `strokeJoin`, `strokeMiterLimit` |
+| `fillRule` | `PathFillType` |
+| `conicGradient` | `SweepGradient` |
+| `shadows` | `BoxShadow`, in a `BoxDecoration` |
+| `TextLine` | `TextPainter` |
+| `fit` | `BoxFit` |
+
+## What differs
+
+| | Flutter | PortableUI | Why |
+| --- | --- | --- | --- |
+| What you write | Drawing calls | Objects that stay | <Why id="kept" /> |
+| Fill and stroke | A `Paint` and a call for each | Both on one shape | <Why id="flat-stroke" /> |
+| Stroke width by default | 0, a hairline | 1 | <Why id="stroke-width" /> |
+| Dashes | None in `Paint` | `strokeDashArray` | <Why id="has-dashes" /> |
+| Arc | Drawn inside a box | Center and radius | <Why id="arc-box" /> |
+| Stretched arc | Elliptical | Always circular | <Why id="arc-circular" /> |
+| Angles | Radians | Degrees | <Why id="degrees" /> |
+| See-through color | `0xAARRGGBB` | `#RRGGBBAA` | <Why id="color" /> |
+| Gradient points | -1 to 1 across the box | 0 to 1 | <Why id="fractions" /> |
+| Radial gradient | Always a circle, sized by the shorter side | Fits the box | <Why id="gradient-circle" /> |
+| Blur of 10 | Standard deviation of about 6.3 | Standard deviation of 5 | <Why id="blur" /> |
+| Turning and scaling a widget | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
+| Border | Inside the box by default | Centered on the edge | <Why id="centered" /> |
+| Animation | A controller, or an `Animated` widget | Follows from a changed value | <Why id="transition" /> |
+
+A linear gradient runs from left to right by default in both.
+
+## What PortableUI adds
+
+- **It is data.** A server, a design tool or an AI model can make a drawing without Dart.
+- **An inner radius on [`Sector`](/shapes/sector/),** for donuts.
+- **[Transitions](/animation/) on every shape,** not only on widgets that have an animated version.
+
+## What Flutter has that PortableUI doesn't
+
+- **Blend modes, blur and custom shaders.** They are [left for later](/decisions/#left-for-later).
+- **Shadows with spread.**
+- **`strokeAlign`,** which puts a border inside, on or outside the edge. This is [an open question](/stroke/#stroke-center).
+
+## Where this comes from
+
+Flutter's documentation for [`Canvas`](https://api.flutter.dev/flutter/dart-ui/Canvas-class.html),
+[`Paint`](https://api.flutter.dev/flutter/dart-ui/Paint-class.html) and
+[`BoxShadow`](https://api.flutter.dev/flutter/painting/BoxShadow-class.html), and its source. Corrections are welcome.

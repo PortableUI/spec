@@ -2,6 +2,10 @@
 title: Engines
 description: What supporting PortableUI Graphics means, and how DrawnUI and FerroUI do so far.
 ---
+import { Image } from 'astro:assets';
+import ArcCases from '../../components/ArcCases.astro';
+import drawnui from '../../assets/engines/arc-drawnui.png';
+import ferroui from '../../assets/engines/arc-ferroui.png';
 
 ## What support means
 
@@ -40,6 +44,24 @@ Both also pass the
 [interruption test](https://github.com/PortableUI/spec/blob/main/graphics/tests/spring-interrupted.json). Sent back to
 25% after 100 ms, the arc keeps rising to about 152 degrees, then turns around.
 
+### Arcs side by side
+
+These pictures come from [the same file](https://github.com/PortableUI/spec/blob/main/graphics/examples/arcs.nx): a
+quarter with butt caps, a negative sweep with round caps, square caps, a full circle, and an empty arc with round
+caps.
+
+**DrawnUI**
+
+<Image src={drawnui} alt="Drawn by DrawnUI: four arcs, and a space where the empty one is" loading="eager" class="engine-picture" />
+
+**FerroUI**
+
+<Image src={ferroui} alt="Drawn by FerroUI: the same four arcs and space" loading="eager" class="engine-picture" />
+
+**This site**
+
+<ArcCases />
+
 ### What the trial does and doesn't show
 
 - **The adapters do the animation math.** Each runs the spring formula and color mixing on its engine's frame
@@ -50,24 +72,7 @@ Both also pass the
 - **It ran offscreen, with a test clock.** Smoothness and speed on a real screen weren't measured.
 - **Text needs care.** Both adapters had to be given the same font file, and place the baseline themselves.
 
-## How the types map
+## What is missing
 
-This comes from the trial and from reading the source
-([DrawnUI for .NET](https://github.com/DrawnUi/DrawnUi.Net/tree/26ba96e),
-[FerroUI](https://github.com/wieslawsoltes/FerroUI/tree/cefafa5)). Corrections from the maintainers are welcome.
-Most of the definition has a close match in both.
-
-| PortableUI | DrawnUI | FerroUI | Gap to close |
-| --- | --- | --- | --- |
-| `Drawing` | `SkiaLayer` | `Canvas` in a `Viewbox` | DrawnUI's adapter scales the coordinates |
-| [`Arc`](/shapes/arc/) | `SkiaShape` of type `Arc` | `Arc` | None found |
-| [`Sector`](/shapes/sector/) | None found | `Sector`, with no inner radius | A path, built again when an angle changes |
-| [`Polyline`](/shapes/polyline/), [`Polygon`](/shapes/polygon/) | `SkiaShape` of type `Line` or `Polygon` | The same names | No fill rule found in DrawnUI |
-| `strokeLineJoin`, `strokeMiterLimit`, `strokeDashOffset` | The join follows the cap. No limit or offset found | The same names, nearly | Three settings in DrawnUI |
-| `conicGradient` | `Sweep` | `ConicGradientBrush` | None found |
-| `shadows` | A list of `SkiaShadow` | `DropShadowEffect`, one for each element, or a list on a `Border` | Several shadows in FerroUI. The two blur by different amounts |
-| `clip` | `ClipWith`, another control | `Clip`, a geometry | The adapter turns a shape into a geometry for FerroUI |
-| [`Rectangle`](/shapes/rectangle/) that stretches | `SkiaShape` set to fill | `Rectangle` in a `Panel` | The adapter turns `x` and `y` into margins, allowing for the stroke width |
-| Start on a property change | Animations are started by calls | Implicit animations exist for composition visuals | One new layer, as in the trial adapters |
-| Color mixing in OKLab | To check | Has an ARGB mixer | The adapter does it |
-| Reduced motion | No support found | Reads the system setting | DrawnUI needs the setting |
+The pages on [DrawnUI](/compare/drawnui/#what-an-adapter-has-to-do) and
+[FerroUI](/compare/ferroui/#what-an-adapter-has-to-do) list the gaps an adapter has to close, and every other difference.

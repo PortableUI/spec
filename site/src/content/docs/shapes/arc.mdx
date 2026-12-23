@@ -2,14 +2,10 @@
 title: Arc
 description: Part of a circle's outline, from a start angle through a sweep.
 ---
-import { Image } from 'astro:assets';
 import ArcAngles from '../../../components/ArcAngles.astro';
-import ArcCases from '../../../components/ArcCases.astro';
 import ArcLab from '../../../components/ArcLab.astro';
 import Decision from '../../../components/Decision.astro';
 import Definition from '../../../components/Definition.astro';
-import drawnui from '../../../assets/engines/arc-drawnui.png';
-import ferroui from '../../../assets/engines/arc-ferroui.png';
 
 `Arc` draws part of a circle's outline. You give it a center, a radius, the angle where it starts, and how far it
 sweeps from there. Gauges and progress rings are its main uses. For a slice of a pie or donut chart, use
@@ -48,30 +44,9 @@ is treated as a plain number:
   clockwise.
 - **A bouncing sweep stops at a full circle.** If a spring carries it past 360, the engine draws 360 until it comes back.
 
-## Elsewhere
-
-Most platforms put 0 at 3 o'clock. They differ on how to place the arc, and on whether to give its end or its sweep.
-
-| Platform | Placed by | Extent given by | Unit | Zero at |
-| --- | --- | --- | --- | --- |
-| **PortableUI** | Center and radius | Start and sweep | Degrees | 3 o'clock |
-| [DrawnUI](https://github.com/DrawnUi/DrawnUi.Net/blob/26ba96e/src/Shared/DrawnUi/Draw/SkiaShape.cs) | Bounding box | Start and sweep, as `Value1` and `Value2` | Degrees | 3 o'clock |
-| [FerroUI](https://github.com/wieslawsoltes/FerroUI/blob/cefafa5/src/FerroUI.Controls/shapes/arc.rs) | Bounding box | Start and sweep | Degrees | 3 o'clock |
-| [Flutter](https://api.flutter.dev/flutter/dart-ui/Canvas/drawArc.html) | Bounding box | Start and sweep | Radians | 3 o'clock |
-| [SwiftUI](https://developer.apple.com/documentation/swiftui/path/addarc(center:radius:startangle:endangle:clockwise:transform:)) | Center and radius | Start, end and a clockwise flag | `Angle` type | 3 o'clock |
-| [HTML canvas](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/arc) | Center and radius | Start, end and a counterclockwise flag | Radians | 3 o'clock |
-| [D3](https://d3js.org/d3-shape/arc) | Inner and outer radius | Start and end | Radians | 12 o'clock |
-| [SVG path](https://www.w3.org/TR/SVG2/implnote.html) | Start and end points | Radii and two flags | No angles | Not used |
-| [WPF](https://learn.microsoft.com/en-us/dotnet/api/system.windows.media.arcsegment) | Start and end points | Radii, a large-arc flag and a direction | No angles | Not used |
-
-Two details that surprise people:
-
-- **SwiftUI's clockwise flag looks reversed.** Its y axis points down, so asking for a clockwise arc
-  [draws a counterclockwise one](https://developer.apple.com/documentation/swiftui/path/addarc(center:radius:startangle:endangle:clockwise:transform:)).
-- **SVG and WPF can't draw a full circle with one arc.** The start and end points would be the same, which leaves the
-  circle undefined.
-
 ## Why this way
+
+Other frameworks place arcs in different ways. [This table](/compare/#arcs) compares them.
 
 <Decision id="arc-sweep" />
 <Decision id="arc-fill" />
@@ -80,30 +55,3 @@ Two details that surprise people:
 <Decision id="arc-center" />
 <Decision id="arc-circular" />
 <Decision id="arc-empty" />
-
-## Engine notes
-
-Both engines have a matching shape. Each adapter turns the center and radius into a box that is
-`2 × r + strokeWidth` on each side.
-
-| PortableUI | DrawnUI | FerroUI |
-| --- | --- | --- |
-| `Arc` | `SkiaShape` with `Type` set to `Arc` | `Arc` |
-| `startAngle` | `Value1` | `StartAngle` |
-| `sweepAngle` | `Value2` | `SweepAngle` |
-
-These pictures come from [the same file](https://github.com/PortableUI/spec/blob/main/graphics/examples/arcs.nx): a
-quarter with butt caps, a negative sweep with round caps, square caps, a full circle, and an empty arc with round
-caps.
-
-**DrawnUI**
-
-<Image src={drawnui} alt="Drawn by DrawnUI: four arcs, and a space where the empty one is" loading="eager" class="engine-picture" />
-
-**FerroUI**
-
-<Image src={ferroui} alt="Drawn by FerroUI: the same four arcs and space" loading="eager" class="engine-picture" />
-
-**This page**
-
-<ArcCases />

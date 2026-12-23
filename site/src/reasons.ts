@@ -1,0 +1,66 @@
+/**
+ * Why PortableUI differs from other frameworks, in a few words each. Several comparison pages give the same reason, so
+ * it is written once here. Where a decision or a page explains more, the reason links to it. Backticks mark code.
+ */
+export interface Reason {
+  text: string;
+  link?: `/${string}`;
+}
+
+export const reasons = {
+  // Form
+  kept: { text: 'The engine can animate it, test it and describe it to a screen reader' },
+  types: { text: 'Each type lists only the settings it uses' },
+  coordinates: { text: 'It is a picture. Layout is left to PortableUI Components' },
+  points: { text: 'Every shape is placed the same way, and no size is needed first' },
+  'path-size': { text: 'An outline means the same everywhere, as in SVG' },
+  names: { text: 'SVG’s names, which people, design tools and AI models know', link: '/compare/svg/#svg-names' },
+  color: { text: 'As in CSS and design tools' },
+  'one-paint': { text: 'One setting says it all, and a color can change to a gradient' },
+  'group-paint': { text: 'A shape can move without knowing its parents', link: '/group/#no-inheritance' },
+  // Shapes
+  'no-fill': { text: 'Black is rarely wanted', link: '/shapes/#no-default-fill' },
+  corners: { text: 'Tabs and sheets round only some corners', link: '/shapes/rectangle/#corner-radius' },
+  'corner-ellipse': { text: 'One number covers nearly every design', link: '/shapes/rectangle/#corner-radius' },
+  'fill-rule': { text: 'SVG’s default, so a path copied from there looks the same' },
+  'line-fill': { text: 'As in SVG. Without a `fill`, it stays a line' },
+  'arc-box': { text: 'It matches `Circle`, and a wider stroke doesn’t move it', link: '/shapes/arc/#arc-center' },
+  'arc-sweep': { text: 'The sign gives the direction, and a gauge changes one number', link: '/shapes/arc/#arc-sweep' },
+  'arc-animates': { text: 'An angle can animate, and a full circle is possible', link: '/shapes/arc/#arc-sweep' },
+  'arc-circular': { text: 'Gauges, rings and charts are circular', link: '/shapes/arc/#arc-circular' },
+  degrees: { text: 'Easier to read and write in data', link: '/shapes/arc/#arc-degrees' },
+  donut: { text: 'Donut charts need the hole', link: '/shapes/sector/#sector' },
+  // Stroke
+  'stroke-width': { text: 'SVG’s default. A stroke shows once it has a paint' },
+  centered: { text: 'Every engine can do it for any shape', link: '/stroke/#stroke-center' },
+  cap: { text: 'SVG’s default, which ends exactly at the point' },
+  'one-cap': { text: 'Different ends are rare, and SVG has one setting' },
+  'cap-join': { text: 'Ends and corners are separate choices, as in SVG' },
+  miter: { text: 'SVG’s default, which cuts off long spikes sooner' },
+  dashes: { text: 'As in SVG. Changing the width leaves the dashes alone' },
+  'has-dashes': { text: 'Charts and selections use them' },
+  'flat-stroke': { text: 'Shorter, and one setting can change alone', link: '/compare/svg/#flat-stroke' },
+  // Paint and shadows
+  'gradient-direction': { text: 'SVG’s default' },
+  'gradient-units': { text: 'One gradient works on a shape of any size', link: '/paint/#gradient-units' },
+  fractions: { text: 'Fractions of the box, as in SVG' },
+  'gradient-circle': { text: 'As in SVG, it fits the box' },
+  'conic-zero': { text: 'The same zero as an arc, so the two line up', link: '/shapes/arc/#arc-zero' },
+  conic: { text: 'A gauge that changes color along its arc needs one', link: '/paint/#conic-gradient' },
+  stops: { text: 'A color can’t lose its place' },
+  shadows: { text: 'Designs often layer a sharp shadow and a soft one' },
+  'shadow-start': { text: 'Nothing is added that you didn’t ask for' },
+  blur: { text: 'Numbers copy across from CSS and design tools', link: '/shadows/#shadow-blur' },
+  // Any element
+  pivot: { text: 'SVG’s rule. `cx` and `cy` give another point', link: '/transforms/#transform-pivot' },
+  clip: { text: 'Its numbers can animate', link: '/clipping/#clip-shape' },
+  bounds: { text: 'Shadows and focus rings can reach past the edge', link: '/drawing/#clip-to-bounds' },
+  opacity: { text: 'Overlapping parts don’t show through each other' },
+  transition: { text: 'The program only sends new values', link: '/animation/' },
+  pointer: { text: 'Plain data can’t hold a handler', link: '/drawing/#pointer' },
+  // Text and images
+  text: { text: 'Engines wrap text differently, so that belongs with layout', link: '/text-line/#text-wrap' },
+  middle: { text: 'Labels look centered in any font', link: '/text-line/#text-middle' },
+  'letter-spacing': { text: 'As in CSS, 0 means no change' },
+  contain: { text: 'Nothing is cut off unless you ask' }
+} satisfies Record<string, Reason>;

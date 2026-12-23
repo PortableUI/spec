@@ -1,8 +1,10 @@
 ---
 title: Compared with SVG
 description: What PortableUI Graphics takes from SVG, and where it differs.
+sidebar:
+  label: SVG
 ---
-import Decision from '../../components/Decision.astro';
+import Decision from '../../../components/Decision.astro';
 
 **If you know SVG, you know most of PortableUI Graphics.** Geometry, strokes, path syntax, fill rules and transforms all
 follow it. This page lists what differs, so that converting a drawing holds no surprises.
@@ -46,6 +48,8 @@ Anything SVG already has keeps its name, with three adjustments:
 - **Units other than logical units,** such as `em` and `%`.
 
 ## Why this way
+
+These choices shape the whole definition, not only how it relates to SVG.
 
 <Decision id="svg-names" />
 <Decision id="word-capitals" />

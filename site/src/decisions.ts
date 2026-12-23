@@ -27,7 +27,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'svg-names',
-    page: '/svg/',
+    page: '/compare/svg/',
     choice: "Use SVG’s names",
     status: 'Leaning',
     first: true,
@@ -36,7 +36,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'word-capitals',
-    page: '/svg/',
+    page: '/compare/svg/',
     choice: 'Write `strokeLineJoin`, not `strokeLinejoin`',
     status: 'Leaning',
     why: 'It reads as the words it is made of. WPF, .NET MAUI and Android spell it this way, and HTML Canvas and SwiftUI have `lineJoin`. The same goes for `strokeLineCap`, `strokeMiterLimit`, `strokeDashArray` and `strokeDashOffset`.',
@@ -44,7 +44,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'flat-stroke',
-    page: '/svg/',
+    page: '/compare/svg/',
     choice: 'Stroke settings sit on the shape',
     status: 'Leaning',
     first: true,
@@ -53,7 +53,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'color-string',
-    page: '/svg/',
+    page: '/compare/svg/',
     choice: 'A plain color is a paint by itself',
     status: 'Leaning',
     why: 'It is the most common paint by far, so it should be the shortest. The JSON has `"fill": "#2563eb"`. NX still needs `<Paint.color color=#2563eb />`, and a small change to NX could allow `fill=#2563eb`.',
@@ -61,7 +61,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'lists',
-    page: '/svg/',
+    page: '/compare/svg/',
     choice: 'Points and transforms are lists, not text',
     status: 'Leaning',
     why: 'An engine can animate each number, and check them without a parser. Only `Path` keeps SVG’s text.',
@@ -206,8 +206,8 @@ export const decisions: Decision[] = [
     page: '/shapes/arc/',
     choice: 'Zero at 3 o’clock',
     status: 'Leaning',
-    why: 'Every platform above that uses angles puts zero here, except D3.',
-    against: 'People describe clocks, progress rings and pie charts from the top, so many arcs will start at -90.'
+    why: 'Every framework on the comparison pages that gives an arc angles puts zero here, so nobody has to convert.',
+    against: 'People describe clocks, progress rings and pie charts from the top, as D3 does, so many arcs will start at -90.'
   },
   {
     id: 'arc-center',
