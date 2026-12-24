@@ -149,7 +149,7 @@ export type Alignment = stretch | start | center | end | baseline
 
 /// What every element has. A Row, Column, Box or ZStack reads the last three from its
 /// children, and other parents ignore them.
-export abstract external component <PortableElement
+export abstract external component <UIElement
   key?: string                              /// Tells it apart from its siblings.
   opacity: Opacity = 1                      /// Applied to it and its children as one.
   transform?: Transform+                    /// Steps that move, scale or turn it.
@@ -163,4 +163,4 @@ export abstract external component <PortableElement
 />
 
 /// Anything that can go in a Drawing, which is every element except a Drawing.
-export abstract external component <DrawingElement extends PortableElement />
+export abstract external component <DrawingElement extends UIElement />

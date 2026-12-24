@@ -157,7 +157,7 @@ export type ViewBox = {
 
 /// A whole picture. Without a view box, coordinates are logical units from the
 /// top left corner.
-export external component <Drawing extends PortableElement
+export external component <Drawing extends UIElement
   viewBox?: ViewBox                    /// Its own coordinates, scaled to its space.
   fit: Fit = contain                   /// How the view box is scaled.
   width?: Length                       /// Without it, the view box or the parent decides.

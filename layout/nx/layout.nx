@@ -40,7 +40,7 @@ export external component <Row extends Container
   wrap: boolean = false                   /// True starts a new line when one is full.
   justifyContent: JustifyContent = start  /// Where space that is left over goes.
   alignItems: Alignment = stretch         /// Where each child sits, top to bottom.
-  content children?: PortableElement+     /// From start to end.
+  content children?: UIElement+           /// From start to end.
 />
 
 /// Children one below another.
@@ -48,21 +48,21 @@ export external component <Column extends Container
   gap: Length = 0                         /// Space between children.
   justifyContent: JustifyContent = start  /// Where space that is left over goes.
   alignItems: Alignment = stretch         /// Where each child sits, side to side.
-  content children?: PortableElement+     /// From top to bottom.
+  content children?: UIElement+           /// From top to bottom.
 />
 
 /// A frame around one child, or around nothing.
 export external component <Box extends Container
   justifyItems: Alignment = stretch  /// Where the child sits, side to side.
   alignItems: Alignment = stretch    /// Where the child sits, top to bottom.
-  content child?: PortableElement    /// Without it, a spacer or a colored block.
+  content child?: UIElement          /// Without it, a spacer or a colored block.
 />
 
 /// Children in the same space, on top of each other.
 export external component <ZStack extends Container
-  justifyItems: Alignment = stretch    /// Where each child sits, side to side.
-  alignItems: Alignment = stretch      /// Where each child sits, top to bottom.
-  content children?: PortableElement+  /// Later ones are on top.
+  justifyItems: Alignment = stretch  /// Where each child sits, side to side.
+  alignItems: Alignment = stretch    /// Where each child sits, top to bottom.
+  content children?: UIElement+      /// Later ones are on top.
 />
 
 /// Text in one style that wraps to the width it is given.

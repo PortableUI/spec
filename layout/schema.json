@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PortableUI Layout, draft",
   "$comment": "Generated from foundation/nx and graphics/nx and layout/nx. Edit the NX files instead.",
-  "$ref": "#/$defs/PortableElement",
+  "$ref": "#/$defs/UIElement",
   "$defs": {
     "Accessibility": {
       "type": "object",
@@ -319,7 +319,7 @@
           "description": "Where the child sits, top to bottom."
         },
         "child": {
-          "$ref": "#/$defs/PortableElement",
+          "$ref": "#/$defs/UIElement",
           "description": "Without it, a spacer or a colored block."
         }
       },
@@ -614,7 +614,7 @@
         "children": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/PortableElement"
+            "$ref": "#/$defs/UIElement"
           },
           "minItems": 1,
           "description": "From top to bottom."
@@ -1936,65 +1936,6 @@
       "additionalProperties": false,
       "description": "Straight lines from point to point, left open at the end."
     },
-    "PortableElement": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/Group"
-        },
-        {
-          "$ref": "#/$defs/Rectangle"
-        },
-        {
-          "$ref": "#/$defs/Circle"
-        },
-        {
-          "$ref": "#/$defs/Ellipse"
-        },
-        {
-          "$ref": "#/$defs/Line"
-        },
-        {
-          "$ref": "#/$defs/Polyline"
-        },
-        {
-          "$ref": "#/$defs/Polygon"
-        },
-        {
-          "$ref": "#/$defs/Arc"
-        },
-        {
-          "$ref": "#/$defs/Sector"
-        },
-        {
-          "$ref": "#/$defs/Path"
-        },
-        {
-          "$ref": "#/$defs/TextLine"
-        },
-        {
-          "$ref": "#/$defs/Image"
-        },
-        {
-          "$ref": "#/$defs/Drawing"
-        },
-        {
-          "$ref": "#/$defs/Row"
-        },
-        {
-          "$ref": "#/$defs/Column"
-        },
-        {
-          "$ref": "#/$defs/Box"
-        },
-        {
-          "$ref": "#/$defs/ZStack"
-        },
-        {
-          "$ref": "#/$defs/Text"
-        }
-      ],
-      "description": "What every element has. A Row, Column, Box or ZStack reads the last three from its children, and other parents ignore them."
-    },
     "Rectangle": {
       "type": "object",
       "properties": {
@@ -2292,7 +2233,7 @@
         "children": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/PortableElement"
+            "$ref": "#/$defs/UIElement"
           },
           "minItems": 1,
           "description": "From start to end."
@@ -3002,6 +2943,65 @@
       "additionalProperties": false,
       "description": "How changes to an element are shown."
     },
+    "UIElement": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Group"
+        },
+        {
+          "$ref": "#/$defs/Rectangle"
+        },
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "$ref": "#/$defs/Ellipse"
+        },
+        {
+          "$ref": "#/$defs/Line"
+        },
+        {
+          "$ref": "#/$defs/Polyline"
+        },
+        {
+          "$ref": "#/$defs/Polygon"
+        },
+        {
+          "$ref": "#/$defs/Arc"
+        },
+        {
+          "$ref": "#/$defs/Sector"
+        },
+        {
+          "$ref": "#/$defs/Path"
+        },
+        {
+          "$ref": "#/$defs/TextLine"
+        },
+        {
+          "$ref": "#/$defs/Image"
+        },
+        {
+          "$ref": "#/$defs/Drawing"
+        },
+        {
+          "$ref": "#/$defs/Row"
+        },
+        {
+          "$ref": "#/$defs/Column"
+        },
+        {
+          "$ref": "#/$defs/Box"
+        },
+        {
+          "$ref": "#/$defs/ZStack"
+        },
+        {
+          "$ref": "#/$defs/Text"
+        }
+      ],
+      "description": "What every element has. A Row, Column, Box or ZStack reads the last three from its children, and other parents ignore them."
+    },
     "VerticalAnchor": {
       "enum": [
         "baseline",
@@ -3188,7 +3188,7 @@
         "children": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/PortableElement"
+            "$ref": "#/$defs/UIElement"
           },
           "minItems": 1,
           "description": "Later ones are on top."

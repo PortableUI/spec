@@ -127,8 +127,16 @@ export const decisions: Decision[] = [
     against: 'Elements could take tap handlers, as in SVG and most UI frameworks. That is easier to use, but plain data can’t hold a handler.'
   },
   {
+    id: 'ui-element-name',
+    page: '/foundation/ui-element/',
+    choice: 'Call the base of every element `UIElement`',
+    status: 'Leaning',
+    why: 'It says what it is, WPF, WinUI and Uno have the same name for theirs, and it goes with `GraphicsElement` and `LayoutElement`. Components can be based on it too. `View` and `Widget` suggest a piece of a screen, which a circle in a chart isn’t.',
+    against: 'Code for WPF, WinUI or Uno then has two types with this name. `Element` is shorter and is the web’s word, but NX already has a built-in type called that.'
+  },
+  {
     id: 'key-name',
-    page: '/foundation/portable-element/',
+    page: '/foundation/ui-element/',
     choice: 'Call it `key`, not `id`',
     status: 'Leaning',
     why: 'It only has to be unique among siblings, which is what `key` means in React, Vue, Flutter and Compose, and in NX’s own loops. A program can then draw the same piece twice without renaming anything in it.',

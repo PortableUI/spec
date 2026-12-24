@@ -47,10 +47,10 @@ const linked: Record<string, [text: string, href: string]> = {
   Transform: ['`Transform`', '/foundation/transforms/'],
   Transition: ['`Transition`', '/foundation/animation/#changes'],
   Offstage: ['`Offstage`', '/foundation/animation/#arrival-and-removal'],
-  Accessibility: ['`Accessibility`', '/foundation/portable-element/#accessibility'],
+  Accessibility: ['`Accessibility`', '/foundation/ui-element/#accessibility'],
   FilledShape: ['`FilledShape`', '/graphics/shapes/filled-shape/'],
   DrawingElement: ['`DrawingElement`', '/foundation/drawing-element/'],
-  PortableElement: ['`PortableElement`', '/foundation/portable-element/']
+  UIElement: ['`UIElement`', '/foundation/ui-element/']
 };
 const units: Record<string, string> = {
   Coordinate: 'number',
