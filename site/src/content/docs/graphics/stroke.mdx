@@ -8,13 +8,18 @@ import Examples from '../../../components/Examples.astro';
 import Picture from '../../../components/Picture.astro';
 
 The stroke settings are SVG's, with [a capital for each word](/compare/svg/#names): `stroke-linejoin` is `strokeLineJoin`.
-Every shape has them.
+Every [`Shape`](/graphics/shapes/shape/) has them.
 
 <Picture name="strokes" />
 
 ## Definition
 
-<Definition of={['Shape', 'LineCap', 'LineJoin', 'MiterLimit']} />
+<Definition
+  of={['Shape']}
+  only={[
+    'stroke', 'strokeWidth', 'strokeLineCap', 'strokeLineJoin', 'strokeMiterLimit', 'strokeDashArray', 'strokeDashOffset'
+  ]}
+/>
 
 ## Details
 

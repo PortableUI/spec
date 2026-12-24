@@ -128,7 +128,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'key-name',
-    page: '/foundation/any-element/',
+    page: '/foundation/portable-element/',
     choice: 'Call it `key`, not `id`',
     status: 'Leaning',
     why: 'It only has to be unique among siblings, which is what `key` means in React, Vue, Flutter and Compose, and in NX’s own loops. A program can then draw the same piece twice without renaming anything in it.',

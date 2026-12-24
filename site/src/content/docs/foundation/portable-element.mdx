@@ -1,17 +1,17 @@
 ---
-title: Any element
+title: PortableElement
 description: What every element has, whatever it is.
+element: PortableElement
 ---
 import Decision from '../../../components/Decision.astro';
 import Definition from '../../../components/Definition.astro';
+import Hierarchy from '../../../components/Hierarchy.astro';
 
-Every element has these properties, from a `Circle` to a `Group`.
+Every element is a `PortableElement`, from a `Circle` to a `Row`, and has these properties.
 
 ## Definition
 
 <Definition of={['PortableElement', 'Accessibility']} />
-
-It also has three [settings that its parent reads](/layout/placing/) in a layout: `grow`, `alignSelf` and `justifySelf`.
 
 ## Details
 
@@ -20,6 +20,11 @@ It also has three [settings that its parent reads](/layout/placing/) in a layout
   position.
 - **`transform`** is described in [Transforms](/foundation/transforms/).
 - **`transition`, `enter` and `exit`** are described in [Animation](/foundation/animation/).
+- **`grow`, `alignSelf` and `justifySelf`** are for the [container that the element is in](/layout/placing/).
+
+## What inherits from it
+
+<Hierarchy of="PortableElement" />
 
 ## Why this way
 

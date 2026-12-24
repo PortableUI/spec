@@ -3,6 +3,9 @@ import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import nxGrammar from './src/nx.tmLanguage.json' with { type: 'json' };
 
+/** A type that isn't used by itself, but that others inherit from. */
+const base = (slug) => ({ slug, badge: { text: 'Base', class: 'base-badge' } });
+
 // In the order the shapes overview shows them.
 const shapes = ['rectangle', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'arc', 'sector'];
 
@@ -24,6 +27,7 @@ export default defineConfig({
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6' }
       ],
+      components: { PageTitle: './src/components/PageTitle.astro' },
       customCss: ['./src/styles/custom.css'],
       head: [
         // The commit the build came from, which the deploy workflow looks for on the live site.
@@ -35,17 +39,20 @@ export default defineConfig({
         styleOverrides: { codeFontSize: '0.72rem', borderRadius: '0.5rem' }
       },
       sidebar: [
-        { label: 'Start here', items: [{ label: 'About PortableUI', link: '/' }, 'parts', 'decisions', 'engines'] },
+        { label: 'Start here', items: [{ label: 'About PortableUI', link: '/' }, 'parts', 'hierarchy', 'decisions', 'engines'] },
         {
           label: 'Foundation',
-          items: ['any-element', 'units', 'paint', 'shadows', 'fonts', 'transforms', 'animation'].map(
-            (page) => `foundation/${page}`
-          )
+          items: [
+            base('foundation/portable-element'),
+            base('foundation/drawing-element'),
+            ...['units', 'paint', 'shadows', 'fonts', 'transforms', 'animation'].map((page) => `foundation/${page}`)
+          ]
         },
         {
           label: 'Graphics',
           items: [
             { label: 'Overview', link: '/graphics/' },
+            base('graphics/graphics-element'),
             'graphics/drawing',
             'graphics/group',
             {
@@ -53,6 +60,8 @@ export default defineConfig({
               collapsed: true,
               items: [
                 { label: 'All shapes', link: '/graphics/shapes/' },
+                base('graphics/shapes/shape'),
+                base('graphics/shapes/filled-shape'),
                 ...shapes.map((shape) => `graphics/shapes/${shape}`)
               ]
             },
@@ -63,10 +72,12 @@ export default defineConfig({
           label: 'Layout',
           items: [
             { label: 'Overview', link: '/layout/' },
+            base('layout/layout-element'),
             {
               label: 'Containers',
               items: [
                 { label: 'All containers', link: '/layout/containers/' },
+                base('layout/containers/container'),
                 ...['row', 'column', 'box', 'z-stack'].map((container) => `layout/containers/${container}`)
               ]
             },

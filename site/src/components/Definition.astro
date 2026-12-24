@@ -1,6 +1,7 @@
 ---
 /** The properties of some types as tables, and their NX. Both come from the definition, so the page can't drift from it. */
-import { alsoHas, sections } from '../definition.ts';
+import { inherited, sections } from '../definition.ts';
+import { elementPages } from '../elements.ts';
 import { declaration } from '../nx.ts';
 import { withCode } from '../text.ts';
 import Nx from './Nx.astro';
@@ -13,7 +14,9 @@ interface Props {
 }
 
 const { of, only } = Astro.props;
-const also = only ? [] : alsoHas(of[0]);
+// Only the element's own page lists what it inherits.
+const others = Astro.locals.starlightRoute.entry.data.element === of[0] ? inherited(of[0]) : [];
+const pages = await elementPages();
 ---
 
 {sections(of, only).map(({ name, description, groups }, index) => {
@@ -46,12 +49,22 @@ const also = only ? [] : alsoHas(of[0]);
           ))}
         </table>
       </div>
-      {index === 0 && also.length > 0 && (
-        <p>
-          <code>{of[0]}</code> also has {also.map(([text, href], index) => (
-            <>{index > 0 && (index === also.length - 1 ? ' and ' : ', ')}<a href={href}>{text}</a></>
-          ))}.
-        </p>
+      {index === 0 && others.length > 0 && (
+        <div class="scroll-table">
+          <table class="inherited">
+            <thead>
+              <tr><th>Inherited from</th><th>Properties</th></tr>
+            </thead>
+            <tbody>
+              {others.map(({ from, names }) => (
+                <tr>
+                  <td><a href={pages[from]}><code>{from}</code></a></td>
+                  <td>{names.map((name, index) => <>{index > 0 && ', '}<code>{name}</code></>)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

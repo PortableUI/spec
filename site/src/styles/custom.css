@@ -76,6 +76,49 @@
   }
 }
 
+/* What an element inherits from */
+.inherits {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+.inherits a {
+  color: var(--sl-color-text-accent);
+}
+.inherits code {
+  font-size: var(--sl-text-code-sm);
+}
+a:not([aria-current='page']) > .base-badge {
+  border-color: var(--sl-color-gray-5);
+  background: none;
+  color: var(--sl-color-gray-3);
+}
+.sl-markdown-content .inherited {
+  display: table;
+  width: 100%;
+}
+.inherited td {
+  vertical-align: top;
+}
+.sl-markdown-content .hierarchy {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sl-markdown-content .hierarchy .hierarchy {
+  margin-left: 0.5rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--sl-color-gray-5);
+}
+.sl-markdown-content .hierarchy li {
+  margin: 0.35rem 0;
+}
+.sl-markdown-content .hierarchy .base {
+  color: var(--sl-color-gray-3);
+}
+
 /* Live examples */
 .lab {
   display: grid;

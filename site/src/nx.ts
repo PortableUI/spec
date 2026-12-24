@@ -34,6 +34,15 @@ export function bases(name: string): string[] {
   return base ? [base, ...bases(base)] : [];
 }
 
+/** Whether a type is only there for others to extend. */
+export const isAbstract = (name: string): boolean => declaration(name).includes('export abstract ');
+
+/** Every element type, in the order of the definition. */
+const elements = [...declarations].filter(([, text]) => / component </.test(text)).map(([name]) => name);
+
+/** The element types that extend another directly, or the ones that extend nothing. */
+export const extending = (name?: string): string[] => elements.filter((element) => bases(element)[0] === name);
+
 /** The part of an NX example between the imports and the end. */
 export function exampleSource(name: string): string {
   const source = Object.entries(files).find(([path]) => path.endsWith(`/examples/${name}.nx`))?.[1];

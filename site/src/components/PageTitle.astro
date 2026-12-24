@@ -1,0 +1,24 @@
+---
+/** Starlight's title, with what an element inherits from below it. */
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { elementPages } from '../elements.ts';
+import { bases, isAbstract } from '../nx.ts';
+
+const { element } = Astro.locals.starlightRoute.entry.data;
+const pages = await elementPages();
+const chain = element ? bases(element) : [];
+---
+
+<Default><slot /></Default>
+{element && (
+  <p class="inherits">
+    {isAbstract(element) && <span>A base type, which isn’t used by itself.</span>}
+    {chain.length > 0 && (
+      <span>
+        Inherits from {chain.map((base, index) => (
+          <>{index > 0 && <span aria-hidden="true"> › </span>}<a href={pages[base]}><code>{base}</code></a></>
+        ))}
+      </span>
+    )}
+  </p>
+)}
