@@ -76,7 +76,7 @@
   }
 }
 
-/* What an element inherits from */
+/* An element's inheritance */
 .inherits {
   display: grid;
   gap: 0.25rem;
@@ -86,6 +86,9 @@
 }
 .inherits a {
   color: var(--sl-color-text-accent);
+}
+.inherits a[href='/hierarchy/'] {
+  color: inherit;
 }
 .inherits code {
   font-size: var(--sl-text-code-sm);
