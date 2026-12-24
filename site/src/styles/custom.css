@@ -39,6 +39,10 @@
 .properties td:nth-child(3) {
   white-space: nowrap;
 }
+/* The property that a link led to */
+.sl-markdown-content .properties tr:target {
+  background: var(--sl-color-accent-low);
+}
 .properties .choice th {
   padding-top: 1rem;
 }

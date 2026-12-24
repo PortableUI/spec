@@ -14,9 +14,12 @@ interface Props {
 }
 
 const { of, only } = Astro.props;
-// Only the element's own page lists what it inherits.
-const others = Astro.locals.starlightRoute.entry.data.element === of[0] ? inherited(of[0]) : [];
+// Only the element's own page lists what it inherits, and is what others link to.
+const own = Astro.locals.starlightRoute.entry.data.element === of[0];
+const others = own ? inherited(of[0]) : [];
 const pages = await elementPages();
+// The prefix keeps a property apart from a heading of the same name.
+const anchor = (property: string) => `property-${property}`;
 ---
 
 {sections(of, only).map(({ name, description, groups }, index) => {
@@ -38,7 +41,7 @@ const pages = await elementPages();
                 </tr>
               )}
               {properties.map(({ name, type, fallback, description }) => (
-                <tr>
+                <tr id={own && index === 0 ? anchor(name) : undefined}>
                   <td><code>{name}</code></td>
                   <td set:html={type} />
                   <td class:list={[{ required: fallback === 'Required' }]} set:html={fallback} />
@@ -59,7 +62,11 @@ const pages = await elementPages();
               {others.map(({ from, names }) => (
                 <tr>
                   <td><a href={pages[from]}><code>{from}</code></a></td>
-                  <td>{names.map((name, index) => <>{index > 0 && ', '}<code>{name}</code></>)}</td>
+                  <td>
+                    {names.map((name, index) => (
+                      <>{index > 0 && ', '}<a href={`${pages[from]}#${anchor(name)}`}><code>{name}</code></a></>
+                    ))}
+                  </td>
                 </tr>
               ))}
             </tbody>
