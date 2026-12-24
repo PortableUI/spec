@@ -5,12 +5,13 @@ description: How PortableUI relates to eleven other ways to describe UI, side by
 
 Each framework has a page that lists its matching names, every difference we know of, and the reason for each one.
 
-- **The two engines in the trial:** [DrawnUI](/compare/drawnui/) and [FerroUI](/compare/ferroui/). These pages also say
-  what an adapter has to do.
-- **The web:** [SVG](/compare/svg/), which most of the Graphics names come from,
+- **First engines:** [DrawnUI](/compare/drawnui/) and [FerroUI](/compare/ferroui/), the two in the
+  [trial](/engines/#first-trial). Their pages also say what an adapter has to do.
+- **Web:** [SVG](/compare/svg/), which most of the Graphics names come from,
   [CSS](/compare/css/), which most of the Layout names come from, and [HTML Canvas](/compare/html-canvas/).
-- **App frameworks:** [SwiftUI](/compare/swiftui/), [Flutter](/compare/flutter/), [WPF](/compare/wpf/),
-  [Avalonia](/compare/avalonia/), [.NET MAUI](/compare/maui/) and [Uno](/compare/uno/).
+- **Mobile:** [SwiftUI](/compare/swiftui/) and [Flutter](/compare/flutter/), which both also run on desktops.
+- **XAML:** [WPF](/compare/wpf/), [Avalonia](/compare/avalonia/), [.NET MAUI](/compare/maui/) and
+  [Uno](/compare/uno/), which are all .NET frameworks and share many names and habits.
 
 ## Graphics at a glance
 
@@ -37,9 +38,9 @@ This is how a row works in each. A space is what separates two children.
 | | A row | Children across it, by default | Growing to fill | Space |
 | --- | --- | --- | --- | --- |
 | **PortableUI** | `Row` | Stretch | `grow` | `gap` |
-| [CSS](/compare/css/) | `display: flex` | Stretch | `flex-grow` | `gap` |
 | [DrawnUI](/compare/drawnui/) | `SkiaRow` | Start | `SkiaGrid` | `Spacing` |
 | [FerroUI](/compare/ferroui/) | `FlexPanel` | Stretch | `Flex.Grow` | `ColumnSpacing` |
+| [CSS](/compare/css/) | `display: flex` | Stretch | `flex-grow` | `gap` |
 | [SwiftUI](/compare/swiftui/) | `HStack` | Center | `Spacer` | `spacing` |
 | [Flutter](/compare/flutter/) | `Row` | Center | `Expanded` | `spacing` |
 | [WPF](/compare/wpf/) | `StackPanel` | Stretch | `Grid` | `Margin` |

@@ -6,10 +6,13 @@ import nxGrammar from './src/nx.tmLanguage.json' with { type: 'json' };
 // In the order the shapes overview shows them.
 const shapes = ['rectangle', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'arc', 'sector'];
 
-// The two engines in the trial first, then the web, then app frameworks.
-const frameworks = [
-  'drawnui', 'ferroui', 'svg', 'css', 'html-canvas', 'swiftui', 'flutter', 'wpf', 'avalonia', 'maui', 'uno'
-];
+// The comparison pages by family. The overview lists the frameworks in the same order.
+const families = {
+  'First engines': ['drawnui', 'ferroui'],
+  Web: ['svg', 'css', 'html-canvas'],
+  Mobile: ['swiftui', 'flutter'],
+  XAML: ['wpf', 'avalonia', 'maui', 'uno']
+};
 
 export default defineConfig({
   site: 'https://portableui.org',
@@ -74,7 +77,13 @@ export default defineConfig({
         },
         {
           label: 'Compared with',
-          items: [{ label: 'All frameworks', link: '/compare/' }, ...frameworks.map((name) => `compare/${name}`)]
+          items: [
+            { label: 'All frameworks', link: '/compare/' },
+            ...Object.entries(families).map(([label, names]) => ({
+              label,
+              items: names.map((name) => `compare/${name}`)
+            }))
+          ]
         }
       ]
     })
