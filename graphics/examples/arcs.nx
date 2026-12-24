@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=500 height=100 />
   accessibility=<Accessibility label="Five arcs, showing cases an engine has to get right" />
 >
@@ -60,4 +60,4 @@ import "../nx/graphics.nx"
     strokeWidth=10
     strokeLineCap=round
   />
-</Drawing>
+</Canvas>

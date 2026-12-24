@@ -3,7 +3,7 @@
 **An engine supports PortableUI Graphics when it passes these tests.** They compare numbers, not pictures, so engines
 stay free to draw in their own way. There are only a few so far, and they cover animation.
 
-Each file starts with a drawing and goes through its steps in order:
+Each file starts with a canvas and goes through its steps in order:
 
 ```json
 { "at": 0, "update": "../examples/gauge-90.json" },
@@ -12,11 +12,11 @@ Each file starts with a drawing and goes through its steps in order:
 
 | Property | Meaning |
 | --- | --- |
-| `drawing` | The drawing to start with, already at rest. Paths are relative to the test file |
+| `canvas` | The canvas to start with, already at rest. Paths are relative to the test file |
 | `reducedMotion` | True when the system asks for reduced motion |
 | `at` | The time on a test clock, in milliseconds |
-| `update` | Send this drawing. Its changes start at this time |
-| `shows` | What is on screen at this time. Each name is a [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) into the drawing |
+| `update` | Send this canvas. Its changes start at this time |
+| `shows` | What is on screen at this time. Each name is a [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) into the canvas |
 
 A number may differ by 0.001, and each color channel by 1 out of 255.
 

@@ -1,6 +1,6 @@
 {
   "description": "The points of a line move one by one, when both lines have the same number.",
-  "drawing": "../examples/line-chart.json",
+  "canvas": "../examples/line-chart.json",
   "steps": [
     { "at": 0, "update": "../examples/line-chart-2.json" },
     { "at": 100, "shows": { "/children/2/points/0/y": 92.113, "/children/2/points/7/y": 53.611 } },

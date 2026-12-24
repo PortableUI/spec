@@ -1,6 +1,6 @@
 {
   "description": "Sending a target again while the value is still moving to it changes nothing.",
-  "drawing": "../examples/gauge.json",
+  "canvas": "../examples/gauge.json",
   "steps": [
     { "at": 0, "update": "../examples/gauge-90.json" },
     { "at": 100, "update": "../examples/gauge-90.json" },

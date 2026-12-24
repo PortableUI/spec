@@ -1,0 +1,105 @@
+---
+title: Canvas
+description: A container that places its children by coordinates.
+element: Canvas
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import ExampleSource from '../../../components/ExampleSource.astro';
+import Examples from '../../../components/Examples.astro';
+
+**A `Canvas` is a [container](/foundation/container/) whose children say where they go.** x goes right, y goes down, and
+later children are on top. It is like XAML's `Canvas`, or an SVG with a background and padding.
+
+It can hold any element: [shapes](/graphics/shapes/), [text](/graphics/text-line/), [images](/graphics/image/),
+[groups](/graphics/group/), other canvases and, in an engine that supports [Layout](/layout/), a `Row` or a `Box`.
+
+## Definition
+
+<Definition of={['Canvas', 'ViewBox', 'Fit']} />
+
+Its coordinates work in one of two ways:
+
+- **With a `viewBox`,** it has its own, which are scaled to the space it is given and centered.
+- **Without one,** they are logical units from the top left corner, inside its border and padding.
+
+## Percentages
+
+**A number in a canvas can be a percentage of the canvas's size.** Lines and labels keep their size while the canvas gets
+wider, so one chart fits any space:
+
+<Examples of={{ 'One chart, at two widths': 'canvas-widths' }} />
+
+JSON has the percentage as text, such as `"50%"`. NX has no way to write one yet, so it uses `percent(50)`.
+
+| Setting | A percentage of |
+| --- | --- |
+| `x`, `cx`, `x1`, `x2`, `width`, `rx` | The width |
+| `y`, `cy`, `y1`, `y2`, `height`, `ry` | The height |
+| `r`, `outerRadius`, `innerRadius` | The shorter side, so a circle of 50% just fits |
+
+- **The size is that of the space inside the border and padding,** or of the `viewBox` if there is one. For the same space on
+  every side, use `padding`:
+
+  <Examples of={{ '10 units on every side': 'canvas-background' }} />
+
+- **For a position, 0% is the left or top edge and 100% is the right or bottom one,** even if the `viewBox` doesn't start at 0.
+- **In a `Group`,** they are parts of the canvas around it.
+- **Everything else is a plain number:** stroke widths, font sizes, corner radii, transforms and the numbers in a path.
+- **They only count in a canvas.** In a `Row` or `Column`, [`grow`](/layout/placing/#growing) shares the space. There, a
+  percentage as a `width` or `height` is as if it were left out.
+
+## Size
+
+The app or a [layout](/layout/) gives a canvas its space, or it has a `width` and `height`. Otherwise:
+
+- **With a `viewBox`,** it is as large as that, plus its border and padding. With only a `width` or a `height`, it keeps the
+  proportions.
+- **Without one,** it fills the canvas it is in. In a layout it has no size of its own, unless it is stretched or grows.
+
+## A canvas inside another
+
+An icon or a gauge often has a `viewBox` of its own. It can go into a larger canvas as it is, at any place and size. This
+icon is drawn 24 units wide, and shown 32 wide:
+
+<Examples of={{ 'An icon in a picture': 'canvas-nested' }} />
+
+A [`Group`](/graphics/group/) is simpler when the parts share the coordinates around them.
+
+## An example
+
+This gauge shows how full a tank is. `Gauge` is a component written in NX, and the last line uses it:
+
+<ExampleSource name="gauge" />
+
+An engine doesn't have to run NX. It can receive the finished canvas as plain data, which any language could produce.
+This is the moving arc:
+
+```json
+{
+  "type": "Arc",
+  "cx": 100,
+  "cy": 100,
+  "r": 80,
+  "startAngle": 135,
+  "sweepAngle": 67.5,
+  "stroke": "#2563eb",
+  "strokeWidth": 16,
+  "strokeLineCap": "round",
+  "transition": { "movement": { "type": "spring", "duration": 500, "bounce": 0.15 } }
+}
+```
+
+When the level rises to 90%, the program sends a sweep angle of 243, the color red and the new label. The arc springs
+to its new angle, its color fades from blue to red, and the label changes at once.
+
+## Why this way
+
+<Decision id="canvas-container" />
+<Decision id="canvas-name" />
+<Decision id="canvas-percentages" />
+<Decision id="percent-radius" />
+<Decision id="pointer" />
+<Decision id="clip-to-bounds" />
+<Decision id="nested-canvas" />
+<Decision id="canvas-size" />

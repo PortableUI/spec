@@ -49,7 +49,9 @@ const linked: Record<string, [text: string, href: string]> = {
   Offstage: ['`Offstage`', '/foundation/animation/#arrival-and-removal'],
   Accessibility: ['`Accessibility`', '/foundation/ui-element/#accessibility'],
   FilledShape: ['`FilledShape`', '/graphics/shapes/filled-shape/'],
-  UIElement: ['`UIElement`', '/foundation/ui-element/']
+  UIElement: ['`UIElement`', '/foundation/ui-element/'],
+  CanvasCoordinate: ['number or percentage', '/graphics/canvas/#percentages'],
+  CanvasLength: ['number or percentage', '/graphics/canvas/#percentages']
 };
 const units: Record<string, string> = {
   Coordinate: 'number',

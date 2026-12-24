@@ -1,7 +1,7 @@
 {
   "description": "With reduced motion, the angle jumps and the color still fades.",
   "reducedMotion": true,
-  "drawing": "../examples/gauge.json",
+  "canvas": "../examples/gauge.json",
   "steps": [
     { "at": 0, "update": "../examples/gauge-90.json" },
     { "at": 0, "shows": { "/children/1/sweepAngle": 243, "/children/1/stroke": "#2563eb" } },

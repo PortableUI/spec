@@ -3,22 +3,22 @@
   "gap": 8,
   "children": [
     {
-      "type": "Rectangle",
-      "fill": "#93c5fd",
+      "type": "Box",
       "width": 36,
       "height": 36,
+      "background": "#93c5fd",
       "cornerRadius": 6
     },
     {
-      "type": "Rectangle",
+      "type": "Box",
       "grow": 1,
-      "fill": "#2563eb",
+      "background": "#2563eb",
       "cornerRadius": 6
     },
     {
-      "type": "Rectangle",
-      "fill": "#93c5fd",
+      "type": "Box",
       "width": 36,
+      "background": "#93c5fd",
       "cornerRadius": 6
     }
   ]

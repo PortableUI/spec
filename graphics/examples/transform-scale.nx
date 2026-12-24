@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=160 height=120 />
   accessibility=<Accessibility label="A square made smaller about its center" />
 >
@@ -21,4 +21,4 @@ import "../nx/graphics.nx"
     strokeWidth=3
     transform=<Transform.scale x=0.6 cx=80 cy=60 />
   />
-</Drawing>
+</Canvas>

@@ -18,7 +18,8 @@ shapes are placed by layout and that dashes are counted in stroke widths.
 
 | PortableUI | Avalonia |
 | --- | --- |
-| `Drawing`, `Group` | `Canvas`, in a `Viewbox` to scale it |
+| `Canvas`, `Group` | `Canvas` |
+| `viewBox` | A `Viewbox` around it |
 | `Circle` | `Ellipse` |
 | `x1`, `y1`, `x2`, `y2` | `StartPoint`, `EndPoint` |
 | `strokeWidth`, `strokeLineJoin` | `StrokeThickness`, `StrokeJoin` |
@@ -35,7 +36,8 @@ shapes are placed by layout and that dashes are counted in stroke widths.
 
 | | Avalonia | PortableUI | Why |
 | --- | --- | --- | --- |
-| Placing a shape | Layout, or `Canvas.Left` and `Top` | Coordinates | <Why id="coordinates" /> |
+| Placing a shape in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Sizes in a `Canvas` | Numbers | Numbers or percentages | <Why id="percentages" /> |
 | Arc and sector | Fit a box | Center and radius | <Why id="arc-box" /> |
 | Stretched arc | Elliptical | Always circular | <Why id="arc-circular" /> |
 | `Sector` | No inner radius | `innerRadius` | <Why id="donut" /> |
@@ -82,7 +84,7 @@ Images fit inside their box by default in both.
 | Margins | On every element | None | <Why id="margin" /> |
 | Settings a parent reads | Attached properties, such as `Grid.Row` | Plain settings on the child | <Why id="placement" /> |
 | Spreading children out | None on `StackPanel` | `justifyContent` | <Why id="spreading" /> |
-| A shape | Can stretch to its space | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
+| A shape | Can stretch to its space | Keeps its size | <Why id="shape-stretch" /> |
 
 ## What Avalonia has that PortableUI doesn't
 

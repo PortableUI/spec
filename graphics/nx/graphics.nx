@@ -6,10 +6,10 @@
 // is data.
 import "../../foundation/nx/foundation.nx"
 
-/// A place in the shape's own coordinates. x goes right and y goes down.
+/// A place in the canvas. x goes right and y goes down.
 export type Point = {
-  x: Coordinate
-  y: Coordinate
+  x: CanvasCoordinate
+  y: CanvasCoordinate
 }
 
 export type LineCap = butt | round | square
@@ -55,32 +55,32 @@ export external component <Group extends GraphicsElement
 />
 
 export external component <Rectangle extends FilledShape
-  x: Coordinate = 0          /// The left edge.
-  y: Coordinate = 0          /// The top edge.
-  width?: Length             /// Without it, spans the drawing.
-  height?: Length            /// Without it, spans the drawing.
+  x: CanvasCoordinate = 0    /// The left edge.
+  y: CanvasCoordinate = 0    /// The top edge.
+  width: CanvasLength        /// From side to side.
+  height: CanvasLength       /// From top to bottom.
   cornerRadius: Length = 0   /// Never more than half the shorter side.
   cornerRadii?: CornerRadii  /// One for each corner, instead.
 />
 
 export external component <Circle extends FilledShape
-  cx: Coordinate = 0  /// The center, across.
-  cy: Coordinate = 0  /// The center, down.
-  r: Length           /// The radius.
+  cx: CanvasCoordinate = 0  /// The center, across.
+  cy: CanvasCoordinate = 0  /// The center, down.
+  r: CanvasLength           /// The radius.
 />
 
 export external component <Ellipse extends FilledShape
-  cx: Coordinate = 0  /// The center, across.
-  cy: Coordinate = 0  /// The center, down.
-  rx: Length          /// The radius across.
-  ry: Length          /// The radius down.
+  cx: CanvasCoordinate = 0  /// The center, across.
+  cy: CanvasCoordinate = 0  /// The center, down.
+  rx: CanvasLength          /// The radius across.
+  ry: CanvasLength          /// The radius down.
 />
 
 export external component <Line extends Shape
-  x1: Coordinate  /// The start, across.
-  y1: Coordinate  /// The start, down.
-  x2: Coordinate  /// The end, across.
-  y2: Coordinate  /// The end, down.
+  x1: CanvasCoordinate  /// The start, across.
+  y1: CanvasCoordinate  /// The start, down.
+  x2: CanvasCoordinate  /// The end, across.
+  y2: CanvasCoordinate  /// The end, down.
 />
 
 /// Straight lines from point to point, left open at the end.
@@ -98,9 +98,9 @@ export external component <Polygon extends FilledShape
 /// Part of a circle's outline. Angles are clockwise degrees from the 3 o'clock
 /// position.
 export external component <Arc extends Shape
-  cx: Coordinate = 0                           /// The center, across.
-  cy: Coordinate = 0                           /// The center, down.
-  r: Length                                    /// To the middle of the stroke.
+  cx: CanvasCoordinate = 0                     /// The center, across.
+  cy: CanvasCoordinate = 0                     /// The center, down.
+  r: CanvasLength                              /// To the middle of the stroke.
   startAngle: Angle = 0                        /// Where the arc begins.
   sweepAngle: float64 where in -360.0..=360.0  /// Negative is counterclockwise.
 />
@@ -108,10 +108,10 @@ export external component <Arc extends Shape
 /// A slice of a circle, or of a ring when it has an inner radius. Angles work as
 /// in Arc.
 export external component <Sector extends FilledShape
-  cx: Coordinate = 0                           /// The center, across.
-  cy: Coordinate = 0                           /// The center, down.
-  outerRadius: Length                          /// To the outer edge.
-  innerRadius: Length = 0                      /// To the inner edge, if any.
+  cx: CanvasCoordinate = 0                     /// The center, across.
+  cy: CanvasCoordinate = 0                     /// The center, down.
+  outerRadius: CanvasLength                    /// To the outer edge.
+  innerRadius: CanvasLength = 0                /// To the inner edge, if any.
   startAngle: Angle = 0                        /// Where the slice begins.
   sweepAngle: float64 where in -360.0..=360.0  /// Negative is counterclockwise.
 />
@@ -123,8 +123,8 @@ export external component <Path extends FilledShape
 
 /// One line of text in one style, placed at a point.
 export external component <TextLine extends GraphicsElement
-  x: Coordinate = 0                            /// Where the text is placed, across.
-  y: Coordinate = 0                            /// Where the text is placed, down.
+  x: CanvasCoordinate = 0                      /// Where the text is placed, across.
+  y: CanvasCoordinate = 0                      /// Where the text is placed, down.
   textAnchor: TextAnchor = start               /// Which part is at x.
   verticalAnchor: VerticalAnchor = baseline    /// Which part is at y.
   fontSize: Length = 16                        /// In logical units.
@@ -139,15 +139,15 @@ export external component <TextLine extends GraphicsElement
 
 /// A picture, scaled to fit a box. It is centered, and cut off at the edges.
 export external component <Image extends GraphicsElement
-  x: Coordinate = 0   /// The left edge of the box.
-  y: Coordinate = 0   /// The top edge of the box.
-  width?: Length      /// Without it, spans the drawing.
-  height?: Length     /// Without it, spans the drawing.
-  source: string      /// A name or address, which the app looks up.
-  fit: Fit = contain  /// How it is scaled into the box.
+  x: CanvasCoordinate = 0  /// The left edge of the box.
+  y: CanvasCoordinate = 0  /// The top edge of the box.
+  width?: CanvasLength     /// Without it, 100% of a canvas, or what the parent decides.
+  height?: CanvasLength    /// Without it, 100% of a canvas, or what the parent decides.
+  source: string           /// A name or address, which the app looks up.
+  fit: Fit = contain       /// How it is scaled into the box.
 />
 
-/// The part of the coordinates that is scaled into the space the drawing is given.
+/// The part of the coordinates that is scaled into the space the canvas has.
 export type ViewBox = {
   x: Coordinate = 0                      /// The left edge.
   y: Coordinate = 0                      /// The top edge.
@@ -155,15 +155,10 @@ export type ViewBox = {
   height: float64 where finite && > 0.0  /// How many units fit down.
 }
 
-/// A whole picture, or one inside another. Without a view box, coordinates are logical units from the
-/// top left corner.
-export external component <Drawing extends UIElement
-  x: Coordinate = 0              /// The left edge. Only in another drawing.
-  y: Coordinate = 0              /// The top edge. Only in another drawing.
+/// Children at their own coordinates. Without a view box, these are logical units from the top left corner, inside the
+/// padding and border.
+export external component <Canvas extends Container
   viewBox?: ViewBox              /// Its own coordinates, scaled to its space.
   fit: Fit = contain             /// How the view box is scaled.
-  width?: Length                 /// Without it, the view box or the parent decides.
-  height?: Length                /// Without it, the view box or the parent decides.
-  clipToBounds: boolean = false  /// True cuts off anything outside its space.
   content children?: UIElement+  /// Drawn in order, so later ones are on top.
 />

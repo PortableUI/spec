@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=160 height=120 />
   accessibility=<Accessibility label="A white card with a soft shadow" />
 >
@@ -17,4 +17,4 @@ import "../nx/graphics.nx"
       <Shadow color=#00000029 y=10 blur=24 />
     }
   />
-</Drawing>
+</Canvas>

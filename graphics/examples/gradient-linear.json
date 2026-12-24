@@ -1,5 +1,5 @@
 {
-  "type": "Drawing",
+  "type": "Canvas",
   "accessibility": {
     "label": "A gradient from the top left to the bottom right"
   },

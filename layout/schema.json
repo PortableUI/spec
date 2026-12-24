@@ -140,17 +140,17 @@
           "description": "The first is on top."
         },
         "cx": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The center, across."
         },
         "cy": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The center, down."
         },
         "r": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "To the middle of the stroke."
         },
         "startAngle": {
@@ -227,21 +227,21 @@
           "description": "The same for justifyItems, in a Box or ZStack."
         },
         "x": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The left edge. Only in a drawing."
+          "description": "The left edge. Only in a canvas."
         },
         "y": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The top edge. Only in a drawing."
+          "description": "The top edge. Only in a canvas."
         },
         "width": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "height": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "minWidth": {
@@ -328,6 +328,190 @@
       ],
       "additionalProperties": false,
       "description": "A frame around one child, or around nothing."
+    },
+    "Canvas": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Canvas"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box or ZStack."
+        },
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The left edge. Only in a canvas."
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The top edge. Only in a canvas."
+        },
+        "width": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, the content and the parent decide."
+        },
+        "height": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, the content and the parent decide."
+        },
+        "minWidth": {
+          "$ref": "#/$defs/Length",
+          "description": "Never narrower than this."
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/Length",
+          "description": "Never wider than this."
+        },
+        "minHeight": {
+          "$ref": "#/$defs/Length",
+          "description": "Never shorter than this."
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/Length",
+          "description": "Never taller than this."
+        },
+        "padding": {
+          "$ref": "#/$defs/Length",
+          "default": 0,
+          "description": "Space inside every edge."
+        },
+        "paddingHorizontal": {
+          "$ref": "#/$defs/Length",
+          "description": "For the left and right, instead."
+        },
+        "paddingVertical": {
+          "$ref": "#/$defs/Length",
+          "description": "For the top and bottom, instead."
+        },
+        "background": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint behind the content."
+        },
+        "border": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the inside of the edge."
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "The border takes up this much space, if there is one."
+        },
+        "cornerRadius": {
+          "$ref": "#/$defs/Length",
+          "default": 0,
+          "description": "Never more than half the shorter side."
+        },
+        "cornerRadii": {
+          "$ref": "#/$defs/CornerRadii",
+          "description": "One for each corner, instead."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "clipToBounds": {
+          "type": "boolean",
+          "default": false,
+          "description": "True cuts off content at the inside of the border."
+        },
+        "viewBox": {
+          "$ref": "#/$defs/ViewBox",
+          "description": "Its own coordinates, scaled to its space."
+        },
+        "fit": {
+          "$ref": "#/$defs/Fit",
+          "default": "contain",
+          "description": "How the view box is scaled."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UIElement"
+          },
+          "minItems": 1,
+          "description": "Drawn in order, so later ones are on top."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "Children at their own coordinates. Without a view box, these are logical units from the top left corner, inside the padding and border."
+    },
+    "CanvasCoordinate": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?%$"
+        }
+      ],
+      "description": "A coordinate that can also be a percentage of the canvas, written \"50%\" in JSON. 0% is its left or top edge."
+    },
+    "CanvasLength": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)?%$"
+        }
+      ],
+      "description": "A length that can also be a percentage of the canvas's width or height, written \"50%\" in JSON."
     },
     "Circle": {
       "type": "object",
@@ -436,17 +620,17 @@
           "description": "Paint inside the outline."
         },
         "cx": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The center, across."
         },
         "cy": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The center, down."
         },
         "r": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "The radius."
         }
       },
@@ -515,21 +699,21 @@
           "description": "The same for justifyItems, in a Box or ZStack."
         },
         "x": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The left edge. Only in a drawing."
+          "description": "The left edge. Only in a canvas."
         },
         "y": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The top edge. Only in a drawing."
+          "description": "The top edge. Only in a canvas."
         },
         "width": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "height": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "minWidth": {
@@ -652,106 +836,6 @@
       },
       "additionalProperties": false,
       "description": "Radii for each corner of a rectangle."
-    },
-    "Drawing": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "const": "Drawing"
-        },
-        "key": {
-          "type": "string",
-          "description": "Tells it apart from its siblings."
-        },
-        "opacity": {
-          "$ref": "#/$defs/Opacity",
-          "default": 1,
-          "description": "Applied to it and its children as one."
-        },
-        "transform": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Transform"
-          },
-          "minItems": 1,
-          "description": "Steps that move, scale or turn it."
-        },
-        "accessibility": {
-          "$ref": "#/$defs/Accessibility",
-          "description": "What a screen reader says."
-        },
-        "transition": {
-          "$ref": "#/$defs/Transition",
-          "description": "How its changes animate."
-        },
-        "enter": {
-          "$ref": "#/$defs/Offstage",
-          "description": "Where it comes from when it appears."
-        },
-        "exit": {
-          "$ref": "#/$defs/Offstage",
-          "description": "Where it goes when it is removed."
-        },
-        "grow": {
-          "type": "number",
-          "minimum": 0,
-          "default": 0,
-          "description": "Its share of the space left over in a Row or Column."
-        },
-        "alignSelf": {
-          "$ref": "#/$defs/Alignment",
-          "description": "Its own alignment, in place of the parent's alignItems."
-        },
-        "justifySelf": {
-          "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
-        },
-        "x": {
-          "$ref": "#/$defs/Coordinate",
-          "default": 0,
-          "description": "The left edge. Only in another drawing."
-        },
-        "y": {
-          "$ref": "#/$defs/Coordinate",
-          "default": 0,
-          "description": "The top edge. Only in another drawing."
-        },
-        "viewBox": {
-          "$ref": "#/$defs/ViewBox",
-          "description": "Its own coordinates, scaled to its space."
-        },
-        "fit": {
-          "$ref": "#/$defs/Fit",
-          "default": "contain",
-          "description": "How the view box is scaled."
-        },
-        "width": {
-          "$ref": "#/$defs/Length",
-          "description": "Without it, the view box or the parent decides."
-        },
-        "height": {
-          "$ref": "#/$defs/Length",
-          "description": "Without it, the view box or the parent decides."
-        },
-        "clipToBounds": {
-          "type": "boolean",
-          "default": false,
-          "description": "True cuts off anything outside its space."
-        },
-        "children": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/UIElement"
-          },
-          "minItems": 1,
-          "description": "Drawn in order, so later ones are on top."
-        }
-      },
-      "required": [
-        "type"
-      ],
-      "additionalProperties": false,
-      "description": "A whole picture, or one inside another. Without a view box, coordinates are logical units from the top left corner."
     },
     "Duration": {
       "type": "number",
@@ -898,21 +982,21 @@
           "description": "Paint inside the outline."
         },
         "cx": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The center, across."
         },
         "cy": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The center, down."
         },
         "rx": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "The radius across."
         },
         "ry": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "The radius down."
         }
       },
@@ -1127,22 +1211,22 @@
           "description": "Only the part inside is drawn."
         },
         "x": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The left edge of the box."
         },
         "y": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The top edge of the box."
         },
         "width": {
-          "$ref": "#/$defs/Length",
-          "description": "Without it, spans the drawing."
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, 100% of a canvas, or what the parent decides."
         },
         "height": {
-          "$ref": "#/$defs/Length",
-          "description": "Without it, spans the drawing."
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, 100% of a canvas, or what the parent decides."
         },
         "source": {
           "type": "string",
@@ -1279,19 +1363,19 @@
           "description": "The first is on top."
         },
         "x1": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "description": "The start, across."
         },
         "y1": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "description": "The start, down."
         },
         "x2": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "description": "The end, across."
         },
         "y2": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "description": "The end, down."
         }
       },
@@ -1623,10 +1707,10 @@
       "type": "object",
       "properties": {
         "x": {
-          "$ref": "#/$defs/Coordinate"
+          "$ref": "#/$defs/CanvasCoordinate"
         },
         "y": {
-          "$ref": "#/$defs/Coordinate"
+          "$ref": "#/$defs/CanvasCoordinate"
         }
       },
       "required": [
@@ -1634,7 +1718,7 @@
         "y"
       ],
       "additionalProperties": false,
-      "description": "A place in the shape's own coordinates. x goes right and y goes down."
+      "description": "A place in the canvas. x goes right and y goes down."
     },
     "Polygon": {
       "type": "object",
@@ -1997,22 +2081,22 @@
           "description": "Paint inside the outline."
         },
         "x": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The left edge."
         },
         "y": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The top edge."
         },
         "width": {
-          "$ref": "#/$defs/Length",
-          "description": "Without it, spans the drawing."
+          "$ref": "#/$defs/CanvasLength",
+          "description": "From side to side."
         },
         "height": {
-          "$ref": "#/$defs/Length",
-          "description": "Without it, spans the drawing."
+          "$ref": "#/$defs/CanvasLength",
+          "description": "From top to bottom."
         },
         "cornerRadius": {
           "$ref": "#/$defs/Length",
@@ -2025,7 +2109,9 @@
         }
       },
       "required": [
-        "type"
+        "type",
+        "width",
+        "height"
       ],
       "additionalProperties": false
     },
@@ -2083,21 +2169,21 @@
           "description": "The same for justifyItems, in a Box or ZStack."
         },
         "x": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The left edge. Only in a drawing."
+          "description": "The left edge. Only in a canvas."
         },
         "y": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The top edge. Only in a drawing."
+          "description": "The top edge. Only in a canvas."
         },
         "width": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "height": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "minWidth": {
@@ -2306,21 +2392,21 @@
           "description": "Paint inside the outline."
         },
         "cx": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The center, across."
         },
         "cy": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "The center, down."
         },
         "outerRadius": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "To the outer edge."
         },
         "innerRadius": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "default": 0,
           "description": "To the inner edge, if any."
         },
@@ -2427,21 +2513,21 @@
           "description": "The same for justifyItems, in a Box or ZStack."
         },
         "x": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The left edge. Only in a drawing."
+          "description": "The left edge. Only in a canvas."
         },
         "y": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The top edge. Only in a drawing."
+          "description": "The top edge. Only in a canvas."
         },
         "width": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "height": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "minWidth": {
@@ -2599,12 +2685,12 @@
           "description": "Only the part inside is drawn."
         },
         "x": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "Where the text is placed, across."
         },
         "y": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
           "description": "Where the text is placed, down."
         },
@@ -2936,7 +3022,7 @@
           "$ref": "#/$defs/Image"
         },
         {
-          "$ref": "#/$defs/Drawing"
+          "$ref": "#/$defs/Canvas"
         },
         {
           "$ref": "#/$defs/Row"
@@ -2992,7 +3078,7 @@
         "height"
       ],
       "additionalProperties": false,
-      "description": "The part of the coordinates that is scaled into the space the drawing is given."
+      "description": "The part of the coordinates that is scaled into the space the canvas has."
     },
     "ZStack": {
       "type": "object",
@@ -3048,21 +3134,21 @@
           "description": "The same for justifyItems, in a Box or ZStack."
         },
         "x": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The left edge. Only in a drawing."
+          "description": "The left edge. Only in a canvas."
         },
         "y": {
-          "$ref": "#/$defs/Coordinate",
+          "$ref": "#/$defs/CanvasCoordinate",
           "default": 0,
-          "description": "The top edge. Only in a drawing."
+          "description": "The top edge. Only in a canvas."
         },
         "width": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "height": {
-          "$ref": "#/$defs/Length",
+          "$ref": "#/$defs/CanvasLength",
           "description": "Without it, the content and the parent decide."
         },
         "minWidth": {

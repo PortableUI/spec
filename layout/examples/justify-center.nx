@@ -3,7 +3,7 @@ import "../../graphics/nx/graphics.nx"
 import "../nx/layout.nx"
 
 <Row justifyContent=center>
-  <Rectangle width=36 height=36 cornerRadius=6 fill=<Paint.color color=#93c5fd /> />
-  <Rectangle width=36 height=36 cornerRadius=6 fill=<Paint.color color=#2563eb /> />
-  <Rectangle width=36 height=36 cornerRadius=6 fill=<Paint.color color=#1e3a8a /> />
+  <Box width=36 height=36 cornerRadius=6 background=<Paint.color color=#93c5fd /> />
+  <Box width=36 height=36 cornerRadius=6 background=<Paint.color color=#2563eb /> />
+  <Box width=36 height=36 cornerRadius=6 background=<Paint.color color=#1e3a8a /> />
 </Row>

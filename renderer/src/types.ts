@@ -1,4 +1,7 @@
-/** PortableUI as TypeScript sees it. The NX files are the definition. */
+/**
+ * PortableUI as TypeScript sees it. The NX files are the definition. Where the JSON can also have a percentage, these
+ * types only have the number it stands for, which `withoutPercentages` works out.
+ */
 
 export type Color = string;
 
@@ -45,6 +48,7 @@ interface Base {
   opacity?: number;
   transform?: Transform[];
   clip?: FilledShape;
+  accessibility?: { label?: string; description?: string; hidden?: boolean };
   transition?: Transition;
   grow?: number;
   alignSelf?: Alignment;
@@ -82,8 +86,8 @@ export type Rectangle = Filled & {
   type: 'Rectangle';
   x?: number;
   y?: number;
-  width?: number;
-  height?: number;
+  width: number;
+  height: number;
   cornerRadius?: number;
   cornerRadii?: CornerRadii;
 };
@@ -139,7 +143,7 @@ export type Image = Base & {
   fit?: Fit;
 };
 export type Group = Base & { type: 'Group'; children?: Element[] };
-export type Element = Shape | TextLine | Image | Group | Drawing | LayoutElement;
+export type Element = Shape | TextLine | Image | Group | LayoutElement;
 
 export interface ViewBox {
   x?: number;
@@ -148,24 +152,11 @@ export interface ViewBox {
   height: number;
 }
 
-export type Drawing = Omit<Base, 'clip'> & {
-  type: 'Drawing';
-  /** Where it is in the drawing that holds it. */
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  viewBox?: ViewBox;
-  fit?: Fit;
-  clipToBounds?: boolean;
-  accessibility?: { label?: string; description?: string; hidden?: boolean };
-  children?: Element[];
-};
-
 export type Alignment = 'stretch' | 'start' | 'center' | 'end' | 'baseline';
 export type JustifyContent = 'start' | 'center' | 'end' | 'spaceBetween' | 'spaceAround' | 'spaceEvenly';
 
-interface Sized extends Base {
+interface Sized extends Omit<Base, 'clip'> {
+  /** Where it is in the canvas that holds it. */
   x?: number;
   y?: number;
   width?: number;
@@ -187,25 +178,29 @@ interface ContainerBase extends Sized {
   cornerRadii?: CornerRadii;
   shadows?: Shadow[];
   clipToBounds?: boolean;
+}
+
+interface Aligning {
   alignItems?: Alignment;
 }
 
-export type Row = ContainerBase & {
+export type Row = ContainerBase & Aligning & {
   type: 'Row';
   gap?: number;
   wrap?: boolean;
   justifyContent?: JustifyContent;
   children?: Element[];
 };
-export type Column = ContainerBase & {
+export type Column = ContainerBase & Aligning & {
   type: 'Column';
   gap?: number;
   justifyContent?: JustifyContent;
   children?: Element[];
 };
-export type Box = ContainerBase & { type: 'Box'; justifyItems?: Alignment; child?: Element };
-export type ZStack = ContainerBase & { type: 'ZStack'; justifyItems?: Alignment; children?: Element[] };
-export type Container = Row | Column | Box | ZStack;
+export type Box = ContainerBase & Aligning & { type: 'Box'; justifyItems?: Alignment; child?: Element };
+export type ZStack = ContainerBase & Aligning & { type: 'ZStack'; justifyItems?: Alignment; children?: Element[] };
+export type Canvas = ContainerBase & { type: 'Canvas'; viewBox?: ViewBox; fit?: Fit; children?: Element[] };
+export type Container = Row | Column | Box | ZStack | Canvas;
 export type Text = Sized & {
   type: 'Text';
   fontSize?: number;

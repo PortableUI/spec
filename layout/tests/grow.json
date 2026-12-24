@@ -3,8 +3,8 @@
   "width": 280,
   "element": {"type": "Row", "gap": 10, "children": [
     {"type": "Rectangle", "width": 40, "height": 20},
-    {"type": "Rectangle", "width": 20, "height": 20, "grow": 1},
-    {"type": "Rectangle", "height": 20, "grow": 3}
+    {"type": "Box", "width": 20, "height": 20, "grow": 1},
+    {"type": "Box", "height": 20, "grow": 3}
   ]},
   "places": {
     "/children/0": [0, 0, 40, 20],

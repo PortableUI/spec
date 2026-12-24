@@ -13,7 +13,7 @@ as data. Stroke defaults, the fill rule and the way an arc sweeps all match.
 
 | PortableUI | Flutter |
 | --- | --- |
-| `Drawing` | `CustomPaint`, with a `CustomPainter` |
+| `Canvas` | `CustomPaint`, with a `CustomPainter` |
 | `Rectangle` with a `cornerRadius` | `drawRRect()` |
 | `Circle`, `Ellipse`, `Line`, `Path` | `drawCircle()`, `drawOval()`, `drawLine()`, `drawPath()` |
 | `Arc`, `Sector` | `drawArc()`, with `useCenter` for a slice |
@@ -31,6 +31,7 @@ as data. Stroke defaults, the fill rule and the way an arc sweeps all match.
 | | Flutter | PortableUI | Why |
 | --- | --- | --- | --- |
 | What you write | Drawing calls | Objects that stay | <Why id="kept" /> |
+| Fitting a drawing to its space | `paint()` is given the size | Percentages, or a `viewBox` | <Why id="percentages" /> |
 | Fill and stroke | A `Paint` and a call for each | Both on one shape | <Why id="flat-stroke" /> |
 | Stroke width by default | 0, a hairline | 1 | <Why id="stroke-width" /> |
 | Dashes | None in `Paint` | `strokeDashArray` | <Why id="has-dashes" /> |

@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=480 height=130 />
   accessibility=<Accessibility
     label="The same gradient on three bars, measured by each bar and by the drawing"
@@ -112,4 +112,4 @@ import "../nx/graphics.nx"
   <TextLine x=363 y=120 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
     units: local
   </TextLine>
-</Drawing>
+</Canvas>

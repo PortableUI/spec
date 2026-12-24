@@ -1,4 +1,4 @@
-import type { Drawing, Element } from '@portableui/renderer/types.ts';
+import type { Canvas, Element } from '@portableui/renderer/types.ts';
 import lake from './assets/lake.png';
 
 const files = import.meta.glob<Element>('../../{graphics,layout}/examples/*.json', { eager: true, import: 'default' });
@@ -12,11 +12,11 @@ export function example(name: string): Element {
   return element;
 }
 
-/** An example that is a whole drawing. */
-export function drawing(name: string): Drawing {
+/** An example that is a canvas. */
+export function canvas(name: string): Canvas {
   const element = example(name);
-  if (element.type !== 'Drawing') {
-    throw new Error(`The example ${name} isn't a drawing`);
+  if (element.type !== 'Canvas') {
+    throw new Error(`The example ${name} isn't a canvas`);
   }
   return element;
 }

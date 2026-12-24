@@ -11,20 +11,20 @@ import gauge from '../../../graphics/examples/gauge.json';
 </level-gauge>
 
 <script>
-  import { DrawingView } from '@portableui/renderer/view.ts';
-  import type { Arc, Drawing, TextLine } from '@portableui/renderer/types.ts';
+  import { CanvasView } from '@portableui/renderer/view.ts';
+  import type { Arc, Canvas, TextLine } from '@portableui/renderer/types.ts';
 
   customElements.define('level-gauge', class extends HTMLElement {
     connectedCallback(): void {
-      const at = (level: number): Drawing => {
-        const drawing: Drawing = JSON.parse(this.dataset.drawing!);
+      const at = (level: number): Canvas => {
+        const drawing: Canvas = JSON.parse(this.dataset.drawing!);
         const [, arc, label] = drawing.children as [Arc, Arc, TextLine];
         arc.sweepAngle = level * 2.7;
         arc.stroke = level > 80 ? '#dc2626' : '#2563eb';
         label.text = drawing.accessibility!.description = `${level}%`;
         return drawing;
       };
-      const view = new DrawingView(this.querySelector<HTMLElement>('.drawing')!, at(25));
+      const view = new CanvasView(this.querySelector<HTMLElement>('.drawing')!, at(25));
       for (const button of this.querySelectorAll<HTMLButtonElement>('button')) {
         button.addEventListener('click', () => view.update(at(Number(button.dataset.level))));
       }

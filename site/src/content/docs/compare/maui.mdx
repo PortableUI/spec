@@ -21,6 +21,8 @@ drawing calls much as on [an HTML canvas](/compare/html-canvas/).
 
 | PortableUI | .NET MAUI |
 | --- | --- |
+| `Canvas` | `AbsoluteLayout` |
+| Percentages | Numbers from 0 to 1, with `AbsoluteLayout.LayoutFlags` |
 | `Circle` | `Ellipse` |
 | `Rectangle` with `cornerRadii` | `RoundRectangle`, with a `CornerRadius` |
 | `Arc`, `Sector` | A `Path` with an `ArcSegment` |
@@ -38,7 +40,8 @@ drawing calls much as on [an HTML canvas](/compare/html-canvas/).
 
 | | .NET MAUI | PortableUI | Why |
 | --- | --- | --- | --- |
-| Placing a shape | Layout | Coordinates | <Why id="coordinates" /> |
+| Placing a shape in an `AbsoluteLayout` | `LayoutBounds`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| A place given as a part of the size | Of the space that the child leaves free | Of the whole canvas | <Why id="percent-place" /> |
 | Arc | End point, size, a large-arc flag and a direction | Center, start and sweep | <Why id="arc-animates" /> |
 | Fill rule by default | `EvenOdd` | `nonzero` | <Why id="fill-rule" /> |
 | Dash lengths | Multiples of the stroke width | Logical units | <Why id="dashes" /> |
@@ -80,7 +83,7 @@ Images fit inside their box by default in both.
 | Border and corners | On a separate `Border` | On every container | <Why id="look" /> |
 | Settings a parent reads | Attached properties | Plain settings on the child | <Why id="placement" /> |
 | A flexbox that is too full | Every child narrows | Only text and containers do | <Why id="narrows" /> |
-| A shape | Can stretch to its space | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
+| A shape | Can stretch to its space | Keeps its size | <Why id="shape-stretch" /> |
 
 ## What PortableUI adds
 

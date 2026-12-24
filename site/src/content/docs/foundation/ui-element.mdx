@@ -15,8 +15,8 @@ Every element is a `UIElement`, from a `Circle` to a `Row`, and has these proper
 
 ## Details
 
-- **`key`** lets the engine match an element with its earlier self when a drawing changes, so it can animate between
-  the two. It has to be unique among siblings, not in the whole drawing. Without one, an element is matched by its
+- **`key`** lets the engine match an element with its earlier self when it changes, so it can animate between
+  the two. It has to be unique among siblings, not in the whole tree. Without one, an element is matched by its
   position.
 - **`transform`** is described in [Transforms](/foundation/transforms/).
 - **`transition`, `enter` and `exit`** are described in [Animation](/foundation/animation/).

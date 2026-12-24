@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=160 height=120 />
   accessibility=<Accessibility label="A wide picture that fills a square box, with its sides cut off" />
 >
@@ -13,4 +13,4 @@ import "../nx/graphics.nx"
     source="lake"
     fit=cover
   />
-</Drawing>
+</Canvas>

@@ -1,8 +1,9 @@
 import { layoutHtml } from './html.ts';
-import { isLayout } from './layout.ts';
+import { canvasHeight, canvasWidth, isLayout } from './layout.ts';
+import { innerSpace, type Space, withoutPercentages } from './percentages.ts';
 import { arcPath, pointAt, rectanglePath, sectorPath } from './shapes.ts';
 import type {
-  ConicGradient, Drawing, Element, FilledShape, Fit, GradientStop, LayoutElement, Paint, Shadow, Transform, ViewBox
+  Canvas, ConicGradient, Element, FilledShape, Fit, GradientStop, LayoutElement, Paint, Shadow, Transform
 } from './types.ts';
 
 type Attributes = Record<string, string | number | undefined>;
@@ -17,24 +18,16 @@ export const aspect: Record<Fit, string | undefined> = { contain: undefined, cov
 
 /**
  * The box around a shape, without its stroke or transform. Gradients and layout both use it. Undefined where only the
- * browser can tell. `view` is the space that a shape without a size of its own spans.
+ * browser can tell. `space` is that of the canvas around it, which an image without a size takes.
  */
-export function shapeBox(e: Element, view: Required<ViewBox> = { x: 0, y: 0, width: 0, height: 0 }): Rect | undefined {
+export function shapeBox(e: Element, space: Space = { x: 0, y: 0, width: 0, height: 0 }): Rect | undefined {
   switch (e.type) {
     case 'Rectangle':
-    case 'Image': {
-      const { x = 0, y = 0 } = e;
-      // Without a size of its own, it leaves the same space on the far side as on the near side.
-      return [x, y, e.width ?? view.width - 2 * (x - view.x), e.height ?? view.height - 2 * (y - view.y)];
-    }
-    case 'Drawing': {
-      const { x = 0, y = 0, width, height, viewBox } = e;
-      if (viewBox) {
-        const ratio = viewBox.width / viewBox.height;
-        const across = width ?? (height === undefined ? viewBox.width : height * ratio);
-        return [x, y, across, height ?? across / ratio];
-      }
-      return [x, y, width ?? view.width - 2 * (x - view.x), height ?? view.height - 2 * (y - view.y)];
+    case 'Image':
+      return [e.x ?? 0, e.y ?? 0, e.width ?? space.width, e.height ?? space.height];
+    case 'Canvas': {
+      const width = canvasWidth(e);
+      return [e.x ?? 0, e.y ?? 0, width, canvasHeight(e, width)];
     }
     case 'Circle':
     case 'Arc':
@@ -49,7 +42,7 @@ export function shapeBox(e: Element, view: Required<ViewBox> = { x: 0, y: 0, wid
     case 'Polygon':
       return around(e.points.map(({ x, y }) => [x, y]));
     case 'Group': {
-      const boxes = (e.children ?? []).map((child) => shapeBox(child, view));
+      const boxes = (e.children ?? []).map((child) => shapeBox(child, space));
       return boxes.every((box) => box !== undefined)
         ? around(boxes.flatMap(([x, y, width, height]) => [[x, y], [x + width, y + height]]))
         : undefined;
@@ -65,28 +58,35 @@ function around(points: [x: number, y: number][]): Rect {
   return [x, y, Math.max(...xs) - x, Math.max(...ys) - y];
 }
 
-/** Draws one drawing as SVG text. */
+/** Whether a canvas has a look of its own, and not only what it holds. */
+export const hasLook = (e: Canvas): boolean =>
+  ['padding', 'paddingHorizontal', 'paddingVertical', 'background', 'border', 'cornerRadius', 'cornerRadii', 'shadows'].some(
+    (name) => name in e
+  );
+
+/** Draws one canvas as SVG text. */
 class Writer {
   readonly #definitions: string[] = [];
-  readonly #view: Required<ViewBox>;
+  readonly #space: Space;
   readonly #prefix: string;
   readonly #images: Record<string, string>;
-  /** How many drawings and layouts are inside this one. Each has its own ids. */
+  /** How many canvases and layouts are inside this one. Each has its own ids. */
   #inner = 0;
 
-  constructor(view: ViewBox, prefix: string, images: Record<string, string>) {
-    this.#view = { x: 0, y: 0, ...view };
+  constructor(space: Space, prefix: string, images: Record<string, string>) {
+    this.#space = space;
     this.#prefix = prefix;
     this.#images = images;
   }
 
-  /** A whole drawing, with what it refers to in front. `attributes` come before its own. */
-  drawing({ viewBox, fit = 'contain', clipToBounds, accessibility, children = [] }: Drawing, attributes: Attributes) {
+  /** What is inside a canvas, with what it refers to in front. `attributes` come before its own. */
+  canvas({ fit = 'contain', clipToBounds, accessibility, children = [] }: Canvas, attributes: Attributes) {
+    const { x, y, width, height } = this.#space;
     const content = children.map((child) => this.element(child)).join('');
     const definitions = this.#definitions.length > 0 ? tag('defs', {}, this.#definitions.join('')) : '';
     const { style, ...others } = attributes;
     const own: Attributes = {
-      viewBox: viewBox && `${viewBox.x ?? 0} ${viewBox.y ?? 0} ${viewBox.width} ${viewBox.height}`,
+      viewBox: [x, y, width, height].join(' '),
       preserveAspectRatio: aspect[fit],
       style: [style, clipToBounds ? 'overflow:hidden' : 'overflow:visible'].filter(Boolean).join(';'),
       'aria-hidden': accessibility?.hidden ? 'true' : undefined,
@@ -95,7 +95,7 @@ class Writer {
     return tag('svg', { ...others, ...own }, definitions + content);
   }
 
-  /** Adds something the drawing refers to, and returns the reference. */
+  /** Adds something the canvas refers to, and returns the reference. */
   #define(name: string, attributes: Attributes, content: string): string {
     const id = `${this.#prefix}-${this.#definitions.length}`;
     this.#definitions.push(tag(name, { id, ...attributes }, content));
@@ -109,7 +109,7 @@ class Writer {
     const stops = premultiplied(paint.stops)
       .map(({ offset, color }) => tag('stop', { offset, 'stop-color': color }))
       .join('');
-    const box = shapeBox(e, this.#view);
+    const box = shapeBox(e, this.#space);
     if (paint.type === 'radialGradient') {
       const { cx = 0.5, cy = 0.5, r = 0.5, units } = paint;
       return this.#define('radialGradient', { cx, cy, r, gradientUnits: svgUnits(units) }, stops);
@@ -129,10 +129,10 @@ class Writer {
 
   /** SVG has no conic gradient, so this makes one from thin slices. */
   #conic({ cx = 0.5, cy = 0.5, startAngle = 0, stops, units }: ConicGradient, box: Rect | undefined): string {
-    const view = this.#view;
-    const [bx, by, width, height] = box ?? [view.x, view.y, view.width, view.height];
+    const space = this.#space;
+    const [bx, by, width, height] = box ?? [space.x, space.y, space.width, space.height];
     const [x, y] = units === 'local' ? [cx, cy] : [bx + cx * width, by + cy * height];
-    const radius = 2 * Math.hypot(view.width, view.height);
+    const radius = 2 * Math.hypot(space.width, space.height);
     const count = 180;
     const slices = Array.from({ length: count }, (_, i) => {
       const from = startAngle + (i * 360) / count;
@@ -146,7 +146,7 @@ class Writer {
   }
 
   #shadows(shadows: Shadow[]): string {
-    const { x, y, width, height } = this.#view;
+    const { x, y, width, height } = this.#space;
     const steps = shadows.map(
       ({ color, x: dx = 0, y: dy = 0, blur = 0 }, i) =>
         tag('feGaussianBlur', { in: 'SourceAlpha', stdDeviation: blur / 2 }) +
@@ -166,11 +166,11 @@ class Writer {
 
   /** The tag and geometry of a shape. Undefined when there is nothing to draw. */
   #geometry(
-    e: Exclude<Element, LayoutElement | Drawing | { type: 'Group' }>
+    e: Exclude<Element, LayoutElement | { type: 'Group' }>
   ): [name: string, attributes: Attributes, content?: string] | undefined {
     switch (e.type) {
       case 'Rectangle': {
-        const [x, y, width, height] = shapeBox(e, this.#view)!;
+        const [x, y, width, height] = shapeBox(e, this.#space)!;
         if (width <= 0 || height <= 0) {
           return undefined;
         }
@@ -213,7 +213,7 @@ class Writer {
         return ['text', attributes, escape(e.text)];
       }
       case 'Image': {
-        const [x, y, width, height] = shapeBox(e, this.#view)!;
+        const [x, y, width, height] = shapeBox(e, this.#space)!;
         const { source, fit = 'contain' } = e;
         const href = this.#images[source] ?? source;
         return ['image', { x, y, width, height, href, preserveAspectRatio: aspect[fit] }];
@@ -225,13 +225,13 @@ class Writer {
     let drawn: string;
     if (e.type === 'Group') {
       drawn = (e.children ?? []).map((child) => this.element(child)).join('');
-    } else if (e.type === 'Drawing') {
-      const [x, y, width, height] = shapeBox(e, this.#view)!;
+    } else if (e.type === 'Canvas' && !hasLook(e)) {
+      const [x, y, width, height] = shapeBox(e)!;
       if (width <= 0 || height <= 0) {
         return '';
       }
-      const writer = new Writer(e.viewBox ?? { width, height }, `${this.#prefix}-${this.#inner++}`, this.#images);
-      drawn = writer.drawing(e, { x, y, width, height });
+      const writer = new Writer(innerSpace({ ...e, width, height })!, `${this.#prefix}-${this.#inner++}`, this.#images);
+      drawn = writer.canvas(e, { x, y, width, height });
     } else if (isLayout(e)) {
       const { x = 0, y = 0 } = e;
       const html = layoutHtml(e, `${this.#prefix}-${this.#inner++}`, this.#images);
@@ -328,18 +328,16 @@ function premultiplied(stops: GradientStop[]): GradientStop[] {
 }
 
 /**
- * A drawing as SVG text. `prefix` has to differ between drawings on one page, because SVG refers to gradients and clips
- * by page-wide ids. `images` says where each image source is found, and `style` adds CSS to the whole picture.
+ * A canvas as SVG text, without its background, border and padding. `prefix` has to differ between canvases on one page,
+ * because SVG refers to gradients and clips by page-wide ids. `images` says where each image source is found, and `style`
+ * adds CSS to the whole picture.
  */
-export function drawingSvg(
-  drawing: Drawing,
-  prefix: string,
-  images: Record<string, string> = {},
-  style?: string
-): string {
-  if (!drawing.viewBox) {
-    throw new Error('Only drawings with a view box can be drawn as SVG so far');
+export function canvasSvg(canvas: Canvas, prefix: string, images: Record<string, string> = {}, style?: string): string {
+  const e = withoutPercentages(canvas);
+  const space = innerSpace(e);
+  if (!space) {
+    throw new Error('Only canvases with a view box or a size can be drawn as SVG so far');
   }
-  const role = drawing.accessibility?.hidden ? undefined : 'img';
-  return new Writer(drawing.viewBox, prefix, images).drawing(drawing, { xmlns: 'http://www.w3.org/2000/svg', role, style });
+  const role = e.accessibility?.hidden ? undefined : 'img';
+  return new Writer(space, prefix, images).canvas(e, { xmlns: 'http://www.w3.org/2000/svg', role, style });
 }

@@ -15,6 +15,16 @@ export type Angle = float64 where finite
 /// A length in logical units: 1 unit is 1 pixel on a standard-density display.
 export type Length = float64 where finite && >= 0.0
 
+/// A coordinate that can also be a percentage of the canvas, written "50%" in JSON. 0% is its left or top edge.
+export type CanvasCoordinate = float64 where finite
+
+/// A length that can also be a percentage of the canvas's width or height, written "50%" in JSON.
+export type CanvasLength = float64 where finite && >= 0.0
+
+/// A percentage of the canvas. NX can't yet write 50% where a number is expected, so this stands for it with a number
+/// far too large to be a real place, which becomes "50%" in the JSON.
+export let percent(value: float64): float64 = { value * 1.0e300 }
+
 /// A color at a place along a gradient.
 export type GradientStop = {
   offset: float64 where in 0.0..=1.0  /// From 0 to 1. Never less than the stop before.
@@ -160,4 +170,30 @@ export abstract external component <UIElement
   grow: float64 where finite && >= 0.0 = 0  /// Its share of the space left over in a Row or Column.
   alignSelf?: Alignment                     /// Its own alignment, in place of the parent's alignItems.
   justifySelf?: Alignment                   /// The same for justifyItems, in a Box or ZStack.
+/>
+
+/// An element whose size can follow from what is in it.
+export abstract external component <LayoutElement extends UIElement
+  x: CanvasCoordinate = 0  /// The left edge. Only in a canvas.
+  y: CanvasCoordinate = 0  /// The top edge. Only in a canvas.
+  width?: CanvasLength     /// Without it, the content and the parent decide.
+  height?: CanvasLength    /// Without it, the content and the parent decide.
+  minWidth?: Length        /// Never narrower than this.
+  maxWidth?: Length        /// Never wider than this.
+  minHeight?: Length       /// Never shorter than this.
+  maxHeight?: Length       /// Never taller than this.
+/>
+
+/// An element that places its children, and can have a look of its own.
+export abstract external component <Container extends LayoutElement
+  padding: Length = 0            /// Space inside every edge.
+  paddingHorizontal?: Length     /// For the left and right, instead.
+  paddingVertical?: Length       /// For the top and bottom, instead.
+  background?: Paint             /// Paint behind the content.
+  border?: Paint                 /// Paint along the inside of the edge.
+  borderWidth: Length = 1        /// The border takes up this much space, if there is one.
+  cornerRadius: Length = 0       /// Never more than half the shorter side.
+  cornerRadii?: CornerRadii      /// One for each corner, instead.
+  shadows?: Shadow+              /// The first is on top.
+  clipToBounds: boolean = false  /// True cuts off content at the inside of the border.
 />

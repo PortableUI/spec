@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=160 height=120 />
   accessibility=<Accessibility label="A circle with a hard shadow" />
 >
@@ -12,4 +12,4 @@ import "../nx/graphics.nx"
     fill=<Paint.color color=#f59e0b />
     shadows=<Shadow color=#92400e x=6 y=6 />
   />
-</Drawing>
+</Canvas>

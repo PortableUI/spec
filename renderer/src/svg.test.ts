@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { arcPath, sectorPath } from './shapes.ts';
-import { drawingSvg } from './svg.ts';
+import { canvasSvg } from './svg.ts';
 import type { Element } from './types.ts';
 
 const svg = (...children: Element[]) =>
-  drawingSvg({ type: 'Drawing', viewBox: { width: 200, height: 100 }, children }, 'test');
+  canvasSvg({ type: 'Canvas', viewBox: { width: 200, height: 100 }, children }, 'test');
 
 test('arc paths go the way the sweep says', () => {
   assert.equal(arcPath(50, 50, 40, 0, 90), 'M90 50A40 40 0 0 1 50 90');
@@ -20,10 +20,6 @@ test('sectors reach the center, or the inner edge', () => {
   assert.equal(sectorPath(50, 50, 40, 0, 0, 90), 'M90 50A40 40 0 0 1 50 90L50 50Z');
   assert.equal(sectorPath(50, 50, 40, 20, 0, 90), 'M90 50A40 40 0 0 1 50 90L50 70A20 20 0 0 0 70 50Z');
   assert.equal(sectorPath(50, 50, 40, 40, 0, 90), '');
-});
-
-test('a rectangle without a size leaves the same space on every side', () => {
-  assert.match(svg({ type: 'Rectangle', x: 10, y: 5, fill: '#ff0000' }), /x="10" y="5" width="180" height="90"/);
 });
 
 test('a linear gradient stays square to its line in a wide box', () => {
@@ -44,13 +40,15 @@ test('text is escaped', () => {
   assert.match(svg({ type: 'TextLine', x: 0, y: 0, text: '<b> & "c"' }), /&#60;b&#62; &#38; &#34;c&#34;/);
 });
 
-test('a drawing in a drawing has its own coordinates', () => {
-  const icon = { type: 'Drawing', x: 10, viewBox: { width: 24, height: 12 } } as const;
+test('a canvas in a canvas has its own coordinates', () => {
+  const icon = { type: 'Canvas', x: 10, viewBox: { width: 24, height: 12 } } as const;
   assert.match(svg({ ...icon }), /<svg x="10" y="0" width="24" height="12" viewBox="0 0 24 12"/);
   assert.match(svg({ ...icon, height: 24 }), /width="48" height="24"/);
-  // Without a view box or a size, it leaves the same space on every side, and so does what stretches in it.
-  const inner: Element = { type: 'Rectangle', x: 5, y: 5, fill: '#ff0000' };
-  const filled = svg({ type: 'Drawing', x: 10, y: 10, children: [inner] });
-  assert.match(filled, /<svg x="10" y="10" width="180" height="80" /);
-  assert.match(filled, /<rect x="5" y="5" width="170" height="70"/);
+  // Without a view box or a size, it is as big as the canvas around it.
+  assert.match(svg({ type: 'Canvas' }), /<svg x="0" y="0" width="200" height="100" viewBox="0 0 200 100"/);
+});
+
+test('a canvas in a canvas can have a look of its own', () => {
+  const drawn = svg({ type: 'Canvas', x: 10, width: 50, height: 40, padding: 5, border: '#2563eb', borderWidth: 2 });
+  assert.match(drawn, /<foreignObject x="10" y="0"[^>]*>.*padding:5px 5px;border:2px solid #2563eb.*viewBox="0 0 36 26"/);
 });

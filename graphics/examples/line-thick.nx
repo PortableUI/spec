@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=160 height=120 />
   accessibility=<Accessibility label="A thick line with round ends" />
 >
@@ -14,4 +14,4 @@ import "../nx/graphics.nx"
     strokeWidth=14
     strokeLineCap=round
   />
-</Drawing>
+</Canvas>

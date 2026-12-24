@@ -380,7 +380,7 @@ fn run_test(file: &Path) -> Option<Vec<String>> {
         return None;
     }
     let sibling = |path: &Value| load(&file.parent().unwrap().join(path.as_str().unwrap()));
-    let drawing = sibling(&test["drawing"]);
+    let drawing = sibling(&test["canvas"]);
     let mut elements = drawing["children"].as_array().unwrap().iter();
     if !elements.all(|e| e["type"] == "Arc" || e["type"] == "TextLine") {
         return None;

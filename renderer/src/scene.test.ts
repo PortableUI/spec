@@ -3,18 +3,18 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fromLab, toLab } from './color.ts';
 import { Scene } from './scene.ts';
-import type { Arc, Drawing, Element, Polyline, Rectangle } from './types.ts';
+import type { Arc, Canvas, Element, Polyline, Rectangle } from './types.ts';
 
-const load = (name: string): Drawing =>
+const load = (name: string): Canvas =>
   JSON.parse(readFileSync(new URL(`../../graphics/examples/${name}.json`, import.meta.url), 'utf8'));
 const viewBox = { width: 100, height: 100 };
-const drawing = (...children: Element[]): Drawing => ({ type: 'Drawing', viewBox, children });
+const canvas = (...children: Element[]): Canvas => ({ type: 'Canvas', viewBox, children });
 const transition = { movement: { type: 'tween', duration: 100, easing: { x1: 0.5, y1: 0.5, x2: 0.5, y2: 0.5 } } } as const;
 
 /** The first element halfway through a change that moves evenly. */
 function halfway<T extends Element>(from: T, to: T): T {
-  const scene = new Scene(drawing({ ...from, transition }));
-  scene.update(drawing({ ...to, transition }));
+  const scene = new Scene(canvas({ ...from, transition }));
+  scene.update(canvas({ ...to, transition }));
   scene.tick(0);
   scene.tick(50);
   return scene.shown.children![0] as T;
@@ -30,7 +30,7 @@ test('the frame rate does not change the result', () => {
 });
 
 test('without a transition, a change is immediate', () => {
-  const at = (sweepAngle: number) => drawing({ type: 'Arc', cx: 50, cy: 50, r: 40, sweepAngle });
+  const at = (sweepAngle: number) => canvas({ type: 'Arc', cx: 50, cy: 50, r: 40, sweepAngle });
   const scene = new Scene(at(10));
   scene.update(at(200));
   assert.equal(scene.tick(0), false);
@@ -44,7 +44,7 @@ test('points move one by one, or jump when their number changes', () => {
 });
 
 test('transforms move step by step, or jump when the steps differ', () => {
-  const box = (transform: Rectangle['transform']): Rectangle => ({ type: 'Rectangle', transform });
+  const box = (transform: Rectangle['transform']): Rectangle => ({ type: 'Rectangle', width: 10, height: 10, transform });
   const [turn] = halfway(box([{ type: 'rotate', degrees: 0 }]), box([{ type: 'rotate', degrees: 90 }])).transform!;
   assert.equal(turn.type === 'rotate' && turn.degrees.toFixed(3), '45.000');
   const scaled = halfway(box([{ type: 'rotate', degrees: 0 }]), box([{ type: 'scale', x: 2 }]));
@@ -52,9 +52,9 @@ test('transforms move step by step, or jump when the steps differ', () => {
 });
 
 test('elements in groups and clips move too', () => {
-  const at = (r: number): Drawing => {
+  const at = (r: number): Canvas => {
     const circle = { type: 'Circle', cx: 0, cy: 0, r } as const;
-    return drawing({ type: 'Group', clip: { ...circle, transition }, children: [{ ...circle, transition }] });
+    return canvas({ type: 'Group', clip: { ...circle, transition }, children: [{ ...circle, transition }] });
   };
   const scene = new Scene(at(10));
   scene.update(at(20));
@@ -65,9 +65,9 @@ test('elements in groups and clips move too', () => {
   assert.equal(Math.round(group.children[0].r), 15);
 });
 
-test('a rectangle that stretches keeps stretching', () => {
-  const scene = new Scene(drawing({ type: 'Rectangle', x: 2 }));
-  assert.equal((scene.shown.children![0] as Rectangle).width, undefined);
+test('a percentage moves like the number it stands for', () => {
+  const line = (x2: any): Element => ({ type: 'Line', x1: 0, y1: 0, x2, y2: 0 });
+  assert.equal(Math.round((halfway(line(20), line('80%')) as { x2: number }).x2), 50);
 });
 
 test('colors survive a round trip', () => {
@@ -76,11 +76,11 @@ test('colors survive a round trip', () => {
   }
 });
 
-test('a drawing in a drawing animates, and so does what it holds', () => {
-  const inner = (x: number, r: number): Drawing => ({
-    type: 'Drawing', x, viewBox, transition, children: [{ type: 'Circle', r, transition }]
+test('a canvas in a canvas animates, and so does what it holds', () => {
+  const inner = (x: number, r: number): Canvas => ({
+    type: 'Canvas', x, viewBox, transition, children: [{ type: 'Circle', r, transition }]
   });
-  const shown = halfway<Drawing>(inner(0, 10), inner(20, 30));
+  const shown = halfway<Canvas>(inner(0, 10), inner(20, 30));
   assert.equal(Math.round(shown.x!), 10);
   assert.equal(Math.round((shown.children![0] as { r: number }).r), 20);
 });

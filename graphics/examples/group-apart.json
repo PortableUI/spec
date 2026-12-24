@@ -1,5 +1,5 @@
 {
-  "type": "Drawing",
+  "type": "Canvas",
   "accessibility": {
     "label": "Two overlapping circles faded one by one, so that both show where they overlap"
   },

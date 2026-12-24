@@ -16,6 +16,9 @@ export function generateExamples(part, { $defs }) {
 /** What a parent reads from a component is passed to the outermost element the component draws. */
 const handedOn = ['key', 'grow', 'alignSelf', 'justifySelf'];
 
+/** What the `percent` function in foundation.nx makes of 1%. No real coordinate is this large. */
+const percent = 1e300;
+
 const typeName = ({ $type }) => $type.split('.').at(-1);
 
 /** The element at the end of a file, with what each component written in NX draws in place of the component. */
@@ -53,6 +56,9 @@ function json(value, schema, defs) {
   }
   if (Array.isArray(value)) {
     return value.map((item) => json(item, schema.items, defs));
+  }
+  if (typeof value === 'number' && Math.abs(value) >= percent) {
+    return `${Number((value / percent).toPrecision(12))}%`;
   }
   if (typeof value !== 'object') {
     return value;

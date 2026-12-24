@@ -1,5 +1,5 @@
 {
-  "type": "Drawing",
+  "type": "Canvas",
   "accessibility": {
     "label": "The same gradient on three bars, measured by each bar and by the drawing"
   },

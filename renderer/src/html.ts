@@ -1,6 +1,7 @@
-import { aspect, drawingSvg, escape, shapeBox, tag } from './svg.ts';
-import { contents, isLayout, resizes, stretches } from './layout.ts';
-import type { Alignment, Container, CornerRadii, Element, LayoutElement, Paint, Text, TextLine } from './types.ts';
+import { aspect, canvasSvg, escape, shapeBox, tag } from './svg.ts';
+import { canvasWidth, contents, isLayout, resizes, stretches } from './layout.ts';
+import { withoutPercentages } from './percentages.ts';
+import type { Alignment, Canvas, Container, CornerRadii, Element, LayoutElement, Paint, Text, TextLine } from './types.ts';
 
 type Style = Record<string, string | number | undefined>;
 type Parent = Container['type'];
@@ -47,7 +48,7 @@ function placement(e: Element, parent: Parent | undefined): Style {
       'align-self': align(e.alignSelf, 'height')
     };
   }
-  const shrinks = parent === 'Row' && isLayout(e) && e.width === undefined;
+  const shrinks = parent === 'Row' && isLayout(e) && e.type !== 'Canvas' && e.width === undefined;
   return {
     flex: `${resizes(e) ? (e.grow ?? 0) : 0} ${shrinks ? 1 : 0} auto`,
     'align-self': align(e.alignSelf, parent === 'Row' ? 'height' : 'width')
@@ -84,8 +85,22 @@ function textHtml(e: Text | TextLine, around: Style): string {
   return div({ ...around, ...sizes(e), ...letters(e), ...style }, text);
 }
 
-function containerHtml(e: Container, around: Style, prefix: string, images: Record<string, string>): string {
+/** What every container can have: padding, and a look. */
+function look(e: Container): Style {
   const { padding = 0, paddingHorizontal = padding, paddingVertical = padding, borderWidth = 1 } = e;
+  return {
+    padding: `${px(paddingVertical)} ${px(paddingHorizontal)}`,
+    background: color(e.background),
+    border: e.border && `${px(borderWidth)} solid ${color(e.border)}`,
+    'border-radius': e.cornerRadii ? corners(e.cornerRadii) : px(e.cornerRadius),
+    'box-shadow': e.shadows?.map(({ color, x = 0, y = 0, blur = 0 }) => `${px(x)} ${px(y)} ${px(blur)} ${color}`).join(),
+    overflow: e.clipToBounds ? 'hidden' : undefined
+  };
+}
+
+function containerHtml(
+  e: Exclude<Container, Canvas>, around: Style, prefix: string, images: Record<string, string>
+): string {
   const inside: Style =
     e.type === 'Box' || e.type === 'ZStack'
       ? {
@@ -102,14 +117,6 @@ function containerHtml(e: Container, around: Style, prefix: string, images: Reco
           gap: px(e.gap),
           'justify-content': e.justifyContent && spreads[e.justifyContent]
         };
-  const look: Style = {
-    padding: `${px(paddingVertical)} ${px(paddingHorizontal)}`,
-    background: color(e.background),
-    border: e.border && `${px(borderWidth)} solid ${color(e.border)}`,
-    'border-radius': e.cornerRadii ? corners(e.cornerRadii) : px(e.cornerRadius),
-    'box-shadow': e.shadows?.map(({ color, x = 0, y = 0, blur = 0 }) => `${px(x)} ${px(y)} ${px(blur)} ${color}`).join(),
-    overflow: e.clipToBounds ? 'hidden' : undefined
-  };
   const children = contents(e).map((child, i) => {
     // The parent's setting goes on each child, because one that can't stretch is placed at the start instead.
     const placed = { ...child, alignSelf: child.alignSelf ?? e.alignItems };
@@ -118,11 +125,34 @@ function containerHtml(e: Container, around: Style, prefix: string, images: Reco
     }
     return childHtml(placed, e.type, `${prefix}-${i}`, images);
   });
-  return div({ ...around, ...sizes(e), ...inside, ...look }, children.join(''));
+  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, children.join(''));
 }
 
 /** Fills the element it is in, whatever size that turns out to be. */
 const filling: Style = { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' };
+
+function canvasHtml(e: Canvas, around: Style, prefix: string, images: Record<string, string>): string {
+  const { viewBox, padding = 0, paddingHorizontal = padding, paddingVertical = padding } = e;
+  const inside: Style = {
+    position: 'absolute',
+    left: px(paddingHorizontal),
+    top: px(paddingVertical),
+    width: `calc(100% - ${px(paddingHorizontal * 2)})`,
+    height: `calc(100% - ${px(paddingVertical * 2)})`
+  };
+  // The canvas clips, not the picture in it, so that what is over the padding still shows.
+  const picture = canvasSvg({ ...e, clipToBounds: false }, prefix, images, css(inside));
+  // The first part gives the canvas its natural width, and the second the height that goes with its width.
+  const space = viewBox
+    ? div({ width: px(viewBox.width), height: 0 }) +
+      (e.height === undefined ? div({ 'aspect-ratio': `${viewBox.width}/${viewBox.height}` }) : '')
+    : '';
+  // One side of a view box sets the other.
+  const width = viewBox && e.height !== undefined ? canvasWidth(e) : e.width;
+  // As an element without text, it sits on the baseline with its bottom edge.
+  const noBaseline = { contain: 'layout' };
+  return div({ ...around, ...sizes({ ...e, width }), ...noBaseline, ...look(e) }, space + picture);
+}
 
 function childHtml(e: Element, parent: Parent | undefined, prefix: string, images: Record<string, string>): string {
   // The browser draws elements with a position over those without. With one on each, later ones are on top.
@@ -136,31 +166,13 @@ function childHtml(e: Element, parent: Parent | undefined, prefix: string, image
     case 'Box':
     case 'ZStack':
       return containerHtml(e, around, prefix, images);
-    case 'Drawing': {
-      const { viewBox } = e;
-      if (!viewBox) {
-        throw new Error('Only drawings with a view box can be shown so far');
-      }
-      const ratio = viewBox.width / viewBox.height;
-      const width = e.width ?? (e.height === undefined ? undefined : e.height * ratio);
-      // The first part gives the drawing its natural width, and the second the height that goes with its width.
-      const space =
-        div({ width: px(width ?? viewBox.width), height: 0 }) +
-        (e.height === undefined ? div({ width: '100%', 'aspect-ratio': `${viewBox.width}/${viewBox.height}` }) : '');
-      const picture = drawingSvg(e, prefix, images, css(filling));
-      return div({ ...around, width: px(width), height: px(e.height) }, space + picture);
-    }
-    case 'Rectangle':
+    case 'Canvas':
+      return canvasHtml(e, around, prefix, images);
     case 'Image': {
-      const style = { ...around, width: px(e.width), height: px(e.height) };
-      if (e.type === 'Image') {
-        const href = images[e.source] ?? e.source;
-        const picture = { width: '100%', height: '100%', href, preserveAspectRatio: aspect[e.fit ?? 'contain'] };
-        return div(style, tag('svg', { style: css(filling) }, tag('image', picture)));
-      }
-      const stroke = { stroke: color(e.stroke), 'stroke-width': e.strokeWidth };
-      const shape = { width: '100%', height: '100%', rx: e.cornerRadius, fill: color(e.fill) ?? 'none', ...stroke };
-      return div(style, tag('svg', { style: css(filling) }, tag('rect', shape)));
+      const href = images[e.source] ?? e.source;
+      const picture = { width: '100%', height: '100%', href, preserveAspectRatio: aspect[e.fit ?? 'contain'] };
+      const svg = tag('svg', { style: css(filling) }, tag('image', picture));
+      return div({ ...around, width: px(e.width), height: px(e.height) }, svg);
     }
     default: {
       const box = shapeBox(e);
@@ -168,7 +180,7 @@ function childHtml(e: Element, parent: Parent | undefined, prefix: string, image
         throw new Error(`A ${e.type} can't be placed in a layout here yet`);
       }
       const [x, y, width, height] = box;
-      const picture = drawingSvg({ type: 'Drawing', viewBox: { x, y, width, height }, children: [e] }, prefix, images);
+      const picture = canvasSvg({ type: 'Canvas', viewBox: { x, y, width, height }, children: [e] }, prefix, images);
       return div({ ...around, width: px(width), height: px(height), 'line-height': 0 }, picture);
     }
   }
@@ -176,9 +188,9 @@ function childHtml(e: Element, parent: Parent | undefined, prefix: string, image
 
 /** An element as HTML that the browser lays out. In place of a parent, it fills the width it is given. */
 export const elementHtml = (e: Element, prefix: string, images: Record<string, string> = {}): string =>
-  childHtml(e, undefined, prefix, images);
+  childHtml(withoutPercentages(e), undefined, prefix, images);
 
-/** A layout inside a drawing. Without a width of its own, it is as wide as its content. */
+/** A layout inside a canvas. Without a width of its own, it is as wide as its content. */
 export function layoutHtml(e: LayoutElement, prefix: string, images: Record<string, string>): string {
   const { opacity, ...rest } = e;
   const style = css({ width: e.width === undefined ? 'max-content' : undefined });

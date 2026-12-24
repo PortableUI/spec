@@ -25,30 +25,38 @@ for (const file of files('layout/tests/')) {
   test(`${file} is valid`, () => isValid(validateLayout, read(file).element));
 }
 
-const drawing = (element) => ({ type: 'Drawing', children: [element] });
+const canvas = (element) => ({ type: 'Canvas', children: [element] });
 const arc = { type: 'Arc', cx: 0, cy: 0, r: 1, sweepAngle: 90 };
 const circle = { type: 'Circle', cx: 0, cy: 0, r: 1 };
 const invalid = {
-  'an unknown property': { type: 'Drawing', color: 'red' },
-  'an unknown element': drawing({ type: 'Star' }),
-  'a view box without a height': { type: 'Drawing', viewBox: { width: 100 } },
-  'a sweep over 360': drawing({ ...arc, sweepAngle: 400 }),
-  'a missing radius': drawing({ ...arc, r: undefined }),
-  'a fill on an arc': drawing({ ...arc, fill: '#ff0000' }),
-  'a line as a clip': drawing({ ...circle, clip: { type: 'Line', x1: 0, y1: 0, x2: 1, y2: 1 } }),
-  'a named color': drawing({ ...arc, stroke: 'red' }),
-  'a color with a type': drawing({ ...arc, stroke: { type: 'color', color: '#ff0000' } }),
-  'a gradient without stops': drawing({ ...arc, stroke: { type: 'linearGradient' } }),
-  'a bounce of 1': drawing({ ...arc, transition: { movement: { type: 'spring', bounce: 1 } } })
+  'an unknown property': { type: 'Canvas', color: 'red' },
+  'an unknown element': canvas({ type: 'Star' }),
+  'a view box without a height': { type: 'Canvas', viewBox: { width: 100 } },
+  'a sweep over 360': canvas({ ...arc, sweepAngle: 400 }),
+  'a missing radius': canvas({ ...arc, r: undefined }),
+  'a fill on an arc': canvas({ ...arc, fill: '#ff0000' }),
+  'a line as a clip': canvas({ ...circle, clip: { type: 'Line', x1: 0, y1: 0, x2: 1, y2: 1 } }),
+  'a named color': canvas({ ...arc, stroke: 'red' }),
+  'a color with a type': canvas({ ...arc, stroke: { type: 'color', color: '#ff0000' } }),
+  'a gradient without stops': canvas({ ...arc, stroke: { type: 'linearGradient' } }),
+  'a rectangle without a size': canvas({ type: 'Rectangle', cornerRadius: 4 }),
+  'a negative percentage as a radius': canvas({ ...circle, r: '-10%' }),
+  'a size in pixels': canvas({ type: 'Rectangle', width: '10px', height: 10 }),
+  'a percentage as a stroke width': canvas({ ...arc, strokeWidth: '5%' }),
+  'a bounce of 1': canvas({ ...arc, transition: { movement: { type: 'spring', bounce: 1 } } })
 };
 for (const [name, value] of Object.entries(invalid)) {
   test(`${name} is not valid`, () => {
     assert.equal(validate(JSON.parse(JSON.stringify(value))), false);
   });
 }
-test('an arc is valid', () => assert.ok(validate(drawing(arc))));
-test('a drawing can hold another', () => assert.ok(validate(drawing({ type: 'Drawing', x: 10, children: [arc] }))));
-test('a clip is a shape', () => assert.ok(validate(drawing({ ...arc, clip: circle }))));
+test('an arc is valid', () => assert.ok(validate(canvas(arc))));
+test('a canvas can hold another', () => assert.ok(validate(canvas({ type: 'Canvas', x: 10, children: [arc] }))));
+test('percentages are valid, also outside the canvas', () => {
+  const line = { type: 'Line', x1: '-10%', y1: 0, x2: '100%', y2: '33.3%' };
+  isValid(validate, canvas({ type: 'Group', children: [line, { ...circle, cx: '50%', r: '50%' }] }));
+});
+test('a clip is a shape', () => assert.ok(validate(canvas({ ...arc, clip: circle }))));
 
 const invalidLayouts = {
   'a gap in a box': { type: 'Box', gap: 8 },
@@ -56,14 +64,14 @@ const invalidLayouts = {
   'a list as the child of a box': { type: 'Box', child: [arc] },
   'a column that wraps': { type: 'Column', wrap: true },
   'a negative padding': { type: 'Row', padding: -1 },
-  'a size as text': { type: 'Row', width: '50%' },
+  'a percentage as a gap': { type: 'Row', gap: '5%' },
   'a setting of an arc on text': { type: 'Text', text: 'a', sweepAngle: 1 }
 };
 for (const [name, value] of Object.entries(invalidLayouts)) {
   test(`${name} is not valid`, () => assert.equal(validateLayout(value), false));
 }
 const row = { type: 'Row', x: 10, children: [{ ...arc, grow: 1 }] };
-test('a row in a drawing is valid in a layout only', () => {
-  isValid(validateLayout, drawing(row));
-  assert.equal(validate(drawing(row)), false);
+test('a row in a canvas is valid in a layout only', () => {
+  isValid(validateLayout, canvas(row));
+  assert.equal(validate(canvas(row)), false);
 });

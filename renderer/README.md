@@ -1,6 +1,6 @@
 # Web renderer
 
-This draws the examples on [the site](../site). Drawings become SVG, and layouts become HTML that the browser lays out. It
+This draws the examples on [the site](../site). A plain `Canvas` becomes SVG, and layouts become HTML that the browser lays out. It
 covers only what the pages need.
 
 [`layout.ts`](src/layout.ts) has [the sizing rules](../site/src/content/docs/layout/sizing-rules.mdx) as code. The site

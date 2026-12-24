@@ -18,7 +18,8 @@ SVG on both.
 
 | PortableUI | FerroUI |
 | --- | --- |
-| `Drawing`, `Group` | `Canvas`, in a `Viewbox` to scale it |
+| `Canvas`, `Group` | `Canvas` |
+| `viewBox` | A `Viewbox` around it |
 | `Circle` | `Ellipse` |
 | `x1`, `y1`, `x2`, `y2` | `StartPoint`, `EndPoint` |
 | `strokeWidth`, `strokeLineJoin` | `StrokeThickness`, `StrokeJoin` |
@@ -35,7 +36,8 @@ SVG on both.
 
 | | FerroUI | PortableUI | Why |
 | --- | --- | --- | --- |
-| Placing a shape | Layout, or `Canvas.Left` and `Top` | Coordinates | <Why id="coordinates" /> |
+| Placing a shape in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Sizes in a `Canvas` | Numbers | Numbers or percentages | <Why id="percentages" /> |
 | Arc and sector | Fit a box, and stretch with it | Center and radius | <Why id="arc-box" /> |
 | Stretched arc | Elliptical | Always circular | <Why id="arc-circular" /> |
 | `Sector` | No inner radius | `innerRadius` | <Why id="donut" /> |
@@ -90,7 +92,7 @@ Images fit inside their box by default in both.
 | Border, corners and padding | On a separate `Border`, or a `LayoutPanel` | On every container | <Why id="look" /> |
 | Margins | On every element | None | <Why id="margin" /> |
 | Settings a parent reads | Attached properties | Plain settings on the child | <Why id="placement" /> |
-| A shape | Can stretch to its space | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
+| A shape | Can stretch to its space | Keeps its size | <Why id="shape-stretch" /> |
 
 ## What FerroUI has that PortableUI doesn't
 
@@ -104,8 +106,8 @@ Images fit inside their box by default in both.
 
 FerroUI already draws most of the definition. These are the gaps we found:
 
-- **Coordinates:** turn centers and radii into boxes, and `x` and `y` into margins on a `Rectangle` that stretches. Both
-  have to allow for the stroke.
+- **Coordinates:** turn centers and radii into boxes that allow for the stroke, and percentages into numbers whenever the size
+  changes.
 - **`innerRadius` and `cornerRadii`:** draw a path, and build it again as the numbers change.
 - **Dashes:** divide by the stroke width.
 - **Shadows:** convert the blur, and find a way to put several on one shape.

@@ -3,6 +3,7 @@
 import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import { example } from '../drawings.ts';
 import { exampleChildren } from '../nx.ts';
+import { hasLook } from '@portableui/renderer/svg.ts';
 import { formatJson } from '../text.ts';
 import Nx from './Nx.astro';
 import Picture from './Picture.astro';
@@ -15,7 +16,7 @@ interface Props {
 const examples = Object.entries(Astro.props.of).map(([caption, name]) => ({ caption, name }));
 const json = (name: string) => {
   const element = example(name);
-  const shown = element.type === 'Drawing' ? element.children! : [element];
+  const shown = element.type === 'Canvas' && !hasLook(element) ? element.children! : [element];
   return shown.map((child) => formatJson(child, 48)).join(',\n');
 };
 ---

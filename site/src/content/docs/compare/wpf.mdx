@@ -21,7 +21,8 @@ the first capital.
 
 | PortableUI | WPF |
 | --- | --- |
-| `Drawing`, `Group` | `Canvas`, in a `Viewbox` to scale it |
+| `Canvas`, `Group` | `Canvas` |
+| `viewBox` | A `Viewbox` around it |
 | `Circle` | `Ellipse` |
 | `Arc`, `Sector` | A `Path` with an `ArcSegment` |
 | `strokeWidth` | `StrokeThickness` |
@@ -40,7 +41,8 @@ the first capital.
 
 | | WPF | PortableUI | Why |
 | --- | --- | --- | --- |
-| Placing a shape | Layout, or `Canvas.Left` and `Top` | Coordinates | <Why id="coordinates" /> |
+| Placing a shape in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Sizes in a `Canvas` | Numbers | Numbers or percentages | <Why id="percentages" /> |
 | Arc | End point, radii, a large-arc flag and a direction | Center, start and sweep | <Why id="arc-animates" /> |
 | Rounded corners | `RadiusX` and `RadiusY`, for all corners | One radius, or one for each corner | <Why id="corners" /> |
 | Fill rule by default | `EvenOdd` | `nonzero` | <Why id="fill-rule" /> |
@@ -84,7 +86,7 @@ A stroke is 1 wide by default in both, and neither fills a shape until you ask.
 | Space between children | `Margin` on each child | `gap` on the parent | <Why id="margin" /> |
 | Settings a parent reads | Attached properties, such as `Grid.Row` | Plain settings on the child | <Why id="placement" /> |
 | Spreading children out | None on `StackPanel` | `justifyContent` | <Why id="spreading" /> |
-| A shape | Stretches to its space | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
+| A shape | Stretches to its space | Keeps its size | <Why id="shape-stretch" /> |
 
 ## What PortableUI adds
 

@@ -90,7 +90,7 @@ List<string>? RunTest(string file)
     if ((bool?)test["reducedMotion"] == true)
         return null;
     JsonObject Sibling(JsonNode path) => Load(Path.Combine(Path.GetDirectoryName(file)!, (string)path!));
-    var drawing = Sibling(test["drawing"]!);
+    var drawing = Sibling(test["canvas"]!);
     if (drawing["children"]!.AsArray().Any(e => (string?)e!["type"] is not ("Arc" or "TextLine")))
         return null;
     var (host, view) = Make(drawing);

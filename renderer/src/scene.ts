@@ -1,6 +1,7 @@
 import { fromLab, toLab } from './color.ts';
 import { Track } from './motion.ts';
-import type { Drawing, Element, Paint, Shadow, Timing, Transform } from './types.ts';
+import { withoutPercentages } from './percentages.ts';
+import type { Canvas, Element, Paint, Shadow, Timing, Transform } from './types.ts';
 
 const none: Timing = { type: 'none' };
 
@@ -29,7 +30,8 @@ const own: Record<Element['type'], string[]> = {
   TextLine: ['x', 'y', 'fontSize', 'letterSpacing'],
   Image: ['x', 'y', 'width', 'height'],
   Group: [],
-  Drawing: ['x', 'y', 'width', 'height'],
+  // Not its padding or look yet.
+  Canvas: ['x', 'y', 'width', 'height'],
   // Changes to a layout aren't animated here yet.
   Row: [],
   Column: [],
@@ -38,7 +40,7 @@ const own: Record<Element['type'], string[]> = {
   Text: []
 };
 const stroked = ['strokeWidth', 'strokeMiterLimit', 'strokeDashOffset'];
-const unstroked = ['TextLine', 'Image', 'Group', 'Drawing', 'Row', 'Column', 'Box', 'ZStack', 'Text'];
+const unstroked = ['TextLine', 'Image', 'Group', 'Canvas', 'Row', 'Column', 'Box', 'ZStack', 'Text'];
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -95,7 +97,7 @@ function parts(e: Element): Part[] {
   for (const name of [...own[e.type], ...(unstroked.includes(e.type) ? [] : stroked)]) {
     const value = (target[name] as number | undefined) ?? measures[name];
     if (Number.isNaN(value)) {
-      continue; // A rectangle that stretches has no width or height of its own.
+      continue; // An image or a canvas can be without a width or height of its own.
     }
     const put = ([shown]: number[]) => {
       target[name] = name === 'sweepAngle' ? clamp(shown, -360, 360) : Math.max(lowest[name] ?? -Infinity, shown);
@@ -160,22 +162,23 @@ function parts(e: Element): Part[] {
 type Tracks = Map<string, { track: Track; put: Part['put'] }>;
 
 /**
- * The values on screen for one drawing: it takes new drawings, and moves toward them as time passes. `enter` and `exit`
+ * The values on screen for one canvas: it takes new versions of it, and moves toward them as time passes. `enter` and `exit`
  * are not done yet, so elements come and go at once.
  */
 export class Scene {
-  /** The drawing as it looks now, partway through any animation. */
-  shown: Drawing;
+  /** The canvas as it looks now, partway through any animation. */
+  shown: Canvas;
   reducedMotion = false;
   #tracks: Tracks = new Map();
 
-  constructor(drawing: Drawing) {
-    this.shown = drawing;
-    this.update(drawing);
+  constructor(canvas: Canvas) {
+    this.shown = canvas;
+    this.update(canvas);
   }
 
-  /** Aims every value at the new drawing. */
-  update(drawing: Drawing): void {
+  /** Aims every value at the new version. */
+  update(version: Canvas): void {
+    const canvas = withoutPercentages(version);
     const next: Tracks = new Map();
     const visit = (e: Element, path: string): Element => {
       const copy = { ...e };
@@ -194,14 +197,14 @@ export class Scene {
       if ('clip' in copy && copy.clip) {
         copy.clip = visit(copy.clip, `${path}/clip`) as typeof copy.clip;
       }
-      if (copy.type === 'Group' || copy.type === 'Drawing') {
+      if (copy.type === 'Group' || copy.type === 'Canvas') {
         copy.children = visitAll(copy.children, path);
       }
       return copy;
     };
     const visitAll = (children: Element[] | undefined, path: string) =>
       children?.map((child, i) => visit(child, `${path}/${child.type}:${child.key ?? i}`));
-    this.shown = { ...drawing, children: visitAll(drawing.children, '') };
+    this.shown = { ...canvas, children: visitAll(canvas.children, '') };
     this.#tracks = next;
   }
 

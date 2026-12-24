@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=160 height=120 />
   accessibility=<Accessibility label="A picture cut to a circle" />
 >
@@ -14,4 +14,4 @@ import "../nx/graphics.nx"
     fit=cover
     clip=<Circle cx=80 cy=60 r=50 />
   />
-</Drawing>
+</Canvas>

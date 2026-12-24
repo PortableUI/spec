@@ -4,7 +4,7 @@ import "../nx/layout.nx"
 
 <Column gap=4>
   <Text fontSize=14>Visitors this week</Text>
-  <Drawing viewBox=<ViewBox width=200 height=80 />>
+  <Canvas viewBox=<ViewBox width=200 height=80 />>
     <Polyline
       points={
         <Point x=4 y=70 />
@@ -18,5 +18,5 @@ import "../nx/layout.nx"
       strokeLineJoin=round
       strokeLineCap=round
     />
-  </Drawing>
+  </Canvas>
 </Column>

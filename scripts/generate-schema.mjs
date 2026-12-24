@@ -1,7 +1,7 @@
 // Turns the NX files that define a part into the JSON Schema of what an engine receives.
 //
 // NX reads the files and lists what they declare. This turns that list into JSON: each element and union case names
-// itself in `type`, and a color is a hex string, also where it is a whole paint.
+// itself in `type`, a color is a hex string, also where it is a whole paint, and a percentage is a string such as "50%".
 import { definition, host } from './nx.mjs';
 
 export function generateSchema(part) {
@@ -115,6 +115,10 @@ export function generateSchema(part) {
     if (name === 'Color') {
       return { type: 'string', pattern: '^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$', description: 'sRGB, #rrggbb or #rrggbbaa.' };
     }
+    if (name === 'CanvasCoordinate' || name === 'CanvasLength') {
+      const pattern = name === 'CanvasLength' ? '^\\d+(\\.\\d+)?%$' : '^-?\\d+(\\.\\d+)?%$';
+      return { oneOf: [typeSchema(type, bounds), { type: 'string', pattern }], ...described(declaration.doc) };
+    }
     switch (kind) {
       case 'alias': {
         // An alias of another module's alias, such as Duration, takes that one's type and description.
@@ -157,7 +161,7 @@ export function generateSchema(part) {
     return found;
   }
 
-  // Start at the drawing and follow what each type refers to.
+  // Start at what an engine receives and follow what each type refers to.
   const definitions = new Map();
   ref(part.receives);
   for (const name of used) {

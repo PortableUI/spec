@@ -15,7 +15,7 @@ import "../nx/layout.nx"
     <Text fontSize=14 fill=<Paint.color color=#6b7280 />>82% full</Text>
   </Row>
   <Row height=8 cornerRadius=4 background=<Paint.color color=#e5e7eb />>
-    <Rectangle grow=82 cornerRadius=4 fill=<Paint.color color=#2563eb /> />
+    <Box grow=82 cornerRadius=4 background=<Paint.color color=#2563eb /> />
     <Box grow=18 />
   </Row>
 </Column>

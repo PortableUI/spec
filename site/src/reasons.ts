@@ -11,8 +11,10 @@ export const reasons = {
   // Form
   kept: { text: 'The engine can animate it, test it and describe it to a screen reader' },
   types: { text: 'Each type lists only the settings it uses' },
-  coordinates: { text: 'A drawing is a picture. In a layout, the parent places it', link: '/layout/placing/#shapes-in-a-layout' },
-  points: { text: 'Every shape is placed the same way, and no size is needed first' },
+  coordinates: { text: 'The parent decides where an element goes', link: '/parts/#one-kind-of-element-two-kinds-of-parents' },
+  points: { text: 'A shape is described the same way everywhere' },
+  percentages: { text: 'It is data, and one chart fits any width', link: '/graphics/canvas/#canvas-percentages' },
+  'percent-place': { text: 'As in SVG, 50% is always the middle', link: '/graphics/canvas/#percentages' },
   'path-size': { text: 'An outline means the same everywhere, as in SVG' },
   names: { text: 'SVG’s names, which people, design tools and AI models know', link: '/compare/svg/#svg-names' },
   color: { text: 'As in CSS and design tools' },
@@ -54,10 +56,10 @@ export const reasons = {
   // Any element
   pivot: { text: 'SVG’s rule. `cx` and `cy` give another point', link: '/foundation/transforms/#transform-pivot' },
   clip: { text: 'Its numbers can animate', link: '/graphics/clipping/#clip-shape' },
-  bounds: { text: 'Shadows and focus rings can reach past the edge', link: '/graphics/drawing/#clip-to-bounds' },
+  bounds: { text: 'Shadows and focus rings can reach past the edge', link: '/graphics/canvas/#clip-to-bounds' },
   opacity: { text: 'Overlapping parts don’t show through each other' },
   transition: { text: 'The program only sends new values', link: '/foundation/animation/' },
-  pointer: { text: 'Plain data can’t hold a handler', link: '/graphics/drawing/#pointer' },
+  pointer: { text: 'Plain data can’t hold a handler', link: '/graphics/canvas/#pointer' },
   // Text and images
   text: { text: 'Wrapping belongs with layout, in `Text`', link: '/layout/text/' },
   middle: { text: 'Labels look centered in any font', link: '/graphics/text-line/#text-middle' },
@@ -74,7 +76,7 @@ export const reasons = {
   'no-gap': { text: 'Nothing is added that you didn’t ask for' },
   sides: { text: 'Covers most designs, in any reading direction', link: '/layout/look/#padding-sides' },
   'line-height': { text: 'The same height on every engine', link: '/layout/text/#line-height' },
-  'shape-stretch': { text: 'One way to describe a shape', link: '/layout/placing/#parent-places' },
+  'shape-stretch': { text: 'A shape means the same everywhere, and a `Box` stretches', link: '/layout/placing/#parent-places' },
   'border-inside': { text: 'Content never runs under it', link: '/layout/look/#border-space' },
   'box-align': { text: '`alignItems` means the same in a `Row`', link: '/layout/containers/z-stack/#box-alignment' }
 } satisfies Record<string, Reason>;

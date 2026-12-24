@@ -19,6 +19,12 @@ const families = {
 
 export default defineConfig({
   site: 'https://portableui.org',
+  // Pages that have moved.
+  redirects: {
+    '/graphics/drawing': '/graphics/canvas/',
+    '/layout/layout-element': '/foundation/layout-element/',
+    '/layout/containers/container': '/foundation/container/'
+  },
   integrations: [
     starlight({
       title: 'PortableUI',
@@ -44,6 +50,8 @@ export default defineConfig({
           label: 'Foundation',
           items: [
             base('foundation/ui-element'),
+            base('foundation/layout-element'),
+            base('foundation/container'),
             ...['units', 'paint', 'shadows', 'fonts', 'transforms', 'animation'].map((page) => `foundation/${page}`)
           ]
         },
@@ -52,7 +60,7 @@ export default defineConfig({
           items: [
             { label: 'Overview', link: '/graphics/' },
             base('graphics/graphics-element'),
-            'graphics/drawing',
+            'graphics/canvas',
             'graphics/group',
             {
               label: 'Shapes',
@@ -71,13 +79,12 @@ export default defineConfig({
           label: 'Layout',
           items: [
             { label: 'Overview', link: '/layout/' },
-            base('layout/layout-element'),
             {
               label: 'Containers',
               items: [
                 { label: 'All containers', link: '/layout/containers/' },
-                base('layout/containers/container'),
-                ...['row', 'column', 'box', 'z-stack'].map((container) => `layout/containers/${container}`)
+                ...['row', 'column', 'box', 'z-stack'].map((container) => `layout/containers/${container}`),
+                'graphics/canvas'
               ]
             },
             ...['text', 'size', 'placing', 'look', 'sizing-rules'].map(

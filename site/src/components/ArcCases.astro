@@ -6,11 +6,11 @@ import drawing from '../../../graphics/examples/arcs.json';
 <arc-cases class="engine-picture not-content" data-drawing={JSON.stringify(drawing)}></arc-cases>
 
 <script>
-  import { DrawingView } from '@portableui/renderer/view.ts';
+  import { CanvasView } from '@portableui/renderer/view.ts';
 
   customElements.define('arc-cases', class extends HTMLElement {
     connectedCallback(): void {
-      new DrawingView(this, JSON.parse(this.dataset.drawing!));
+      new CanvasView(this, JSON.parse(this.dataset.drawing!));
     }
   });
 </script>

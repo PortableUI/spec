@@ -1,5 +1,5 @@
 {
-  "type": "Drawing",
+  "type": "Canvas",
   "accessibility": {
     "label": "A check mark beside the word Saved"
   },
@@ -9,14 +9,14 @@
   },
   "children": [
     {
-      "type": "Drawing",
+      "type": "Canvas",
       "x": 20,
       "y": 34,
+      "width": 32,
       "viewBox": {
         "width": 24,
         "height": 24
       },
-      "width": 32,
       "children": [
         {
           "type": "Circle",

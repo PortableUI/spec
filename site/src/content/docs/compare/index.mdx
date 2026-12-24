@@ -15,21 +15,22 @@ Each framework has a page that lists its matching names, every difference we kno
 
 ## Graphics at a glance
 
-These choices affect converting a drawing the most.
+These choices affect converting a drawing the most. Where a shape is placed by coordinates in a `Canvas`, other parents
+place it by layout.
 
 | | A shape is placed by | Turns about | Dashes count in | Fill rule by default |
 | --- | --- | --- | --- | --- |
-| **PortableUI** | Coordinates | 0,0 | Logical units | Nonzero |
+| **PortableUI** | Coordinates, in a `Canvas` | 0,0 | Logical units | Nonzero |
 | [DrawnUI](/compare/drawnui/) | Layout | Its center | Logical units | None found |
-| [FerroUI](/compare/ferroui/) | Layout | Its center | Stroke widths | Even-odd |
+| [FerroUI](/compare/ferroui/) | Coordinates, in a `Canvas` | Its center | Stroke widths | Even-odd |
 | [SVG](/compare/svg/) | Coordinates | 0,0 | Logical units | Nonzero |
 | [HTML Canvas](/compare/html-canvas/) | Coordinates | 0,0 | Pixels | Nonzero |
 | [SwiftUI](/compare/swiftui/) | Layout | Its center | Points | Nonzero |
 | [Flutter](/compare/flutter/) canvas | Coordinates | 0,0 | No dashes | Nonzero |
-| [WPF](/compare/wpf/) | Layout | Its top left | Stroke widths | Even-odd |
-| [Avalonia](/compare/avalonia/) | Layout | Its center | Stroke widths | Even-odd |
-| [.NET MAUI](/compare/maui/) | Layout | Its center | Stroke widths | Even-odd |
-| [Uno](/compare/uno/) | Layout | Its top left | Stroke widths | Even-odd |
+| [WPF](/compare/wpf/) | Coordinates, in a `Canvas` | Its top left | Stroke widths | Even-odd |
+| [Avalonia](/compare/avalonia/) | Coordinates, in a `Canvas` | Its center | Stroke widths | Even-odd |
+| [.NET MAUI](/compare/maui/) | Coordinates, in an `AbsoluteLayout` | Its center | Stroke widths | Even-odd |
+| [Uno](/compare/uno/) | Coordinates, in a `Canvas` | Its top left | Stroke widths | Even-odd |
 
 ## Layout at a glance
 

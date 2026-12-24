@@ -15,7 +15,7 @@ this page is about Graphics.
 
 An engine supports PortableUI Graphics when it passes
 [its tests](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/graphics/tests). They compare numbers, not pixels: each one
-loads a drawing, sends an update, moves a test clock forward and checks the values shown. So an engine needs two hooks
+loads a canvas, sends an update, moves a test clock forward and checks the values shown. So an engine needs two hooks
 for testing, one to move the clock and one to read a shown value.
 
 The first tests cover springs, interruption, lists of points, color mixing and reduced motion. Stretching, `enter`,
@@ -23,7 +23,7 @@ The first tests cover springs, interruption, lists of points, color mixing and r
 
 An engine can run NX itself, or read plain JSON that follows
 [a JSON Schema](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/graphics/schema.json) made from the NX. How the data gets
-there is left open. An app might pass whole drawings, send only changes, or call the engine directly.
+there is left open. An app might pass whole canvases, send only changes, or call the engine directly.
 
 ## First trial
 
@@ -33,7 +33,7 @@ engine's public API. Neither engine was changed.
 
 ![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](../../assets/engines/gauge.png)
 
-The level rises from 25% to 90%, using the spring in the [gauge example](/graphics/drawing/#an-example). These are the
+The level rises from 25% to 90%, using the spring in the [gauge example](/graphics/canvas/#an-example). These are the
 sweep angles in degrees:
 
 | Time | Formula | DrawnUI | FerroUI |

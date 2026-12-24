@@ -38,9 +38,9 @@
       "cornerRadius": 4,
       "children": [
         {
-          "type": "Rectangle",
+          "type": "Box",
           "grow": 82,
-          "fill": "#2563eb",
+          "background": "#2563eb",
           "cornerRadius": 4
         },
         {

@@ -1,6 +1,6 @@
 {
   "description": "A spring follows the formula, and passes its target before it settles.",
-  "drawing": "../examples/gauge.json",
+  "canvas": "../examples/gauge.json",
   "steps": [
     { "at": 0, "update": "../examples/gauge-90.json" },
     { "at": 0, "shows": { "/children/1/sweepAngle": 67.5 } },

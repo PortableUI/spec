@@ -1,8 +1,8 @@
 ---
 /** A picture of an example. */
 import { elementHtml } from '@portableui/renderer/html.ts';
-import { drawingSvg } from '@portableui/renderer/svg.ts';
-import type { Drawing } from '@portableui/renderer/types.ts';
+import { canvasSvg, hasLook } from '@portableui/renderer/svg.ts';
+import type { Canvas } from '@portableui/renderer/types.ts';
 import { example, images } from '../drawings.ts';
 
 interface Props {
@@ -13,9 +13,11 @@ interface Props {
 
 const { name, copy = '' } = Astro.props;
 const element = example(name);
-const picture = (element.type === 'Drawing' ? drawingSvg : elementHtml)(element as Drawing, name + copy, images);
+/** A canvas without a look is only a picture, which can be scaled. */
+const isPicture = element.type === 'Canvas' && !hasLook(element);
+const picture = (isPicture ? canvasSvg : elementHtml)(element as Canvas, name + copy, images);
 /** A container that draws nothing itself gets a dashed line, so that its size shows. */
 const plain = ['Row', 'Column', 'Box', 'ZStack'].includes(element.type) && !('background' in element) && !('border' in element);
 ---
 
-<div class:list={['engine-picture', 'not-content', { layout: element.type !== 'Drawing', plain }]} set:html={picture} />
+<div class:list={['engine-picture', 'not-content', { layout: !isPicture, plain }]} set:html={picture} />

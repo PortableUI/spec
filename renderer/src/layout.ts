@@ -1,5 +1,8 @@
+import { withoutPercentages } from './percentages.ts';
 import { shapeBox } from './svg.ts';
-import type { Alignment, Box, Column, Container, Element, JustifyContent, LayoutElement, Row, Text, TextLine, ZStack } from './types.ts';
+import type {
+  Alignment, Box, Canvas, Column, Container, Element, JustifyContent, LayoutElement, Row, Text, TextLine, ZStack
+} from './types.ts';
 
 /** The rules on the site's page "How sizes are worked out", step by step. The numbers in brackets are its steps. */
 
@@ -21,23 +24,49 @@ export interface MeasuredText {
 export type Measure = (text: Text | TextLine, width: number) => MeasuredText;
 
 type Side = 'width' | 'height';
-const containers = ['Row', 'Column', 'Box', 'ZStack'];
+const containers = ['Row', 'Column', 'Box', 'ZStack', 'Canvas'];
 const isContainer = (e: Element): e is Container => containers.includes(e.type);
 /** A box places its child as a `ZStack` places each of its children. */
 const isLayered = (e: Element): e is Box | ZStack => e.type === 'Box' || e.type === 'ZStack';
-/** What a container holds. */
-export const contents = (e: Container): Element[] => (e.type === 'Box' ? (e.child ? [e.child] : []) : (e.children ?? []));
+/** What a container arranges. A canvas has nothing to arrange, because its children have places of their own. */
+export function contents(e: Container): Element[] {
+  if (e.type === 'Canvas') {
+    return [];
+  }
+  return e.type === 'Box' ? (e.child ? [e.child] : []) : (e.children ?? []);
+}
 export const isLayout = (e: Element): e is LayoutElement => isContainer(e) || e.type === 'Text';
 
 /** Whether an element can take a size that its parent gives it. A shape, a group and a `TextLine` keep their own. */
-export const resizes = (e: Element): boolean => isLayout(e) || ['Drawing', 'Rectangle', 'Image'].includes(e.type);
+export const resizes = (e: Element): boolean => isLayout(e) || e.type === 'Image';
 
 /** Whether an element without this size takes the one its parent offers. */
 export function stretches(e: Element, side: Side): boolean {
-  if (e.type === 'Drawing') {
-    return e[side] === undefined && !(e.viewBox && (e.width ?? e.height) !== undefined);
+  if (e.type === 'Canvas' && e.viewBox && (e.width ?? e.height) !== undefined) {
+    return false; // The view box keeps its proportions.
   }
   return resizes(e) && (e as LayoutElement)[side] === undefined;
+}
+
+/** What the border and padding of a container take up on each side. */
+export function edges(e: Container): { across: number; down: number } {
+  const border = e.border ? (e.borderWidth ?? 1) : 0;
+  return {
+    across: border + (e.paddingHorizontal ?? e.padding ?? 0),
+    down: border + (e.paddingVertical ?? e.padding ?? 0)
+  };
+}
+
+/** The width of a canvas with room to spare, and the height it needs at some width. */
+export function canvasWidth(e: Canvas): number {
+  const { across, down } = edges(e);
+  const { width, height } = e.viewBox ?? { width: 0, height: 1 };
+  return e.width ?? across * 2 + (e.height === undefined ? width : (Math.max(0, e.height - down * 2) * width) / height);
+}
+export function canvasHeight(e: Canvas, width: number): number {
+  const { across, down } = edges(e);
+  const { width: units, height } = e.viewBox ?? { width: 1, height: 0 };
+  return e.height ?? down * 2 + (Math.max(0, width - across * 2) * height) / units;
 }
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -74,9 +103,7 @@ class Node {
     this.#measure = measure;
     this.children = isContainer(e) ? contents(e).map((child) => new Node(child, measure)) : [];
     if (isContainer(e)) {
-      const border = e.border ? (e.borderWidth ?? 1) : 0;
-      this.across = border + (e.paddingHorizontal ?? e.padding ?? 0);
-      this.down = border + (e.paddingVertical ?? e.padding ?? 0);
+      ({ across: this.across, down: this.down } = edges(e));
     }
     const [natural, least] = this.#widths();
     this.natural = Math.max(limit(e, 'width', natural), this.across * 2);
@@ -85,12 +112,10 @@ class Node {
 
   #widths(): [natural: number, least: number] {
     const { e, children } = this;
-    if (e.type === 'Drawing') {
-      const { width = 0, height = 1 } = e.viewBox ?? {};
-      const own = e.width ?? (e.height === undefined ? width : (e.height * width) / height);
-      return [own, own];
+    if (e.type === 'Canvas') {
+      return [canvasWidth(e), canvasWidth(e)];
     }
-    if ((isLayout(e) || e.type === 'Rectangle' || e.type === 'Image') && e.width !== undefined) {
+    if ((isLayout(e) || e.type === 'Image') && e.width !== undefined) {
       return [e.width, e.width];
     }
     if (e.type === 'Text' || e.type === 'TextLine') {
@@ -125,7 +150,7 @@ class Node {
       for (const line of this.#lines(e)) {
         spread(line, inner - (e.gap ?? 0) * (line.length - 1));
       }
-    } else if (isContainer(e)) {
+    } else if (isContainer(e) && e.type !== 'Canvas') {
       for (const child of children) {
         const alignment = isLayered(e) ? (child.e.justifySelf ?? e.justifyItems) : (child.e.alignSelf ?? e.alignItems);
         child.setWidth(
@@ -160,10 +185,10 @@ class Node {
 
   #neededHeight(): number {
     const { e, children } = this;
-    if (e.type === 'Drawing') {
-      return e.height ?? (e.viewBox ? (this.width * e.viewBox.height) / e.viewBox.width : 0);
+    if (e.type === 'Canvas') {
+      return canvasHeight(e, this.width);
     }
-    if ((isLayout(e) || e.type === 'Rectangle' || e.type === 'Image') && e.height !== undefined) {
+    if ((isLayout(e) || e.type === 'Image') && e.height !== undefined) {
       return e.height;
     }
     if (e.type === 'Text' || e.type === 'TextLine') {
@@ -347,7 +372,7 @@ function justify(how: JustifyContent, free: number, count: number): [before: num
 
 /** Where everything in a layout goes, by JSON Pointer, in the space that an app gives it. */
 export function layout(e: Element, space: { width: number; height?: number }, measure: Measure): Map<string, Place> {
-  const node = new Node(e, measure);
+  const node = new Node(withoutPercentages(e), measure);
   node.setWidth(stretches(e, 'width') ? limit(e, 'width', Math.max(space.width, node.across * 2)) : node.natural);
   const natural = node.naturalHeight();
   node.setHeight(space.height !== undefined && stretches(e, 'height') ? limit(e, 'height', space.height) : natural);

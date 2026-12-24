@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=200 height=200 />
   accessibility=<Accessibility label="A donut chart with four slices" />
 >
@@ -68,4 +68,4 @@ import "../nx/graphics.nx"
   >
     1,615
   </TextLine>
-</Drawing>
+</Canvas>

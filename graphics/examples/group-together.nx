@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=160 height=120 />
   accessibility=<Accessibility label="Two overlapping circles faded as one, so that the front one hides the other" />
 >
@@ -19,4 +19,4 @@ import "../nx/graphics.nx"
       fill=<Paint.color color=#f59e0b />
     />
   </Group>
-</Drawing>
+</Canvas>

@@ -3,16 +3,16 @@
   "gap": 8,
   "children": [
     {
-      "type": "Rectangle",
+      "type": "Box",
       "grow": 1,
-      "fill": "#93c5fd",
       "height": 36,
+      "background": "#93c5fd",
       "cornerRadius": 6
     },
     {
-      "type": "Rectangle",
+      "type": "Box",
       "grow": 2,
-      "fill": "#2563eb",
+      "background": "#2563eb",
       "cornerRadius": 6
     }
   ]

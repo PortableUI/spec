@@ -8,7 +8,7 @@
       "text": "Visitors this week"
     },
     {
-      "type": "Drawing",
+      "type": "Canvas",
       "viewBox": {
         "width": 200,
         "height": 80

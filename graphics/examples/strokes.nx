@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=480 height=165 />
   accessibility=<Accessibility label="Three line caps, three line joins, and two dashed lines" />
 >
@@ -101,4 +101,4 @@ import "../nx/graphics.nx"
   <TextLine x=410 y=140 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
     round dots
   </TextLine>
-</Drawing>
+</Canvas>

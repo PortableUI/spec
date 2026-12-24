@@ -61,7 +61,7 @@ gets its natural width, or less if that doesn't fit, but at least its narrowest.
 | `Row` | Its tallest child, or the lines and the gaps between them. Where children are on a baseline, there is room for the highest part above it and the lowest part below |
 | `Column` | Its children and gaps together |
 | `Box`, `ZStack` | Its tallest child |
-| `Drawing` with a `viewBox` | What keeps the proportions at its final width |
+| `Canvas` with a `viewBox` | What keeps the proportions at its final width |
 | Anything else | [Its own size](/layout/size/#sizes-of-other-elements) |
 
 A container adds its padding and border here too.
@@ -77,15 +77,17 @@ A container adds its padding and border here too.
 ## Stretching
 
 A child stretches if its alignment is `stretch` and it has no size of its own in that direction. This goes for containers,
-`Text`, `Drawing`, `Image` and `Rectangle`. Anything else is placed at the start instead, and so is a `Drawing` with a
-`viewBox` if its other side is set.
+`Text` and `Image`. A shape, a `Group` or a `TextLine` is placed at the start instead, and so is a `Canvas` with a `viewBox`
+if its other side is set.
 
 ## Details
 
 - **Nothing is rounded.** An engine may line up edges with whole pixels when it draws, but not while it works out sizes.
 - **On the web,** the browser's own flexbox and grid give the same result. We compared about 3,000 random layouts with
-  Chromium. The exception is a `Box` or `ZStack` that is too narrow for a child. A browser
-  then widens the space for every child.
+  Chromium, and found two exceptions:
+  - In a `Box` or `ZStack` that is too narrow for a child, a browser widens the space for every child.
+  - If an element with `grow` has a `minWidth` or `minHeight` larger than its own size, it grows from that here. In a browser,
+    it grows from its own size.
 - **When a layout changes,** the new places are worked out at once. An element with a
   [`transition`](/foundation/animation/) moves to its new place and size, and one without jumps there.
 

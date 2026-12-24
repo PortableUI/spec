@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=1080 height=100 />
   accessibility=<Accessibility label="One of each shape" />
 >
@@ -90,4 +90,4 @@ import "../nx/graphics.nx"
     stroke=<Paint.color color=#2563eb />
     strokeWidth=3
   />
-</Drawing>
+</Canvas>

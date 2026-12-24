@@ -14,7 +14,7 @@ layout, and that one `SkiaShape` type covers them all.
 
 | PortableUI | DrawnUI |
 | --- | --- |
-| `Drawing`, `Group` | `SkiaLayer` |
+| `Canvas`, `Group` | `SkiaLayer` |
 | `Rectangle`, `Circle`, `Ellipse`, `Polygon`, `Path`, `Arc` | `SkiaShape`, with `Type` set to the same name |
 | `Line`, `Polyline` | `SkiaShape` of type `Line`, with `Points` |
 | `Sector` | None found |
@@ -29,6 +29,8 @@ layout, and that one `SkiaShape` type covers them all.
 | `clip`, `shadows` | `ClipWith`, `Shadows` |
 | `fit`, on an `Image` | `Aspect` |
 
+**DrawnUI's own `Canvas` is something else:** the view that holds everything DrawnUI draws in an app.
+
 ## What differs
 
 ### Shapes
@@ -36,8 +38,8 @@ layout, and that one `SkiaShape` type covers them all.
 | | DrawnUI | PortableUI | Why |
 | --- | --- | --- | --- |
 | Shape types | One type with a `Type` property | A type for each shape | <Why id="types" /> |
-| Placing a shape | Layout and margins | Coordinates | <Why id="coordinates" /> |
-| `Points` | Fractions of the control's size | Coordinates | <Why id="points" /> |
+| Placing a shape | Layout and margins | Coordinates in a `Canvas`, layout anywhere else | <Why id="coordinates" /> |
+| `Points` | Fractions of the control's size | Coordinates or percentages | <Why id="points" /> |
 | Path | Scaled to fill the control | Drawn at its own size | <Why id="path-size" /> |
 | Arc | Drawn inside a box | Center and radius | <Why id="arc-box" /> |
 | Crossing outlines | No fill rule found | `nonzero` or `evenodd` | <Why id="fill-rule" /> |
@@ -91,7 +93,7 @@ layout, and that one `SkiaShape` type covers them all.
 | `gap` by default | 8 | 0 | <Why id="no-gap" /> |
 | Alignment by default | Start, on most controls | `stretch` | <Why id="stretch" /> |
 | Margins | On every control | None | <Why id="margin" /> |
-| A shape | Can fill its space | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
+| A shape | Can fill its space | Keeps its size | <Why id="shape-stretch" /> |
 
 ## What DrawnUI has that PortableUI doesn't
 
@@ -104,7 +106,7 @@ layout, and that one `SkiaShape` type covers them all.
 
 DrawnUI already draws most of the definition. These are the gaps we found:
 
-- **Coordinates:** scale the view box, and turn centers and radii into boxes that allow for the stroke.
+- **Coordinates:** scale the view box, turn percentages into numbers whenever the size changes, and turn centers and radii into boxes that allow for the stroke.
 - **[`Sector`](/graphics/shapes/sector/):** draw it as a path, and build the path again whenever an angle changes.
 - **Strokes:** `strokeLineJoin`, `strokeMiterLimit` and `strokeDashOffset` have no setting of their own.
 - **Fill rule:** none found for `Path`, `Polygon` or `Polyline`.

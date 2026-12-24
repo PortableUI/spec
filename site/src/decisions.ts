@@ -67,22 +67,47 @@ export const decisions: Decision[] = [
     why: 'An engine can animate each number, and check them without a parser. Only `Path` keeps SVG’s text.',
     against: '`"0,0 10,20"` is about a third the size of the same points as objects, which matters for a long line or for AI output.'
   },
-  // Drawing
+  // Canvas
   {
-    id: 'drawing-name',
-    page: '/graphics/drawing/',
-    choice: 'Call it `Drawing`, not `Canvas`',
+    id: 'canvas-container',
+    page: '/graphics/canvas/',
+    choice: 'A `Canvas` is a container like the others',
     status: 'Leaning',
-    why: 'In HTML, SwiftUI, Flutter and Compose, a canvas is something code draws on, step by step. This is a description that stays.',
-    against: '`Canvas` is the word most people would look for.'
+    first: true,
+    why: 'There is one kind of element, and only the parent differs. A chart can have a background, a border and padding without a `Box` around it. WPF, WinUI, Avalonia and FerroUI also have a `Canvas` that places its children by coordinates.',
+    against: 'An engine that only supports Graphics then needs backgrounds, borders and padding too. SVG and SwiftUI keep pictures apart from containers.'
+  },
+  {
+    id: 'canvas-name',
+    page: '/graphics/canvas/',
+    choice: 'Call it `Canvas`',
+    status: 'Leaning',
+    why: 'It is XAML’s word for a container that places by coordinates, and the word most people would look for. `Drawing`, an earlier name, says that it can only hold a picture. `Absolute` describes the rule, but isn’t a thing.',
+    against: 'In HTML, SwiftUI, Flutter and Compose, a canvas is something code draws on, step by step. In DrawnUI, it is the view that everything else is in.'
+  },
+  {
+    id: 'canvas-percentages',
+    page: '/graphics/canvas/',
+    choice: 'Numbers in a canvas can be percentages of its size',
+    status: 'Open',
+    why: 'One chart then fits any width while its lines and text keep their size, which a view box can’t do. SVG, CSS and Slint have them, and a server can send the result without knowing the size.',
+    against: 'Code can work out more than a percentage can, such as “half the width minus 20”. SwiftUI, Flutter and Compose give the size to code instead. Each engine also has more to work out.'
+  },
+  {
+    id: 'percent-radius',
+    page: '/graphics/canvas/',
+    choice: 'A radius is a percentage of the shorter side',
+    status: 'Open',
+    why: 'A circle of 50% then just fits, whatever the shape of the canvas. ECharts does the same.',
+    against: 'SVG uses the diagonal, divided by √2. Artwork converted from there would change size if the canvas isn’t square.'
   },
   {
     id: 'clip-to-bounds',
-    page: '/graphics/drawing/',
-    choice: 'A drawing doesn’t cut off its edges by default',
+    page: '/graphics/canvas/',
+    choice: 'A canvas doesn’t cut off its edges by default',
     status: 'Open',
     why: 'Shadows and focus rings behind a button need to reach past it. Compose and Flutter work this way.',
-    against: 'SVG on a web page and the browser’s canvas both cut off. A web engine has to make its canvas larger than the drawing to allow this.'
+    against: 'SVG on a web page and the browser’s canvas both cut off. A web engine has to draw past the edges to allow this.'
   },
   {
     id: 'no-inheritance',
@@ -110,16 +135,8 @@ export const decisions: Decision[] = [
     against: 'Path text is one plain value that every engine can already clip with. FerroUI takes a geometry.'
   },
   {
-    id: 'stretch',
-    page: '/graphics/shapes/rectangle/',
-    choice: 'Only `Rectangle` stretches to fit',
-    status: 'Open',
-    why: 'It covers boxes, pills and rings, which is what most backgrounds are.',
-    against: 'Coordinates as fractions of the size would let any shape stretch.'
-  },
-  {
     id: 'pointer',
-    page: '/graphics/drawing/',
+    page: '/graphics/canvas/',
     choice: 'The engine says which element was tapped',
     status: 'Leaning',
     first: true,
@@ -140,7 +157,7 @@ export const decisions: Decision[] = [
     choice: 'Call it `key`, not `id`',
     status: 'Leaning',
     why: 'It only has to be unique among siblings, which is what `key` means in React, Vue, Flutter and Compose, and in NX’s own loops. A program can then draw the same piece twice without renaming anything in it.',
-    against: 'SVG’s name is `id`, and so is SwiftUI’s. An `id` that is unique in the whole drawing could also point to one element from outside, as a link or an update might.'
+    against: 'SVG’s name is `id`, and so is SwiftUI’s. An `id` that is unique in the whole tree could also point to one element from outside, as a link or an update might.'
   },
   // Shapes
   {
@@ -322,7 +339,7 @@ export const decisions: Decision[] = [
     choice: 'A `TextLine` is one line, in one style',
     status: 'Open',
     first: true,
-    why: 'A label at a point is simple, and every engine can draw it. Wrapping belongs with layout, where `Text` does it. A `Text` can also sit in a drawing.',
+    why: 'A label at a point is simple, and every engine can draw it. Wrapping belongs with layout, where `Text` does it. A `Text` can also sit in a canvas.',
     against: 'An engine that supports Graphics but not Layout can’t wrap a label. An optional `width` on `TextLine` would allow it.'
   },
   {
@@ -442,10 +459,10 @@ export const decisions: Decision[] = [
     id: 'parent-places',
     page: '/layout/placing/',
     choice: 'The parent places a shape, and the shape keeps its own size',
-    status: 'Open',
+    status: 'Leaning',
     first: true,
-    why: 'There is one way to describe a circle, and it works in a chart and beside text. A `Row` can hold a shape without a `Drawing` around it.',
-    against: 'In XAML and SwiftUI, layout can also stretch an ellipse. Here that takes a `Drawing` with a `viewBox`. It may also surprise people that `cx` has no effect in a row.'
+    why: 'There is one way to describe a circle, and it works in a chart and beside text. What has to fit its space is a `Box`. A `Row` can hold a shape without a `Canvas` around it.',
+    against: 'In XAML and SwiftUI, layout can also stretch a shape. Here that takes a `Canvas` around it. It may also surprise people that `cx` has no effect in a row.'
   },
   {
     id: 'child-settings',
@@ -522,16 +539,16 @@ export const decisions: Decision[] = [
     against: 'In CSS, SwiftUI and Compose, a size can animate and its neighbors follow it. Here each neighbor needs its own `transition`, or it jumps.'
   },
   {
-    id: 'nested-drawing',
-    page: '/graphics/drawing/',
-    choice: 'A drawing can hold another drawing',
+    id: 'nested-canvas',
+    page: '/graphics/canvas/',
+    choice: 'A canvas can hold another canvas',
     status: 'Open',
-    why: 'An icon or a chart made on its own fits into a larger picture unchanged. SVG allows it too. Every parent can then hold any `UIElement`, so there is one rule to learn and one type fewer.',
+    why: 'An icon or a chart made on its own fits into a larger one unchanged. SVG allows it too. Every parent can then hold any `UIElement`, so there is one rule to learn and one type fewer.',
     against: 'A `Group` with a transform does nearly the same, and an engine has to support a view box at every level.'
   },
   {
-    id: 'drawing-size',
-    page: '/graphics/drawing/',
+    id: 'canvas-size',
+    page: '/graphics/canvas/',
     choice: 'In a layout, a view box is also a size',
     status: 'Open',
     why: 'An icon with a `viewBox` of 24 by 24 is then 24 units wide without saying so again.',

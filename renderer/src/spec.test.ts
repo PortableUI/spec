@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Scene } from './scene.ts';
-import type { Drawing } from './types.ts';
+import type { Canvas } from './types.ts';
 
 /** A test from graphics/tests. The README there describes the format. */
 interface SpecTest {
   description: string;
-  drawing: string;
+  canvas: string;
   reducedMotion?: boolean;
   steps: { at: number; update?: string; shows?: Record<string, number | string> }[];
 }
@@ -15,7 +15,7 @@ interface SpecTest {
 const folder = new URL('../../graphics/tests/', import.meta.url);
 const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, folder), 'utf8'));
 
-/** The value on screen for a JSON Pointer into the drawing. */
+/** The value on screen for a JSON Pointer into the canvas. */
 function shown(scene: Scene, pointer: string): number | string | undefined {
   return pointer
     .split('/')
@@ -26,14 +26,14 @@ function shown(scene: Scene, pointer: string): number | string | undefined {
 const channels = (color: string): number[] => color.slice(1).match(/../g)!.map((pair) => parseInt(pair, 16));
 
 for (const file of readdirSync(folder).filter((name) => name.endsWith('.json'))) {
-  const { description, drawing, reducedMotion, steps } = read<SpecTest>(file);
+  const { description, canvas, reducedMotion, steps } = read<SpecTest>(file);
   test(`${file}: ${description}`, () => {
-    const scene = new Scene(read<Drawing>(drawing));
+    const scene = new Scene(read<Canvas>(canvas));
     scene.reducedMotion = reducedMotion ?? false;
     for (const { at, update, shows } of steps) {
       scene.tick(at);
       if (update) {
-        scene.update(read<Drawing>(update));
+        scene.update(read<Canvas>(update));
         scene.tick(at);
       }
       for (const [pointer, expected] of Object.entries(shows ?? {})) {

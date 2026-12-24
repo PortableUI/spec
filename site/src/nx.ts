@@ -52,9 +52,9 @@ export function exampleSource(name: string): string {
   return source.replace(/^(?:import .*\n)*\n/, '').trimEnd();
 }
 
-/** The NX of an example. For a drawing, this is only what is inside it. */
+/** The NX of an example. For a plain canvas, this is only what is inside it. */
 export function exampleChildren(name: string): string {
   const source = exampleSource(name);
-  const children = /^<Drawing\n.*?^>\n(.*)\n<\/Drawing>$/ms.exec(source)?.[1];
+  const children = /^<Canvas\n.*?^>\n(.*)\n<\/Canvas>$/ms.exec(source)?.[1];
   return children ? children.replace(/^  /gm, '') : source;
 }

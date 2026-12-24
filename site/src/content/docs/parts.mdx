@@ -8,9 +8,9 @@ PortableUI is one spec with one version, in four parts. Each part builds only on
 
 | Part | What's in it | Builds on |
 | --- | --- | --- |
-| **Foundation** | [`UIElement`](/foundation/ui-element/), which every element is, [units](/foundation/units/), [paint](/foundation/paint/), [shadows](/foundation/shadows/), [fonts](/foundation/fonts/), [transforms](/foundation/transforms/), [animation](/foundation/animation/) | Nothing |
-| **Graphics** | [`Drawing`](/graphics/drawing/), [`Group`](/graphics/group/), [shapes](/graphics/shapes/), [`TextLine`](/graphics/text-line/), [`Image`](/graphics/image/) | Foundation |
-| **Layout** | [`Row`](/layout/containers/row/), [`Column`](/layout/containers/column/), [`Box`](/layout/containers/box/), [`ZStack`](/layout/containers/z-stack/), [`Text`](/layout/text/) | Foundation. `Drawing` connects it to Graphics |
+| **Foundation** | [`UIElement`](/foundation/ui-element/), which every element is, [`Container`](/foundation/container/), [units](/foundation/units/), [paint](/foundation/paint/), [shadows](/foundation/shadows/), [fonts](/foundation/fonts/), [transforms](/foundation/transforms/), [animation](/foundation/animation/) | Nothing |
+| **Graphics** | [`Canvas`](/graphics/canvas/), [`Group`](/graphics/group/), [shapes](/graphics/shapes/), [`TextLine`](/graphics/text-line/), [`Image`](/graphics/image/) | Foundation |
+| **Layout** | [`Row`](/layout/containers/row/), [`Column`](/layout/containers/column/), [`Box`](/layout/containers/box/), [`ZStack`](/layout/containers/z-stack/), [`Text`](/layout/text/) | Foundation. `Canvas` connects it to Graphics |
 | **Components** | Buttons, text fields and more, made from the parts above | All of them. Later |
 
 ## What an engine supports
@@ -20,19 +20,41 @@ the others are described with.
 
 [Engines](/engines/) says how support is tested.
 
-## Two ways to place an element
+## One kind of element, two kinds of parents
 
-**The parent decides where an element goes.** There are two kinds of parents:
+**Everything is an element, and the parent decides where it goes.** Parents do that in one of two ways:
 
 | In a | An element goes | Good for |
 | --- | --- | --- |
-| `Drawing` or `Group` | At its own coordinates | Charts, icons, gauges |
+| `Canvas` or `Group` | At its own coordinates | Charts, icons, gauges |
 | `Row`, `Column`, `Box` or `ZStack` | Where the parent puts it | Cards, lists, screens |
 
-The two can be mixed. A `Drawing` can be a child of a `Column`, such as a chart in a card. A `Row` can sit at a point in a
-`Drawing`, such as a legend in a chart. [A shape](/layout/placing/#shapes-in-a-layout) can go straight into either.
+**Any element can go in either.** A `Canvas` can be a child of a `Column`, such as a chart in a card. A `Row` can sit at a point
+in a `Canvas`, such as a legend in a chart. A `Circle` can go in a `Row`, [beside text](/layout/placing/#shapes-in-a-layout).
 
 <Examples of={{ 'A chart with a title': 'chart' }} />
+
+### Which coordinates
+
+In a `Canvas` or `Group`, these say where an element is. Other parents ignore them:
+
+| Element | Placed with |
+| --- | --- |
+| `Rectangle`, `Image`, `TextLine`, `Text` and every container | `x` and `y` |
+| `Circle`, `Ellipse`, `Arc`, `Sector` | `cx` and `cy`, the center |
+| `Line`, `Polyline`, `Polygon`, `Path` | Their own points |
+| `Group` | Nothing of its own. Its children count from the same corner as the group does |
+
+A `transform` moves any of them, wherever they are.
+
+## Shape or box?
+
+| Use | For | Its size |
+| --- | --- | --- |
+| A [shape](/graphics/shapes/) | A mark in a picture: a bar in a chart, a dot, a needle | What it says |
+| A [`Box`](/layout/containers/box/) or another container | What is around content: a background, a border, a card, a pill, a dividing line, a progress bar | Fits its content, or stretches to its space |
+
+XAML has the same split between `Border` and `Rectangle`, and the web has it between a `div` and SVG's `rect`.
 
 ## Where text goes
 

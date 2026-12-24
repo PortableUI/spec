@@ -7,7 +7,7 @@ sidebar:
 import Why from '../../../components/Why.astro';
 
 **Both describe what to show and animate from one state to the next.** SwiftUI's shapes take their size from layout, and
-its settings are modifiers in Swift code. PortableUI's have coordinates, and are plain data.
+its settings are modifiers in Swift code. PortableUI's have sizes of their own, and are plain data.
 
 ## Names
 
@@ -24,13 +24,16 @@ its settings are modifiers in Swift code. PortableUI's have coordinates, and are
 | `clip` | `.clipShape()` |
 | `transition` | `.animation(_:value:)` |
 
+**SwiftUI's own `Canvas` is something else:** a view that code draws on, and that is given its size.
+
 ## What differs
 
 ### Graphics
 
 | | SwiftUI | PortableUI | Why |
 | --- | --- | --- | --- |
-| Placing a shape | Fits the frame from layout | Coordinates | <Why id="coordinates" /> |
+| Placing a shape | Fits the frame from layout | Coordinates in a `Canvas`, layout anywhere else | <Why id="coordinates" /> |
+| Fitting a drawing to its space | Code is given the size, by `Canvas` or `path(in:)` | Percentages, or a `viewBox` | <Why id="percentages" /> |
 | Without a fill or stroke | Filled with the foreground color | Nothing is drawn | <Why id="no-fill" /> |
 | Stroke settings | Together, in a `StrokeStyle` | On the shape | <Why id="flat-stroke" /> |
 | Miter limit by default | 10 | 4 | <Why id="miter" /> |
@@ -64,7 +67,7 @@ Here, a positive sweep is always clockwise.
 | Border | Drawn over the content’s space | Takes up space | <Why id="border-inside" /> |
 | Aligning in a `ZStack` | One setting for both directions | One for each | <Why id="box-align" /> |
 | `gap` by default | Chosen by the system | 0 | <Why id="no-gap" /> |
-| A shape | Fits the space it is offered | Keeps its size, except `Rectangle` | <Why id="shape-stretch" /> |
+| A shape | Fits the space it is offered | Keeps its size | <Why id="shape-stretch" /> |
 
 ## What PortableUI adds
 

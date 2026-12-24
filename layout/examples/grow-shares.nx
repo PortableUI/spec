@@ -3,6 +3,6 @@ import "../../graphics/nx/graphics.nx"
 import "../nx/layout.nx"
 
 <Row gap=8>
-  <Rectangle grow=1 height=36 cornerRadius=6 fill=<Paint.color color=#93c5fd /> />
-  <Rectangle grow=2 cornerRadius=6 fill=<Paint.color color=#2563eb /> />
+  <Box grow=1 height=36 cornerRadius=6 background=<Paint.color color=#93c5fd /> />
+  <Box grow=2 cornerRadius=6 background=<Paint.color color=#2563eb /> />
 </Row>

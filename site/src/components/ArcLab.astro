@@ -64,8 +64,8 @@ const presets = [
 
 <script>
   import { pointAt } from '@portableui/renderer/shapes.ts';
-  import { DrawingView } from '@portableui/renderer/view.ts';
-  import type { Arc, Drawing, Timing } from '@portableui/renderer/types.ts';
+  import { CanvasView } from '@portableui/renderer/view.ts';
+  import type { Arc, Canvas, Timing } from '@portableui/renderer/types.ts';
 
   /** An arc as NX, with each property on its own line. */
   function nx({ type, stroke, transition, ...rest }: Arc): string {
@@ -112,8 +112,8 @@ const presets = [
           transition: { movement }
         };
       };
-      const drawing = (element: Arc): Drawing => ({
-        type: 'Drawing',
+      const drawing = (element: Arc): Canvas => ({
+        type: 'Canvas',
         viewBox: { width: 200, height: 200 },
         accessibility: {
           label: 'Example arc',
@@ -121,7 +121,7 @@ const presets = [
         },
         children: [element]
       });
-      const view = new DrawingView(find('.drawing'), drawing(arc()));
+      const view = new CanvasView(find('.drawing'), drawing(arc()));
       view.onFrame = ({ children }) => {
         const { r, startAngle = 0, sweepAngle } = children![0] as Arc;
         const ray = (angle: number) => `M100 100L${pointAt(100, 100, r, angle).join(' ')}`;

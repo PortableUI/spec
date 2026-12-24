@@ -2,7 +2,7 @@ import "../../foundation/nx/foundation.nx"
 import "../../graphics/nx/graphics.nx"
 import "../nx/layout.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=200 height=120 />
   accessibility=<Accessibility label="A box in a diagram, with a label on two lines" />
 >
@@ -16,4 +16,4 @@ import "../nx/layout.nx"
     stroke=<Paint.color color=#2563eb />
   />
   <Text x=50 y=36 width=100 textAlign=center>Check the address</Text>
-</Drawing>
+</Canvas>

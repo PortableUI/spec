@@ -1,10 +1,10 @@
 {
-  "type": "Drawing",
+  "type": "Canvas",
   "accessibility": {
     "label": "One of each container"
   },
   "viewBox": {
-    "width": 480,
+    "width": 600,
     "height": 100
   },
   "children": [
@@ -22,21 +22,21 @@
       "gap": 8,
       "children": [
         {
-          "type": "Rectangle",
-          "fill": "#60a5fa",
+          "type": "Box",
           "width": 16,
+          "background": "#60a5fa",
           "cornerRadius": 3
         },
         {
-          "type": "Rectangle",
-          "fill": "#60a5fa",
+          "type": "Box",
           "width": 16,
+          "background": "#60a5fa",
           "cornerRadius": 3
         },
         {
-          "type": "Rectangle",
-          "fill": "#60a5fa",
+          "type": "Box",
           "width": 16,
+          "background": "#60a5fa",
           "cornerRadius": 3
         }
       ]
@@ -55,21 +55,21 @@
       "gap": 7,
       "children": [
         {
-          "type": "Rectangle",
-          "fill": "#60a5fa",
+          "type": "Box",
           "height": 10,
+          "background": "#60a5fa",
           "cornerRadius": 3
         },
         {
-          "type": "Rectangle",
-          "fill": "#60a5fa",
+          "type": "Box",
           "height": 10,
+          "background": "#60a5fa",
           "cornerRadius": 3
         },
         {
-          "type": "Rectangle",
-          "fill": "#60a5fa",
+          "type": "Box",
           "height": 10,
+          "background": "#60a5fa",
           "cornerRadius": 3
         }
       ]
@@ -86,12 +86,12 @@
       "borderWidth": 2,
       "cornerRadius": 8,
       "child": {
-        "type": "Rectangle",
+        "type": "Box",
         "alignSelf": "center",
         "justifySelf": "center",
-        "fill": "#60a5fa",
         "width": 36,
         "height": 24,
+        "background": "#60a5fa",
         "cornerRadius": 3
       }
     },
@@ -108,22 +108,66 @@
       "cornerRadius": 8,
       "children": [
         {
-          "type": "Rectangle",
+          "type": "Box",
           "alignSelf": "start",
           "justifySelf": "start",
-          "fill": "#93c5fd",
           "width": 42,
           "height": 28,
+          "background": "#93c5fd",
           "cornerRadius": 3
         },
         {
-          "type": "Rectangle",
+          "type": "Box",
           "alignSelf": "end",
           "justifySelf": "end",
-          "fill": "#2563eb",
           "width": 42,
           "height": 28,
+          "background": "#2563eb",
           "cornerRadius": 3
+        }
+      ]
+    },
+    {
+      "type": "Canvas",
+      "x": 498,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "children": [
+        {
+          "type": "Line",
+          "stroke": "#93c5fd",
+          "strokeWidth": 3,
+          "x1": 8,
+          "y1": 36,
+          "x2": 56,
+          "y2": 10
+        },
+        {
+          "type": "Circle",
+          "fill": "#60a5fa",
+          "cx": 8,
+          "cy": 36,
+          "r": 8
+        },
+        {
+          "type": "Circle",
+          "fill": "#2563eb",
+          "cx": 34,
+          "cy": 22,
+          "r": 5
+        },
+        {
+          "type": "Circle",
+          "fill": "#60a5fa",
+          "cx": 56,
+          "cy": 10,
+          "r": 8
         }
       ]
     }

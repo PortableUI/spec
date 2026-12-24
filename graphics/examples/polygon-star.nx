@@ -1,7 +1,7 @@
 import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
-<Drawing
+<Canvas
   viewBox=<ViewBox width=160 height=120 />
   accessibility=<Accessibility label="A five-pointed star with an empty middle" />
 >
@@ -19,4 +19,4 @@ import "../nx/graphics.nx"
     strokeWidth=3
     strokeLineJoin=round
   />
-</Drawing>
+</Canvas>
