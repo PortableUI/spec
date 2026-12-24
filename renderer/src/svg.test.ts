@@ -43,3 +43,14 @@ test('a fade to a transparent color keeps its own color', () => {
 test('text is escaped', () => {
   assert.match(svg({ type: 'TextLine', x: 0, y: 0, text: '<b> & "c"' }), /&#60;b&#62; &#38; &#34;c&#34;/);
 });
+
+test('a drawing in a drawing has its own coordinates', () => {
+  const icon = { type: 'Drawing', x: 10, viewBox: { width: 24, height: 12 } } as const;
+  assert.match(svg({ ...icon }), /<svg x="10" y="0" width="24" height="12" viewBox="0 0 24 12"/);
+  assert.match(svg({ ...icon, height: 24 }), /width="48" height="24"/);
+  // Without a view box or a size, it leaves the same space on every side, and so does what stretches in it.
+  const inner: Element = { type: 'Rectangle', x: 5, y: 5, fill: '#ff0000' };
+  const filled = svg({ type: 'Drawing', x: 10, y: 10, children: [inner] });
+  assert.match(filled, /<svg x="10" y="10" width="180" height="80" /);
+  assert.match(filled, /<rect x="5" y="5" width="170" height="70"/);
+});

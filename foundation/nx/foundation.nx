@@ -161,6 +161,3 @@ export abstract external component <UIElement
   alignSelf?: Alignment                     /// Its own alignment, in place of the parent's alignItems.
   justifySelf?: Alignment                   /// The same for justifyItems, in a Box or ZStack.
 />
-
-/// Anything that can go in a Drawing, which is every element except a Drawing.
-export abstract external component <DrawingElement extends UIElement />

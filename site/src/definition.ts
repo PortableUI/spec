@@ -49,7 +49,6 @@ const linked: Record<string, [text: string, href: string]> = {
   Offstage: ['`Offstage`', '/foundation/animation/#arrival-and-removal'],
   Accessibility: ['`Accessibility`', '/foundation/ui-element/#accessibility'],
   FilledShape: ['`FilledShape`', '/graphics/shapes/filled-shape/'],
-  DrawingElement: ['`DrawingElement`', '/foundation/drawing-element/'],
   UIElement: ['`UIElement`', '/foundation/ui-element/']
 };
 const units: Record<string, string> = {

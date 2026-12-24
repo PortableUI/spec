@@ -1,7 +1,9 @@
 import { layoutHtml } from './html.ts';
 import { isLayout } from './layout.ts';
 import { arcPath, pointAt, rectanglePath, sectorPath } from './shapes.ts';
-import type { Child, ConicGradient, Drawing, Element, Fit, GradientStop, LayoutElement, Paint, Shadow, Transform, ViewBox } from './types.ts';
+import type {
+  ConicGradient, Drawing, Element, FilledShape, Fit, GradientStop, LayoutElement, Paint, Shadow, Transform, ViewBox
+} from './types.ts';
 
 type Attributes = Record<string, string | number | undefined>;
 type Rect = [x: number, y: number, width: number, height: number];
@@ -17,13 +19,22 @@ export const aspect: Record<Fit, string | undefined> = { contain: undefined, cov
  * The box around a shape, without its stroke or transform. Gradients and layout both use it. Undefined where only the
  * browser can tell. `view` is the space that a shape without a size of its own spans.
  */
-export function shapeBox(e: Child, view: Required<ViewBox> = { x: 0, y: 0, width: 0, height: 0 }): Rect | undefined {
+export function shapeBox(e: Element, view: Required<ViewBox> = { x: 0, y: 0, width: 0, height: 0 }): Rect | undefined {
   switch (e.type) {
     case 'Rectangle':
     case 'Image': {
       const { x = 0, y = 0 } = e;
       // Without a size of its own, it leaves the same space on the far side as on the near side.
       return [x, y, e.width ?? view.width - 2 * (x - view.x), e.height ?? view.height - 2 * (y - view.y)];
+    }
+    case 'Drawing': {
+      const { x = 0, y = 0, width, height, viewBox } = e;
+      if (viewBox) {
+        const ratio = viewBox.width / viewBox.height;
+        const across = width ?? (height === undefined ? viewBox.width : height * ratio);
+        return [x, y, across, height ?? across / ratio];
+      }
+      return [x, y, width ?? view.width - 2 * (x - view.x), height ?? view.height - 2 * (y - view.y)];
     }
     case 'Circle':
     case 'Arc':
@@ -60,7 +71,8 @@ class Writer {
   readonly #view: Required<ViewBox>;
   readonly #prefix: string;
   readonly #images: Record<string, string>;
-  #layouts = 0;
+  /** How many drawings and layouts are inside this one. Each has its own ids. */
+  #inner = 0;
 
   constructor(view: ViewBox, prefix: string, images: Record<string, string>) {
     this.#view = { x: 0, y: 0, ...view };
@@ -68,10 +80,19 @@ class Writer {
     this.#images = images;
   }
 
-  /** The finished picture, with `content` in front of what it refers to. */
-  finish(attributes: Attributes, content: string): string {
+  /** A whole drawing, with what it refers to in front. `attributes` come before its own. */
+  drawing({ viewBox, fit = 'contain', clipToBounds, accessibility, children = [] }: Drawing, attributes: Attributes) {
+    const content = children.map((child) => this.element(child)).join('');
     const definitions = this.#definitions.length > 0 ? tag('defs', {}, this.#definitions.join('')) : '';
-    return tag('svg', attributes, definitions + content);
+    const { style, ...others } = attributes;
+    const own: Attributes = {
+      viewBox: viewBox && `${viewBox.x ?? 0} ${viewBox.y ?? 0} ${viewBox.width} ${viewBox.height}`,
+      preserveAspectRatio: aspect[fit],
+      style: [style, clipToBounds ? 'overflow:hidden' : 'overflow:visible'].filter(Boolean).join(';'),
+      'aria-hidden': accessibility?.hidden ? 'true' : undefined,
+      'aria-label': [accessibility?.label, accessibility?.description].filter(Boolean).join(': ') || undefined
+    };
+    return tag('svg', { ...others, ...own }, definitions + content);
   }
 
   /** Adds something the drawing refers to, and returns the reference. */
@@ -145,7 +166,7 @@ class Writer {
 
   /** The tag and geometry of a shape. Undefined when there is nothing to draw. */
   #geometry(
-    e: Exclude<Element, LayoutElement | { type: 'Group' }>
+    e: Exclude<Element, LayoutElement | Drawing | { type: 'Group' }>
   ): [name: string, attributes: Attributes, content?: string] | undefined {
     switch (e.type) {
       case 'Rectangle': {
@@ -204,9 +225,16 @@ class Writer {
     let drawn: string;
     if (e.type === 'Group') {
       drawn = (e.children ?? []).map((child) => this.element(child)).join('');
+    } else if (e.type === 'Drawing') {
+      const [x, y, width, height] = shapeBox(e, this.#view)!;
+      if (width <= 0 || height <= 0) {
+        return '';
+      }
+      const writer = new Writer(e.viewBox ?? { width, height }, `${this.#prefix}-${this.#inner++}`, this.#images);
+      drawn = writer.drawing(e, { x, y, width, height });
     } else if (isLayout(e)) {
       const { x = 0, y = 0 } = e;
-      const html = layoutHtml(e, `${this.#prefix}-${this.#layouts++}`, this.#images);
+      const html = layoutHtml(e, `${this.#prefix}-${this.#inner++}`, this.#images);
       drawn = tag('foreignObject', { x, y, width: 1, height: 1, style: 'overflow:visible' }, html);
     } else {
       const shape = this.#geometry(e);
@@ -235,13 +263,13 @@ class Writer {
     const around: Attributes = {
       transform: e.transform?.map(svgTransform).join(' '),
       opacity: e.opacity === 1 ? undefined : e.opacity,
-      'clip-path': e.clip && this.#clip(e.clip)
+      'clip-path': 'clip' in e && e.clip ? this.#clip(e.clip) : undefined
     };
     const plain = Object.values(around).every((value) => value === undefined);
     return plain && e.type !== 'Group' ? drawn : tag('g', around, drawn);
   }
 
-  #clip(clip: NonNullable<Element['clip']>): string {
+  #clip(clip: FilledShape): string {
     const [name, attributes] = this.#geometry(clip) ?? ['path', {}];
     const transform = clip.transform?.map(svgTransform).join(' ');
     const inner = clip.clip && this.#clip(clip.clip);
@@ -309,22 +337,9 @@ export function drawingSvg(
   images: Record<string, string> = {},
   style?: string
 ): string {
-  const { viewBox, fit = 'contain', clipToBounds, accessibility, children = [] } = drawing;
-  if (!viewBox) {
+  if (!drawing.viewBox) {
     throw new Error('Only drawings with a view box can be drawn as SVG so far');
   }
-  const writer = new Writer(viewBox, prefix, images);
-  const content = children.map((child) => writer.element(child)).join('');
-  return writer.finish(
-    {
-      xmlns: 'http://www.w3.org/2000/svg',
-      viewBox: `${viewBox.x ?? 0} ${viewBox.y ?? 0} ${viewBox.width} ${viewBox.height}`,
-      preserveAspectRatio: aspect[fit],
-      style: [style, clipToBounds ? 'overflow:hidden' : 'overflow:visible'].filter(Boolean).join(';'),
-      role: accessibility?.hidden ? undefined : 'img',
-      'aria-hidden': accessibility?.hidden || undefined ? 'true' : undefined,
-      'aria-label': [accessibility?.label, accessibility?.description].filter(Boolean).join(': ') || undefined
-    },
-    content
-  );
+  const role = drawing.accessibility?.hidden ? undefined : 'img';
+  return new Writer(drawing.viewBox, prefix, images).drawing(drawing, { xmlns: 'http://www.w3.org/2000/svg', role, style });
 }

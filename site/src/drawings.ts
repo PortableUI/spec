@@ -1,10 +1,10 @@
-import type { Child, Drawing } from '@portableui/renderer/types.ts';
+import type { Drawing, Element } from '@portableui/renderer/types.ts';
 import lake from './assets/lake.png';
 
-const files = import.meta.glob<Child>('../../{graphics,layout}/examples/*.json', { eager: true, import: 'default' });
+const files = import.meta.glob<Element>('../../{graphics,layout}/examples/*.json', { eager: true, import: 'default' });
 
 /** An example, which the tests check against the schema. */
-export function example(name: string): Child {
+export function example(name: string): Element {
   const element = Object.entries(files).find(([path]) => path.endsWith(`/examples/${name}.json`))?.[1];
   if (!element) {
     throw new Error(`There is no example named ${name}`);

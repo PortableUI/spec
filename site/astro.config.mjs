@@ -44,7 +44,6 @@ export default defineConfig({
           label: 'Foundation',
           items: [
             base('foundation/ui-element'),
-            base('foundation/drawing-element'),
             ...['units', 'paint', 'shadows', 'fonts', 'transforms', 'animation'].map((page) => `foundation/${page}`)
           ]
         },

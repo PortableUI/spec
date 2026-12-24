@@ -28,7 +28,7 @@ export type VerticalAnchor = baseline | middle
 /// edge, and fill stretches it.
 export type Fit = contain | cover | fill
 
-export abstract external component <GraphicsElement extends DrawingElement
+export abstract external component <GraphicsElement extends UIElement
   clip?: FilledShape  /// Only the part inside is drawn.
 />
 
@@ -51,7 +51,7 @@ export abstract external component <FilledShape extends Shape
 
 /// Elements that are moved, faded or clipped as one.
 export external component <Group extends GraphicsElement
-  content children?: DrawingElement+  /// Drawn in order, so later ones are on top.
+  content children?: UIElement+  /// Drawn in order, so later ones are on top.
 />
 
 export external component <Rectangle extends FilledShape
@@ -155,13 +155,15 @@ export type ViewBox = {
   height: float64 where finite && > 0.0  /// How many units fit down.
 }
 
-/// A whole picture. Without a view box, coordinates are logical units from the
+/// A whole picture, or one inside another. Without a view box, coordinates are logical units from the
 /// top left corner.
 export external component <Drawing extends UIElement
-  viewBox?: ViewBox                    /// Its own coordinates, scaled to its space.
-  fit: Fit = contain                   /// How the view box is scaled.
-  width?: Length                       /// Without it, the view box or the parent decides.
-  height?: Length                      /// Without it, the view box or the parent decides.
-  clipToBounds: boolean = false        /// True cuts off anything outside its space.
-  content children?: DrawingElement+  /// Drawn in order, so later ones are on top.
+  x: Coordinate = 0              /// The left edge. Only in another drawing.
+  y: Coordinate = 0              /// The top edge. Only in another drawing.
+  viewBox?: ViewBox              /// Its own coordinates, scaled to its space.
+  fit: Fit = contain             /// How the view box is scaled.
+  width?: Length                 /// Without it, the view box or the parent decides.
+  height?: Length                /// Without it, the view box or the parent decides.
+  clipToBounds: boolean = false  /// True cuts off anything outside its space.
+  content children?: UIElement+  /// Drawn in order, so later ones are on top.
 />

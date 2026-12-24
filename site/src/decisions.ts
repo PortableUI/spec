@@ -522,6 +522,14 @@ export const decisions: Decision[] = [
     against: 'In CSS, SwiftUI and Compose, a size can animate and its neighbors follow it. Here each neighbor needs its own `transition`, or it jumps.'
   },
   {
+    id: 'nested-drawing',
+    page: '/graphics/drawing/',
+    choice: 'A drawing can hold another drawing',
+    status: 'Open',
+    why: 'An icon or a chart made on its own fits into a larger picture unchanged. SVG allows it too. Every parent can then hold any `UIElement`, so there is one rule to learn and one type fewer.',
+    against: 'A `Group` with a transform does nearly the same, and an engine has to support a view box at every level.'
+  },
+  {
     id: 'drawing-size',
     page: '/graphics/drawing/',
     choice: 'In a layout, a view box is also a size',

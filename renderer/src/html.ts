@@ -1,6 +1,6 @@
 import { aspect, drawingSvg, escape, shapeBox, tag } from './svg.ts';
 import { contents, isLayout, resizes, stretches } from './layout.ts';
-import type { Alignment, Child, Container, CornerRadii, LayoutElement, Paint, Text, TextLine } from './types.ts';
+import type { Alignment, Container, CornerRadii, Element, LayoutElement, Paint, Text, TextLine } from './types.ts';
 
 type Style = Record<string, string | number | undefined>;
 type Parent = Container['type'];
@@ -32,7 +32,7 @@ const corners = ({ topLeft = 0, topRight = 0, bottomRight = 0, bottomLeft = 0 }:
   [topLeft, topRight, bottomRight, bottomLeft].map(px).join(' ');
 
 /** How an element sits in its parent. Baseline only means something in a row. */
-function placement(e: Child, parent: Parent | undefined): Style {
+function placement(e: Element, parent: Parent | undefined): Style {
   if (!parent) {
     return {};
   }
@@ -124,8 +124,8 @@ function containerHtml(e: Container, around: Style, prefix: string, images: Reco
 /** Fills the element it is in, whatever size that turns out to be. */
 const filling: Style = { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' };
 
-function childHtml(e: Child, parent: Parent | undefined, prefix: string, images: Record<string, string>): string {
-  const around: Style = { ...placement(e, parent), opacity: e.type === 'Drawing' ? undefined : e.opacity };
+function childHtml(e: Element, parent: Parent | undefined, prefix: string, images: Record<string, string>): string {
+  const around: Style = { ...placement(e, parent), opacity: e.opacity };
   switch (e.type) {
     case 'Text':
     case 'TextLine':
@@ -174,7 +174,7 @@ function childHtml(e: Child, parent: Parent | undefined, prefix: string, images:
 }
 
 /** An element as HTML that the browser lays out. In place of a parent, it fills the width it is given. */
-export const elementHtml = (e: Child, prefix: string, images: Record<string, string> = {}): string =>
+export const elementHtml = (e: Element, prefix: string, images: Record<string, string> = {}): string =>
   childHtml(e, undefined, prefix, images);
 
 /** A layout inside a drawing. Without a width of its own, it is as wide as its content. */

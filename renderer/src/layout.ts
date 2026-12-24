@@ -1,7 +1,5 @@
 import { shapeBox } from './svg.ts';
-import type {
-  Alignment, Box, Child, Column, Container, JustifyContent, LayoutElement, Row, Text, TextLine, ZStack
-} from './types.ts';
+import type { Alignment, Box, Column, Container, Element, JustifyContent, LayoutElement, Row, Text, TextLine, ZStack } from './types.ts';
 
 /** The rules on the site's page "How sizes are worked out", step by step. The numbers in brackets are its steps. */
 
@@ -24,18 +22,18 @@ export type Measure = (text: Text | TextLine, width: number) => MeasuredText;
 
 type Side = 'width' | 'height';
 const containers = ['Row', 'Column', 'Box', 'ZStack'];
-const isContainer = (e: Child): e is Container => containers.includes(e.type);
+const isContainer = (e: Element): e is Container => containers.includes(e.type);
 /** A box places its child as a `ZStack` places each of its children. */
-const isLayered = (e: Child): e is Box | ZStack => e.type === 'Box' || e.type === 'ZStack';
+const isLayered = (e: Element): e is Box | ZStack => e.type === 'Box' || e.type === 'ZStack';
 /** What a container holds. */
-export const contents = (e: Container): Child[] => (e.type === 'Box' ? (e.child ? [e.child] : []) : (e.children ?? []));
-export const isLayout = (e: Child): e is LayoutElement => isContainer(e) || e.type === 'Text';
+export const contents = (e: Container): Element[] => (e.type === 'Box' ? (e.child ? [e.child] : []) : (e.children ?? []));
+export const isLayout = (e: Element): e is LayoutElement => isContainer(e) || e.type === 'Text';
 
 /** Whether an element can take a size that its parent gives it. A shape, a group and a `TextLine` keep their own. */
-export const resizes = (e: Child): boolean => isLayout(e) || ['Drawing', 'Rectangle', 'Image'].includes(e.type);
+export const resizes = (e: Element): boolean => isLayout(e) || ['Drawing', 'Rectangle', 'Image'].includes(e.type);
 
 /** Whether an element without this size takes the one its parent offers. */
-export function stretches(e: Child, side: Side): boolean {
+export function stretches(e: Element, side: Side): boolean {
   if (e.type === 'Drawing') {
     return e[side] === undefined && !(e.viewBox && (e.width ?? e.height) !== undefined);
   }
@@ -46,7 +44,7 @@ const sum = (values: number[]) => values.reduce((total, value) => total + value,
 const most = (values: number[]) => Math.max(0, ...values);
 
 /** A size within an element's own limits. The lower limit wins if they disagree. */
-function limit(e: Child, side: Side, value: number): number {
+function limit(e: Element, side: Side, value: number): number {
   if (!isLayout(e)) {
     return value;
   }
@@ -56,7 +54,7 @@ function limit(e: Child, side: Side, value: number): number {
 
 /** One element, with what is known about it so far. */
 class Node {
-  readonly e: Child;
+  readonly e: Element;
   readonly children: Node[];
   /** The edges and what the border and padding take up, across and down. */
   readonly across: number = 0;
@@ -71,7 +69,7 @@ class Node {
   height = 0;
 
   /** [1] Natural widths, from the innermost elements out. */
-  constructor(e: Child, measure: Measure) {
+  constructor(e: Element, measure: Measure) {
     this.e = e;
     this.#measure = measure;
     this.children = isContainer(e) ? contents(e).map((child) => new Node(child, measure)) : [];
@@ -259,7 +257,7 @@ class Node {
 }
 
 const lineHeight = Node.line;
-const onBaseline = ({ alignSelf }: Child, alignItems?: Alignment) => (alignSelf ?? alignItems) === 'baseline';
+const onBaseline = ({ alignSelf }: Element, alignItems?: Alignment) => (alignSelf ?? alignItems) === 'baseline';
 const offset = (alignment: Alignment, free: number) =>
   alignment === 'center' ? free / 2 : alignment === 'end' ? free : 0;
 
@@ -348,7 +346,7 @@ function justify(how: JustifyContent, free: number, count: number): [before: num
 }
 
 /** Where everything in a layout goes, by JSON Pointer, in the space that an app gives it. */
-export function layout(e: Child, space: { width: number; height?: number }, measure: Measure): Map<string, Place> {
+export function layout(e: Element, space: { width: number; height?: number }, measure: Measure): Map<string, Place> {
   const node = new Node(e, measure);
   node.setWidth(stretches(e, 'width') ? limit(e, 'width', Math.max(space.width, node.across * 2)) : node.natural);
   const natural = node.naturalHeight();

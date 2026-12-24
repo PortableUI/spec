@@ -29,6 +29,7 @@ const own: Record<Element['type'], string[]> = {
   TextLine: ['x', 'y', 'fontSize', 'letterSpacing'],
   Image: ['x', 'y', 'width', 'height'],
   Group: [],
+  Drawing: ['x', 'y', 'width', 'height'],
   // Changes to a layout aren't animated here yet.
   Row: [],
   Column: [],
@@ -37,7 +38,7 @@ const own: Record<Element['type'], string[]> = {
   Text: []
 };
 const stroked = ['strokeWidth', 'strokeMiterLimit', 'strokeDashOffset'];
-const unstroked = ['TextLine', 'Image', 'Group', 'Row', 'Column', 'Box', 'ZStack', 'Text'];
+const unstroked = ['TextLine', 'Image', 'Group', 'Drawing', 'Row', 'Column', 'Box', 'ZStack', 'Text'];
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -190,10 +191,10 @@ export class Scene {
         put(track.shown);
         next.set(id, { track, put });
       }
-      if (copy.clip) {
+      if ('clip' in copy && copy.clip) {
         copy.clip = visit(copy.clip, `${path}/clip`) as typeof copy.clip;
       }
-      if (copy.type === 'Group') {
+      if (copy.type === 'Group' || copy.type === 'Drawing') {
         copy.children = visitAll(copy.children, path);
       }
       return copy;

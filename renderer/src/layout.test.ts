@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { layout, type Measure } from './layout.ts';
-import type { Child } from './types.ts';
+import type { Element } from './types.ts';
 
 /** A test from layout/tests. The README there describes the format and the font. */
 interface LayoutTest {
   description: string;
   width: number;
   height?: number;
-  element: Child;
+  element: Element;
   places: Record<string, [x: number, y: number, width: number, height: number]>;
 }
 

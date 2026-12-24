@@ -1,0 +1,19 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Drawing
+  viewBox=<ViewBox width=160 height=100 />
+  accessibility=<Accessibility label="A check mark beside the word Saved" />
+>
+  <Drawing x=20 y=34 width=32 viewBox=<ViewBox width=24 height=24 />>
+    <Circle cx=12 cy=12 r=12 fill=<Paint.color color=#16a34a /> />
+    <Path
+      data="M7 12.5L10.5 16L17 8.5"
+      stroke=<Paint.color color=#ffffff />
+      strokeWidth=2
+      strokeLineCap=round
+      strokeLineJoin=round
+    />
+  </Drawing>
+  <TextLine x=64 y=50 fontSize=24 verticalAnchor=middle>Saved</TextLine>
+</Drawing>

@@ -47,10 +47,10 @@ for (const [name, value] of Object.entries(invalid)) {
   });
 }
 test('an arc is valid', () => assert.ok(validate(drawing(arc))));
+test('a drawing can hold another', () => assert.ok(validate(drawing({ type: 'Drawing', x: 10, children: [arc] }))));
 test('a clip is a shape', () => assert.ok(validate(drawing({ ...arc, clip: circle }))));
 
 const invalidLayouts = {
-  'a drawing in a drawing': drawing({ type: 'Drawing' }),
   'a gap in a box': { type: 'Box', gap: 8 },
   'several children in a box': { type: 'Box', children: [arc, arc] },
   'a list as the child of a box': { type: 'Box', child: [arc] },

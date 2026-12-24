@@ -1,0 +1,47 @@
+{
+  "type": "Drawing",
+  "accessibility": {
+    "label": "A check mark beside the word Saved"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 100
+  },
+  "children": [
+    {
+      "type": "Drawing",
+      "x": 20,
+      "y": 34,
+      "viewBox": {
+        "width": 24,
+        "height": 24
+      },
+      "width": 32,
+      "children": [
+        {
+          "type": "Circle",
+          "fill": "#16a34a",
+          "cx": 12,
+          "cy": 12,
+          "r": 12
+        },
+        {
+          "type": "Path",
+          "stroke": "#ffffff",
+          "strokeWidth": 2,
+          "strokeLineCap": "round",
+          "strokeLineJoin": "round",
+          "data": "M7 12.5L10.5 16L17 8.5"
+        }
+      ]
+    },
+    {
+      "type": "TextLine",
+      "x": 64,
+      "y": 50,
+      "verticalAnchor": "middle",
+      "fontSize": 24,
+      "text": "Saved"
+    }
+  ]
+}

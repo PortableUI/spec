@@ -40,19 +40,15 @@ export type Transform =
   | { type: 'rotate'; degrees: number; cx?: number; cy?: number }
   | { type: 'matrix'; a: number; b: number; c: number; d: number; e: number; f: number };
 
-/** What a Row, Column, Box or ZStack reads from its children. */
-interface LayoutChild {
-  grow?: number;
-  alignSelf?: Alignment;
-  justifySelf?: Alignment;
-}
-
-interface Base extends LayoutChild {
+interface Base {
   key?: string;
   opacity?: number;
   transform?: Transform[];
   clip?: FilledShape;
   transition?: Transition;
+  grow?: number;
+  alignSelf?: Alignment;
+  justifySelf?: Alignment;
 }
 
 interface Stroked extends Base {
@@ -143,7 +139,7 @@ export type Image = Base & {
   fit?: Fit;
 };
 export type Group = Base & { type: 'Group'; children?: Element[] };
-export type Element = Shape | TextLine | Image | Group | LayoutElement;
+export type Element = Shape | TextLine | Image | Group | Drawing | LayoutElement;
 
 export interface ViewBox {
   x?: number;
@@ -152,8 +148,11 @@ export interface ViewBox {
   height: number;
 }
 
-export interface Drawing extends LayoutChild {
+export type Drawing = Omit<Base, 'clip'> & {
   type: 'Drawing';
+  /** Where it is in the drawing that holds it. */
+  x?: number;
+  y?: number;
   width?: number;
   height?: number;
   viewBox?: ViewBox;
@@ -161,7 +160,7 @@ export interface Drawing extends LayoutChild {
   clipToBounds?: boolean;
   accessibility?: { label?: string; description?: string; hidden?: boolean };
   children?: Element[];
-}
+};
 
 export type Alignment = 'stretch' | 'start' | 'center' | 'end' | 'baseline';
 export type JustifyContent = 'start' | 'center' | 'end' | 'spaceBetween' | 'spaceAround' | 'spaceEvenly';
@@ -196,16 +195,16 @@ export type Row = ContainerBase & {
   gap?: number;
   wrap?: boolean;
   justifyContent?: JustifyContent;
-  children?: Child[];
+  children?: Element[];
 };
 export type Column = ContainerBase & {
   type: 'Column';
   gap?: number;
   justifyContent?: JustifyContent;
-  children?: Child[];
+  children?: Element[];
 };
-export type Box = ContainerBase & { type: 'Box'; justifyItems?: Alignment; child?: Child };
-export type ZStack = ContainerBase & { type: 'ZStack'; justifyItems?: Alignment; children?: Child[] };
+export type Box = ContainerBase & { type: 'Box'; justifyItems?: Alignment; child?: Element };
+export type ZStack = ContainerBase & { type: 'ZStack'; justifyItems?: Alignment; children?: Element[] };
 export type Container = Row | Column | Box | ZStack;
 export type Text = Sized & {
   type: 'Text';
@@ -222,5 +221,3 @@ export type Text = Sized & {
   text: string;
 };
 export type LayoutElement = Container | Text;
-/** What a container can hold. */
-export type Child = Element | Drawing;

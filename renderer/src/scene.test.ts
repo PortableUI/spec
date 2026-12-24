@@ -75,3 +75,12 @@ test('colors survive a round trip', () => {
     assert.equal(fromLab(toLab(color)), color);
   }
 });
+
+test('a drawing in a drawing animates, and so does what it holds', () => {
+  const inner = (x: number, r: number): Drawing => ({
+    type: 'Drawing', x, viewBox, transition, children: [{ type: 'Circle', r, transition }]
+  });
+  const shown = halfway<Drawing>(inner(0, 10), inner(20, 30));
+  assert.equal(Math.round(shown.x!), 10);
+  assert.equal(Math.round((shown.children![0] as { r: number }).r), 20);
+});

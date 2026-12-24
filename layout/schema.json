@@ -706,6 +706,16 @@
           "$ref": "#/$defs/Alignment",
           "description": "The same for justifyItems, in a Box or ZStack."
         },
+        "x": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0,
+          "description": "The left edge. Only in another drawing."
+        },
+        "y": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0,
+          "description": "The top edge. Only in another drawing."
+        },
         "viewBox": {
           "$ref": "#/$defs/ViewBox",
           "description": "Its own coordinates, scaled to its space."
@@ -731,7 +741,7 @@
         "children": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/DrawingElement"
+            "$ref": "#/$defs/UIElement"
           },
           "minItems": 1,
           "description": "Drawn in order, so later ones are on top."
@@ -741,63 +751,7 @@
         "type"
       ],
       "additionalProperties": false,
-      "description": "A whole picture. Without a view box, coordinates are logical units from the top left corner."
-    },
-    "DrawingElement": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/Group"
-        },
-        {
-          "$ref": "#/$defs/Rectangle"
-        },
-        {
-          "$ref": "#/$defs/Circle"
-        },
-        {
-          "$ref": "#/$defs/Ellipse"
-        },
-        {
-          "$ref": "#/$defs/Line"
-        },
-        {
-          "$ref": "#/$defs/Polyline"
-        },
-        {
-          "$ref": "#/$defs/Polygon"
-        },
-        {
-          "$ref": "#/$defs/Arc"
-        },
-        {
-          "$ref": "#/$defs/Sector"
-        },
-        {
-          "$ref": "#/$defs/Path"
-        },
-        {
-          "$ref": "#/$defs/TextLine"
-        },
-        {
-          "$ref": "#/$defs/Image"
-        },
-        {
-          "$ref": "#/$defs/Row"
-        },
-        {
-          "$ref": "#/$defs/Column"
-        },
-        {
-          "$ref": "#/$defs/Box"
-        },
-        {
-          "$ref": "#/$defs/ZStack"
-        },
-        {
-          "$ref": "#/$defs/Text"
-        }
-      ],
-      "description": "Anything that can go in a Drawing, which is every element except a Drawing."
+      "description": "A whole picture, or one inside another. Without a view box, coordinates are logical units from the top left corner."
     },
     "Duration": {
       "type": "number",
@@ -1103,7 +1057,7 @@
         "children": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/DrawingElement"
+            "$ref": "#/$defs/UIElement"
           },
           "minItems": 1,
           "description": "Drawn in order, so later ones are on top."

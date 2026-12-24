@@ -9,7 +9,7 @@ export type JustifyContent = start | center | end | spaceBetween | spaceAround |
 export type TextAlign = start | center | end
 
 /// An element whose size can follow from what is in it.
-export abstract external component <LayoutElement extends DrawingElement
+export abstract external component <LayoutElement extends UIElement
   x: Coordinate = 0   /// The left edge. Only in a drawing.
   y: Coordinate = 0   /// The top edge. Only in a drawing.
   width?: Length      /// Without it, the content and the parent decide.
