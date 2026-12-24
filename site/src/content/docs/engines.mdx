@@ -10,11 +10,11 @@ import ferroui from '../../assets/engines/arc-ferroui.png';
 ## What support means
 
 An engine can support [Graphics](/graphics/) alone, or Graphics and [Layout](/layout/). Layout has
-[its own tests](https://github.com/PortableUI/spec/tree/main/layout/tests), and no engine has tried them yet. The rest of
+[its own tests](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/layout/tests), and no engine has tried them yet. The rest of
 this page is about Graphics.
 
 An engine supports PortableUI Graphics when it passes
-[its tests](https://github.com/PortableUI/spec/tree/main/graphics/tests). They compare numbers, not pixels: each one
+[its tests](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/graphics/tests). They compare numbers, not pixels: each one
 loads a drawing, sends an update, moves a test clock forward and checks the values shown. So an engine needs two hooks
 for testing, one to move the clock and one to read a shown value.
 
@@ -22,13 +22,13 @@ The first tests cover springs, interruption, lists of points, color mixing and r
 `exit` and gradients don't have tests yet.
 
 An engine can run NX itself, or read plain JSON that follows
-[a JSON Schema](https://github.com/PortableUI/spec/blob/main/graphics/schema.json) made from the NX. How the data gets
+[a JSON Schema](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/graphics/schema.json) made from the NX. How the data gets
 there is left open. An app might pass whole drawings, send only changes, or call the engine directly.
 
 ## First trial
 
 **DrawnUI and FerroUI both drew the gauge from the same data, and moved it through the same values.** A small
-[prototype adapter](https://github.com/PortableUI/spec/tree/main/adapters) for each engine reads the JSON and uses the
+[prototype adapter](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/adapters) for each engine reads the JSON and uses the
 engine's public API. Neither engine was changed.
 
 ![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](../../assets/engines/gauge.png)
@@ -45,12 +45,12 @@ sweep angles in degrees:
 | 500 ms | 244.057 | 244.057 | 244.057 |
 
 Both also pass the
-[interruption test](https://github.com/PortableUI/spec/blob/main/graphics/tests/spring-interrupted.json). Sent back to
+[interruption test](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/graphics/tests/spring-interrupted.json). Sent back to
 25% after 100 ms, the arc keeps rising to about 152 degrees, then turns around.
 
 ### Arcs side by side
 
-These pictures come from [the same file](https://github.com/PortableUI/spec/blob/main/graphics/examples/arcs.nx): a
+These pictures come from [the same file](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/graphics/examples/arcs.nx): a
 quarter with butt caps, a negative sweep with round caps, square caps, a full circle, and an empty arc with round
 caps.
 
