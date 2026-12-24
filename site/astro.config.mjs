@@ -23,7 +23,6 @@ export default defineConfig({
         // The commit the build came from, which the deploy workflow looks for on the live site.
         { tag: 'meta', attrs: { name: 'portableui-build', content: process.env.GITHUB_SHA ?? 'local' } }
       ],
-      editLink: { baseUrl: 'https://github.com/PortableUI/spec/edit/main/site' },
       plugins: [starlightLinksValidator()],
       expressiveCode: {
         shiki: { langs: [{ ...nxGrammar, name: 'nx' }] },
