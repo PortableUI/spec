@@ -17,7 +17,10 @@ export default defineConfig({
     starlight({
       title: 'PortableUI',
       description: 'The PortableUI spec: what each type means, and why it is defined that way.',
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/PortableUI/spec' }],
+      // The draft's branch until it is merged, because main doesn't have the spec yet. Links in the pages do the same.
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6' }
+      ],
       customCss: ['./src/styles/custom.css'],
       head: [
         // The commit the build came from, which the deploy workflow looks for on the live site.
