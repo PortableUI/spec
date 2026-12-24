@@ -125,7 +125,8 @@ function containerHtml(e: Container, around: Style, prefix: string, images: Reco
 const filling: Style = { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' };
 
 function childHtml(e: Element, parent: Parent | undefined, prefix: string, images: Record<string, string>): string {
-  const around: Style = { ...placement(e, parent), opacity: e.opacity };
+  // The browser draws elements with a position over those without. With one on each, later ones are on top.
+  const around: Style = { ...placement(e, parent), position: 'relative', opacity: e.opacity };
   switch (e.type) {
     case 'Text':
     case 'TextLine':
@@ -147,11 +148,11 @@ function childHtml(e: Element, parent: Parent | undefined, prefix: string, image
         div({ width: px(width ?? viewBox.width), height: 0 }) +
         (e.height === undefined ? div({ width: '100%', 'aspect-ratio': `${viewBox.width}/${viewBox.height}` }) : '');
       const picture = drawingSvg(e, prefix, images, css(filling));
-      return div({ ...around, position: 'relative', width: px(width), height: px(e.height) }, space + picture);
+      return div({ ...around, width: px(width), height: px(e.height) }, space + picture);
     }
     case 'Rectangle':
     case 'Image': {
-      const style = { ...around, position: 'relative', width: px(e.width), height: px(e.height) };
+      const style = { ...around, width: px(e.width), height: px(e.height) };
       if (e.type === 'Image') {
         const href = images[e.source] ?? e.source;
         const picture = { width: '100%', height: '100%', href, preserveAspectRatio: aspect[e.fit ?? 'contain'] };
