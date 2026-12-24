@@ -57,7 +57,14 @@ export default defineConfig({
           label: 'Layout',
           items: [
             { label: 'Overview', link: '/layout/' },
-            ...['row', 'column', 'box', 'z-stack', 'text', 'size', 'placing', 'look', 'sizing-rules'].map(
+            {
+              label: 'Containers',
+              items: [
+                { label: 'All containers', link: '/layout/containers/' },
+                ...['row', 'column', 'box', 'z-stack'].map((container) => `layout/containers/${container}`)
+              ]
+            },
+            ...['text', 'size', 'placing', 'look', 'sizing-rules'].map(
               (page) => `layout/${page}`
             )
           ]

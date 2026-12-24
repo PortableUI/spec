@@ -64,7 +64,7 @@ export const reasons = {
   'letter-spacing': { text: 'As in CSS, 0 means no change' },
   contain: { text: 'Nothing is cut off unless you ask' },
   // Layout
-  look: { text: 'No extra element just for a border', link: '/layout/look/#own-look' },
+  look: { text: 'No extra element just for a border', link: '/layout/containers/#own-look' },
   margin: { text: 'The parent makes the space', link: '/layout/size/#no-margin' },
   placement: { text: 'Shorter, and there are only three', link: '/layout/placing/#child-settings' },
   spreading: { text: 'Buttons and headers often need it' },
@@ -76,5 +76,5 @@ export const reasons = {
   'line-height': { text: 'The same height on every engine', link: '/layout/text/#line-height' },
   'shape-stretch': { text: 'One way to describe a shape', link: '/layout/placing/#parent-places' },
   'border-inside': { text: 'Content never runs under it', link: '/layout/look/#border-space' },
-  'box-align': { text: '`alignItems` means the same in a `Row`', link: '/layout/z-stack/#box-alignment' }
+  'box-align': { text: '`alignItems` means the same in a `Row`', link: '/layout/containers/z-stack/#box-alignment' }
 } satisfies Record<string, Reason>;

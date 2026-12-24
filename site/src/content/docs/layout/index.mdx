@@ -14,16 +14,12 @@ places, so content can change and the space can be any size.
 
 ## Elements
 
-| Element | How it places its children |
+| Element | What it is |
 | --- | --- |
-| [`Row`](/layout/row/) | Side by side |
-| [`Column`](/layout/column/) | One below another |
-| [`Box`](/layout/box/) | One child, in a frame |
-| [`ZStack`](/layout/z-stack/) | In the same space, on top of each other |
-| [`Text`](/layout/text/) | It has none. It is text that wraps |
+| [Containers](/layout/containers/) | `Row`, `Column`, `Box` and `ZStack`, which place their children |
+| [`Text`](/layout/text/) | Text that wraps |
 
-The first four are containers. A container can hold other containers, `Text`, a `Drawing`, and
-[any shape, image or group](/layout/placing/#shapes-in-a-layout).
+A container can also hold a `Drawing`, and [any shape, image or group](/layout/placing/#shapes-in-a-layout).
 
 ## An element or a setting?
 
@@ -47,7 +43,7 @@ names, and mean the same. [The CSS page](/compare/css/) lists what differs. The 
 
 ## Left for later
 
-- **A grid,** for columns that line up across rows. A `Row` that [wraps](/layout/row/#wrapping) covers the simpler cases.
+- **A grid,** for columns that line up across rows. A `Row` that [wraps](/layout/containers/row/#wrapping) covers the simpler cases.
 - **Sizes as a part of the parent,** such as 50%. [`grow`](/layout/placing/) covers most uses.
 - **Scrolling.** It needs input, so it belongs with components.
 - **Text in several styles.**

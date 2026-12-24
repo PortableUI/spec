@@ -2,8 +2,8 @@
 title: Column
 description: Children one below another.
 ---
-import Definition from '../../../components/Definition.astro';
-import Examples from '../../../components/Examples.astro';
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
 
 `Column` acts like a CSS flexbox with `flex-direction: column`.
 
@@ -17,11 +17,11 @@ A [`Rectangle`](/graphics/shapes/rectangle/) without a `width` stretches across,
 
 ## Details
 
-- **`justifyContent` and `alignItems` swap directions** compared with a [`Row`](/layout/row/). `justifyContent` works from
+- **`justifyContent` and `alignItems` swap directions** compared with a [`Row`](/layout/containers/row/). `justifyContent` works from
   top to bottom, and `alignItems` from side to side.
 - **Space is only left over if the column has more height than it needs,** for example from its own `height` or from a row
   that stretches it.
 - **Children don't get shorter** when there are too many. They run past the end.
 - **A column doesn't wrap.**
 
-[The `Row` page](/layout/row/#row-column-names) says why it is called a `Column`.
+[The `Row` page](/layout/containers/row/#row-column-names) says why it is called a `Column`.

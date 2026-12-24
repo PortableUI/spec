@@ -2,9 +2,9 @@
 title: Box
 description: A frame around one child.
 ---
-import Decision from '../../../components/Decision.astro';
-import Definition from '../../../components/Definition.astro';
-import Examples from '../../../components/Examples.astro';
+import Decision from '../../../../components/Decision.astro';
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
 
 A `Box` gives one child [padding, a background, a border](/layout/look/) or a place in a larger space. It is like a `div`
 with one child, or a `Border` in XAML.
@@ -17,8 +17,9 @@ with one child, or a `Border` in XAML.
 
 ## Details
 
-- **It has one child or none.** For several, put a [`Row`](/layout/row/) or [`Column`](/layout/column/) in it, or use a
-  [`ZStack`](/layout/z-stack/) to put them on top of each other.
+- **It has one child or none.** For several, put a [`Row`](/layout/containers/row/) or
+  [`Column`](/layout/containers/column/) in it, or use a [`ZStack`](/layout/containers/z-stack/) to put them on top of
+  each other.
 - **Without a child,** it is a spacer or a colored block.
 - **A `Row` or `Column` has the same settings for its look,** so it doesn't need a `Box` around it.
 - **Without a size,** it is as large as its child and padding, unless its parent stretches it.

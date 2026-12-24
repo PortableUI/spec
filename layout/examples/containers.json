@@ -1,0 +1,131 @@
+{
+  "type": "Drawing",
+  "accessibility": {
+    "label": "One of each container"
+  },
+  "viewBox": {
+    "width": 480,
+    "height": 100
+  },
+  "children": [
+    {
+      "type": "Row",
+      "x": 18,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "gap": 8,
+      "children": [
+        {
+          "type": "Rectangle",
+          "fill": "#60a5fa",
+          "width": 16,
+          "cornerRadius": 3
+        },
+        {
+          "type": "Rectangle",
+          "fill": "#60a5fa",
+          "width": 16,
+          "cornerRadius": 3
+        },
+        {
+          "type": "Rectangle",
+          "fill": "#60a5fa",
+          "width": 16,
+          "cornerRadius": 3
+        }
+      ]
+    },
+    {
+      "type": "Column",
+      "x": 138,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "gap": 7,
+      "children": [
+        {
+          "type": "Rectangle",
+          "fill": "#60a5fa",
+          "height": 10,
+          "cornerRadius": 3
+        },
+        {
+          "type": "Rectangle",
+          "fill": "#60a5fa",
+          "height": 10,
+          "cornerRadius": 3
+        },
+        {
+          "type": "Rectangle",
+          "fill": "#60a5fa",
+          "height": 10,
+          "cornerRadius": 3
+        }
+      ]
+    },
+    {
+      "type": "Box",
+      "x": 258,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "child": {
+        "type": "Rectangle",
+        "alignSelf": "center",
+        "justifySelf": "center",
+        "fill": "#60a5fa",
+        "width": 36,
+        "height": 24,
+        "cornerRadius": 3
+      }
+    },
+    {
+      "type": "ZStack",
+      "x": 378,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "children": [
+        {
+          "type": "Rectangle",
+          "alignSelf": "start",
+          "justifySelf": "start",
+          "fill": "#93c5fd",
+          "width": 42,
+          "height": 28,
+          "cornerRadius": 3
+        },
+        {
+          "type": "Rectangle",
+          "alignSelf": "end",
+          "justifySelf": "end",
+          "fill": "#2563eb",
+          "width": 42,
+          "height": 28,
+          "cornerRadius": 3
+        }
+      ]
+    }
+  ]
+}

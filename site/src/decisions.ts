@@ -360,7 +360,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'row-column-names',
-    page: '/layout/row/',
+    page: '/layout/containers/row/',
     choice: 'Call them `Row` and `Column`',
     status: 'Leaning',
     why: 'Flutter, Compose and A2UI have both, and the names say how the children run. CSS has only settings for this, `flex-direction: row` and `column`.',
@@ -368,7 +368,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'justify-names',
-    page: '/layout/row/',
+    page: '/layout/containers/row/',
     choice: '`justifyContent` and `alignItems`, not `justify` and `align`',
     status: 'Open',
     why: 'They say that they are about the children. A plain `align` could be read as the row’s own place in its parent, which is what `HorizontalAlignment` means in XAML.',
@@ -376,7 +376,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'wrap',
-    page: '/layout/row/',
+    page: '/layout/containers/row/',
     choice: 'A row can wrap',
     status: 'Open',
     why: 'Tags, buttons and cards need it on narrow screens, and it stands in for a grid in the simpler cases.',
@@ -384,7 +384,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'box-name',
-    page: '/layout/box/',
+    page: '/layout/containers/box/',
     choice: 'Call it `Box`',
     status: 'Leaning',
     why: 'MUI, Chakra, Radix and Shopify all have a `Box` for padding, a background and a border. `Border` would name only one of its settings, a row and a column are containers too, and a `Card` suggests a finished design.',
@@ -392,7 +392,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'box-one-child',
-    page: '/layout/box/',
+    page: '/layout/containers/box/',
     choice: 'A `Box` has one child, and a `ZStack` has several',
     status: 'Leaning',
     why: 'Two elements say what is meant. A second child in a `Box` is an error, where it would otherwise cover the first. WPF, Avalonia and Flutter also have an element for each.',
@@ -400,7 +400,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'z-stack-name',
-    page: '/layout/z-stack/',
+    page: '/layout/containers/z-stack/',
     choice: 'Call it `ZStack`',
     status: 'Leaning',
     why: 'It is SwiftUI’s name, and WordPress and NativeBase use it too. The Z says that the children are stacked in depth. A plain `Stack` is a row or column in most places.',
@@ -408,7 +408,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'box-alignment',
-    page: '/layout/z-stack/',
+    page: '/layout/containers/z-stack/',
     choice: 'Two settings place a child in a `Box` or `ZStack`, one for each direction',
     status: 'Open',
     why: 'They are CSS grid’s, and `alignItems` then means “top to bottom” here and in a `Row` alike. A child can stretch in one direction only.',
@@ -466,7 +466,7 @@ export const decisions: Decision[] = [
   },
   {
     id: 'own-look',
-    page: '/layout/look/',
+    page: '/layout/containers/',
     choice: 'Containers have their own background and border',
     status: 'Leaning',
     why: 'Any container can have a border without another element around it, as in CSS and WinUI. An engine that needs a second element for the border can add it out of sight.',
