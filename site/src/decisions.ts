@@ -351,6 +351,14 @@ export const decisions: Decision[] = [
     against: 'WPF, Avalonia and .NET MAUI say `Spacing` and `HorizontalAlignment`, and Flutter has `mainAxisAlignment`. CSS’s names take time to learn.'
   },
   {
+    id: 'element-or-setting',
+    page: '/layout/',
+    choice: 'A new arrangement is an element, and a look or size is a setting',
+    status: 'Leaning',
+    why: 'Adding padding changes a value, not the tree. The JSON is shorter, there is less for people and AI models to write, and an element is still the same one after its look changes.',
+    against: 'In Flutter, `Padding` is an element. Each one is then simple to build and test, the nesting shows whether padding is inside or outside a background, and anyone can add more in the same way.'
+  },
+  {
     id: 'row-column-names',
     page: '/layout/row/',
     choice: 'Call them `Row` and `Column`',
@@ -460,7 +468,7 @@ export const decisions: Decision[] = [
     id: 'own-look',
     page: '/layout/look/',
     choice: 'Containers have their own background and border',
-    status: 'Open',
+    status: 'Leaning',
     why: 'Any container can have a border without another element around it, as in CSS and WinUI. An engine that needs a second element for the border can add it out of sight.',
     against: 'In WPF and Avalonia, a separate `Border` does this, which keeps the containers simpler.'
   },

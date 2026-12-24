@@ -25,6 +25,17 @@ places, so content can change and the space can be any size.
 The first four are containers. A container can hold other containers, `Text`, a `Drawing`, and
 [any shape, image or group](/layout/placing/#shapes-in-a-layout).
 
+## An element or a setting?
+
+**Something is an element when it arranges its children in a new way. It is a setting when it changes how one element looks,
+or its size.** So `Row` and `ZStack` are elements, while padding, a border and a width are settings.
+
+- **Each element has only the settings that suit it.** Containers have padding and a background. `Text` and shapes don't, so
+  text on a color goes in a `Box`.
+- **When order matters, use two containers.** Padding is always inside the background. For space outside it, put the `Box`
+  in another one.
+- **`wrap` is a setting,** although it can change the arrangement. Until a `Row` is full, it makes no difference.
+
 ## If you know CSS
 
 **`Row` and `Column` are flexboxes, and `Box` and `ZStack` are grids with one cell.** The settings have CSS's names, and
@@ -43,4 +54,5 @@ mean the same. [The CSS page](/compare/css/) lists what differs. The main points
 
 ## Why this way
 
+<Decision id="element-or-setting" />
 <Decision id="css-names" />
