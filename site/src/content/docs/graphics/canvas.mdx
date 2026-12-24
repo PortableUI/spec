@@ -8,8 +8,16 @@ import Definition from '../../../components/Definition.astro';
 import ExampleSource from '../../../components/ExampleSource.astro';
 import Examples from '../../../components/Examples.astro';
 
-**A `Canvas` is a [container](/foundation/container/) whose children say where they go.** x goes right, y goes down, and
-later children are on top. It is like XAML's `Canvas`, or an SVG with a background and padding.
+**A `Canvas` is a [container](/foundation/container/) whose children say where they go.** It is like XAML's `Canvas`, or an
+SVG with a background and padding. x goes right, y goes down, and later children are on top.
+
+Each type of child has the coordinates that suit it:
+
+- **`x` and `y`,** the top left corner, for a `Rectangle`, an `Image` or a container.
+- **`cx` and `cy`,** the center, for a `Circle`, an `Ellipse`, an `Arc` or a `Sector`.
+- **Points,** for a `Line`, a `Polyline`, a `Polygon` or a `Path`.
+
+[The full table](/parts/#which-coordinates) also has text and groups.
 
 It can hold any element: [shapes](/graphics/shapes/), [text](/graphics/text-line/), [images](/graphics/image/),
 [groups](/graphics/group/), other canvases and, in an engine that supports [Layout](/layout/), a `Row` or a `Box`.
