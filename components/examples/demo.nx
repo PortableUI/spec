@@ -52,6 +52,34 @@ let <UnderlinedInput invalid: boolean focused: boolean content editor: UIElement
     />
   </Column>
 
+/// Radio buttons as outlined cards.
+let <CardRadio label: string checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <Column paddingVertical=4>
+    <Row
+      width=200 height=40 paddingHorizontal=14 alignItems=center cornerRadius=12 transition=<Transition />
+      opacity={if enabled { 1.0 } else { 0.4 }}
+      background=<Paint.color color={if checked { #7c3aed } else { env.color.surface }} />
+      border=<Paint.color
+        color={if interaction.focused { #fbbf24 } else { if checked { #5b21b6 } else { env.color.border } }}
+      /> borderWidth=2
+    >
+      <Text fontSize=14 fontWeight=600 fill=<Paint.color color={if checked { #ffffff } else { env.color.text.normal }} />
+      >{label}</Text>
+    </Row>
+  </Column>
+
+/// A slider without a thumb.
+let <BarSlider fraction: float64 enabled: boolean interaction: Interaction />: UIElement =
+  <Box
+    height=28 cornerRadius=14 clipToBounds=true background=<Paint.color color={env.color.surfaceMuted} />
+    border=<Paint.color color={if interaction.focused { #fbbf24 } else { env.color.border }} /> borderWidth=2
+  >
+    <Row opacity={if enabled { 1.0 } else { 0.4 }}>
+      <Box grow={fraction} background=<Paint.color color=#7c3aed /> />
+      <Box grow={1.0 - fraction} />
+    </Row>
+  </Box>
+
 let <Body content text: string muted: boolean = false />: UIElement =
   <Text
     fontSize=14 lineHeight=1.43
@@ -152,6 +180,88 @@ component <SignUp extends UIElement /> = {
   </Panel>
 }
 
+let sizes: Option+ = {
+  <Option value="s" label="Small" />
+  <Option value="m" label="Medium" />
+  <Option value="l" label="Large" />
+  <Option value="xl" label="Extra large, sold out" enabled=false />
+}
+let countries: Option+ = {
+  <Option value="ar" label="Argentina" /> <Option value="au" label="Australia" /> <Option value="br" label="Brazil" />
+  <Option value="ca" label="Canada" /> <Option value="cl" label="Chile" /> <Option value="dk" label="Denmark" />
+  <Option value="eg" label="Egypt" /> <Option value="fr" label="France" /> <Option value="de" label="Germany" />
+  <Option value="in" label="India" /> <Option value="jp" label="Japan" /> <Option value="ke" label="Kenya" />
+  <Option value="mx" label="Mexico" /> <Option value="nz" label="New Zealand" /> <Option value="no" label="Norway" />
+  <Option value="za" label="South Africa" /> <Option value="us" label="United States" />
+}
+
+component <Choices extends UIElement /> = {
+  state { size: string = "m" country: string = "" }
+
+  <Panel>
+    <Title>RadioGroup and Select</Title>
+    <RadioGroup label="Size" value={size} options={sizes} onValueChanged=<State.Update size={action.value} /> />
+    <Column gap=6>
+      <Body>Country</Body>
+      <Select
+        label="Country" value={country} options={countries} placeholder="Choose a country"
+        onValueChanged=<State.Update country={action.value} />
+      />
+    </Column>
+  </Panel>
+}
+
+component <Sliders extends UIElement /> = {
+  state { volume: float64 = 40 rating: float64 = 3 }
+
+  <Panel>
+    <Title>Slider</Title>
+    <Column gap=6>
+      <Setting label="Volume"><Body muted=true>{"" + volume}</Body></Setting>
+      <Slider label="Volume" value={volume} onValueChanged=<State.Update volume={action.value} /> />
+    </Column>
+    <Column gap=6>
+      <Setting label="Rating, in halves"><Body muted=true>{rating + " of 5"}</Body></Setting>
+      <Slider
+        label="Rating" value={rating} maximum=5 step=0.5 text={rating + " of 5"}
+        onValueChanged=<State.Update rating={action.value} />
+      />
+    </Column>
+    <Slider label="Not enabled" value=60 enabled=false />
+  </Panel>
+}
+
+component <Dialogs extends UIElement /> = {
+  state { open: boolean = false name: string = "" size: string = "m" saved: string = "" }
+
+  <Panel>
+    <Title>Dialog</Title>
+    <Row gap=12 alignItems=center>
+      <Button variant=outline onTapped=<State.Update open=true />>Edit order</Button>
+      <Body muted=true>{saved}</Body>
+    </Row>
+    {if open {
+      <Dialog title="Edit order" onDismissRequested=<State.Update open=false />>
+        <Body muted=true>Nothing behind this can be used until it closes. Escape or a press outside closes it too.</Body>
+        <Column gap=6>
+          <Body>Name on the order</Body>
+          <Input label="Name on the order" value={name} onValueChanged=<State.Update name={action.value} /> />
+        </Column>
+        <Column gap=6>
+          <Body>Order size</Body>
+          <Select
+            label="Order size" value={size} options={sizes} onValueChanged=<State.Update size={action.value} />
+          />
+        </Column>
+        <Row gap=8 justifyContent=end>
+          <Button variant=ghost onTapped=<State.Update open=false />>Cancel</Button>
+          <Button onTapped=<State.Update open=false saved={"Saved for " + name} />>Save</Button>
+        </Row>
+      </Dialog>
+    }}
+  </Panel>
+}
+
 /// Everything, with the theme and the templates that the switches at the top choose.
 export component <Demo /> = {
   state { dark: boolean = false shadcn: boolean = true custom: boolean = false }
@@ -175,6 +285,8 @@ component <Themed extends UIElement
     grow=1 env.color={if shadcn { if dark { shadcnDark } else { shadcnLight } } else { env.color }}
     env.buttonTemplate={if custom { GlossyButton } else { env.buttonTemplate }}
     env.inputTemplate={if custom { UnderlinedInput } else { env.inputTemplate }}
+    env.radioTemplate={if custom { CardRadio } else { env.radioTemplate }}
+    env.sliderTemplate={if custom { BarSlider } else { env.sliderTemplate }}
   >
     <Page dark={dark} shadcn={shadcn} custom={custom}
       onDarkChanged=<Themed.DarkChanged on={action.on} />
@@ -204,6 +316,9 @@ component <Page extends UIElement
       <Buttons />
       <Settings />
       <SignUp />
+      <Choices />
+      <Sliders />
+      <Dialogs />
     </Column>
   </Row>
 }

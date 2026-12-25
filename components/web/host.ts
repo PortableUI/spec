@@ -4,7 +4,11 @@ import { HostMirror, type MValue } from '@nx-lang/value-stream';
 import { elementHtml } from '@portableui/renderer/html.ts';
 import { contents } from '@portableui/renderer/layout.ts';
 import { Track } from '@portableui/renderer/motion.ts';
-import type { Element as UIElement, Pressable, TextEditor, Timing } from '@portableui/renderer/types.ts';
+import type {
+  DragArea, Element as UIElement, FocusGroup, Popup, Pressable, TextEditor, Timing
+} from '@portableui/renderer/types.ts';
+import { moveFocus, updateGroups } from './focus.ts';
+import { Popups } from './popups.ts';
 import { toElement } from './values.ts';
 
 interface Interaction {
@@ -22,7 +26,7 @@ export interface HostOptions {
 
 /**
  * Runs an NX component in a browser: a trial of what an engine has to do for PortableUI Components. The NX session keeps
- * the state, this draws its elements, and the two pieces of behavior are the browser's own `button` and `input`.
+ * the state, and this draws its elements. Pressing and typing are the browser's own `button` and `input`.
  */
 export class ComponentHost {
   /** The elements being shown. */
@@ -35,7 +39,11 @@ export class ComponentHost {
   readonly #tracks = new Map<HTMLElement, Track>();
   readonly #reduced = matchMedia('(prefers-reduced-motion: reduce)');
   #under: HTMLElement | undefined;
+  #lastDrag = NaN;
   #running = false;
+  /** While the page is being changed, the focus events are about nodes that are going away. */
+  #drawing = false;
+  readonly #popups: Popups;
 
   constructor(container: HTMLElement, modules: Record<string, Uint8Array>, entry: string, options: HostOptions) {
     const prepared = new Map(Object.entries(modules).map(([name, bytes]) => [name, prepareNxIrModule(bytes)]));
@@ -43,6 +51,11 @@ export class ComponentHost {
     this.#container = container;
     this.#session = startSession(program, options);
     this.#mirror.apply(this.#session.firstBatch);
+    this.#popups = new Popups(
+      container,
+      (node) => this.#elementOf(node) as Popup,
+      (node) => this.#send((this.#elementOf(node) as Popup).onDismissRequested, { $type: 'Popup.DismissRequested' })
+    );
     this.#listen();
     this.#draw();
   }
@@ -52,9 +65,13 @@ export class ComponentHost {
   #draw(): void {
     this.shown = toElement(this.#mirror) as UIElement;
     const places = this.#places();
+    const active = document.activeElement;
     const next = document.createElement('template');
     next.innerHTML = elementHtml(this.shown, 'e');
+    this.#drawing = true;
     patchChildren(this.#container, next.content);
+    this.#drawing = false;
+    updateGroups(this.#container);
     this.#move(places);
     for (const editor of this.#container.querySelectorAll<HTMLInputElement>('input,textarea')) {
       const { value } = this.#elementOf(editor) as TextEditor;
@@ -63,6 +80,7 @@ export class ComponentHost {
         editor.value = value;
       }
     }
+    this.#popups.update(active);
   }
 
   /** Where the elements that move are, relative to their parents, so that one doesn't move because its parent does. */
@@ -136,9 +154,9 @@ export class ComponentHost {
     const after = { ...before, ...change };
     if (node.isConnected && Object.keys(idle).some((name) => before[name as never] !== after[name as never])) {
       this.#interactions.set(node, after);
-      const { onInteractionChanged } = this.#elementOf(node) as Pressable;
+      const { type, onInteractionChanged } = this.#elementOf(node) as Pressable | DragArea;
       this.#send(onInteractionChanged, {
-        $type: 'Pressable.InteractionChanged',
+        $type: `${type}.InteractionChanged`,
         interaction: { $type: 'Interaction', ...after }
       });
     }
@@ -162,10 +180,12 @@ export class ComponentHost {
       this.#container.addEventListener(type, handle);
     const pressable = (target: EventTarget | null) =>
       (target as Element | null)?.closest?.<HTMLElement>('button[data-node]:enabled') ?? undefined;
+    const area = (target: EventTarget | null) =>
+      (target as Element | null)?.closest?.<HTMLElement>('[data-drag]:not([aria-disabled])') ?? undefined;
     const editor = (target: EventTarget | null) =>
       (target as Element).matches('input,textarea') ? (target as HTMLInputElement) : undefined;
 
-    on('pointerover', (event) => event.pointerType === 'mouse' && this.#hover(pressable(event.target)));
+    on('pointerover', (event) => event.pointerType === 'mouse' && this.#hover(pressable(event.target) ?? area(event.target)));
     on('pointerleave', () => this.#hover(undefined));
 
     // Sliding off lets go of it, and sliding back on presses it again, as with a browser's own button.
@@ -190,6 +210,46 @@ export class ComponentHost {
       });
     }
 
+    // It keeps the pointer until it is let go. A finger may be about to scroll the page, so it doesn't count until it moves
+    // sideways, or is lifted. If the page does scroll, the browser takes the pointer away.
+    let dragged: HTMLElement | undefined;
+    let start: PointerEvent | undefined;
+    on('pointerdown', (event) => {
+      dragged = event.button === 0 ? area(event.target) : undefined;
+      if (dragged) {
+        dragged.setPointerCapture(event.pointerId);
+        this.#interact(dragged, { pressed: true });
+        start = event.pointerType === 'touch' ? event : undefined;
+        if (!start) {
+          this.#drag(dragged, event);
+        }
+      }
+    });
+    on('pointermove', (event) => {
+      if (!dragged) {
+        return;
+      }
+      if (start) {
+        const [x, y] = [Math.abs(event.clientX - start.clientX), Math.abs(event.clientY - start.clientY)];
+        if (x < 4 || x < y) {
+          return;
+        }
+        start = undefined;
+      }
+      this.#drag(dragged, event);
+    });
+    on('pointerup', (event) => {
+      if (dragged && !(start && Math.abs(event.clientY - start.clientY) > 10)) {
+        this.#drag(dragged, event);
+      }
+    });
+    on('lostpointercapture', () => {
+      if (dragged) {
+        this.#interact(dragged, { pressed: false });
+      }
+      dragged = undefined;
+    });
+
     // The browser turns a tap, Space, Enter and a screen reader's press into a click.
     on('click', (event) => {
       const node = pressable(event.target);
@@ -198,9 +258,30 @@ export class ComponentHost {
       }
     });
     on('keydown', (event) => {
+      if (!(event.target as Element).isConnected) {
+        return; // Escape has just closed the popup it was in.
+      }
       const node = pressable(event.target);
       if (node && (event.key === ' ' || event.key === 'Enter')) {
         this.#interact(node, { pressed: true, focused: true });
+        if (event.repeat) {
+          event.preventDefault(); // Holding Enter is one tap.
+        }
+      }
+      if (node?.matches('[role=combobox]') && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+        event.preventDefault();
+        node.click();
+        return;
+      }
+      const slider = area(event.target);
+      if (slider) {
+        this.#step(slider, event);
+      }
+      const target = event.target as Element;
+      const group = target.closest<HTMLElement>('[data-group]') ??
+        (target.matches('[data-popup]') ? target.querySelector<HTMLElement>('[data-group]') : null);
+      if (group) {
+        moveFocus(event, group, this.#elementOf(group) as FocusGroup);
       }
       const input = editor(event.target);
       if (input?.matches('input') && event.key === 'Enter' && !event.isComposing) {
@@ -228,8 +309,43 @@ export class ComponentHost {
     });
   }
 
+  #drag(node: HTMLElement, event: PointerEvent): void {
+    const { paddingHorizontal = 0, onDragged } = this.#elementOf(node) as DragArea;
+    const box = node.getBoundingClientRect();
+    const position = (event.clientX - box.left - paddingHorizontal) / (box.width - paddingHorizontal * 2);
+    this.#dragTo(onDragged, Math.min(1, Math.max(0, position)), event.type === 'pointerdown');
+  }
+
+  #dragTo(token: number | undefined, position: number, starts: boolean): void {
+    if (starts || position !== this.#lastDrag) {
+      this.#lastDrag = position;
+      this.#send(token, { $type: 'DragArea.Dragged', position });
+    }
+  }
+
+  #step(node: HTMLElement, event: KeyboardEvent): void {
+    const { onDragged, onStepped } = this.#elementOf(node) as DragArea;
+    const steps: Record<string, number> = {
+      ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -Infinity, End: Infinity
+    };
+    const by = steps[event.key];
+    if (by === undefined || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    this.#interact(node, { focused: true });
+    if (Number.isFinite(by)) {
+      this.#send(onStepped, { $type: 'DragArea.Stepped', by });
+    } else {
+      this.#dragTo(onDragged, by > 0 ? 1 : 0, true);
+    }
+  }
+
   #focus(node: HTMLElement, focused: boolean): void {
-    if (node.matches('button[data-node]')) {
+    if (this.#drawing) {
+      return;
+    }
+    if (node.matches('button[data-node],[data-drag]')) {
       this.#interact(node, focused ? { focused: node.matches(':focus-visible') } : { focused, pressed: false });
     } else if (node.matches('input,textarea')) {
       this.#send((this.#elementOf(node) as TextEditor).onFocusChanged, { $type: 'TextEditor.FocusChanged', focused });
@@ -246,6 +362,9 @@ function patchChildren(node: Node, next: Node): void {
   const wanted = [...next.childNodes];
   wanted.forEach((child, i) => {
     if (old[i]?.nodeName !== child.nodeName) {
+      if (child instanceof Element) {
+        [child, ...child.querySelectorAll('[style]')].forEach((e) => styles.set(e, e.getAttribute('style')));
+      }
       old[i] ? node.replaceChild(child, old[i]) : node.appendChild(child);
     } else if (child instanceof Element) {
       patchAttributes(old[i] as Element, child);
@@ -259,15 +378,20 @@ function patchChildren(node: Node, next: Node): void {
   old.slice(wanted.length).forEach((child) => node.removeChild(child));
 }
 
+/** The style each node was last given, because motion and popups add to it. */
+const styles = new WeakMap<Element, string | null>();
+
 function patchAttributes(node: Element, next: Element): void {
   for (const { name } of [...node.attributes]) {
-    if (!next.hasAttribute(name)) {
+    // A dialog that is open has `open`.
+    if (!next.hasAttribute(name) && name !== 'open') {
       node.removeAttribute(name);
     }
   }
   for (const { name, value } of next.attributes) {
-    if (node.getAttribute(name) !== value) {
+    if ((name === 'style' ? styles.get(node) : node.getAttribute(name)) !== value) {
       node.setAttribute(name, value);
     }
   }
+  styles.set(node, next.getAttribute('style'));
 }

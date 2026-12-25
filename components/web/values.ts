@@ -35,8 +35,13 @@ export function toElement(mirror: HostMirror): unknown {
         return Number(value.v);
       case 'float':
         return size(value.v);
-      case 'case':
-        return mirror.types[value.type].cases[value.index];
+      case 'case': {
+        // `Timing.none` is an object, because the other cases of `Timing` are. A case of a plain list of names is a string.
+        const { name, cases } = mirror.types[value.type];
+        const others = cases.map((other) => `${name}.${other}`);
+        const isObject = mirror.types.some((type) => others.includes(type.name));
+        return isObject ? { type: cases[value.index] } : cases[value.index];
+      }
       case 'node': {
         const node = mirror.node(value.key)!;
         return record(node.type!, node.fields);

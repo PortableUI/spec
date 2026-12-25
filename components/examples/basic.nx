@@ -3,9 +3,16 @@ import "../../layout/nx/layout.nx"
 import "../nx/behavior.nx"
 import "../nx/components.nx"
 
-/// The smallest use of all three, for the tests.
+let sizes: Option+ = {
+  <Option value="s" label="Small" /> <Option value="m" label="Medium" /> <Option value="l" label="Large" enabled=false />
+}
+
+/// The smallest use of each component, for the tests.
 export component <Basic /> = {
-  state { name: string = "" on: boolean = false saved: int = 0 }
+  state {
+    name: string = "" on: boolean = false saved: int = 0
+    size: string = "s" crust: string = "" volume: float64 = 0 asking: boolean = false
+  }
 
   <Column gap=8>
     <Input label="Name" value={name} onValueChanged=<State.Update name={action.value} />
@@ -13,5 +20,16 @@ export component <Basic /> = {
     <Switch label="Alerts" checked={on} onCheckedChanged=<State.Update on={action.checked} /> />
     <Button enabled={name != ""} onTapped=<State.Update saved={saved + 1} />>Save</Button>
     <Text>{"Saved " + saved}</Text>
+    <RadioGroup label="Size" value={size} options={sizes} onValueChanged=<State.Update size={action.value} /> />
+    <Select label="Crust" value={crust} options={sizes} placeholder="Choose"
+      onValueChanged=<State.Update crust={action.value} /> />
+    <Slider label="Volume" value={volume} minimum=-1 maximum=1 step=0.25
+      onValueChanged=<State.Update volume={action.value} /> />
+    <Button onTapped=<State.Update asking=true />>Ask</Button>
+    {if asking {
+      <Dialog title="Sure?" onDismissRequested=<State.Update asking=false />>
+        <Button onTapped=<State.Update asking=false saved=0 />>Yes</Button>
+      </Dialog>
+    }}
   </Column>
 }

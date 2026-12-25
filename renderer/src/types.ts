@@ -243,8 +243,9 @@ export type Handler = number;
 export type Pressable = Sized & {
   type: 'Pressable';
   label: string;
-  role?: 'button' | 'checkbox' | 'switch';
+  role?: 'button' | 'checkbox' | 'switch' | 'radio' | 'comboBox' | 'option';
   checked?: boolean;
+  expanded?: boolean;
   enabled?: boolean;
   child: Element;
   onTapped?: Handler;
@@ -272,4 +273,40 @@ export type TextEditor = Sized & {
   onSubmitted?: Handler;
   onFocusChanged?: Handler;
 };
-export type LayoutElement = Container | Text | Pressable | TextEditor;
+export type FocusGroup = Sized & {
+  type: 'FocusGroup';
+  label: string;
+  role?: 'radioGroup' | 'listBox' | 'toolbar';
+  tapOnMove?: boolean;
+  loop?: boolean;
+  child: Element;
+};
+export type DragArea = Sized & {
+  type: 'DragArea';
+  label: string;
+  range?: { value: number; minimum: number; maximum: number; text?: string };
+  enabled?: boolean;
+  paddingHorizontal?: number;
+  paddingVertical?: number;
+  child: Element;
+  onDragged?: Handler;
+  onStepped?: Handler;
+  onInteractionChanged?: Handler;
+};
+export type Popup = Sized & {
+  type: 'Popup';
+  label: string;
+  placement?: 'below' | 'above' | 'window';
+  gap?: number;
+  matchWidth?: boolean;
+  modal?: boolean;
+  backdrop?: Paint;
+  /** Only a popup has this so far. */
+  enter?: { opacity?: number; x?: number; y?: number; scale?: number };
+  child: Element;
+  onDismissRequested?: Handler;
+};
+export type ScrollView = Sized & { type: 'ScrollView'; child: Element };
+/** What holds one child and gives it behavior. */
+export type Behavior = Pressable | FocusGroup | DragArea | Popup | ScrollView;
+export type LayoutElement = Container | Text | TextEditor | Behavior;

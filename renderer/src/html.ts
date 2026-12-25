@@ -3,9 +3,8 @@ import { arrange, gaps, isFlexible } from './grid.ts';
 import { canvasWidth, contents, isLayout, resizes, stretches } from './layout.ts';
 import { withoutPercentages } from './percentages.ts';
 import type {
-  Alignment, Box, Canvas, Column, Container, CornerRadii, Element, Grid, GridLength, LayoutElement, Paint, Pressable, Row,
-  Text, TextEditor, TextLine, Timing, Transform,
-  ZStack
+  Alignment, Behavior, Box, Canvas, Column, Container, CornerRadii, DragArea, Element, FocusGroup, Grid, GridLength,
+  LayoutElement, Paint, Popup, Pressable, Row, ScrollView, Text, TextEditor, TextLine, Timing, Transform, ZStack
 } from './types.ts';
 
 type Style = Record<string, string | number | undefined>;
@@ -53,7 +52,9 @@ function placement(e: Element, parent: Parent | undefined): Style {
       'align-self': align(e.alignSelf, 'height')
     };
   }
-  const shrinks = parent === 'Row' && isLayout(e) && e.type !== 'Canvas' && e.width === undefined;
+  // What scrolls can be shorter than its child.
+  const scrolls = parent === 'Column' && e.type === 'ScrollView';
+  const shrinks = scrolls || parent === 'Row' && isLayout(e) && e.type !== 'Canvas' && e.width === undefined;
   return {
     flex: `${resizes(e) ? (e.grow ?? 0) : 0} ${shrinks ? 1 : 0} auto`,
     'align-self': align(e.alignSelf, parent === 'Row' ? 'height' : 'width')
@@ -205,23 +206,88 @@ function canvasHtml(e: Canvas, around: Style, prefix: string, images: Record<str
 /** What a browser gives its own controls, taken off again. */
 const plain: Style = { margin: 0, padding: 0, border: 0, background: 'none', font: 'inherit', color: 'inherit', outline: 'none' };
 
+/** How an element with one child holds it. */
+const holding: Style = { display: 'grid', 'grid-template': 'minmax(0,1fr)/1fr' };
+const held = (e: Behavior, prefix: string, images: Record<string, string>) => childHtml(e.child, 'Box', `${prefix}-0`, images);
+
 /** `data-node` says which element it is, for code that handles its events. */
 function pressableHtml(e: Pressable, around: Style, prefix: string, images: Record<string, string>): string {
   const inside: Style = {
-    ...plain, display: 'grid', 'grid-template': 'minmax(0,1fr)/1fr', 'text-align': 'start',
+    ...plain, ...holding, 'text-align': 'start',
     cursor: e.enabled === false ? 'default' : 'pointer', 'touch-action': 'manipulation', 'user-select': 'none',
     '-webkit-tap-highlight-color': 'transparent'
   };
   const attributes = {
     type: 'button',
     'data-node': prefix,
-    role: e.role === 'button' ? undefined : e.role,
+    role: e.role === 'button' ? undefined : e.role?.toLowerCase(),
     'aria-label': e.accessibility?.label ?? e.label,
-    'aria-checked': e.role === 'button' || e.checked === undefined ? undefined : String(e.checked),
+    [e.role === 'option' ? 'aria-selected' : 'aria-checked']:
+      e.role === 'button' || e.checked === undefined ? undefined : String(e.checked),
+    'aria-expanded': e.expanded === undefined ? undefined : String(e.expanded),
     disabled: e.enabled === false ? '' : undefined,
     style: css({ ...inside, ...around, ...sizes(e) })
   };
-  return tag('button', attributes, childHtml(e.child, 'Box', `${prefix}-0`, images));
+  return tag('button', attributes, held(e, prefix, images));
+}
+
+function focusGroupHtml(e: FocusGroup, around: Style, prefix: string, images: Record<string, string>): string {
+  const attributes = {
+    'data-node': prefix,
+    'data-group': '',
+    role: (e.role ?? 'toolbar').toLowerCase(),
+    'aria-label': e.accessibility?.label ?? e.label,
+    style: css({ ...holding, ...around, ...sizes(e) })
+  };
+  return tag('div', attributes, held(e, prefix, images));
+}
+
+function dragAreaHtml(e: DragArea, around: Style, prefix: string, images: Record<string, string>): string {
+  const { range, enabled = true } = e;
+  const attributes = {
+    'data-node': prefix,
+    'data-drag': '',
+    role: range ? 'slider' : 'group',
+    'aria-label': e.accessibility?.label ?? e.label,
+    'aria-valuenow': range?.value,
+    'aria-valuemin': range?.minimum,
+    'aria-valuemax': range?.maximum,
+    'aria-valuetext': range?.text,
+    'aria-disabled': enabled ? undefined : 'true',
+    tabindex: enabled ? 0 : undefined,
+    style: css({
+      ...holding, outline: 'none', cursor: enabled ? 'pointer' : 'default', 'user-select': 'none',
+      '-webkit-tap-highlight-color': 'transparent', 'touch-action': 'pan-y',
+      ...around, ...sizes(e)
+    })
+  };
+  return tag('div', attributes, held(e, prefix, images));
+}
+
+/** It is over everything only when a script shows it, which also places it: see `components/web/popups.ts`. */
+function popupHtml(e: Popup, around: Style, prefix: string, images: Record<string, string>): string {
+  const attributes = {
+    'data-node': prefix,
+    'data-popup': '',
+    popover: e.modal ? undefined : 'manual',
+    role: e.modal ? undefined : 'group',
+    'aria-label': e.accessibility?.label ?? e.label,
+    tabindex: -1,
+    style: css({
+      ...plain, ...holding, opacity: around.opacity, position: 'fixed', overflow: 'visible', ...sizes(e),
+      ...(e.placement === 'window' ? { inset: 0, margin: 'auto', height: px(e.height) ?? 'fit-content' } : { inset: 'auto' }),
+      'max-width': `min(${px(e.maxWidth) ?? '100vw'},100vw - 16px)`,
+      'max-height': `min(${px(e.maxHeight) ?? '100vh'},100vh - 16px)`,
+      '--backdrop': color(e.backdrop) ?? 'transparent'
+    })
+  };
+  return tag(e.modal ? 'dialog' : 'div', attributes, held(e, prefix, images));
+}
+
+function scrollViewHtml(e: ScrollView, around: Style, prefix: string, images: Record<string, string>): string {
+  const inside: Style = { display: 'grid', 'grid-template': 'auto/minmax(0,1fr)', 'overflow-y': 'auto', 'overscroll-behavior': 'contain' };
+  const style = css({ ...inside, ...around, ...sizes(e), 'min-height': px(e.minHeight ?? 0) });
+  return tag('div', { 'data-scroll': '', style }, held(e, prefix, images));
 }
 
 function textEditorHtml(e: TextEditor, around: Style, prefix: string): string {
@@ -284,7 +350,7 @@ function childHtml(
     ...placement(e, parent), ...cell, position: 'relative', opacity: e.opacity,
     transform: e.transform?.map(cssTransform).join(' '), 'transform-origin': e.transform && '0 0'
   };
-  if (e.transition) {
+  if (e.transition && e.type !== 'Popup') {
     const { appearance, movement = { type: 'spring' }, delay } = e.transition;
     const looks = ['opacity', 'background-color', 'border-color', 'color', 'box-shadow'];
     around.transition = [fades(looks, appearance, delay), fades(['transform'], movement, delay)].filter(Boolean).join();
@@ -308,6 +374,14 @@ function drawnHtml(e: Element, around: Style, prefix: string, images: Record<str
       return gridHtml(e, around, prefix, images);
     case 'Pressable':
       return pressableHtml(e, around, prefix, images);
+    case 'FocusGroup':
+      return focusGroupHtml(e, around, prefix, images);
+    case 'DragArea':
+      return dragAreaHtml(e, around, prefix, images);
+    case 'Popup':
+      return popupHtml(e, around, prefix, images);
+    case 'ScrollView':
+      return scrollViewHtml(e, around, prefix, images);
     case 'TextEditor':
       return textEditorHtml(e, around, prefix);
     case 'Canvas':

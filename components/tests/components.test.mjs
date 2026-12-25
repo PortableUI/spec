@@ -23,11 +23,12 @@ beforeEach(() => {
 
 const inside = (e) => [e, ...[e.child, ...(e.children ?? [])].filter(Boolean).flatMap(inside)];
 const shown = () => inside(toElement(mirror));
-const labelled = (label) => shown().find((e) => e.label === label);
+/** The first element with this name. A group has the name of its component, and so does a popup. */
+const labelled = (label, type) => shown().find((e) => e.label === label && (!type || e.type === type));
 const says = (text) => assert.ok(shown().some((e) => e.type === 'Text' && e.text === text), `Nothing says "${text}"`);
 /** Sends an event as an engine does. */
 const send = (label, event, values = {}) => {
-  const e = labelled(label);
+  const e = typeof label === 'string' ? labelled(label) : label;
   session.dispatchActions([{ token: e[`on${event}`], action: { $type: `${e.type}.${event}`, ...values } }]);
   const batch = session.flush();
   if (batch) {
@@ -39,8 +40,13 @@ const interact = (label, interaction) =>
 const ring = (label) => inside(labelled(label)).find((e) => e.type === 'Box' && e.borderWidth === 2).opacity;
 
 test('an engine only gets behavior elements and what it already draws', () => {
+  send('Crust', 'Tapped');
+  send('Ask', 'Tapped');
   const types = new Set(shown().map((e) => e.type));
-  assert.deepEqual([...types].sort(), ['Box', 'Column', 'Pressable', 'Row', 'Text', 'TextEditor', 'ZStack']);
+  assert.deepEqual([...types].sort(), [
+    'Box', 'Canvas', 'Column', 'DragArea', 'FocusGroup', 'Polyline', 'Popup', 'Pressable', 'Row', 'ScrollView', 'Text',
+    'TextEditor', 'ZStack'
+  ]);
 });
 
 test('typing asks for a change, and the app makes it', () => {
@@ -79,4 +85,68 @@ test('a screen reader gets the name, the role and the state', () => {
   assert.match(html, /<button [^>]*role="switch" aria-label="Alerts" aria-checked="false"/);
   assert.match(html, /<button [^>]*aria-label="Save" disabled=""/);
   assert.match(html, /<input [^>]*type="text" value="" aria-label="Name"/);
+});
+
+test('a radio group has one choice', () => {
+  assert.equal(labelled('Size').type, 'FocusGroup');
+  assert.equal(labelled('Small').checked, true);
+  send('Medium', 'Tapped');
+  assert.equal(labelled('Small').checked, false);
+  assert.equal(labelled('Medium').checked, true);
+  assert.equal(labelled('Large').enabled, false);
+});
+
+test('a select opens a list, and closes it when an option is chosen', () => {
+  says('Choose');
+  assert.equal(labelled('Crust', 'Popup'), undefined);
+  send('Crust', 'Tapped');
+  assert.equal(labelled('Crust').expanded, true);
+  const options = inside(labelled('Crust', 'Popup')).filter((e) => e.role === 'option');
+  assert.deepEqual(options.map((e) => e.label), ['Small', 'Medium', 'Large']);
+  send(options[1], 'Tapped');
+  assert.equal(labelled('Crust', 'Popup'), undefined);
+  assert.ok(inside(labelled('Crust')).some((e) => e.text === 'Medium'));
+  send('Crust', 'Tapped');
+  send(labelled('Crust', 'Popup'), 'DismissRequested');
+  assert.equal(labelled('Crust').expanded, false);
+});
+
+test('a slider gives whole steps inside its range', () => {
+  const value = () => labelled('Volume').range.value;
+  const drag = (position) => send('Volume', 'Dragged', { position });
+  drag(0.6);
+  assert.equal(value(), 0.25);
+  drag(1);
+  assert.equal(value(), 1);
+  send('Volume', 'Stepped', { by: 1 });
+  assert.equal(value(), 1);
+  send('Volume', 'Stepped', { by: -10 });
+  assert.equal(value(), -1);
+});
+
+test('a thumb springs, but not while it is dragged', () => {
+  const movement = () => inside(labelled('Volume')).find((e) => e.width === 20).transition.movement.type;
+  assert.equal(movement(), 'spring');
+  interact('Volume', { pressed: true });
+  assert.equal(movement(), 'none');
+});
+
+test('a dialog is there until the app takes it away', () => {
+  send('Ask', 'Tapped');
+  const { modal, placement } = labelled('Sure?');
+  assert.deepEqual({ modal, placement }, { modal: true, placement: 'window' });
+  send('Sure?', 'DismissRequested');
+  assert.equal(labelled('Sure?'), undefined);
+});
+
+test('a screen reader gets lists, sliders and dialogs too', () => {
+  send('Crust', 'Tapped');
+  send('Ask', 'Tapped');
+  const html = elementHtml(toElement(mirror), 'test');
+  assert.match(html, /role="radiogroup" aria-label="Size"/);
+  assert.match(html, /role="radio" aria-label="Small" aria-checked="true"/);
+  assert.match(html, /role="combobox" aria-label="Crust" aria-expanded="true"/);
+  assert.match(html, /role="option" aria-label="Small" aria-selected="false"/);
+  assert.match(html, /role="slider" aria-label="Volume" aria-valuenow="0" aria-valuemin="-1" aria-valuemax="1"/);
+  assert.match(html, /<dialog [^>]*aria-label="Sure\?"/);
 });

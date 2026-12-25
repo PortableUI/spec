@@ -24,13 +24,14 @@ writeFileSync(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>PortableUI components</title>
-<meta name="claude:search" content="A page to try PortableUI's trial components: buttons, switches and text inputs written in NX and running live. Switches at the top change between light and dark, two color themes and custom templates.">
+<meta name="claude:search" content="A page to try PortableUI's trial components: buttons, switches, text inputs, radio buttons, sliders, selects and dialogs written in NX and running live. Switches at the top change between light and dark, two color themes and custom templates.">
 <style>
   body { margin: 0; font-family: system-ui, sans-serif; }
   main { display: grid; min-height: 100vh; }
+  dialog::backdrop { background: var(--backdrop); }
   /* Only behavior takes presses. Without this, a focus ring drawn over an input would block it. */
   main div { pointer-events: none; }
-  main :is(button, input, textarea) { pointer-events: auto; }
+  main :is(button, input, textarea, [data-drag], [data-popup], [data-scroll]) { pointer-events: auto; }
   ::placeholder { color: var(--placeholder); opacity: 1; }
 </style>
 <main></main>
