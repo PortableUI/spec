@@ -1,0 +1,17 @@
+import "../../foundation/nx/foundation.nx"
+import "../../layout/nx/layout.nx"
+import "../nx/behavior.nx"
+import "../nx/components.nx"
+
+/// The smallest use of all three, for the tests.
+export component <Basic /> = {
+  state { name: string = "" on: boolean = false saved: int = 0 }
+
+  <Column gap=8>
+    <Input label="Name" value={name} onValueChanged=<State.Update name={action.value} />
+      onSubmitted=<State.Update saved={saved + 1} /> />
+    <Switch label="Alerts" checked={on} onCheckedChanged=<State.Update on={action.checked} /> />
+    <Button enabled={name != ""} onTapped=<State.Update saved={saved + 1} />>Save</Button>
+    <Text>{"Saved " + saved}</Text>
+  </Column>
+}

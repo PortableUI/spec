@@ -1,0 +1,209 @@
+// A page to try the components on. Everything on it is NX, the switching of themes and templates included.
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "@nx/design" as design
+import "../nx/behavior.nx"
+import "../nx/components.nx"
+
+/// shadcn/ui's neutral theme, as values for NX's design tokens.
+let shadcnLight: design.SemanticColors = <design.SemanticColors
+  background=#ffffff surface=#ffffff surfaceMuted=#f5f5f5
+  text=<design.TextColors normal=#0a0a0a muted=#737373 disabled=#a1a1a1 />
+  border=#e5e5e5 focus=#a1a1a1 accent=#171717 onAccent=#fafafa danger=#e7000b onDanger=#ffffff
+  warning=#f59e0b onWarning=#0a0a0a success=#15803d onSuccess=#ffffff
+/>
+let shadcnDark: design.SemanticColors = <design.SemanticColors
+  background=#0a0a0a surface=#171717 surfaceMuted=#262626
+  text=<design.TextColors normal=#fafafa muted=#a1a1a1 disabled=#737373 />
+  border=#404040 focus=#737373 accent=#e5e5e5 onAccent=#171717 danger=#ff6467 onDanger=#0a0a0a
+  warning=#f59e0b onWarning=#0a0a0a success=#22c55e onSuccess=#0a0a0a
+/>
+
+/// A button template with layers, a gradient and a spring. It leaves out what it doesn't use.
+let <GlossyButton label: string enabled: boolean interaction: Interaction />: UIElement =
+  <ZStack
+    opacity={if enabled { 1.0 } else { 0.5 }} transition=<Transition />
+    transform=<Transform.translate y={if interaction.pressed { 2.0 } else { 0.0 }} />
+  >
+    <Box
+      cornerRadius=18 background=<Paint.color color=#7c3aed /> transition=<Transition />
+      border=<Paint.color color={if interaction.focused { #fbbf24 } else { #5b21b6 }} /> borderWidth=2
+      shadows=<Shadow color=#5b21b680 y={if interaction.pressed { 1.0 } else { 4.0 }} blur=8 />
+    />
+    <Box
+      cornerRadius=16 height=18 alignSelf=start transform=<Transform.translate y=2 /> transition=<Transition />
+      background=<Paint.color color=#ffffff /> opacity={if interaction.hovered { 0.35 } else { 0.2 }}
+    />
+    <Row height=36 paddingHorizontal=18 justifyContent=center alignItems=center>
+      <Text fontSize=14 fontWeight=600 lineHeight=1.4 fill=<Paint.color color=#ffffff /> maxLines=1>{label}</Text>
+    </Row>
+  </ZStack>
+
+/// An input template with a line under it, in place of a frame.
+let <UnderlinedInput invalid: boolean focused: boolean content editor: UIElement />: UIElement =
+  <Column>
+    {editor}
+    <Box
+      height=2 transition=<Transition />
+      background=<Paint.color
+        color={if focused { #7c3aed } else { if invalid { env.color.danger } else { env.color.border } }}
+      />
+    />
+  </Column>
+
+let <Body content text: string muted: boolean = false />: UIElement =
+  <Text
+    fontSize=14 lineHeight=1.43
+    fill=<Paint.color color={if muted { env.color.text.muted } else { env.color.text.normal }} />
+  >{text}</Text>
+
+let <Caption content text: string fill: Color />: UIElement =
+  <Text fontSize=12 lineHeight=1.4 fill=<Paint.color color={fill} />>{text}</Text>
+
+let <Title content text: string />: UIElement =
+  <Text fontSize=16 fontWeight=600 fill=<Paint.color color={env.color.text.normal} />>{text}</Text>
+
+let <Panel content children: UIElement+ />: UIElement =
+  <Column
+    padding=20 gap=16 cornerRadius=14 background=<Paint.color color={env.color.surface} />
+    border=<Paint.color color={env.color.border} />
+  >{children}</Column>
+
+/// Words at the start, and a control at the end.
+let <Setting label: string content control: UIElement />: UIElement =
+  <Row alignItems=center justifyContent=spaceBetween gap=16>
+    <Body>{label}</Body>
+    {control}
+  </Row>
+
+component <Buttons extends UIElement /> = {
+  state { taps: int = 0 }
+
+  <Panel>
+    <Title>Button</Title>
+    <Row gap=8 wrap=true alignItems=center>
+      <Button onTapped=<State.Update taps={taps + 1} />>Primary</Button>
+      <Button variant=secondary onTapped=<State.Update taps={taps + 1} />>Secondary</Button>
+      <Button variant=outline onTapped=<State.Update taps={taps + 1} />>Outline</Button>
+      <Button variant=ghost onTapped=<State.Update taps={taps + 1} />>Ghost</Button>
+      <Button variant=danger onTapped=<State.Update taps=0 />>Reset</Button>
+    </Row>
+    <Row gap=8 wrap=true alignItems=center>
+      <Button size=small onTapped=<State.Update taps={taps + 1} />>Small</Button>
+      <Button size=large onTapped=<State.Update taps={taps + 1} />>Large</Button>
+      <Button enabled=false>Not enabled</Button>
+    </Row>
+    <Body muted=true>{if taps == 0 { "Nothing tapped yet" } else { if taps == 1 { "Tapped once" } else { "Tapped " + taps + " times" } }}</Body>
+  </Panel>
+}
+
+component <Settings extends UIElement /> = {
+  state { email: boolean = true push: boolean = false }
+
+  <Panel>
+    <Title>Switch</Title>
+    <Setting label="Email me a summary">
+      <Switch label="Email me a summary" checked={email} onCheckedChanged=<State.Update email={action.checked} /> />
+    </Setting>
+    <Setting label="Push alerts">
+      <Switch label="Push alerts" checked={push} onCheckedChanged=<State.Update push={action.checked} /> />
+    </Setting>
+    <Setting label="Not enabled">
+      <Switch label="Not enabled" checked=true enabled=false />
+    </Setting>
+  </Panel>
+}
+
+component <SignUp extends UIElement /> = {
+  state { name: string = "" password: string = "" note: string = "" tried: boolean = false done: boolean = false }
+
+  <Panel>
+    <Title>Input</Title>
+    <Column gap=6>
+      <Body>Name</Body>
+      <Input
+        label="Name" value={name} placeholder="Ada Lovelace" invalid={tried && name == ""}
+        onValueChanged=<State.Update name={action.value} done=false />
+        onSubmitted=<State.Update tried=true done={name != "" && password != ""} />
+      />
+      {if tried && name == "" { <Caption fill={env.color.danger}>Enter a name</Caption> }}
+    </Column>
+    <Column gap=6>
+      <Body>Password</Body>
+      <Input
+        label="Password" value={password} kind=password invalid={tried && password == ""}
+        onValueChanged=<State.Update password={action.value} done=false />
+        onSubmitted=<State.Update tried=true done={name != "" && password != ""} />
+      />
+      {if tried && password == "" { <Caption fill={env.color.danger}>Enter a password</Caption> }}
+    </Column>
+    <Column gap=6>
+      <Body>Note</Body>
+      <Input
+        label="Note" value={note} multiline=true placeholder="Several lines are fine"
+        onValueChanged=<State.Update note={action.value} />
+      />
+    </Column>
+    <Row gap=12 alignItems=center>
+      <Button onTapped=<State.Update tried=true done={name != "" && password != ""} />>Sign up</Button>
+      <Body muted=true>{if done { "Welcome, " + name } else { "" }}</Body>
+    </Row>
+  </Panel>
+}
+
+/// Everything, with the theme and the templates that the switches at the top choose.
+export component <Demo /> = {
+  state { dark: boolean = false shadcn: boolean = true custom: boolean = false }
+
+  <Column
+    grow=1 env.colorMode={if dark { design.ColorMode.dark } else { design.ColorMode.light }}
+  >
+    <Themed dark={dark} shadcn={shadcn} custom={custom}
+      onDarkChanged=<State.Update dark={action.on} />
+      onShadcnChanged=<State.Update shadcn={action.on} />
+      onCustomChanged=<State.Update custom={action.on} />
+    />
+  </Column>
+}
+
+component <Themed extends UIElement
+  dark: boolean shadcn: boolean custom: boolean
+  emits { DarkChanged { on: boolean } ShadcnChanged { on: boolean } CustomChanged { on: boolean } }
+/> = {
+  <Column
+    grow=1 env.color={if shadcn { if dark { shadcnDark } else { shadcnLight } } else { env.color }}
+    env.buttonTemplate={if custom { GlossyButton } else { env.buttonTemplate }}
+    env.inputTemplate={if custom { UnderlinedInput } else { env.inputTemplate }}
+  >
+    <Page dark={dark} shadcn={shadcn} custom={custom}
+      onDarkChanged=<Themed.DarkChanged on={action.on} />
+      onShadcnChanged=<Themed.ShadcnChanged on={action.on} />
+      onCustomChanged=<Themed.CustomChanged on={action.on} />
+    />
+  </Column>
+}
+
+component <Page extends UIElement
+  dark: boolean shadcn: boolean custom: boolean
+  emits { DarkChanged { on: boolean } ShadcnChanged { on: boolean } CustomChanged { on: boolean } }
+/> = {
+  <Row justifyContent=center background=<Paint.color color={env.color.background} /> grow=1>
+    <Column padding=20 gap=16 grow=1 maxWidth=600>
+      <Panel>
+        <Setting label="Dark">
+          <Switch label="Dark" checked={dark} onCheckedChanged=<Page.DarkChanged on={action.checked} /> />
+        </Setting>
+        <Setting label="shadcn colors">
+          <Switch label="shadcn colors" checked={shadcn} onCheckedChanged=<Page.ShadcnChanged on={action.checked} /> />
+        </Setting>
+        <Setting label="Custom templates">
+          <Switch label="Custom templates" checked={custom} onCheckedChanged=<Page.CustomChanged on={action.checked} /> />
+        </Setting>
+      </Panel>
+      <Buttons />
+      <Settings />
+      <SignUp />
+    </Column>
+  </Row>
+}

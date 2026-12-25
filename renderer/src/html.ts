@@ -3,8 +3,9 @@ import { arrange, gaps, isFlexible } from './grid.ts';
 import { canvasWidth, contents, isLayout, resizes, stretches } from './layout.ts';
 import { withoutPercentages } from './percentages.ts';
 import type {
-  Alignment, Box, Canvas, Column, Container, CornerRadii, Element, Grid, GridLength, LayoutElement, Paint, Row, Text,
-  TextLine, ZStack
+  Alignment, Box, Canvas, Column, Container, CornerRadii, Element, Grid, GridLength, LayoutElement, Paint, Pressable, Row,
+  Text, TextEditor, TextLine, Timing, Transform,
+  ZStack
 } from './types.ts';
 
 type Style = Record<string, string | number | undefined>;
@@ -84,7 +85,11 @@ function textHtml(e: Text | TextLine, around: Style): string {
     return div({ ...around, ...letters(e), 'white-space': 'nowrap' }, escape(e.text));
   }
   const clamp = e.maxLines && { display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': e.maxLines };
-  const style = { 'white-space': 'pre-line', 'overflow-wrap': 'break-word', 'text-align': e.textAlign };
+  const style = {
+    'white-space': 'pre-line', 'overflow-wrap': 'break-word', 'text-align': e.textAlign,
+    // Where containers let presses through, text can still be selected.
+    'pointer-events': 'auto'
+  };
   const text = clamp ? div({ ...clamp, overflow: 'hidden' }, escape(e.text)) : escape(e.text);
   return div({ ...around, ...sizes(e), ...letters(e), ...style }, text);
 }
@@ -197,11 +202,99 @@ function canvasHtml(e: Canvas, around: Style, prefix: string, images: Record<str
   return div({ ...around, ...sizes({ ...e, width }), ...noBaseline, ...look(e) }, space + picture);
 }
 
+/** What a browser gives its own controls, taken off again. */
+const plain: Style = { margin: 0, padding: 0, border: 0, background: 'none', font: 'inherit', color: 'inherit', outline: 'none' };
+
+/** `data-node` says which element it is, for code that handles its events. */
+function pressableHtml(e: Pressable, around: Style, prefix: string, images: Record<string, string>): string {
+  const inside: Style = {
+    ...plain, display: 'grid', 'grid-template': 'minmax(0,1fr)/1fr', 'text-align': 'start',
+    cursor: e.enabled === false ? 'default' : 'pointer', 'touch-action': 'manipulation', 'user-select': 'none',
+    '-webkit-tap-highlight-color': 'transparent'
+  };
+  const attributes = {
+    type: 'button',
+    'data-node': prefix,
+    role: e.role === 'button' ? undefined : e.role,
+    'aria-label': e.accessibility?.label ?? e.label,
+    'aria-checked': e.role === 'button' || e.checked === undefined ? undefined : String(e.checked),
+    disabled: e.enabled === false ? '' : undefined,
+    style: css({ ...inside, ...around, ...sizes(e) })
+  };
+  return tag('button', attributes, childHtml(e.child, 'Box', `${prefix}-0`, images));
+}
+
+function textEditorHtml(e: TextEditor, around: Style, prefix: string): string {
+  const { paddingHorizontal = 0, paddingVertical = 0, multiline } = e;
+  const attributes = {
+    'data-node': prefix,
+    type: multiline ? undefined : e.kind,
+    value: multiline ? undefined : e.value,
+    placeholder: e.placeholder,
+    'aria-label': e.accessibility?.label ?? e.label,
+    'aria-invalid': e.invalid ? 'true' : undefined,
+    disabled: e.enabled === false ? '' : undefined,
+    readonly: e.readOnly ? '' : undefined,
+    style: css({
+      ...plain, ...around, ...sizes(e),
+      'min-width': px(e.minWidth ?? 0),
+      padding: `${px(paddingVertical)} ${px(paddingHorizontal)}`,
+      'font-size': px(e.fontSize ?? 16),
+      'font-weight': e.fontWeight ?? 400,
+      'font-family': e.fontFamily,
+      'line-height': e.lineHeight ?? 1.5,
+      color: color(e.fill) ?? '#000000',
+      // A style can't reach the placeholder, so the page needs `::placeholder { color: var(--placeholder); opacity: 1 }`.
+      '--placeholder': color(e.placeholderFill) ?? '#737373',
+      ...(multiline ? { resize: 'none', 'field-sizing': 'content', 'min-height': px(e.minHeight ?? 72) } : {})
+    })
+  };
+  return multiline ? tag('textarea', attributes, escape(e.value)) : tag('input', attributes).replace('</input>', '');
+}
+
+function cssTransform(t: Transform): string {
+  switch (t.type) {
+    case 'translate':
+      return `translate(${px(t.x ?? 0)},${px(t.y ?? 0)})`;
+    case 'matrix':
+      return `matrix(${[t.a, t.b, t.c, t.d, t.e, t.f].join()})`;
+    default: {
+      const { cx = 0, cy = 0 } = t;
+      const change = t.type === 'rotate' ? `rotate(${t.degrees}deg)` : `scale(${t.x ?? 1},${t.y ?? t.x ?? 1})`;
+      return `translate(${px(cx)},${px(cy)}) ${change} translate(${px(-cx)},${px(-cy)})`;
+    }
+  }
+}
+
+/** How a browser goes from one value of these to the next. It has no springs here, so a spring becomes a curve. */
+function fades(names: string[], timing: Timing = { type: 'tween' }, delay = 0): string | undefined {
+  if (timing.type === 'none') {
+    return undefined;
+  }
+  const { x1, y1, x2, y2 } = (timing.type === 'tween' && timing.easing) || { x1: 0.2, y1: 0, x2: 0, y2: 1 };
+  const how = `${timing.duration ?? (timing.type === 'tween' ? 200 : 400)}ms cubic-bezier(${x1},${y1},${x2},${y2}) ${delay}ms`;
+  return names.map((name) => `${name} ${how}`).join();
+}
+
 function childHtml(
   e: Element, parent: Parent | undefined, prefix: string, images: Record<string, string>, cell: Style = {}
 ): string {
   // The browser draws elements with a position over those without. With one on each, later ones are on top.
-  const around: Style = { ...placement(e, parent), ...cell, position: 'relative', opacity: e.opacity };
+  const around: Style = {
+    ...placement(e, parent), ...cell, position: 'relative', opacity: e.opacity,
+    transform: e.transform?.map(cssTransform).join(' '), 'transform-origin': e.transform && '0 0'
+  };
+  if (e.transition) {
+    const { appearance, movement = { type: 'spring' }, delay } = e.transition;
+    const looks = ['opacity', 'background-color', 'border-color', 'color', 'box-shadow'];
+    around.transition = [fades(looks, appearance, delay), fades(['transform'], movement, delay)].filter(Boolean).join();
+    const { transition, ...still } = e;
+    return drawnHtml(still as Element, around, prefix, images).replace('<div ', `<div data-moves="${prefix}" `);
+  }
+  return drawnHtml(e, around, prefix, images);
+}
+
+function drawnHtml(e: Element, around: Style, prefix: string, images: Record<string, string>): string {
   switch (e.type) {
     case 'Text':
     case 'TextLine':
@@ -213,6 +306,10 @@ function childHtml(
       return containerHtml(e, around, prefix, images);
     case 'Grid':
       return gridHtml(e, around, prefix, images);
+    case 'Pressable':
+      return pressableHtml(e, around, prefix, images);
+    case 'TextEditor':
+      return textEditorHtml(e, around, prefix);
     case 'Canvas':
       return canvasHtml(e, around, prefix, images);
     case 'Image': {

@@ -1,0 +1,226 @@
+// PortableUI Components, trial: portable components, made only of what every engine already draws. An engine never sees
+// a Button. It gets the Pressable and the elements that the button's template draws.
+//
+// The looks read NX's design tokens, so a theme is a set of token values. The names and variants follow shadcn/ui.
+import "../../foundation/nx/foundation.nx"
+import "../../layout/nx/layout.nx"
+import "@nx/design" as design
+import "./behavior.nx"
+
+let paint(color: Color): Paint = { <Paint.color color={color} /> }
+let clear: Paint = <Paint.color color=#00000000 />
+
+/// A look with a ring over its edge while it is focused. The ring takes no space, so nothing moves.
+export let <FocusRing visible: boolean cornerRadius: Length = 0 content child: UIElement />: UIElement =
+  <ZStack>
+    {child}
+    <Box
+      border={paint(env.color.focus)} borderWidth={env.borderWidth.thick} cornerRadius={cornerRadius}
+      opacity={if visible { 1.0 } else { 0.0 }} transition=<Transition />
+    />
+  </ZStack>
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Button
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type ButtonVariant = primary | secondary | outline | ghost | danger
+export type ButtonSize = small | medium | large
+
+/// Draws a button. A template can leave out what it doesn't use.
+export type ButtonTemplate =
+  <function label: string variant: ButtonVariant size: ButtonSize enabled: boolean interaction: Interaction />: UIElement
+
+let buttonBackground(variant: ButtonVariant): Paint = {
+  if variant is {
+    primary => paint(env.color.accent)
+    secondary => paint(env.color.surfaceMuted)
+    danger => paint(env.color.danger)
+    else => clear
+  }
+}
+
+let buttonText(variant: ButtonVariant): Paint = {
+  if variant is {
+    primary => paint(env.color.onAccent)
+    danger => paint(env.color.onDanger)
+    else => paint(env.color.text.normal)
+  }
+}
+
+/// Lightens or darkens what is under it, so that one rule gives every variant its hovered and pressed look.
+let <Tint interaction: Interaction cornerRadius: Length = 0 />: UIElement =
+  <Box
+    background={paint(env.color.text.normal)} cornerRadius={cornerRadius} transition=<Transition />
+    opacity={if interaction.pressed { 0.16 } else { if interaction.hovered { 0.08 } else { 0.0 } }}
+  />
+
+/// The usual look of a button.
+export let <StandardButton
+  label: string variant: ButtonVariant size: ButtonSize enabled: boolean interaction: Interaction
+/>: UIElement =
+  <FocusRing visible={interaction.focused} cornerRadius={env.radius.lg}>
+    <ZStack opacity={if enabled { 1.0 } else { 0.5 }} transition=<Transition />>
+      <Box
+        cornerRadius={env.radius.lg} background={buttonBackground(variant)} transition=<Transition />
+        border={if variant is { outline => paint(env.color.border) else => clear }}
+      />
+      <Tint interaction={interaction} cornerRadius={env.radius.lg} />
+      <Row
+        height={if size is { small => 32.0 large => 40.0 else => 36.0 }}
+        paddingHorizontal={if size is { small => 10.0 large => 20.0 else => 14.0 }}
+        justifyContent=center alignItems=center
+      >
+        <Text
+          fontSize={env.text.label.size} fontWeight={env.text.label.weight} lineHeight={env.text.label.lineHeight}
+          fill={buttonText(variant)} maxLines=1
+        >{label}</Text>
+      </Row>
+    </ZStack>
+  </FocusRing>
+
+/// What draws every button that has no template of its own. Provide another to restyle a whole app, or a part of it.
+export environment buttonTemplate: ButtonTemplate = {StandardButton}
+
+let <DrawButton
+  look: ButtonTemplate label: string variant: ButtonVariant size: ButtonSize enabled: boolean interaction: Interaction
+/>: UIElement = <look label={label} variant={variant} size={size} enabled={enabled} interaction={interaction} />
+
+/// A button.
+export component <Button extends UIElement
+  variant: ButtonVariant = primary  /// How much it stands out.
+  size: ButtonSize = medium         /// How large it is.
+  enabled: boolean = true           /// False can't be pressed.
+  template?: ButtonTemplate         /// Draws this one, in place of the usual look.
+  content label: string             /// What it says, which is also its name for a screen reader.
+  emits { Tapped { } }
+/> = {
+  state { interaction: Interaction = <Interaction /> }
+
+  <Pressable
+    label={label} enabled={enabled} grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}
+    onTapped=<Button.Tapped />
+    onInteractionChanged=<State.Update interaction={action.interaction} />
+  >
+    <DrawButton
+      look={template ?? env.buttonTemplate}
+      label={label} variant={variant} size={size} enabled={enabled} interaction={interaction}
+    />
+  </Pressable>
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Switch
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Draws a switch.
+export type SwitchTemplate = <function checked: boolean enabled: boolean interaction: Interaction />: UIElement
+
+/// The usual look of a switch.
+export let <StandardSwitch checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <ZStack width=38 height=22 opacity={if enabled { 1.0 } else { 0.5 }} transition=<Transition />>
+    <FocusRing visible={interaction.focused} cornerRadius=11>
+      <ZStack>
+        <Box
+          cornerRadius=11 background={paint(if checked { env.color.accent } else { env.color.text.disabled })}
+          transition=<Transition />
+        />
+        <Tint interaction={interaction} cornerRadius=11 />
+        <Row
+          paddingHorizontal=2 alignItems=center
+          justifyContent={if checked { JustifyContent.end } else { JustifyContent.start }}
+        >
+          <Box
+            width=18 height=18 cornerRadius=9 background={paint(env.color.background)}
+            transition=<Transition movement=<Timing.spring duration=350 bounce=0.25 /> />
+          />
+        </Row>
+      </ZStack>
+    </FocusRing>
+  </ZStack>
+
+/// What draws every switch that has no template of its own.
+export environment switchTemplate: SwitchTemplate = {StandardSwitch}
+
+let <DrawSwitch look: SwitchTemplate checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <look checked={checked} enabled={enabled} interaction={interaction} />
+
+/// Turns something on or off at once.
+export component <Switch extends UIElement
+  label: string              /// Its name for a screen reader. It isn't shown.
+  checked: boolean           /// Whether it is on. Pressing asks to change it, and only the app does.
+  enabled: boolean = true    /// False can't be pressed.
+  template?: SwitchTemplate  /// Draws this one, in place of the usual look.
+  emits { CheckedChanged { checked: boolean } }
+/> = {
+  state { interaction: Interaction = <Interaction /> }
+
+  <Pressable
+    label={label} role=switch checked={checked} enabled={enabled}
+    grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}
+    onTapped=<Switch.CheckedChanged checked={!checked} />
+    onInteractionChanged=<State.Update interaction={action.interaction} />
+  >
+    <DrawSwitch look={template ?? env.switchTemplate} checked={checked} enabled={enabled} interaction={interaction} />
+  </Pressable>
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Input
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Draws the frame around the editor it is given.
+export type InputTemplate =
+  <function enabled: boolean invalid: boolean focused: boolean content editor: UIElement />: UIElement
+
+/// The usual look of an input.
+export let <StandardInput enabled: boolean invalid: boolean focused: boolean content editor: UIElement />: UIElement =
+  <FocusRing visible={focused} cornerRadius={env.radius.lg}>
+    <Box
+      cornerRadius={env.radius.lg} background={paint(env.color.surface)} transition=<Transition />
+      border={paint(if invalid { env.color.danger } else { env.color.border })}
+      opacity={if enabled { 1.0 } else { 0.5 }}
+    >{editor}</Box>
+  </FocusRing>
+
+/// What draws every input that has no template of its own.
+export environment inputTemplate: InputTemplate = {StandardInput}
+
+let <DrawInput
+  look: InputTemplate enabled: boolean invalid: boolean focused: boolean content editor: UIElement
+/>: UIElement =
+  <look enabled={enabled} invalid={invalid} focused={focused}>{editor}</look>
+
+/// A line of text to fill in, or several.
+export component <Input extends UIElement
+  label: string               /// Its name for a screen reader. It isn't shown.
+  value: string               /// The text. Typing asks to change it, and only the app does.
+  placeholder?: string        /// Shown while there is no text.
+  kind: InputKind = text      /// What is typed.
+  multiline: boolean = false  /// True wraps, and Enter starts a new line.
+  enabled: boolean = true     /// False can't be focused.
+  readOnly: boolean = false   /// True can be focused and copied, but not changed.
+  invalid: boolean = false    /// True shows that something is wrong with it.
+  template?: InputTemplate    /// Draws this one, in place of the usual look.
+  emits {
+    ValueChanged { value: string }
+    Submitted { value: string }
+  }
+/> = {
+  state { focused: boolean = false }
+
+  <Box grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}>
+    <DrawInput look={template ?? env.inputTemplate} enabled={enabled} invalid={invalid} focused={focused}>
+      <TextEditor
+        label={label} value={value} placeholder={placeholder} kind={kind} multiline={multiline}
+        enabled={enabled} readOnly={readOnly} invalid={invalid}
+        paddingHorizontal=11 paddingVertical=7
+        fontSize={env.text.label.size} lineHeight=1.43
+        fill={paint(env.color.text.normal)} placeholderFill={paint(env.color.text.muted)}
+        onValueChanged=<Input.ValueChanged value={action.value} />
+        onSubmitted=<Input.Submitted value={action.value} />
+        onFocusChanged=<State.Update focused={action.focused} />
+      />
+    </DrawInput>
+  </Box>
+}

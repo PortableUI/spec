@@ -2,8 +2,8 @@ import { arrange, fitting, gaps, isFlexible, isRow, Tracks, type Cells, type Nee
 import { withoutPercentages } from './percentages.ts';
 import { shapeBox } from './svg.ts';
 import type {
-  Alignment, Box, Canvas, Column, Container, Element, Grid, GridRow, JustifyContent, LayoutElement, Row, Text, TextLine,
-  ZStack
+  Alignment, Box, Canvas, Column, Container, Element, Grid, GridRow, JustifyContent, LayoutElement, Pressable, Row, Text,
+  TextLine, ZStack
 } from './types.ts';
 
 /** The rules on the site's page "How sizes are worked out", step by step. The numbers in brackets are its steps. */
@@ -31,13 +31,13 @@ const isContainer = (e: Element | GridRow): e is Container => containers.include
 /** A box places its child as a `ZStack` places each of its children. */
 const isLayered = (e: Element | GridRow): e is Box | ZStack => e.type === 'Box' || e.type === 'ZStack';
 /** What a container arranges. A canvas has nothing to arrange, because its children have places of their own. */
-export function contents(e: Container | GridRow): (Element | GridRow)[] {
+export function contents(e: Container | GridRow | Pressable): (Element | GridRow)[] {
   if (e.type === 'Canvas') {
     return [];
   }
-  return e.type === 'Box' ? (e.child ? [e.child] : []) : (e.children ?? []);
+  return e.type === 'Box' || e.type === 'Pressable' ? (e.child ? [e.child] : []) : (e.children ?? []);
 }
-export const isLayout = (e: Element | GridRow): e is LayoutElement => isContainer(e) || e.type === 'Text';
+export const isLayout = (e: Element | GridRow): e is LayoutElement => isContainer(e) || ['Text', 'Pressable', 'TextEditor'].includes(e.type);
 
 /** Whether an element can take a size that its parent gives it. A shape, a group and a `TextLine` keep their own. */
 export const resizes = (e: Element | GridRow): boolean => isLayout(e) || e.type === 'Image';

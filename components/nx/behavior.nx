@@ -1,0 +1,54 @@
+// PortableUI Components, trial: the behavior that every engine provides. These elements have no look of their own.
+import "../../foundation/nx/foundation.nx"
+
+/// How someone is interacting with an element.
+export type Interaction = {
+  hovered: boolean = false  /// A mouse is over it. Never true for touch.
+  pressed: boolean = false  /// It is held down, and letting go now would tap it.
+  focused: boolean = false  /// It has the focus, and that should show. A click on a button doesn't count.
+}
+
+/// What a screen reader calls it.
+export type PressableRole = button | checkbox | switch
+
+/// Something to press, with a mouse, a finger or the keyboard. Its child fills it.
+export external component <Pressable extends LayoutElement
+  label: string                   /// The name a screen reader says.
+  role: PressableRole = button    /// What it is.
+  checked?: boolean               /// Whether a checkbox or a switch is on.
+  enabled: boolean = true         /// False ignores presses, and leaves it out of the tab order.
+  content child: UIElement        /// What it looks like.
+  emits {
+    Tapped { }                                       /// Pressed and let go, or Space or Enter.
+    InteractionChanged { interaction: Interaction }  /// It was hovered, pressed or focused, or no longer is.
+  }
+/>
+
+/// What is typed, which decides the keyboard that a phone shows.
+export type InputKind = text | email | number | password | search | tel | url
+
+/// Editable text: the caret, selection, clipboard and input methods. A press anywhere in it, padding included, puts the
+/// caret there.
+export external component <TextEditor extends LayoutElement
+  label: string                                          /// The name a screen reader says.
+  value: string                                          /// The text. Typing asks to change it, and only the app does.
+  placeholder?: string                                   /// Shown while there is no text.
+  kind: InputKind = text                                 /// What is typed.
+  multiline: boolean = false                             /// True wraps, and Enter starts a new line.
+  enabled: boolean = true                                /// False can't be focused.
+  readOnly: boolean = false                              /// True can be focused and copied, but not changed.
+  invalid: boolean = false                               /// True tells a screen reader that something is wrong with it.
+  paddingHorizontal: Length = 0                          /// Space at the left and right, inside the pressable area.
+  paddingVertical: Length = 0                            /// Space at the top and bottom, inside the pressable area.
+  fontSize: Length = 16                                  /// In logical units.
+  fontWeight: int where in 1..=1000 = 400                /// 400 is regular, and 700 is bold.
+  fontFamily?: string                                    /// Without it, the app's usual font.
+  lineHeight: float64 where finite && > 0.0 = 1.5        /// The height of a line, in font sizes.
+  fill: Paint = <Paint.color color=#000000 />            /// What the text is painted with.
+  placeholderFill: Paint = <Paint.color color=#737373 /> /// What the placeholder is painted with.
+  emits {
+    ValueChanged { value: string }      /// Something was typed, pasted or deleted. This is the whole new text.
+    Submitted { value: string }         /// Enter, when it isn't multiline.
+    FocusChanged { focused: boolean }   /// It got or lost the focus.
+  }
+/>

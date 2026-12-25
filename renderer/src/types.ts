@@ -35,6 +35,7 @@ export type Timing =
 export interface Transition {
   movement?: Timing;
   appearance?: Timing;
+  delay?: number;
 }
 
 export type Transform =
@@ -236,4 +237,39 @@ export type Text = Sized & {
   shadows?: Shadow[];
   text: string;
 };
-export type LayoutElement = Container | Text;
+
+/** The behavior in `components/nx/behavior.nx`, a trial. Each event is the handler that takes it, if there is one. */
+export type Handler = number;
+export type Pressable = Sized & {
+  type: 'Pressable';
+  label: string;
+  role?: 'button' | 'checkbox' | 'switch';
+  checked?: boolean;
+  enabled?: boolean;
+  child: Element;
+  onTapped?: Handler;
+  onInteractionChanged?: Handler;
+};
+export type TextEditor = Sized & {
+  type: 'TextEditor';
+  label: string;
+  value: string;
+  placeholder?: string;
+  kind?: 'text' | 'email' | 'number' | 'password' | 'search' | 'tel' | 'url';
+  multiline?: boolean;
+  enabled?: boolean;
+  readOnly?: boolean;
+  invalid?: boolean;
+  paddingHorizontal?: number;
+  paddingVertical?: number;
+  fontSize?: number;
+  fontWeight?: number;
+  fontFamily?: string;
+  lineHeight?: number;
+  fill?: Paint;
+  placeholderFill?: Paint;
+  onValueChanged?: Handler;
+  onSubmitted?: Handler;
+  onFocusChanged?: Handler;
+};
+export type LayoutElement = Container | Text | Pressable | TextEditor;
