@@ -1,0 +1,69 @@
+---
+title: Shared layout code
+description: Code that an engine can use to support Layout, and how it did inside DrawnUI.
+---
+import Decision from '../../../components/Decision.astro';
+
+**PortableUI has the layout as code, so an engine doesn't have to write one.** The engine hands over its elements and gets
+back a place for each. A new kind of layout then only needs a new version of this code, not work in every engine.
+
+| Language | Where | For |
+| --- | --- | --- |
+| C# | [`layout/csharp`](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/layout/csharp) | Engines. It remembers sizes, so a change only redoes what it affects |
+| TypeScript | [`renderer/src/layout.ts`](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/renderer/src/layout.ts) | Checking the rules. It starts over each time |
+| Rust | Not written yet | |
+
+**An engine can also use a layout of its own,** if it [passes the tests](/engines/#what-support-means). A browser can use CSS, for example.
+
+## What the engine does
+
+- **It measures.** For a text, or a control of its own, it answers three questions: how wide it would like to be, how narrow
+  it can get, and how tall it is at some width. For a baseline, it also says where the first line sits.
+- **It draws** each element at its place, and may line up edges with whole pixels.
+- **It says what changed,** such as the text of a label.
+
+## Beside an engine's own layout
+
+**The two can be inside each other.** An engine's control can be in a `Row`, and a `Row` can be in an engine's grid. To each, the
+other is one element with a size. A control that can't say how narrow it can get doesn't give way in a full row.
+
+**A long list stays the engine's own.** Each of its rows is a small layout by itself, worked out when it comes on screen. A
+[`Grid`](/layout/containers/grid/) with `auto` columns needs all its rows at once, so a very long table needs columns with
+numbers, percentages or shares.
+
+## What a change costs
+
+The code goes from the element that changed to the ones around it, and stops at the first whose own size stays the same. When a
+clock in a card ticks, that is usually its row or the card, not the screen.
+
+## How it did in DrawnUI
+
+We put it in [DrawnUI](/compare/drawnui/) as one control, without changing the engine, and laid out the same screens both ways. The
+pictures were the same. These are the times for layout alone, in milliseconds:
+
+| | DrawnUI's layouts | Shared code |
+| --- | --- | --- |
+| **100 cards,** first time | 12 | 12 |
+| One short text changes | 0.14 | 0.02 |
+| One text gets more lines | 0.16 | 0.07 |
+| The width changes | 6.5 | 2 |
+| **50 settings** with DrawnUI's switches, buttons and grids, first time | 28 | 28 |
+| One button's text changes | 0.25 | 0.04 |
+| The width changes | 12 | 7 |
+| **A list of 1,000 cards,** for each card that comes on screen | 0.18 | 0.18 |
+
+- **The first time costs the same,** because most of it is measuring text, which DrawnUI does either way.
+- **A change costs least when the whole screen is one shared layout,** as in the rows on cards. With a layout for each card in
+  DrawnUI's own stack, both text changes take about as long as before, because the stack goes through all its cards.
+- **The list is DrawnUI's own in both.** It made 52 cards and used them again for the others. Whole frames took as long
+  too, about 1.7 ms.
+- **These are medians on a cloud machine, drawn offscreen.** We haven't tried a phone.
+- **A control's own size settings need care.** A DrawnUI button only takes its default size if it isn't told to fill its
+  parent, so the adapter lets it work that out first.
+
+[The adapter](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/adapters#layout) has the code for this, and says how to run it.
+
+## Why this way
+
+<Decision id="shared-layout" />
+<Decision id="layout-languages" />

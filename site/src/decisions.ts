@@ -569,7 +569,24 @@ export const decisions: Decision[] = [
     status: 'Open',
     first: true,
     why: 'A screen should look the same everywhere, and tests can compare numbers. The steps fit in one file, and a browser follows them already.',
-    against: 'Engines have layouts of their own, which may be faster and work with their controls. They would need a second one, or have to match this.'
+    against: 'Engines have layouts of their own. They would have to match this, or use a second one, such as the [shared code](/layout/shared-code/).'
+  },
+  {
+    id: 'shared-layout',
+    page: '/layout/shared-code/',
+    choice: 'PortableUI provides layout code, and an engine may use its own',
+    status: 'Open',
+    first: true,
+    why: 'Every engine gives the same result, and gets new layouts without work of its own. In DrawnUI, it was as fast as the engine’s own layout or faster.',
+    against: 'An engine then has two layouts, which people have to choose between. An engine with its own has to add each new kind of layout itself.'
+  },
+  {
+    id: 'layout-languages',
+    page: '/layout/shared-code/',
+    choice: 'The same code in TypeScript, C# and Rust, not one library',
+    status: 'Open',
+    why: 'It is about 1,000 lines, so an engine gets an ordinary package, and measuring text doesn’t cross between languages. Shared tests and thousands of random layouts keep the copies in step.',
+    against: 'Every change has to be made three times. Taffy, the layout library of Servo and Zed, is one Rust library. Yoga, the one of React Native, is one C++ library.'
   },
   {
     id: 'who-narrows',

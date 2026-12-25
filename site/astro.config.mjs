@@ -87,7 +87,7 @@ export default defineConfig({
                 'graphics/canvas'
               ]
             },
-            ...['text', 'size', 'placing', 'look', 'sizing-rules'].map(
+            ...['text', 'size', 'placing', 'look', 'sizing-rules', 'shared-code'].map(
               (page) => `layout/${page}`
             )
           ]

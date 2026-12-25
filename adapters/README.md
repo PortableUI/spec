@@ -27,6 +27,16 @@ cargo run --manifest-path ferroui/Cargo.toml -- --tests ../graphics/tests
 
 Both pass every test except `reduced-motion` and `points`, which they skip because they don't support them yet.
 
+## Layout
+
+[`drawnui/PortableLayout.cs`](drawnui/PortableLayout.cs) is a DrawnUI control that uses [the shared layout code](../layout/csharp).
+[`drawnui/LayoutTrial.cs`](drawnui/LayoutTrial.cs) compares it with DrawnUI's own layouts. It draws the same screens with
+both, into a folder, and prints how long they take:
+
+```sh
+dotnet run -c Release --project drawnui -- --layout out <font folder>
+```
+
 ## Drawing pictures
 
 Other arguments draw pictures instead. DrawnUI still takes the font folder last.
