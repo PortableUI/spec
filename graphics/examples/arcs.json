@@ -1,0 +1,67 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "Five arcs, showing cases an engine has to get right"
+  },
+  "viewBox": {
+    "width": 500,
+    "height": 100
+  },
+  "children": [
+    {
+      "type": "Arc",
+      "key": "quarter",
+      "stroke": "#2563eb",
+      "strokeWidth": 10,
+      "cx": 50,
+      "cy": 50,
+      "r": 36,
+      "sweepAngle": 90
+    },
+    {
+      "type": "Arc",
+      "key": "negative",
+      "stroke": "#2563eb",
+      "strokeWidth": 10,
+      "strokeLineCap": "round",
+      "cx": 150,
+      "cy": 50,
+      "r": 36,
+      "sweepAngle": -90
+    },
+    {
+      "type": "Arc",
+      "key": "square",
+      "stroke": "#2563eb",
+      "strokeWidth": 10,
+      "strokeLineCap": "square",
+      "cx": 250,
+      "cy": 50,
+      "r": 36,
+      "startAngle": 135,
+      "sweepAngle": 270
+    },
+    {
+      "type": "Arc",
+      "key": "full",
+      "stroke": "#2563eb",
+      "strokeWidth": 10,
+      "cx": 350,
+      "cy": 50,
+      "r": 36,
+      "sweepAngle": 360
+    },
+    {
+      "type": "Arc",
+      "key": "empty",
+      "stroke": "#2563eb",
+      "strokeWidth": 10,
+      "strokeLineCap": "round",
+      "cx": 450,
+      "cy": 50,
+      "r": 36,
+      "startAngle": 135,
+      "sweepAngle": 0
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "portableui-spec",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "renderer",
+    "site"
+  ],
+  "scripts": {
+    "generate": "node --no-warnings scripts/generate.mjs",
+    "generate:check": "npm run generate -- --check",
+    "test": "node --test scripts/*.test.mjs && npm test --workspace renderer",
+    "check": "npm run check --workspaces",
+    "dev": "npm run dev --workspace site",
+    "build": "npm run build --workspace site"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@nx-lang/ir-runtime": "^0.14.0",
+    "@nx-lang/sdk-wasm": "0.14.0",
+    "ajv": "^8.17.1"
+  }
+}

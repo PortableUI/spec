@@ -1,0 +1,22 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A thick line with round ends"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Line",
+      "stroke": "#2563eb",
+      "strokeWidth": 14,
+      "strokeLineCap": "round",
+      "x1": 30,
+      "y1": 95,
+      "x2": 130,
+      "y2": 25
+    }
+  ]
+}

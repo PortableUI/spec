@@ -1,0 +1,92 @@
+---
+title: Compared with SwiftUI
+description: How PortableUI differs from SwiftUI's shapes and drawing, and why.
+sidebar:
+  label: SwiftUI
+---
+import Why from '../../../components/Why.astro';
+
+**Both describe what to show and animate from one state to the next.** SwiftUI's shapes take their size from layout, and
+its settings are modifiers in Swift code. PortableUI's have sizes of their own, and are plain data.
+
+## Names
+
+| PortableUI | SwiftUI |
+| --- | --- |
+| `Rectangle` with a `cornerRadius` | `RoundedRectangle` |
+| `Rectangle` with `cornerRadii` | `UnevenRoundedRectangle` |
+| `Circle`, `Ellipse`, `Path` | The same |
+| `Arc` | `Circle().trim(from:to:)`, or `Path.addArc` |
+| `fill`, `stroke` | `.fill()`, `.stroke()` |
+| `strokeWidth`, `strokeLineCap`, `strokeLineJoin`, `strokeMiterLimit` | `lineWidth`, `lineCap`, `lineJoin`, `miterLimit`, in a `StrokeStyle` |
+| `strokeDashArray`, `strokeDashOffset` | `dash`, `dashPhase` |
+| `conicGradient` | `AngularGradient` |
+| `clip` | `.clipShape()` |
+| `transition` | `.animation(_:value:)` |
+
+**SwiftUI's own `Canvas` is something else:** a view that code draws on, and that is given its size.
+
+## What differs
+
+### Graphics
+
+| | SwiftUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Placing a shape | Fits the frame from layout | Coordinates in a `Canvas`, layout anywhere else | <Why id="coordinates" /> |
+| Fitting a drawing to its space | Code is given the size, by `Canvas` or `path(in:)` | Percentages, or a `viewBox` | <Why id="percentages" /> |
+| Without a fill or stroke | Filled with the foreground color | Nothing is drawn | <Why id="no-fill" /> |
+| Stroke settings | Together, in a `StrokeStyle` | On the shape | <Why id="flat-stroke" /> |
+| Miter limit by default | 10 | 4 | <Why id="miter" /> |
+| Arc in a path | Start, end and a clockwise flag | Start and sweep | <Why id="arc-sweep" /> |
+| Shadow by default | Black at 33% | Its color has to be given | <Why id="shadow-start" /> |
+| Several shadows | One modifier after another | A list | <Why id="shadows" /> |
+| Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
+| Opacity on a group | Needs `.compositingGroup()` to act as one | Always acts as one | <Why id="opacity" /> |
+| Text | Wraps | `TextLine` is one line, one style | <Why id="text" /> |
+
+**The clockwise flag in SwiftUI looks reversed.** Its y axis points down, so asking for a clockwise arc
+[draws a counterclockwise one](https://developer.apple.com/documentation/swiftui/path/addarc(center:radius:startangle:endangle:clockwise:transform:)).
+Here, a positive sweep is always clockwise.
+
+### Layout
+
+| PortableUI | SwiftUI |
+| --- | --- |
+| `Row`, `Column` | `HStack`, `VStack` |
+| `Box` | Modifiers on the child, such as `padding` and `background` |
+| `ZStack` | The same |
+| `Grid`, `GridRow` | The same |
+| `minColumnWidth` | `LazyVGrid`, with an `.adaptive` column |
+| `columnSpan` | `gridCellColumns` |
+| `Text` | `Text` |
+| `gap` | `spacing` |
+| `width`, `height`, `maxWidth` | `frame` |
+| `padding`, `background`, `border` | Modifiers of the same names |
+
+| | SwiftUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| `alignItems` by default | `center` | `stretch` | <Why id="stretch" /> |
+| Leftover space | Goes to a `Spacer` | `grow`, or `justifyContent` | <Why id="spreading" /> |
+| Border | Drawn over the content’s space | Takes up space | <Why id="border-inside" /> |
+| Aligning in a `ZStack` | One setting for both directions | One for each | <Why id="box-align" /> |
+| Columns of a `Grid` | As many as the longest row has, and as wide as their widest cell | Listed in `columns`, with that as the default | [Widths can be set, and shared out](/layout/containers/grid/#column-widths) |
+| A child of a `Grid` outside a `GridRow` | Covers the whole row | Fills the next cell | [A gallery needs no rows](/layout/containers/grid/#grid-rows) |
+| `gap` by default | Chosen by the system | 0 | <Why id="no-gap" /> |
+| A shape | Fits the space it is offered | Keeps its size | <Why id="shape-stretch" /> |
+
+## What PortableUI adds
+
+- **It is data.** A server, a design tool or an AI model can make a drawing without Swift.
+- **[`Sector`](/graphics/shapes/sector/),** a pie or donut slice whose angles animate.
+
+## What SwiftUI has that PortableUI doesn't
+
+- **`strokeBorder()`,** which keeps a stroke inside the shape. This is [an open question](/graphics/stroke/#stroke-center).
+- **Your own shapes that animate,** through `Animatable`.
+- **Gestures and controls.** They are left to components.
+
+## Where this comes from
+
+Apple's documentation for [`Shape`](https://developer.apple.com/documentation/swiftui/shape),
+[`StrokeStyle`](https://developer.apple.com/documentation/swiftui/strokestyle) and
+[`shadow`](https://developer.apple.com/documentation/swiftui/view/shadow(color:radius:x:y:)). Corrections are welcome.

@@ -1,0 +1,30 @@
+{
+  "type": "Grid",
+  "columns": [
+    "30%",
+    "1fr"
+  ],
+  "gap": 4,
+  "children": [
+    {
+      "type": "Box",
+      "padding": 4,
+      "background": "#dbeafe",
+      "child": {
+        "type": "Text",
+        "fontSize": 12,
+        "text": "30%"
+      }
+    },
+    {
+      "type": "Box",
+      "padding": 4,
+      "background": "#dbeafe",
+      "child": {
+        "type": "Text",
+        "fontSize": 12,
+        "text": "1fr"
+      }
+    }
+  ]
+}

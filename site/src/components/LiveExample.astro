@@ -1,0 +1,36 @@
+---
+/** A canvas with a button for each version of it. The change between them animates. */
+import { canvas as example } from '../drawings.ts';
+
+interface Props {
+  /** The example file behind each button. */
+  versions: Record<string, string>;
+}
+
+const versions = Object.entries(Astro.props.versions).map(([label, name]) => ({ label, drawing: example(name) }));
+const { width, height } = versions[0].drawing.viewBox!;
+---
+
+<live-example class:list={['live', 'not-content', { square: width === height }]}>
+  <div class="drawing engine-picture"></div>
+  <div class="presets">
+    {versions.map(({ label, drawing }) => (
+      <button type="button" data-drawing={JSON.stringify(drawing)}>{label}</button>
+    ))}
+  </div>
+</live-example>
+
+<script>
+  import { CanvasView } from '@portableui/renderer/view.ts';
+
+  customElements.define('live-example', class extends HTMLElement {
+    connectedCallback(): void {
+      const buttons = [...this.querySelectorAll('button')];
+      const drawing = (button: HTMLButtonElement) => JSON.parse(button.dataset.drawing!);
+      const view = new CanvasView(this.querySelector<HTMLElement>('.drawing')!, drawing(buttons[0]));
+      for (const button of buttons) {
+        button.addEventListener('click', () => view.update(drawing(button)));
+      }
+    }
+  });
+</script>

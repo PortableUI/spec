@@ -1,0 +1,82 @@
+---
+title: Engines
+description: What supporting PortableUI means, and how DrawnUI and FerroUI do so far.
+---
+import { Image } from 'astro:assets';
+import ArcCases from '../../components/ArcCases.astro';
+import drawnui from '../../assets/engines/arc-drawnui.png';
+import ferroui from '../../assets/engines/arc-ferroui.png';
+
+## What support means
+
+An engine can support [Graphics](/graphics/) alone, or Graphics and [Layout](/layout/). Layout has
+[its own tests](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/layout/tests), and
+[shared code](/layout/shared-code/) that passes them, which we tried inside both engines. The rest of this page is about Graphics.
+
+An engine supports PortableUI Graphics when it passes
+[its tests](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/graphics/tests). They compare numbers, not pixels: each one
+loads a canvas, sends an update, moves a test clock forward and checks the values shown. So an engine needs two hooks
+for testing, one to move the clock and one to read a shown value.
+
+The first tests cover springs, interruption, lists of points, color mixing and reduced motion. Stretching, `enter`,
+`exit` and gradients don't have tests yet.
+
+An engine can run NX itself, or read plain JSON that follows
+[a JSON Schema](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/graphics/schema.json) made from the NX. How the data gets
+there is left open. An app might pass whole canvases, send only changes, or call the engine directly.
+
+## First trial
+
+**DrawnUI and FerroUI both drew the gauge from the same data, and moved it through the same values.** A small
+[prototype adapter](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/adapters) for each engine reads the JSON and uses the
+engine's public API. Neither engine was changed.
+
+![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](../../assets/engines/gauge.png)
+
+The level rises from 25% to 90%, using the spring in the [gauge example](/graphics/canvas/#an-example). These are the
+sweep angles in degrees:
+
+| Time | Formula | DrawnUI | FerroUI |
+| --- | --- | --- | --- |
+| 50 ms | 91.756 | 91.756 | 91.756 |
+| 100 ms | 135.612 | 135.612 | 135.612 |
+| 200 ms | 205.508 | 205.508 | 205.508 |
+| 300 ms | 235.356 | 235.356 | 235.356 |
+| 500 ms | 244.057 | 244.057 | 244.057 |
+
+Both also pass the
+[interruption test](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/graphics/tests/spring-interrupted.json). Sent back to
+25% after 100 ms, the arc keeps rising to about 152 degrees, then turns around.
+
+### Arcs side by side
+
+These pictures come from [the same file](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/graphics/examples/arcs.nx): a
+quarter with butt caps, a negative sweep with round caps, square caps, a full circle, and an empty arc with round
+caps.
+
+**DrawnUI**
+
+<Image src={drawnui} alt="Drawn by DrawnUI: four arcs, and a space where the empty one is" loading="eager" class="engine-picture" />
+
+**FerroUI**
+
+<Image src={ferroui} alt="Drawn by FerroUI: the same four arcs and space" loading="eager" class="engine-picture" />
+
+**This site**
+
+<ArcCases />
+
+### What the trial does and doesn't show
+
+- **The adapters do the animation math.** Each runs the spring formula and color mixing on its engine's frame
+  callbacks. FerroUI's own spring solver gave the same numbers. DrawnUI's own single-number spring uses stronger
+  damping, so it wasn't used.
+- **The gauge is a small part of the spec.** The trial covers `Arc`, `TextLine`, springs, tweens and color. Other
+  shapes, gradients, `enter`, `exit` and reduced motion are untested.
+- **It ran offscreen, with a test clock.** Smoothness and speed on a real screen weren't measured.
+- **Text needs care.** Both adapters had to be given the same font file, and place the baseline themselves.
+
+## What is missing
+
+The pages on [DrawnUI](/compare/drawnui/#what-an-adapter-has-to-do) and
+[FerroUI](/compare/ferroui/#what-an-adapter-has-to-do) list the gaps an adapter has to close, and every other difference.

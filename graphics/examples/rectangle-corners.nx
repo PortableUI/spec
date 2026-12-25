@@ -1,0 +1,22 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A rectangle with large round corners at the top and one small one below" />
+>
+  <Rectangle
+    x=20
+    y=25
+    width=120
+    height=70
+    cornerRadii=<CornerRadii
+      topLeft=30
+      topRight=30
+      bottomRight=6
+    />
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+  />
+</Canvas>

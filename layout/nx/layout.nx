@@ -1,0 +1,86 @@
+// PortableUI Layout, draft.
+//
+// Where CSS has the same thing, this uses CSS's name for it, with a capital in place of
+// each hyphen, so justify-content is justifyContent. Container and LayoutElement are in
+// Foundation, because Canvas needs them too.
+import "../../foundation/nx/foundation.nx"
+
+export type JustifyContent = start | center | end | spaceBetween | spaceAround | spaceEvenly
+
+export type TextAlign = start | center | end
+
+/// How wide a grid's column is, or how tall its row: a length, a percentage of the grid, "auto" for as much as the
+/// content needs, or a share of what is left, written "1fr" in JSON.
+export type GridLength = float64 where finite && >= 0.0
+
+/// A share of what is left in a grid. As with percent, the number stands for "1fr" until NX can write that.
+export let fr(share: float64): float64 = { share * 1.0e200 }
+
+/// As much as the content needs, written "auto" in JSON.
+export let auto: float64 = { 1.0e100 }
+
+/// Children side by side.
+export external component <Row extends Container
+  gap: Length = 0                         /// Space between children, and between lines.
+  wrap: boolean = false                   /// True starts a new line when one is full.
+  justifyContent: JustifyContent = start  /// Where space that is left over goes.
+  alignItems: Alignment = stretch         /// Where each child sits, top to bottom.
+  content children?: UIElement+           /// From start to end.
+/>
+
+/// Children one below another.
+export external component <Column extends Container
+  gap: Length = 0                         /// Space between children.
+  justifyContent: JustifyContent = start  /// Where space that is left over goes.
+  alignItems: Alignment = stretch         /// Where each child sits, side to side.
+  content children?: UIElement+           /// From top to bottom.
+/>
+
+/// A frame around one child, or around nothing.
+export external component <Box extends Container
+  justifyItems: Alignment = stretch  /// Where the child sits, side to side.
+  alignItems: Alignment = stretch    /// Where the child sits, top to bottom.
+  content child?: UIElement          /// Without it, a spacer or a colored block.
+/>
+
+/// Children in the same space, on top of each other.
+export external component <ZStack extends Container
+  justifyItems: Alignment = stretch  /// Where each child sits, side to side.
+  alignItems: Alignment = stretch    /// Where each child sits, top to bottom.
+  content children?: UIElement+      /// Later ones are on top.
+/>
+
+/// Children in columns and rows that line up.
+export external component <Grid extends Container
+  columns?: GridLength+                              /// The width of each column. Without it, each is auto.
+  minColumnWidth?: float64 where finite && > 0.0     /// As many equal columns as fit at this width, instead.
+  gap: Length = 0                                    /// Space between columns, and between rows.
+  columnGap?: Length                                 /// Between columns, instead.
+  rowGap?: Length                                    /// Between rows, instead.
+  justifyItems: Alignment = stretch                  /// Where each child sits in its cell, side to side.
+  alignItems: Alignment = stretch                    /// Where each child sits in its cell, top to bottom.
+  content children?: UIElement+                      /// Each fills the next free cell, or is a GridRow.
+/>
+
+/// A row of a grid, which its children fill from the start.
+export external component <GridRow extends UIElement
+  height?: GridLength            /// Without it, as tall as its children need.
+  alignItems?: Alignment         /// For its children, in place of the grid's.
+  background?: Paint             /// Paint behind the whole row.
+  content children?: UIElement+  /// Each fills the next free cell in the row.
+/>
+
+/// Text in one style that wraps to the width it is given.
+export external component <Text extends LayoutElement
+  fontSize: Length = 16                            /// In logical units.
+  fontWeight: int where in 1..=1000 = 400          /// 400 is regular, and 700 is bold.
+  fontFamily?: string                              /// Without it, the app's usual font.
+  fontStyle: FontStyle = normal                    /// Upright or slanted.
+  letterSpacing: float64 where finite = 0          /// Extra space after each letter.
+  lineHeight: float64 where finite && > 0.0 = 1.5  /// The height of a line, in font sizes.
+  textAlign: TextAlign = start                     /// Where each line sits.
+  maxLines?: int where >= 1                        /// Text past this many lines ends in an ellipsis.
+  fill: Paint = <Paint.color color=#000000 />      /// What the letters are painted with.
+  shadows?: Shadow+                                /// The first is on top.
+  content text: string                             /// A line break starts a new line.
+/>

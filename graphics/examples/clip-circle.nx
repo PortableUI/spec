@@ -1,0 +1,17 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A picture cut to a circle" />
+>
+  <Image
+    x=10
+    y=10
+    width=140
+    height=100
+    source="lake"
+    fit=cover
+    clip=<Circle cx=80 cy=60 r=50 />
+  />
+</Canvas>

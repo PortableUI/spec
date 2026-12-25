@@ -1,0 +1,49 @@
+{
+  "type": "Column",
+  "gap": 4,
+  "children": [
+    {
+      "type": "Text",
+      "fontSize": 14,
+      "text": "Visitors this week"
+    },
+    {
+      "type": "Canvas",
+      "viewBox": {
+        "width": 200,
+        "height": 80
+      },
+      "children": [
+        {
+          "type": "Polyline",
+          "stroke": "#2563eb",
+          "strokeWidth": 3,
+          "strokeLineCap": "round",
+          "strokeLineJoin": "round",
+          "points": [
+            {
+              "x": 4,
+              "y": 70
+            },
+            {
+              "x": 52,
+              "y": 44
+            },
+            {
+              "x": 100,
+              "y": 56
+            },
+            {
+              "x": 148,
+              "y": 20
+            },
+            {
+              "x": 196,
+              "y": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

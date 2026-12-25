@@ -1,0 +1,22 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="Two overlapping circles faded one by one, so that both show where they overlap" />
+>
+  <Circle
+    cx=60
+    cy=60
+    r=36
+    fill=<Paint.color color=#2563eb />
+    opacity=0.5
+  />
+  <Circle
+    cx=100
+    cy=60
+    r=36
+    fill=<Paint.color color=#f59e0b />
+    opacity=0.5
+  />
+</Canvas>

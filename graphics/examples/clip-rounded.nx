@@ -1,0 +1,23 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A picture with rounded corners" />
+>
+  <Image
+    x=10
+    y=10
+    width=140
+    height=100
+    source="lake"
+    fit=cover
+    clip=<Rectangle
+      x=10
+      y=10
+      width=140
+      height=100
+      cornerRadius=20
+    />
+  />
+</Canvas>

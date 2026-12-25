@@ -1,0 +1,131 @@
+---
+title: Compared with FerroUI
+description: How PortableUI differs from FerroUI, why, and what an adapter has to do.
+sidebar:
+  label: FerroUI
+---
+import Why from '../../../components/Why.astro';
+
+**FerroUI has nearly every shape in PortableUI, often under the same name.** Its shapes follow
+[Avalonia](/compare/avalonia/), so they are placed by layout, and dashes are counted in stroke widths. PortableUI follows
+SVG on both.
+
+## Names
+
+`Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon`, `Path`, `Arc` and `Sector` are the same in both. So are `Fill`,
+`Stroke`, `StrokeLineCap`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `StartAngle`, `SweepAngle` and
+`Data`, apart from the first capital.
+
+| PortableUI | FerroUI |
+| --- | --- |
+| `Canvas`, `Group` | `Canvas` |
+| `viewBox` | A `Viewbox` around it |
+| `Circle` | `Ellipse` |
+| `x1`, `y1`, `x2`, `y2` | `StartPoint`, `EndPoint` |
+| `strokeWidth`, `strokeLineJoin` | `StrokeThickness`, `StrokeJoin` |
+| Cap `butt` | `Flat` |
+| `cornerRadius` | `RadiusX`, `RadiusY` |
+| `conicGradient` | `ConicGradientBrush` |
+| `shadows` | `DropShadowEffect`, or `BoxShadow` on a `Border` |
+| `TextLine` | `TextBlock` |
+| `fit`, on an `Image` | `Stretch` |
+
+## What differs
+
+### Shapes
+
+| | FerroUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Placing a shape in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Sizes in a `Canvas` | Numbers | Numbers or percentages | <Why id="percentages" /> |
+| Arc and sector | Fit a box, and stretch with it | Center and radius | <Why id="arc-box" /> |
+| Stretched arc | Elliptical | Always circular | <Why id="arc-circular" /> |
+| `Sector` | No inner radius | `innerRadius` | <Why id="donut" /> |
+| Rounded corners | `RadiusX` and `RadiusY`, for all corners | One radius, or one for each corner | <Why id="corners" /> |
+| Fill rule by default | `EvenOdd` | `nonzero` | <Why id="fill-rule" /> |
+
+### Strokes
+
+| | FerroUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Width by default | 0, or 1 on lines and arcs | 1 | <Why id="stroke-width" /> |
+| Position | Inside the box, for rectangles, arcs and sectors | Centered on the edge | <Why id="centered" /> |
+| Dash lengths | Multiples of the stroke width | Logical units | <Why id="dashes" /> |
+| Miter limit by default | 10 | 4 | <Why id="miter" /> |
+
+### Paint and shadows
+
+| | FerroUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| See-through color | `#AARRGGBB` | `#RRGGBBAA` | <Why id="color" /> |
+| Linear gradient by default | Corner to corner | Left to right | <Why id="gradient-direction" /> |
+| Conic gradient starts at | 12 o'clock | 3 o'clock | <Why id="conic-zero" /> |
+| Shadows on a shape | One | A list | <Why id="shadows" /> |
+| Shadow by default | Offset 3.5 each way, blur 5 | No offset or blur | <Why id="shadow-start" /> |
+| Blur of 10 | Standard deviation of about 3.4 | Standard deviation of 5 | <Why id="blur" /> |
+
+### Text, images and motion
+
+| | FerroUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Text | Several lines | `TextLine` is one line, one style | <Why id="text" /> |
+| Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
+| Clip | A geometry | A shape | <Why id="clip" /> |
+| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/foundation/animation/#timing-groups) |
+
+Images fit inside their box by default in both.
+
+### Layout
+
+| PortableUI | FerroUI |
+| --- | --- |
+| `Row`, `Column` | `FlexPanel`, or `StackPanel` |
+| `Box` | `Border` |
+| `ZStack` | `Panel` |
+| `Grid`, with `columns` | `Grid`, with `ColumnDefinitions` |
+| `"auto"`, `"1fr"` | `Auto`, `*` |
+| `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
+| `Text` | `TextBlock` |
+| `gap` | `ColumnSpacing` and `RowSpacing`, on a `FlexPanel` |
+| `justifyContent`, `alignItems`, `wrap` | The same, on a `FlexPanel` |
+| `grow`, `alignSelf` | `Flex.Grow`, `Flex.AlignSelf` |
+
+| | FerroUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Border, corners and padding | On a separate `Border`, or a `LayoutPanel` | On every container | <Why id="look" /> |
+| Margins | On every element | None | <Why id="margin" /> |
+| Settings a parent reads | Attached properties | Plain settings on the child | <Why id="placement" /> |
+| A child's cell in a `Grid` | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |
+| Column widths in a `Grid` | Numbers, `Auto` or `*` | Percentages too | [They suit a sidebar](/layout/containers/grid/#column-widths) |
+| Row heights in a `Grid` | In `RowDefinitions` | On each `GridRow` | <Why id="row-heights" /> |
+| `Auto` columns when space is short | Keep their width, so text runs past the edge | Get narrower, so text wraps | <Why id="auto-narrows" /> |
+| A shape | Can stretch to its space | Keeps its size | <Why id="shape-stretch" /> |
+
+## What FerroUI has that PortableUI doesn't
+
+- **Elliptical arcs and sectors.** A [`Path`](/graphics/shapes/path/) can draw them here.
+- **Shadows with spread, and inner shadows,** on a `Border`. Inner shadows are [left for later](/decisions/#left-for-later).
+- **Radial gradients with two radii and an off-center origin.**
+- **Springs described by mass, stiffness and damping.** PortableUI uses [duration and bounce](/foundation/animation/).
+- **Input and controls.** They are left to components.
+
+## What an adapter has to do
+
+FerroUI already draws most of the definition. These are the gaps we found:
+
+- **Coordinates:** turn centers and radii into boxes that allow for the stroke, and percentages into numbers whenever the size
+  changes.
+- **`innerRadius` and `cornerRadii`:** draw a path, and build it again as the numbers change.
+- **Dashes:** divide by the stroke width.
+- **Shadows:** convert the blur, and find a way to put several on one shape.
+- **[Layout](/layout/):** use [the shared code](/layout/shared-code/), which we tried, or match its results with FerroUI's own panels.
+- **Animation:** start it when a value changes, and mix colors in OKLab, as [the trial adapter](/engines/#first-trial)
+  does.
+
+FerroUI already reads the system's reduced-motion setting.
+
+## Where this comes from
+
+[FerroUI at cefafa5](https://github.com/wieslawsoltes/FerroUI/tree/cefafa5), such as
+[`arc.rs`](https://github.com/wieslawsoltes/FerroUI/blob/cefafa5/src/FerroUI.Controls/shapes/arc.rs), and the
+[trial](/engines/#first-trial). Corrections from the maintainers are welcome.

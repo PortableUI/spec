@@ -1,0 +1,26 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A circle with a hard shadow"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Circle",
+      "shadows": [
+        {
+          "color": "#92400e",
+          "x": 6,
+          "y": 6
+        }
+      ],
+      "fill": "#f59e0b",
+      "cx": 78,
+      "cy": 56,
+      "r": 40
+    }
+  ]
+}

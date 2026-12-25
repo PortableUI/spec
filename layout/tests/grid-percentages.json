@@ -1,0 +1,16 @@
+{
+  "description": "Percentages count from the space inside the grid, and shares get what is left after them and the gaps",
+  "width": 220,
+  "height": 120,
+  "element": {"type": "Grid", "padding": 10, "gap": 10, "columns": ["25%", "1fr"], "children": [
+    {"type": "GridRow", "height": "40%", "children": [{"type": "Box"}, {"type": "Box"}]},
+    {"type": "GridRow", "children": [{"type": "Rectangle", "width": 20, "height": 20}]}
+  ]},
+  "places": {
+    "": [0, 0, 220, 120],
+    "/children/0": [10, 10, 200, 40],
+    "/children/0/children/0": [10, 10, 50, 40],
+    "/children/0/children/1": [70, 10, 140, 40],
+    "/children/1": [10, 60, 200, 20]
+  }
+}

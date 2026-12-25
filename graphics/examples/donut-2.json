@@ -1,0 +1,98 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A donut chart with four slices"
+  },
+  "viewBox": {
+    "width": 200,
+    "height": 200
+  },
+  "children": [
+    {
+      "type": "Sector",
+      "key": "web",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "stroke": "#ffffff",
+      "strokeWidth": 2,
+      "fill": "#2563eb",
+      "cx": 100,
+      "cy": 100,
+      "outerRadius": 84,
+      "innerRadius": 54,
+      "startAngle": -90,
+      "sweepAngle": 90
+    },
+    {
+      "type": "Sector",
+      "key": "phone",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "stroke": "#ffffff",
+      "strokeWidth": 2,
+      "fill": "#059669",
+      "cx": 100,
+      "cy": 100,
+      "outerRadius": 84,
+      "innerRadius": 54,
+      "sweepAngle": 162
+    },
+    {
+      "type": "Sector",
+      "key": "desktop",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "stroke": "#ffffff",
+      "strokeWidth": 2,
+      "fill": "#f59e0b",
+      "cx": 100,
+      "cy": 100,
+      "outerRadius": 84,
+      "innerRadius": 54,
+      "startAngle": 162,
+      "sweepAngle": 36
+    },
+    {
+      "type": "Sector",
+      "key": "other",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "stroke": "#ffffff",
+      "strokeWidth": 2,
+      "fill": "#9ca3af",
+      "cx": 100,
+      "cy": 100,
+      "outerRadius": 84,
+      "innerRadius": 54,
+      "startAngle": 198,
+      "sweepAngle": 72
+    },
+    {
+      "type": "TextLine",
+      "x": 100,
+      "y": 100,
+      "textAnchor": "middle",
+      "verticalAnchor": "middle",
+      "fontSize": 28,
+      "fontWeight": 600,
+      "fill": "#111827",
+      "text": "1,615"
+    }
+  ]
+}

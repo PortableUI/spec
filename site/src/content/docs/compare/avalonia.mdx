@@ -1,0 +1,106 @@
+---
+title: Compared with Avalonia
+description: How PortableUI differs from Avalonia's shapes, and why.
+sidebar:
+  label: Avalonia
+---
+import Why from '../../../components/Why.astro';
+
+**Of the .NET frameworks here, Avalonia's shapes are the closest to PortableUI.** It has `Arc` and `Sector` with a start
+and a sweep, conic gradients, springs, and transitions that run when a value changes. The main differences are that
+shapes are placed by layout and that dashes are counted in stroke widths.
+
+## Names
+
+`Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon`, `Path`, `Arc` and `Sector` are the same in both. So are `Fill`,
+`Stroke`, `StrokeLineCap`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `StartAngle`, `SweepAngle`,
+`Points`, `Data` and `FillRule`, apart from the first capital.
+
+| PortableUI | Avalonia |
+| --- | --- |
+| `Canvas`, `Group` | `Canvas` |
+| `viewBox` | A `Viewbox` around it |
+| `Circle` | `Ellipse` |
+| `x1`, `y1`, `x2`, `y2` | `StartPoint`, `EndPoint` |
+| `strokeWidth`, `strokeLineJoin` | `StrokeThickness`, `StrokeJoin` |
+| Cap `butt` | `Flat` |
+| `cornerRadius` | `RadiusX`, `RadiusY` |
+| `conicGradient` | `ConicGradientBrush` |
+| `shadows` | `DropShadowEffect`, or `BoxShadow` on a `Border` |
+| `TextLine` | `TextBlock` |
+| `fit` | `Stretch` |
+
+## What differs
+
+### Shapes and strokes
+
+| | Avalonia | PortableUI | Why |
+| --- | --- | --- | --- |
+| Placing a shape in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Sizes in a `Canvas` | Numbers | Numbers or percentages | <Why id="percentages" /> |
+| Arc and sector | Fit a box | Center and radius | <Why id="arc-box" /> |
+| Stretched arc | Elliptical | Always circular | <Why id="arc-circular" /> |
+| `Sector` | No inner radius | `innerRadius` | <Why id="donut" /> |
+| Rounded corners | `RadiusX` and `RadiusY`, for all corners | One radius, or one for each corner | <Why id="corners" /> |
+| Fill rule by default | `EvenOdd` | `nonzero` | <Why id="fill-rule" /> |
+| Stroke width by default | 0, or 1 on lines and arcs | 1 | <Why id="stroke-width" /> |
+| Stroke position | Inside the box, for rectangles, arcs and sectors | Centered on the edge | <Why id="centered" /> |
+| Dash lengths | Multiples of the stroke width | Logical units | <Why id="dashes" /> |
+| Miter limit by default | 10 | 4 | <Why id="miter" /> |
+
+### Paint, text and motion
+
+| | Avalonia | PortableUI | Why |
+| --- | --- | --- | --- |
+| See-through color | `#AARRGGBB` | `#RRGGBBAA` | <Why id="color" /> |
+| Linear gradient by default | Corner to corner | Left to right | <Why id="gradient-direction" /> |
+| Conic gradient starts at | 12 o'clock | 3 o'clock | <Why id="conic-zero" /> |
+| Shadows on a shape | One effect | A list | <Why id="shadows" /> |
+| Shadow by default | Offset 3.5 each way, blur 5 | No offset or blur | <Why id="shadow-start" /> |
+| Blur of 10 | Standard deviation of about 3.4 | Standard deviation of 5 | <Why id="blur" /> |
+| Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
+| Clip | A geometry | A shape | <Why id="clip" /> |
+| Animation | `Transitions`, set for each property | One `transition`, with two timings | [Two cover most designs](/foundation/animation/#timing-groups) |
+| Text | Wraps | `TextLine` is one line, one style | <Why id="text" /> |
+
+Images fit inside their box by default in both.
+
+### Layout
+
+| PortableUI | Avalonia |
+| --- | --- |
+| `Row`, `Column` | `StackPanel`, or `WrapPanel` where it wraps |
+| `Box` | `Border` |
+| `ZStack` | `Panel` |
+| `Grid`, with `columns` | `Grid`, with `ColumnDefinitions` |
+| `"auto"`, `"1fr"` | `Auto`, `*` |
+| `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
+| `Text` | `TextBlock` |
+| `gap` | `Spacing` |
+| `grow` | `Grid`, with `*` sizes |
+| `alignSelf`, `justifySelf` | `HorizontalAlignment`, `VerticalAlignment` |
+
+| | Avalonia | PortableUI | Why |
+| --- | --- | --- | --- |
+| Background | On every panel | On every container | <Why id="look" /> |
+| Border, corners, padding and shadows | On a separate `Border` | On every container | <Why id="look" /> |
+| Margins | On every element | None | <Why id="margin" /> |
+| Settings a parent reads | Attached properties, such as `Grid.Row` | Plain settings on the child | <Why id="placement" /> |
+| Spreading children out | None on `StackPanel` | `justifyContent` | <Why id="spreading" /> |
+| A child's cell in a `Grid` | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |
+| Column widths in a `Grid` | Numbers, `Auto` or `*` | Percentages too | [They suit a sidebar](/layout/containers/grid/#column-widths) |
+| Row heights in a `Grid` | In `RowDefinitions` | On each `GridRow` | <Why id="row-heights" /> |
+| `Auto` columns when space is short | Keep their width, so text runs past the edge | Get narrower, so text wraps | <Why id="auto-narrows" /> |
+| A shape | Can stretch to its space | Keeps its size | <Why id="shape-stretch" /> |
+
+## What Avalonia has that PortableUI doesn't
+
+- **Elliptical arcs and sectors.** A [`Path`](/graphics/shapes/path/) can draw them here.
+- **Radial gradients with two radii and an off-center origin.**
+- **Shadows with spread, and inner shadows,** on a `Border`. Inner shadows are [left for later](/decisions/#left-for-later).
+- **Input and controls.** They are left to components.
+
+## Where this comes from
+
+[Avalonia's source](https://github.com/AvaloniaUI/Avalonia/tree/master/src/Avalonia.Controls/Shapes). Corrections are
+welcome.

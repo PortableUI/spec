@@ -1,0 +1,33 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A white card with a soft shadow"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Rectangle",
+      "shadows": [
+        {
+          "color": "#0000001f",
+          "y": 1,
+          "blur": 3
+        },
+        {
+          "color": "#00000029",
+          "y": 10,
+          "blur": 24
+        }
+      ],
+      "fill": "#ffffff",
+      "x": 20,
+      "y": 20,
+      "width": 120,
+      "height": 70,
+      "cornerRadius": 12
+    }
+  ]
+}

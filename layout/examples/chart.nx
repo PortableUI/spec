@@ -1,0 +1,22 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Column gap=4>
+  <Text fontSize=14>Visitors this week</Text>
+  <Canvas viewBox=<ViewBox width=200 height=80 />>
+    <Polyline
+      points={
+        <Point x=4 y=70 />
+        <Point x=52 y=44 />
+        <Point x=100 y=56 />
+        <Point x=148 y=20 />
+        <Point x=196 y=10 />
+      }
+      stroke=<Paint.color color=#2563eb />
+      strokeWidth=3
+      strokeLineJoin=round
+      strokeLineCap=round
+    />
+  </Canvas>
+</Column>

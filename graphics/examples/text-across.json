@@ -1,0 +1,28 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A word centered on an upright line"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Line",
+      "stroke": "#f87171",
+      "x1": 80,
+      "y1": 20,
+      "x2": 80,
+      "y2": 100
+    },
+    {
+      "type": "TextLine",
+      "x": 80,
+      "y": 68,
+      "textAnchor": "middle",
+      "fontSize": 24,
+      "text": "Center"
+    }
+  ]
+}

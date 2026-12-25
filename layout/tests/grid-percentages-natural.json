@@ -1,0 +1,15 @@
+{
+  "description": "While the grid's own size follows from its content, a percentage counts as auto",
+  "width": 300,
+  "element": {"type": "Row", "alignItems": "start", "children": [
+    {"type": "Grid", "columns": ["50%", "auto"], "children": [
+      {"type": "Rectangle", "width": 60, "height": 20},
+      {"type": "Rectangle", "width": 20, "height": 20}
+    ]}
+  ]},
+  "places": {
+    "/children/0": [0, 0, 80, 20],
+    "/children/0/children/0": [0, 0, 60, 20],
+    "/children/0/children/1": [40, 0, 20, 20]
+  }
+}

@@ -1,0 +1,69 @@
+---
+title: Decisions to review
+description: Every choice that people may disagree with, with a proposal and the best case against it.
+---
+import DecisionList from '../../components/DecisionList.astro';
+
+Every choice here has a proposal, and none is settled. **Leaning** means there is a clear preference. **Open** means the
+other side may well be better. Follow a link for the reasons.
+
+## Settle these first
+
+Much else depends on these, or they affect what people can build.
+
+<DecisionList first />
+
+## All of them
+
+### Names and form
+
+<DecisionList pages={['/', '/compare/svg/']} />
+
+### Canvas and elements
+
+<DecisionList pages={['/graphics/canvas/', '/foundation/ui-element/', '/graphics/group/', '/foundation/transforms/', '/graphics/clipping/']} />
+
+### Shapes
+
+<DecisionList
+  pages={['/graphics/shapes/', '/graphics/shapes/rectangle/', '/graphics/shapes/polyline/', '/graphics/shapes/path/', '/graphics/shapes/sector/']}
+/>
+
+### Arc
+
+<DecisionList pages={['/graphics/shapes/arc/']} />
+
+### Paint and stroke
+
+<DecisionList pages={['/foundation/paint/', '/graphics/stroke/', '/foundation/shadows/']} />
+
+### Text and images
+
+<DecisionList pages={['/graphics/text-line/', '/graphics/image/']} />
+
+### Layout
+
+<DecisionList
+  pages={[
+    '/layout/', '/layout/containers/', '/layout/containers/row/', '/layout/containers/box/',
+    '/layout/containers/z-stack/', '/layout/containers/grid/', '/layout/containers/grid-row/', '/layout/text/',
+    '/layout/size/', '/layout/placing/', '/layout/look/', '/layout/sizing-rules/',
+    '/layout/shared-code/'
+  ]}
+/>
+
+### Animation and effects
+
+<DecisionList pages={['/foundation/animation/']} />
+
+## Left for later
+
+These aren't in the draft, and nothing in it should rule them out. Say so if you need one before trying PortableUI.
+
+- **Effects:** blur, blending one element into another, masks, inner shadows, and custom shaders.
+- **Shapes:** smooth "squircle" corners, rounded corners on a `Polygon` or `Sector`, and arrowheads.
+- **Paint:** repeating gradients, pictures and patterns as paint, several fills or strokes on one shape, and strokes that
+  keep their width when scaled.
+- **Text:** several styles in a line, outlined text, text along a path, and digits of equal width.
+- **Layout:** [percentages for the size of any element, and scrolling](/layout/#left-for-later).
+- **Animation:** looping timelines, and values that a program changes every frame.

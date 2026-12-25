@@ -1,0 +1,107 @@
+---
+title: Compared with Uno
+description: How PortableUI differs from the shapes in Uno Platform, and why.
+sidebar:
+  label: Uno
+---
+import Why from '../../../components/Why.astro';
+
+**Uno brings the WinUI API to other platforms, and its shapes are close to [WPF's](/compare/wpf/).** Most names carry
+over. The main differences are that shapes are placed by layout, that dashes are counted in stroke widths, and that
+there is no simple arc.
+
+## Names
+
+`Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon` and `Path` are the same in both. So are `Fill`, `Stroke`,
+`StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `Points`, `Data` and `FillRule`, apart from
+the first capital.
+
+| PortableUI | Uno |
+| --- | --- |
+| `Canvas`, `Group` | `Canvas` |
+| `viewBox` | A `Viewbox` around it |
+| `Circle` | `Ellipse` |
+| `Arc`, `Sector` | A `Path` with an `ArcSegment` |
+| `strokeWidth` | `StrokeThickness` |
+| `strokeLineCap` | `StrokeStartLineCap`, `StrokeEndLineCap`, `StrokeDashCap` |
+| Cap `butt` | `Flat` |
+| `cornerRadius` | `RadiusX`, `RadiusY` |
+| `linearGradient`, `radialGradient` | `LinearGradientBrush`, `RadialGradientBrush` |
+| `shadows` | `ThemeShadow`, or `ShadowContainer` in Uno Toolkit |
+| `transform` | `RenderTransform` |
+| `TextLine` | `TextBlock` |
+| `fit` | `Stretch` |
+
+## What differs
+
+### Shapes and strokes
+
+| | Uno | PortableUI | Why |
+| --- | --- | --- | --- |
+| Placing a shape in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Sizes in a `Canvas` | Numbers | Numbers or percentages | <Why id="percentages" /> |
+| Arc | End point, size, a large-arc flag and a direction | Center, start and sweep | <Why id="arc-animates" /> |
+| Rounded corners | `RadiusX` and `RadiusY`, for all corners | One radius, or one for each corner | <Why id="corners" /> |
+| Fill rule by default | `EvenOdd` | `nonzero` | <Why id="fill-rule" /> |
+| Line caps | Start, end and dashes set apart | One setting | <Why id="one-cap" /> |
+| Dash lengths | Multiples of the stroke width | Logical units | <Why id="dashes" /> |
+| Miter limit by default | 10 | 4 | <Why id="miter" /> |
+
+A stroke is 1 wide by default in both, and neither fills a shape until you ask.
+
+### Paint, text and motion
+
+| | Uno | PortableUI | Why |
+| --- | --- | --- | --- |
+| See-through color | `#AARRGGBB` | `#RRGGBBAA` | <Why id="color" /> |
+| Linear gradient by default | Corner to corner | Left to right | <Why id="gradient-direction" /> |
+| Conic gradient | No brush for it | `conicGradient` | <Why id="conic" /> |
+| Shadows | From an element's height, with `ThemeShadow` | A list, each with its own offset, blur and color | <Why id="blur" /> |
+| Turning and scaling | About the top left of the element's box | About 0,0 of its coordinates | <Why id="pivot" /> |
+| Animation | Mostly storyboards | Follows from a changed value | <Why id="transition" /> |
+| Text | Wraps, and can mix styles | `TextLine` is one line, one style | <Why id="text" /> |
+
+### Layout
+
+| PortableUI | Uno |
+| --- | --- |
+| `Row`, `Column` | `StackPanel` |
+| `Box` | `Border` |
+| `ZStack` | `Grid` with one cell |
+| `Grid`, with `columns` | `Grid`, with `ColumnDefinitions` |
+| `"auto"`, `"1fr"` | `Auto`, `*` |
+| `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
+| `Text` | `TextBlock` |
+| `gap` | `Spacing` |
+| `grow` | `Grid`, with `*` sizes |
+| `alignSelf`, `justifySelf` | `HorizontalAlignment`, `VerticalAlignment` |
+
+| | Uno | PortableUI | Why |
+| --- | --- | --- | --- |
+| Shadows | Not a setting of a panel | On every container | <Why id="look" /> |
+| Margins | On every element | None | <Why id="margin" /> |
+| Settings a parent reads | Attached properties, such as `Grid.Row` | Plain settings on the child | <Why id="placement" /> |
+| Spreading children out | None on `StackPanel` | `justifyContent` | <Why id="spreading" /> |
+| A child's cell in a `Grid` | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |
+| Column widths in a `Grid` | Numbers, `Auto` or `*` | Percentages too | [They suit a sidebar](/layout/containers/grid/#column-widths) |
+| Row heights in a `Grid` | In `RowDefinitions` | On each `GridRow` | <Why id="row-heights" /> |
+| A shape | Can stretch to its space | Keeps its size | <Why id="shape-stretch" /> |
+
+## What PortableUI adds
+
+- **[`Arc`](/graphics/shapes/arc/) and [`Sector`](/graphics/shapes/sector/),** with angles that animate.
+- **One [`transition`](/foundation/animation/)** that covers every setting of a shape.
+
+## What Uno has that PortableUI doesn't
+
+- **Radial gradients with two radii and an off-center origin.**
+- **Shadows with spread, and inner shadows,** in Uno Toolkit's `ShadowContainer`. Inner shadows are
+  [left for later](/decisions/#left-for-later).
+- **Input and controls.** They are left to components.
+
+## Where this comes from
+
+[Uno's source at 22e02f0](https://github.com/unoplatform/uno/tree/22e02f0/src/Uno.UI/UI/Xaml/Shapes), and the
+documentation for
+[`ShadowContainer`](https://platform.uno/docs/articles/external/uno.toolkit.ui/doc/controls/ShadowContainer.html).
+Corrections are welcome.

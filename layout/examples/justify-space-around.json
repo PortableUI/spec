@@ -1,0 +1,27 @@
+{
+  "type": "Row",
+  "justifyContent": "spaceAround",
+  "children": [
+    {
+      "type": "Box",
+      "width": 36,
+      "height": 36,
+      "background": "#93c5fd",
+      "cornerRadius": 6
+    },
+    {
+      "type": "Box",
+      "width": 36,
+      "height": 36,
+      "background": "#2563eb",
+      "cornerRadius": 6
+    },
+    {
+      "type": "Box",
+      "width": 36,
+      "height": 36,
+      "background": "#1e3a8a",
+      "cornerRadius": 6
+    }
+  ]
+}

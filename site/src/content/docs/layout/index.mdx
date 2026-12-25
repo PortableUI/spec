@@ -1,0 +1,60 @@
+---
+title: Layout
+description: Containers that place their content themselves.
+---
+import Decision from '../../../components/Decision.astro';
+import Examples from '../../../components/Examples.astro';
+
+**This part is a first proposal.** The names of the elements are close to settled, and most other choices are Open.
+
+In a [canvas](/graphics/canvas/), a program gives every element its place. In a layout, the parent works out the
+places, so content can change and the space can be any size.
+
+<Examples of={{ 'A card': 'card' }} />
+
+## Elements
+
+| Element | What it is |
+| --- | --- |
+| [Containers](/layout/containers/) | `Row`, `Column`, `Box`, `ZStack` and `Grid`, which place their children |
+| [`Text`](/layout/text/) | Text that wraps |
+
+A container can also hold a [`Canvas`](/graphics/canvas/), which places its children by coordinates, and
+[any shape, image or group](/layout/placing/#shapes-in-a-layout).
+
+## An element or a setting?
+
+**Something is an element when it arranges its children in a new way. It is a setting when it changes how one element looks,
+or its size.** So `Row` and `ZStack` are elements, while padding, a border and a width are settings.
+
+- **Each element has only the settings that suit it.** Containers have padding and a background. `Text` and shapes don't, so
+  text on a color goes in a `Box`.
+- **When order matters, use two containers.** Padding is always inside the background. For space outside it, put the `Box`
+  in another one.
+- **`wrap` is a setting,** although it can change the arrangement. Until a `Row` is full, it makes no difference.
+
+## If you know CSS
+
+**`Row` and `Column` act like flexboxes, `Grid` like a grid, and `Box` and `ZStack` like grids with one cell.** The settings have CSS's
+names, and mean the same. [The CSS page](/compare/css/) lists what differs. The main points are:
+
+- **Sizes include the padding and border,** as with `box-sizing: border-box`.
+- **There is no `margin`.** `gap` and `padding` make the space.
+- **Only text and containers get narrower** when a row is too full.
+
+## Left for later
+
+- **More for grids,** such as [filling them by column](/layout/containers/grid/#left-for-later).
+- **Percentages for the size of any element.** Only a [canvas](/graphics/canvas/#percentages) and the
+  [columns and rows of a grid](/layout/containers/grid/#column-widths) have them. [`grow`](/layout/placing/) covers most other
+  uses.
+- **A `shape` for a container,** such as an ellipse or cut corners, which its background, border, shadow and clipping would
+  follow.
+- **Dashed borders.**
+- **Scrolling.** It needs input, so it belongs with components.
+- **Text in several styles.**
+
+## Why this way
+
+<Decision id="element-or-setting" />
+<Decision id="css-names" />

@@ -1,0 +1,18 @@
+{
+  "description": "Rows as tall as their content, with a set height, and with a share of what is left",
+  "width": 100,
+  "height": 200,
+  "element": {"type": "Grid", "columns": ["1fr"], "gap": 10, "children": [
+    {"type": "GridRow", "children": [{"type": "Rectangle", "width": 20, "height": 20}]},
+    {"type": "GridRow", "height": "1fr", "children": [{"type": "Box"}]},
+    {"type": "GridRow", "height": 30, "alignItems": "end", "children": [{"type": "Rectangle", "width": 20, "height": 20}]}
+  ]},
+  "places": {
+    "": [0, 0, 100, 200],
+    "/children/0": [0, 0, 100, 20],
+    "/children/1": [0, 30, 100, 130],
+    "/children/1/children/0": [0, 30, 100, 130],
+    "/children/2": [0, 170, 100, 30],
+    "/children/2/children/0": [0, 180, 20, 20]
+  }
+}

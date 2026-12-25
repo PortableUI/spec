@@ -1,0 +1,12 @@
+{
+  "type": "Box",
+  "height": 96,
+  "background": "#eff6ff",
+  "cornerRadius": 8,
+  "justifyItems": "center",
+  "alignItems": "center",
+  "child": {
+    "type": "Text",
+    "text": "Nothing here yet"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A gradient around a ring"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Arc",
+      "stroke": {
+        "type": "conicGradient",
+        "startAngle": -90,
+        "stops": [
+          {
+            "offset": 0,
+            "color": "#2563eb"
+          },
+          {
+            "offset": 1,
+            "color": "#f472b6"
+          }
+        ]
+      },
+      "strokeWidth": 16,
+      "cx": 80,
+      "cy": 60,
+      "r": 42,
+      "startAngle": -90,
+      "sweepAngle": 300
+    }
+  ]
+}

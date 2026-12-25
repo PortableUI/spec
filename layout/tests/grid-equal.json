@@ -1,0 +1,13 @@
+{
+  "description": "Equal shares stay equal, also when a word doesn't fit",
+  "width": 100,
+  "element": {"type": "Grid", "columns": ["1fr", "1fr"], "children": [
+    {"type": "Text", "text": "xxxxxxxxxx"},
+    {"type": "Text", "text": "xx"}
+  ]},
+  "places": {
+    "": [0, 0, 100, 24],
+    "/children/0": [0, 0, 50, 24],
+    "/children/1": [50, 0, 50, 24]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A word whose capital letter is centered on a level line"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Line",
+      "stroke": "#f87171",
+      "x1": 10,
+      "y1": 60,
+      "x2": 150,
+      "y2": 60
+    },
+    {
+      "type": "TextLine",
+      "x": 36,
+      "y": 60,
+      "verticalAnchor": "middle",
+      "fontSize": 24,
+      "text": "Center"
+    }
+  ]
+}

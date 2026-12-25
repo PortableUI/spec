@@ -1,0 +1,72 @@
+---
+title: How the parts fit together
+description: What each part of PortableUI covers, and what depends on what.
+---
+import Examples from '../../components/Examples.astro';
+
+PortableUI is one spec with one version, in four parts. Each part builds only on the ones above it.
+
+| Part | What's in it | Builds on |
+| --- | --- | --- |
+| **Foundation** | [`UIElement`](/foundation/ui-element/), which every element is, [`Container`](/foundation/container/), [units](/foundation/units/), [paint](/foundation/paint/), [shadows](/foundation/shadows/), [fonts](/foundation/fonts/), [transforms](/foundation/transforms/), [animation](/foundation/animation/) | Nothing |
+| **Graphics** | [`Canvas`](/graphics/canvas/), [`Group`](/graphics/group/), [shapes](/graphics/shapes/), [`TextLine`](/graphics/text-line/), [`Image`](/graphics/image/) | Foundation |
+| **Layout** | [`Row`](/layout/containers/row/), [`Column`](/layout/containers/column/), [`Box`](/layout/containers/box/), [`ZStack`](/layout/containers/z-stack/), [`Grid`](/layout/containers/grid/), [`Text`](/layout/text/) | Foundation. `Canvas` connects it to Graphics |
+| **Components** | Buttons, text fields and more, made from the parts above | All of them. Later |
+
+## What an engine supports
+
+An engine supports **Graphics**, or **Graphics and Layout**. Foundation isn't something to support by itself. It is what
+the others are described with.
+
+[Engines](/engines/) says how support is tested.
+
+## One kind of element, two kinds of parents
+
+**Everything is an element, and the parent decides where it goes.** Parents do that in one of two ways:
+
+| In a | An element goes | Good for |
+| --- | --- | --- |
+| `Canvas` or `Group` | At its own coordinates | Charts, icons, gauges |
+| `Row`, `Column`, `Box`, `ZStack` or `Grid` | Where the parent puts it | Cards, forms, screens |
+
+**Any element can go in either.** A `Canvas` can be a child of a `Column`, such as a chart in a card. A `Row` can sit at a point
+in a `Canvas`, such as a legend in a chart. A `Circle` can go in a `Row`, [beside text](/layout/placing/#shapes-in-a-layout). Only a
+[`GridRow`](/layout/containers/grid-row/) needs a certain parent.
+
+<Examples of={{ 'A chart with a title': 'chart' }} />
+
+### Which coordinates
+
+In a `Canvas` or `Group`, these say where an element is. Other parents ignore them:
+
+| Element | Placed with |
+| --- | --- |
+| `Rectangle`, `Image`, `TextLine`, `Text` and every container | `x` and `y` |
+| `Circle`, `Ellipse`, `Arc`, `Sector` | `cx` and `cy`, the center |
+| `Line`, `Polyline`, `Polygon`, `Path` | Their own points |
+| `Group` | Nothing of its own. Its children count from the same corner as the group does |
+
+A `transform` moves any of them, wherever they are.
+
+## Shape or box?
+
+| Use | For | Its size |
+| --- | --- | --- |
+| A [shape](/graphics/shapes/) | A mark in a picture: a bar in a chart, a dot, a needle | What it says |
+| A [`Box`](/layout/containers/box/) or another container | What is around content: a background, a border, a card, a pill, a dividing line, a progress bar | Fits its content, or stretches to its space |
+
+XAML has the same split between `Border` and `Rectangle`, and the web has it between a `div` and SVG's `rect`.
+
+## Where text goes
+
+- **[`TextLine`](/graphics/text-line/)** is in Graphics. It is one line at a point, like a label on a chart.
+- **[`Text`](/layout/text/)** is in Layout, because its height depends on the width it is given.
+
+Both have the same [settings for their letters](/foundation/fonts/).
+
+## What components will add
+
+- **Behavior and look are separate.** A button knows about pressing, focus and accessibility. A template draws it from the
+  parts above, so it looks the same on every engine and anyone can restyle it.
+- **Native controls still have a place.** An app can choose the platform's own button or date picker instead.
+- **A component can travel too.** Written in [NX](https://github.com/nx-lang/nx), one version should work on every engine.

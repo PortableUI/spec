@@ -1,0 +1,3 @@
+import "./gauge.nx"
+
+<Gauge value=0.9 label="90%" />

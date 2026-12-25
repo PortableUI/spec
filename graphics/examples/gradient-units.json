@@ -1,0 +1,178 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "The same gradient on three bars, measured by each bar and by the drawing"
+  },
+  "viewBox": {
+    "width": 480,
+    "height": 130
+  },
+  "children": [
+    {
+      "type": "Group",
+      "children": [
+        {
+          "type": "Rectangle",
+          "fill": {
+            "type": "linearGradient",
+            "x2": 0,
+            "y2": 1,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#dc2626"
+              },
+              {
+                "offset": 1,
+                "color": "#059669"
+              }
+            ]
+          },
+          "x": 50,
+          "y": 60,
+          "width": 34,
+          "height": 40
+        },
+        {
+          "type": "Rectangle",
+          "fill": {
+            "type": "linearGradient",
+            "x2": 0,
+            "y2": 1,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#dc2626"
+              },
+              {
+                "offset": 1,
+                "color": "#059669"
+              }
+            ]
+          },
+          "x": 96,
+          "y": 15,
+          "width": 34,
+          "height": 85
+        },
+        {
+          "type": "Rectangle",
+          "fill": {
+            "type": "linearGradient",
+            "x2": 0,
+            "y2": 1,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#dc2626"
+              },
+              {
+                "offset": 1,
+                "color": "#059669"
+              }
+            ]
+          },
+          "x": 142,
+          "y": 40,
+          "width": 34,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "type": "Group",
+      "children": [
+        {
+          "type": "Rectangle",
+          "fill": {
+            "type": "linearGradient",
+            "y1": 15,
+            "x2": 0,
+            "y2": 100,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#dc2626"
+              },
+              {
+                "offset": 1,
+                "color": "#059669"
+              }
+            ],
+            "units": "local"
+          },
+          "x": 300,
+          "y": 60,
+          "width": 34,
+          "height": 40
+        },
+        {
+          "type": "Rectangle",
+          "fill": {
+            "type": "linearGradient",
+            "y1": 15,
+            "x2": 0,
+            "y2": 100,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#dc2626"
+              },
+              {
+                "offset": 1,
+                "color": "#059669"
+              }
+            ],
+            "units": "local"
+          },
+          "x": 346,
+          "y": 15,
+          "width": 34,
+          "height": 85
+        },
+        {
+          "type": "Rectangle",
+          "fill": {
+            "type": "linearGradient",
+            "y1": 15,
+            "x2": 0,
+            "y2": 100,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#dc2626"
+              },
+              {
+                "offset": 1,
+                "color": "#059669"
+              }
+            ],
+            "units": "local"
+          },
+          "x": 392,
+          "y": 40,
+          "width": 34,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "type": "TextLine",
+      "x": 113,
+      "y": 120,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "units: box"
+    },
+    {
+      "type": "TextLine",
+      "x": 363,
+      "y": 120,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "units: local"
+    }
+  ]
+}

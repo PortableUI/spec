@@ -1,0 +1,138 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A line chart with eight points"
+  },
+  "viewBox": {
+    "width": 320,
+    "height": 160
+  },
+  "children": [
+    {
+      "type": "Line",
+      "key": "axis",
+      "stroke": "#d1d5db",
+      "x1": 20,
+      "y1": 140,
+      "x2": 300,
+      "y2": 140
+    },
+    {
+      "type": "Polygon",
+      "key": "area",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "fill": {
+        "type": "linearGradient",
+        "y1": 20,
+        "x2": 0,
+        "y2": 140,
+        "stops": [
+          {
+            "offset": 0,
+            "color": "#2563eb66"
+          },
+          {
+            "offset": 1,
+            "color": "#2563eb00"
+          }
+        ],
+        "units": "local"
+      },
+      "points": [
+        {
+          "x": 20,
+          "y": 140
+        },
+        {
+          "x": 20,
+          "y": 110
+        },
+        {
+          "x": 60,
+          "y": 90
+        },
+        {
+          "x": 100,
+          "y": 98
+        },
+        {
+          "x": 140,
+          "y": 60
+        },
+        {
+          "x": 180,
+          "y": 72
+        },
+        {
+          "x": 220,
+          "y": 40
+        },
+        {
+          "x": 260,
+          "y": 54
+        },
+        {
+          "x": 300,
+          "y": 30
+        },
+        {
+          "x": 300,
+          "y": 140
+        }
+      ]
+    },
+    {
+      "type": "Polyline",
+      "key": "line",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500
+        }
+      },
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "strokeLineCap": "round",
+      "strokeLineJoin": "round",
+      "points": [
+        {
+          "x": 20,
+          "y": 110
+        },
+        {
+          "x": 60,
+          "y": 90
+        },
+        {
+          "x": 100,
+          "y": 98
+        },
+        {
+          "x": 140,
+          "y": 60
+        },
+        {
+          "x": 180,
+          "y": 72
+        },
+        {
+          "x": 220,
+          "y": 40
+        },
+        {
+          "x": 260,
+          "y": 54
+        },
+        {
+          "x": 300,
+          "y": 30
+        }
+      ]
+    }
+  ]
+}

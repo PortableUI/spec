@@ -1,0 +1,15 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Grid height=120 columns={fr(1)} gap=6>
+  <GridRow>
+    <Text fontSize=14>Title</Text>
+  </GridRow>
+  <GridRow height={fr(1)}>
+    <Box background=<Paint.color color=#93c5fd /> />
+  </GridRow>
+  <GridRow height=20>
+    <Box background=<Paint.color color=#2563eb /> />
+  </GridRow>
+</Grid>

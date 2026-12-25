@@ -1,0 +1,32 @@
+---
+title: UIElement
+description: What every element has, whatever it is.
+element: UIElement
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Hierarchy from '../../../components/Hierarchy.astro';
+
+Every element is a `UIElement`, from a `Circle` to a `Row`, and has these properties.
+
+## Definition
+
+<Definition of={['UIElement', 'Accessibility']} />
+
+## Details
+
+- **`key`** lets the engine match an element with its earlier self when it changes, so it can animate between
+  the two. It has to be unique among siblings, not in the whole tree. Without one, an element is matched by its
+  position.
+- **`transform`** is described in [Transforms](/foundation/transforms/).
+- **`transition`, `enter` and `exit`** are described in [Animation](/foundation/animation/).
+- **`grow`, `alignSelf` and `justifySelf`** are for the [container that the element is in](/layout/placing/).
+
+## What inherits from it
+
+<Hierarchy of="UIElement" />
+
+## Why this way
+
+<Decision id="ui-element-name" />
+<Decision id="key-name" />

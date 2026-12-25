@@ -1,0 +1,23 @@
+---
+title: Polygon
+description: Straight lines through a list of points, closed back to the first.
+element: Polygon
+---
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
+
+`Polygon` works like SVG's `polygon`, with its points as a list instead of text. Triangles, stars and arrows are all
+polygons.
+
+<Examples of={{ Triangle: 'polygon-triangle', 'Star, with evenodd': 'polygon-star' }} />
+
+## Definition
+
+<Definition of={['Polygon', 'Point']} />
+
+## Details
+
+- **It closes by itself.** The first point doesn't have to be repeated at the end.
+- **One or two points** draw nothing.
+- **`fillRule`** works as it does in [`Path`](/graphics/shapes/path/#fill-rule).
+- **Points animate** as they do in a [`Polyline`](/graphics/shapes/polyline/#animation).

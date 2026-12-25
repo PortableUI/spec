@@ -1,0 +1,28 @@
+---
+title: Column
+description: Children one below another.
+element: Column
+---
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
+
+`Column` acts like a CSS flexbox with `flex-direction: column`.
+
+<Examples of={{ 'A list with a line': 'list' }} />
+
+A [`Box`](/layout/containers/box/) with only a `height` stretches across, which makes it a dividing line.
+
+## Definition
+
+<Definition of={['Column']} />
+
+## Details
+
+- **`justifyContent` and `alignItems` swap directions** compared with a [`Row`](/layout/containers/row/). `justifyContent` works from
+  top to bottom, and `alignItems` from side to side.
+- **Space is only left over if the column has more height than it needs,** for example from its own `height` or from a row
+  that stretches it.
+- **Children don't get shorter** when there are too many. They run past the end.
+- **A column doesn't wrap.**
+
+[The `Row` page](/layout/containers/row/#row-column-names) says why it is called a `Column`.

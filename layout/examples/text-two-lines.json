@@ -1,0 +1,5 @@
+{
+  "type": "Text",
+  "maxLines": 2,
+  "text": "After two lines, the rest of this text gives way to an ellipsis at the end."
+}

@@ -1,0 +1,22 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A wide ellipse"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Ellipse",
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "fill": "#bfdbfe",
+      "cx": 80,
+      "cy": 60,
+      "rx": 64,
+      "ry": 38
+    }
+  ]
+}

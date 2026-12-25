@@ -1,0 +1,21 @@
+---
+/** Where the angles are, with one example arc. */
+import { arcPath, pointAt } from '@portableui/renderer/shapes.ts';
+
+const labels = [0, 90, 180, 270].map((angle) => {
+  const [x, y] = pointAt(130, 100, 84, angle);
+  return { angle, x, y, anchor: angle === 0 ? 'start' : angle === 180 ? 'end' : 'middle' };
+});
+---
+
+<figure class="angles not-content">
+  <svg viewBox="0 0 260 200" role="img" aria-label="Zero degrees points right, 90 down, 180 left and 270 up. An example arc starts at 0 and sweeps 120 degrees clockwise, ending at the lower left.">
+    <circle cx="130" cy="100" r="60" class="ring" />
+    <path d="M70 100H190M130 40V160" class="axis" />
+    <path d={arcPath(130, 100, 60, 0, 120)} class="example" />
+    {labels.map(({ angle, x, y, anchor }) => (
+      <text x={x} y={y + 5} text-anchor={anchor}>{angle}°</text>
+    ))}
+  </svg>
+  <figcaption>This arc starts at 0 and sweeps 120 degrees.</figcaption>
+</figure>

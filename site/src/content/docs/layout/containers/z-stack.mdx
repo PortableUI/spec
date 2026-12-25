@@ -1,0 +1,36 @@
+---
+title: ZStack
+description: Children on top of each other.
+element: ZStack
+---
+import Decision from '../../../../components/Decision.astro';
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
+
+A `ZStack` puts its children in the same space, and later ones are on top. It works like SwiftUI's. In CSS, the closest
+match is a grid with one cell.
+
+<Examples of={{ 'A badge': 'badge' }} />
+
+## Definition
+
+<Definition of={['ZStack']} />
+
+## Details
+
+- **Each child is placed by itself,** so each needs a place in both directions:
+
+  | | Side to side | Top to bottom |
+  | --- | --- | --- |
+  | For all the children, on the `ZStack` | `justifyItems` | `alignItems` |
+  | For one child, on that child | `justifySelf` | `alignSelf` |
+
+- **Without a size,** it is as large as its largest child. Children that stretch then grow to match, so a background fits
+  behind content of any size.
+- **It is `justifyItems` here and `justifyContent` in a `Row`,** as in CSS. A row spreads its children out as a group, and a
+  `ZStack` places each one separately.
+
+## Why this way
+
+<Decision id="z-stack-name" />
+<Decision id="box-alignment" />

@@ -1,0 +1,26 @@
+{
+  "name": "@portableui/site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The PortableUI Graphics spec site: what each type means, and why it is defined that way.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "@portableui/renderer": "*",
+    "astro": "^7.5.3",
+    "starlight-links-validator": "^0.27.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  }
+}

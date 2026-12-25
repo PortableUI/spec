@@ -1,0 +1,10 @@
+---
+/** NX source with highlighting. Long lines wrap, because comments are meant to be read. */
+import { Code } from '@astrojs/starlight/components';
+
+interface Props {
+  code: string;
+}
+---
+
+<Code code={Astro.props.code} lang="nx" frame="none" wrap hangingIndent={2} />

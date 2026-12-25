@@ -1,0 +1,51 @@
+---
+title: Color and gradients
+description: What a fill, a stroke or a background is painted with.
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Examples from '../../../components/Examples.astro';
+import Picture from '../../../components/Picture.astro';
+
+A paint is a color or a gradient. A shape's `fill` and [`stroke`](/graphics/stroke/) each take one, and so do a container's
+[`background` and `border`](/layout/look/).
+
+<Examples of={{ Linear: 'gradient-linear', Radial: 'gradient-radial', Conic: 'gradient-conic' }} />
+
+## Definition
+
+<Definition of={['Paint', 'GradientStop', 'GradientUnits']} />
+
+## Colors
+
+A color is written `#rrggbb`, or `#rrggbbaa` with transparency. Colors are sRGB. In the JSON an engine receives, a plain
+color is only that string.
+
+## Gradients
+
+Left alone, a linear gradient goes from left to right, a radial one from the middle to the edges, and a conic one
+clockwise from 3 o'clock.
+
+- **Two equal offsets** make a sharp edge.
+- **Past the first and last stops,** the end colors continue.
+- **Colors mix in sRGB,** with premultiplied alpha. A color that fades to transparent keeps its hue.
+
+### Units
+
+By default, 0 to 1 spans the box around the shape. With `units` set to `local`, coordinates are the shape's own, so
+several shapes can share one gradient:
+
+<Picture name="gradient-units" />
+
+- **The box ignores the stroke.** For an `Arc` or `Sector` it is the box of the whole circle, so the colors stay still
+  while the angle animates.
+- **In a box that isn't square,** a radial gradient becomes an ellipse. A linear one keeps its bands square to its line.
+- **A box with no width or height** still works for a linear gradient, such as along a horizontal `Line`.
+
+## Why this way
+
+<Decision id="gradient-units" />
+<Decision id="gradient-angle" />
+<Decision id="gradient-mixing" />
+<Decision id="conic-gradient" />
+<Decision id="wide-color" />

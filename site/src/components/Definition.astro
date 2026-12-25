@@ -1,0 +1,84 @@
+---
+/** The properties of some types as tables, and their NX. Both come from the definition, so the page can't drift from it. */
+import { inherited, sections } from '../definition.ts';
+import { elementPages } from '../elements.ts';
+import { declaration } from '../nx.ts';
+import { withCode } from '../text.ts';
+import Nx from './Nx.astro';
+
+interface Props {
+  /** The type the page is about, and then those it uses. */
+  of: string[];
+  /** Shows only these properties of an element. */
+  only?: string[];
+}
+
+const { of, only } = Astro.props;
+// Only the element's own page lists what it inherits, and is what others link to.
+const own = Astro.locals.starlightRoute.entry.data.element === of[0];
+const others = own ? inherited(of[0]) : [];
+const pages = await elementPages();
+// The prefix keeps a property apart from a heading of the same name.
+const anchor = (property: string) => `property-${property}`;
+---
+
+{sections(of, only).map(({ name, description, groups }, index) => {
+  const described = groups.some(({ properties }) => properties.some(({ description }) => description));
+  return (
+    <>
+      {name && <h3 id={name.toLowerCase()}>{name}</h3>}
+      {name && description && <p set:html={withCode(description)} />}
+      <div class="scroll-table">
+        <table class="properties">
+          <thead>
+            <tr><th>Property</th><th>Type</th><th>Default</th>{described && <th>Description</th>}</tr>
+          </thead>
+          {groups.map(({ name, description, properties }) => (
+            <tbody>
+              {name && (
+                <tr class="choice">
+                  <th colspan={described ? 4 : 3} scope="rowgroup"><code>{name}</code> <span>{description}</span></th>
+                </tr>
+              )}
+              {properties.map(({ name, type, fallback, description }) => (
+                <tr id={own && index === 0 ? anchor(name) : undefined}>
+                  <td><code>{name}</code></td>
+                  <td set:html={type} />
+                  <td class:list={[{ required: fallback === 'Required' }]} set:html={fallback} />
+                  {described && <td>{description}</td>}
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      {index === 0 && others.length > 0 && (
+        <div class="scroll-table">
+          <table class="inherited">
+            <thead>
+              <tr><th>Inherited from</th><th>Properties</th></tr>
+            </thead>
+            <tbody>
+              {others.map(({ from, names }) => (
+                <tr>
+                  <td><a href={pages[from]}><code>{from}</code></a></td>
+                  <td>
+                    {names.map((name, index) => (
+                      <>{index > 0 && ', '}<a href={`${pages[from]}#${anchor(name)}`}><code>{name}</code></a></>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+})}
+{!only && (
+  <details>
+    <summary>In NX</summary>
+    <Nx code={of.map(declaration).join('\n\n')} />
+  </details>
+)}

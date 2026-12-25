@@ -12,17 +12,34 @@ can support alongside their own APIs.
 
 | Stage | What becomes shared | Status |
 | --- | --- | --- |
-| 1. Graphics | Shapes, paint, transforms and animation | [Draft spec](graphics/README.md) |
-| 2. Components | Layout, text, buttons, text fields and more, drawn from stage 1 | Direction only |
+| 1. Graphics | Shapes, paint, text, images and animation | [Draft](site/src/content/docs/graphics/index.mdx) |
+| 2. Layout | Containers that place their content, and text that wraps | [First proposal](site/src/content/docs/layout/index.mdx) |
+| 3. Components | Buttons, text fields and more, made from the first two | Direction only |
 
-Only stage 1 is up for agreement now. It is useful alone, for gauges, charts, icons and custom drawing. Stage 2 shows
-the direction, and will change with what stage 1 teaches.
+Graphics comes first. It is useful alone, for gauges, charts, icons and custom drawing. The later stages show the
+direction, and will change with what the earlier ones teach.
 
 A first trial already works: DrawnUI and FerroUI both
-[drew the same animated gauge](graphics/README.md#first-trial-in-two-engines) from the same data, using small prototype
+[drew the same animated gauge](site/src/content/docs/engines.mdx#first-trial) from the same data, using small prototype
 adapters.
 
-![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](graphics/images/gauge-both-engines.png)
+![The gauge at four moments, drawn by DrawnUI in the top row and FerroUI in the bottom row. The two rows look the same](site/src/assets/engines/gauge.png)
+
+Each choice that people may disagree with has [a proposal and the best case
+against](site/src/content/docs/decisions.mdx).
+
+## What's in this repository
+
+| Folder | What it holds |
+| --- | --- |
+| [`site/`](site) | The spec for people to read: what each type means, how other platforms do it, and why |
+| [`foundation/`](foundation) | The exact definition of what the other parts share |
+| [`graphics/`](graphics) | The exact definition of drawings, with examples and the tests an engine has to pass |
+| [`layout/`](layout) | The same for layout |
+| [`renderer/`](renderer) | A small web renderer that draws the site's live examples |
+| [`adapters/`](adapters) | Prototype adapters for DrawnUI and FerroUI |
+
+With Node 22.18 or later, `npm install` and `npm run dev` open the site at http://localhost:4321.
 
 ## What stays with each engine
 
@@ -35,8 +52,8 @@ adapters.
 - **Behavior and look are separate.** A button knows about pressing, focus and accessibility. A template draws it from
   shared shapes, so it looks the same on every engine and anyone can restyle it.
 - **Native controls still have a place.** An app can choose the platform's own button or date picker instead.
-- **Templates are ordinary code.** Higher-level UI languages can make them easier to write.
-  [NX](https://github.com/nx-lang/nx) is one example, and others are welcome.
+- **A component can travel too.** Written in [NX](https://github.com/nx-lang/nx), one version should work on every
+  engine. Components written in a platform's own language are a fallback, for the cases that need it.
 - **They also suit UI made by AI.** An AI needs a small, well-defined set of elements that it can produce safely and an
   app can check. The same elements serve ordinary apps written by hand.
 

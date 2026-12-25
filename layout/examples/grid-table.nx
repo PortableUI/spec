@@ -1,0 +1,25 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+/// Text with space around it.
+component <Cell extends UIElement text: string /> = {
+  <Box paddingHorizontal=8 paddingVertical=4>
+    <Text fontSize=14>{text}</Text>
+  </Box>
+}
+
+<Grid columns={fr(1) auto}>
+  <GridRow background=<Paint.color color=#e5e7eb />>
+    <Cell text="Fruit" />
+    <Cell text="Price" />
+  </GridRow>
+  <GridRow>
+    <Cell text="Apples" />
+    <Cell text="1.20" justifySelf=end />
+  </GridRow>
+  <GridRow background=<Paint.color color=#f3f4f6 />>
+    <Cell text="Mangoes" />
+    <Cell text="12.50" justifySelf=end />
+  </GridRow>
+</Grid>

@@ -1,0 +1,143 @@
+---
+title: How sizes are worked out
+description: The steps that make every engine give the same result.
+---
+import Examples from '../../../components/Examples.astro';
+import Decision from '../../../components/Decision.astro';
+
+**Two engines that follow these steps put everything in the same place.** The steps are those of CSS flexbox
+and grid, cut down to what this spec has. An engine only adds how wide its letters are.
+
+An engine can use [our code](/layout/shared-code/) for them, or its own.
+[The tests](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/layout/tests) check either, with a made-up font.
+
+## Order
+
+Widths come first, because the height of text depends on its width. A width never depends on a height that has to be worked
+out.
+
+1. **Natural widths,** from the innermost elements out.
+2. **Final widths,** from the outermost element in.
+3. **Natural heights,** from the innermost elements out.
+4. **Final heights and places,** from the outermost element in.
+
+Each result is kept within the element's own limits. Where an element sets its size, that is both its natural and its final
+size, unless it grows.
+
+## 1. Natural widths
+
+An element has a natural width, with room to spare, and a narrowest one, which its content just fits in.
+
+| | Natural | Narrowest |
+| --- | --- | --- |
+| `Text` | Its longest line, broken only where the text has line breaks | Its longest word |
+| `Row` | Its children and gaps together | The same with their narrowest widths. If it wraps, only the widest of those |
+| `Column`, `Box`, `ZStack` | Its widest child | The widest of its children's narrowest widths |
+| `Grid` | [Its columns](#columns-of-a-grid) and gaps together | The same with their narrowest widths |
+| Anything else | [Its own size](/layout/size/#sizes-of-other-elements) | The same |
+
+A container adds its padding and border to both.
+
+## 2. Final widths
+
+**A `Row`** starts with its children at their natural widths. If it wraps, a child that doesn't fit on a line starts the next
+one. Then, for each line:
+
+- **If space is left over,** children with `grow` share it. What a child can't take because of its `maxWidth` goes to the
+  others.
+- **If there is too little,** `Text` and containers without a `width` get narrower, in proportion to the width inside their
+  padding and border. None gets narrower than its narrowest width, or than its `minWidth` if it has one. What it can't give
+  up comes from the others.
+
+<Examples of={{ 'Only the text gives way': 'narrow' }} />
+
+**A `Grid`** first works out [its columns](#columns-of-a-grid). Each cell is then as wide as the columns it covers and the gaps
+between them.
+
+**Any other container** looks at each child by itself. One that [stretches](#stretching) gets the whole width inside, or in
+a grid the width of its cell. Any other
+gets its natural width, or less if that doesn't fit, but at least its narrowest.
+
+## 3. Natural heights
+
+| | Natural height |
+| --- | --- |
+| `Text` | Its lines at its final width |
+| `Row` | Its tallest child, or the lines and the gaps between them. Where children are on a baseline, there is room for the highest part above it and the lowest part below |
+| `Column` | Its children and gaps together |
+| `Box`, `ZStack` | Its tallest child |
+| `Grid` | [Its rows](#rows-of-a-grid) and gaps together |
+| `Canvas` with a `viewBox` | What keeps the proportions at its final width |
+| Anything else | [Its own size](/layout/size/#sizes-of-other-elements) |
+
+A container adds its padding and border here too.
+
+## 4. Final heights and places
+
+- **In a `Row`,** a child that stretches gets the height of the line. Then the space left over across is given out by
+  `justifyContent`.
+- **In a `Column`,** children with `grow` share the height left over, and `justifyContent` gives out the rest.
+- **In a `Box` or `ZStack`,** a child that stretches gets the whole height inside.
+- **In a `Grid`,** a child that stretches gets the height of its cell.
+- **Any other child** keeps its natural height, and is placed by its alignment.
+
+## Columns of a grid
+
+**The children get their cells first,** [in order](/layout/containers/grid/#filling-the-cells). With `minColumnWidth`, the number of
+columns is (space + gap) ÷ (`minColumnWidth` + gap), rounded down, but at least one. While natural widths are worked out, there is
+one. The columns are then equal shares that are never narrower than `minColumnWidth`.
+
+**Natural and narrowest widths** (step 1):
+
+- **A column with a number** has that width.
+- **An `auto` column** is as wide as its widest child, looking only at children in one column. For its narrowest width, a child
+  counts with its `minWidth` if it has one, and otherwise with its narrowest width.
+- **A percentage** counts as `auto` here.
+- **Then come children that cover two columns, then three, and so on.** If one needs more than its columns and gaps have, the
+  `auto` columns that have no child yet share what is missing. If there are none, all its `auto` columns do. The parts are
+  equal, and where several children ask for more, a column takes the largest part. A child that also covers a share asks for
+  nothing.
+- **A share** has a natural width that gives every child in it enough, and all shares have the same size per `fr`. Its
+  narrowest width is 0.
+
+**Final widths** (step 2):
+
+- **A percentage** becomes a number, as a part of the space inside the grid. The steps above are then done again with it.
+- **`auto` columns** start at their narrowest widths. What the space has left goes to them in equal parts, until each has its
+  natural width.
+- **Shares** divide the rest. If they add up to less than 1, they only take that part of it.
+
+## Rows of a grid
+
+Rows work like columns, with two differences:
+
+- **An `auto` row never gets shorter** than its natural height.
+- **A row with children on a baseline** has room for the highest part above it and the lowest part below, as in a `Row`.
+
+If the grid is taller than its rows, the space is left at the bottom.
+
+## Stretching
+
+A child stretches if its alignment is `stretch` and it has no size of its own in that direction. This goes for containers,
+`Text` and `Image`. A shape, a `Group` or a `TextLine` is placed at the start instead, and so is a `Canvas` with a `viewBox`
+if its other side is set.
+
+## Details
+
+- **Nothing is rounded.** An engine may line up edges with whole pixels when it draws, but not while it works out sizes.
+- **On the web,** the browser's own flexbox and grid give the same result. We compared about 9,000 random layouts with
+  Chromium, and found four exceptions:
+  - In a `Box` or `ZStack` that is too narrow for a child, a browser widens the space for every child.
+  - If an element with `grow` has a `minWidth` or `minHeight` larger than its own size, it grows from that here. In a browser,
+    it grows from its own size.
+  - With `minColumnWidth`, a child whose `columnSpan` is larger than the number of columns that fit adds columns in a browser.
+  - While it works out the natural width of a grid with `minColumnWidth`, a browser counts the columns that fit in the grid's own
+    `minWidth` or `maxWidth`, instead of one.
+- **When a layout changes,** the new places are worked out at once. An element with a
+  [`transition`](/foundation/animation/) moves to its new place and size, and one without jumps there.
+
+## Why this way
+
+<Decision id="one-algorithm" />
+<Decision id="who-narrows" />
+<Decision id="layout-moves" />

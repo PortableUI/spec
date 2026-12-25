@@ -1,0 +1,71 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=200 height=200 />
+  accessibility=<Accessibility label="A donut chart with four slices" />
+>
+  <Sector
+    key="web"
+    cx=100
+    cy=100
+    outerRadius=84
+    innerRadius=54
+    startAngle=-90
+    sweepAngle=90
+    fill=<Paint.color color=#2563eb />
+    stroke=<Paint.color color=#ffffff />
+    strokeWidth=2
+    transition=<Transition movement=<Timing.spring duration=500 /> />
+  />
+  <Sector
+    key="phone"
+    cx=100
+    cy=100
+    outerRadius=84
+    innerRadius=54
+    startAngle=0
+    sweepAngle=162
+    fill=<Paint.color color=#059669 />
+    stroke=<Paint.color color=#ffffff />
+    strokeWidth=2
+    transition=<Transition movement=<Timing.spring duration=500 /> />
+  />
+  <Sector
+    key="desktop"
+    cx=100
+    cy=100
+    outerRadius=84
+    innerRadius=54
+    startAngle=162
+    sweepAngle=36
+    fill=<Paint.color color=#f59e0b />
+    stroke=<Paint.color color=#ffffff />
+    strokeWidth=2
+    transition=<Transition movement=<Timing.spring duration=500 /> />
+  />
+  <Sector
+    key="other"
+    cx=100
+    cy=100
+    outerRadius=84
+    innerRadius=54
+    startAngle=198
+    sweepAngle=72
+    fill=<Paint.color color=#9ca3af />
+    stroke=<Paint.color color=#ffffff />
+    strokeWidth=2
+    transition=<Transition movement=<Timing.spring duration=500 /> />
+  />
+  <TextLine
+    x=100
+    y=100
+    textAnchor=middle
+    verticalAnchor=middle
+    fontSize=28
+    fontWeight=600
+    fill=<Paint.color color=#111827 />
+  >
+    1,615
+  </TextLine>
+</Canvas>

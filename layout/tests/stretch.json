@@ -1,0 +1,17 @@
+{
+  "description": "A child stretches only in a direction where it has no size, and a shape never does",
+  "width": 300,
+  "element": {"type": "Column", "width": 100, "children": [
+    {"type": "Box", "height": 10},
+    {"type": "Box", "width": 30, "height": 10},
+    {"type": "Circle", "r": 5},
+    {"type": "Rectangle", "width": 20, "height": 10}
+  ]},
+  "places": {
+    "": [0, 0, 100, 40],
+    "/children/0": [0, 0, 100, 10],
+    "/children/1": [0, 10, 30, 10],
+    "/children/2": [0, 20, 10, 10],
+    "/children/3": [0, 30, 20, 10]
+  }
+}

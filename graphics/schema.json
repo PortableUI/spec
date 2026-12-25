@@ -1,0 +1,2563 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PortableUI Graphics, draft",
+  "$comment": "Generated from foundation/nx and graphics/nx. Edit the NX files instead.",
+  "$ref": "#/$defs/Canvas",
+  "$defs": {
+    "Accessibility": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The name to read instead of the visible text."
+        },
+        "description": {
+          "type": "string",
+          "description": "Extra detail, read after the name."
+        },
+        "hidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "True for purely decorative elements."
+        }
+      },
+      "additionalProperties": false,
+      "description": "What a screen reader says about an element beyond what its type and text already tell it."
+    },
+    "Alignment": {
+      "enum": [
+        "stretch",
+        "start",
+        "center",
+        "end",
+        "baseline"
+      ]
+    },
+    "Angle": {
+      "type": "number",
+      "description": "Clockwise degrees. Where it is a direction, 0 is 3 o'clock."
+    },
+    "Arc": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Arc"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the outline."
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "Half falls on each side of the edge."
+        },
+        "strokeLineCap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt",
+          "description": "How open ends and dashes finish."
+        },
+        "strokeLineJoin": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter",
+          "description": "How corners are drawn."
+        },
+        "strokeMiterLimit": {
+          "$ref": "#/$defs/MiterLimit",
+          "default": 4,
+          "description": "A corner longer than this is cut off."
+        },
+        "strokeDashArray": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "minItems": 1,
+          "description": "Dashes and gaps, in turn."
+        },
+        "strokeDashOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "How far into the dashes it starts."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "cx": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The center, across."
+        },
+        "cy": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The center, down."
+        },
+        "r": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "To the middle of the stroke."
+        },
+        "startAngle": {
+          "$ref": "#/$defs/Angle",
+          "default": 0,
+          "description": "Where the arc begins."
+        },
+        "sweepAngle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "Negative is counterclockwise."
+        }
+      },
+      "required": [
+        "type",
+        "r",
+        "sweepAngle"
+      ],
+      "additionalProperties": false,
+      "description": "Part of a circle's outline. Angles are clockwise degrees from the 3 o'clock position."
+    },
+    "Canvas": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Canvas"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The left edge. Only in a canvas."
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The top edge. Only in a canvas."
+        },
+        "width": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, the content and the parent decide."
+        },
+        "height": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, the content and the parent decide."
+        },
+        "minWidth": {
+          "$ref": "#/$defs/Length",
+          "description": "Never narrower than this."
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/Length",
+          "description": "Never wider than this."
+        },
+        "minHeight": {
+          "$ref": "#/$defs/Length",
+          "description": "Never shorter than this."
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/Length",
+          "description": "Never taller than this."
+        },
+        "padding": {
+          "$ref": "#/$defs/Length",
+          "default": 0,
+          "description": "Space inside every edge."
+        },
+        "paddingHorizontal": {
+          "$ref": "#/$defs/Length",
+          "description": "For the left and right, instead."
+        },
+        "paddingVertical": {
+          "$ref": "#/$defs/Length",
+          "description": "For the top and bottom, instead."
+        },
+        "background": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint behind the content."
+        },
+        "border": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the inside of the edge."
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "The border takes up this much space, if there is one."
+        },
+        "cornerRadius": {
+          "$ref": "#/$defs/Length",
+          "default": 0,
+          "description": "Never more than half the shorter side."
+        },
+        "cornerRadii": {
+          "$ref": "#/$defs/CornerRadii",
+          "description": "One for each corner, instead."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "clipToBounds": {
+          "type": "boolean",
+          "default": false,
+          "description": "True cuts off content at the inside of the border."
+        },
+        "viewBox": {
+          "$ref": "#/$defs/ViewBox",
+          "description": "Its own coordinates, scaled to its space."
+        },
+        "fit": {
+          "$ref": "#/$defs/Fit",
+          "default": "contain",
+          "description": "How the view box is scaled."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UIElement"
+          },
+          "minItems": 1,
+          "description": "Drawn in order, so later ones are on top."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "Children at their own coordinates. Without a view box, these are logical units from the top left corner, inside the padding and border."
+    },
+    "CanvasCoordinate": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?%$"
+        }
+      ],
+      "description": "A coordinate that can also be a percentage of the canvas, written \"50%\" in JSON. 0% is its left or top edge."
+    },
+    "CanvasLength": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)?%$"
+        }
+      ],
+      "description": "A length that can also be a percentage of the canvas's width or height, written \"50%\" in JSON."
+    },
+    "Circle": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Circle"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the outline."
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "Half falls on each side of the edge."
+        },
+        "strokeLineCap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt",
+          "description": "How open ends and dashes finish."
+        },
+        "strokeLineJoin": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter",
+          "description": "How corners are drawn."
+        },
+        "strokeMiterLimit": {
+          "$ref": "#/$defs/MiterLimit",
+          "default": 4,
+          "description": "A corner longer than this is cut off."
+        },
+        "strokeDashArray": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "minItems": 1,
+          "description": "Dashes and gaps, in turn."
+        },
+        "strokeDashOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "How far into the dashes it starts."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the outline."
+        },
+        "cx": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The center, across."
+        },
+        "cy": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The center, down."
+        },
+        "r": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "The radius."
+        }
+      },
+      "required": [
+        "type",
+        "r"
+      ],
+      "additionalProperties": false
+    },
+    "Color": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "description": "sRGB, #rrggbb or #rrggbbaa."
+    },
+    "Coordinate": {
+      "type": "number",
+      "description": "A position in logical units. x goes right and y goes down."
+    },
+    "CornerRadii": {
+      "type": "object",
+      "properties": {
+        "topLeft": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "topRight": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "bottomRight": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "bottomLeft": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        }
+      },
+      "additionalProperties": false,
+      "description": "Radii for each corner of a rectangle."
+    },
+    "Duration": {
+      "type": "number",
+      "minimum": 0,
+      "description": "A length of time, in milliseconds."
+    },
+    "Easing": {
+      "type": "object",
+      "properties": {
+        "x1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The first control point's x."
+        },
+        "y1": {
+          "type": "number",
+          "description": "The first control point's y."
+        },
+        "x2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The second control point's x."
+        },
+        "y2": {
+          "type": "number",
+          "description": "The second control point's y."
+        }
+      },
+      "required": [
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "additionalProperties": false,
+      "description": "A cubic Bézier timing curve from (0, 0) to (1, 1), as in CSS `cubic-bezier()`."
+    },
+    "Ellipse": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Ellipse"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the outline."
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "Half falls on each side of the edge."
+        },
+        "strokeLineCap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt",
+          "description": "How open ends and dashes finish."
+        },
+        "strokeLineJoin": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter",
+          "description": "How corners are drawn."
+        },
+        "strokeMiterLimit": {
+          "$ref": "#/$defs/MiterLimit",
+          "default": 4,
+          "description": "A corner longer than this is cut off."
+        },
+        "strokeDashArray": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "minItems": 1,
+          "description": "Dashes and gaps, in turn."
+        },
+        "strokeDashOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "How far into the dashes it starts."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the outline."
+        },
+        "cx": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The center, across."
+        },
+        "cy": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The center, down."
+        },
+        "rx": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "The radius across."
+        },
+        "ry": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "The radius down."
+        }
+      },
+      "required": [
+        "type",
+        "rx",
+        "ry"
+      ],
+      "additionalProperties": false
+    },
+    "FillRule": {
+      "enum": [
+        "nonzero",
+        "evenodd"
+      ]
+    },
+    "FilledShape": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Rectangle"
+        },
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "$ref": "#/$defs/Ellipse"
+        },
+        {
+          "$ref": "#/$defs/Polyline"
+        },
+        {
+          "$ref": "#/$defs/Polygon"
+        },
+        {
+          "$ref": "#/$defs/Sector"
+        },
+        {
+          "$ref": "#/$defs/Path"
+        }
+      ],
+      "description": "A shape with an inside. Without a fill, the inside is empty."
+    },
+    "Fit": {
+      "enum": [
+        "contain",
+        "cover",
+        "fill"
+      ],
+      "description": "Contain shows all of it, cover fills the space and lets the rest go past the edge, and fill stretches it."
+    },
+    "FontStyle": {
+      "enum": [
+        "normal",
+        "italic"
+      ]
+    },
+    "GradientStop": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "From 0 to 1. Never less than the stop before."
+        },
+        "color": {
+          "$ref": "#/$defs/Color",
+          "description": "The color there."
+        }
+      },
+      "required": [
+        "offset",
+        "color"
+      ],
+      "additionalProperties": false,
+      "description": "A color at a place along a gradient."
+    },
+    "GradientUnits": {
+      "enum": [
+        "box",
+        "local"
+      ],
+      "description": "With box, 0 to 1 spans the box around the shape. With local, they are the shape's own coordinates."
+    },
+    "Group": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Group"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UIElement"
+          },
+          "minItems": 1,
+          "description": "Drawn in order, so later ones are on top."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "Elements that are moved, faded or clipped as one."
+    },
+    "Image": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Image"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The left edge of the box."
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The top edge of the box."
+        },
+        "width": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, 100% of a canvas, or what the parent decides."
+        },
+        "height": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, 100% of a canvas, or what the parent decides."
+        },
+        "source": {
+          "type": "string",
+          "description": "A name or address, which the app looks up."
+        },
+        "fit": {
+          "$ref": "#/$defs/Fit",
+          "default": "contain",
+          "description": "How it is scaled into the box."
+        }
+      },
+      "required": [
+        "type",
+        "source"
+      ],
+      "additionalProperties": false,
+      "description": "A picture, scaled to fit a box. It is centered, and cut off at the edges."
+    },
+    "Length": {
+      "type": "number",
+      "minimum": 0,
+      "description": "A length in logical units: 1 unit is 1 pixel on a standard-density display."
+    },
+    "Line": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Line"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the outline."
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "Half falls on each side of the edge."
+        },
+        "strokeLineCap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt",
+          "description": "How open ends and dashes finish."
+        },
+        "strokeLineJoin": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter",
+          "description": "How corners are drawn."
+        },
+        "strokeMiterLimit": {
+          "$ref": "#/$defs/MiterLimit",
+          "default": 4,
+          "description": "A corner longer than this is cut off."
+        },
+        "strokeDashArray": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "minItems": 1,
+          "description": "Dashes and gaps, in turn."
+        },
+        "strokeDashOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "How far into the dashes it starts."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "x1": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "description": "The start, across."
+        },
+        "y1": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "description": "The start, down."
+        },
+        "x2": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "description": "The end, across."
+        },
+        "y2": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "description": "The end, down."
+        }
+      },
+      "required": [
+        "type",
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "additionalProperties": false
+    },
+    "LineCap": {
+      "enum": [
+        "butt",
+        "round",
+        "square"
+      ]
+    },
+    "LineJoin": {
+      "enum": [
+        "miter",
+        "round",
+        "bevel"
+      ]
+    },
+    "MiterLimit": {
+      "type": "number",
+      "minimum": 1,
+      "description": "Counted in stroke widths."
+    },
+    "Offstage": {
+      "type": "object",
+      "properties": {
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "How visible it is there."
+        },
+        "x": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0,
+          "description": "How far to the right."
+        },
+        "y": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0,
+          "description": "How far down."
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1,
+          "description": "Its size there, about its center."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where an element comes from when it appears, or goes when it is removed."
+    },
+    "Opacity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "0 is transparent and 1 is opaque."
+    },
+    "Paint": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "linearGradient"
+            },
+            "x1": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0,
+              "description": "The start, across."
+            },
+            "y1": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0,
+              "description": "The start, down."
+            },
+            "x2": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 1,
+              "description": "The end, across."
+            },
+            "y2": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0,
+              "description": "The end, down."
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/GradientStop"
+              },
+              "minItems": 1,
+              "description": "The colors along the way."
+            },
+            "units": {
+              "$ref": "#/$defs/GradientUnits",
+              "default": "box",
+              "description": "What the coordinates count in."
+            }
+          },
+          "required": [
+            "type",
+            "stops"
+          ],
+          "additionalProperties": false,
+          "description": "Changes along the line from (x1, y1) to (x2, y2)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "radialGradient"
+            },
+            "cx": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0.5,
+              "description": "The center, across."
+            },
+            "cy": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0.5,
+              "description": "The center, down."
+            },
+            "r": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 0.5,
+              "description": "How far out the last color is."
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/GradientStop"
+              },
+              "minItems": 1,
+              "description": "The colors along the way."
+            },
+            "units": {
+              "$ref": "#/$defs/GradientUnits",
+              "default": "box",
+              "description": "What the coordinates count in."
+            }
+          },
+          "required": [
+            "type",
+            "stops"
+          ],
+          "additionalProperties": false,
+          "description": "Changes outward from (cx, cy)."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "conicGradient"
+            },
+            "cx": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0.5,
+              "description": "The center, across."
+            },
+            "cy": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0.5,
+              "description": "The center, down."
+            },
+            "startAngle": {
+              "$ref": "#/$defs/Angle",
+              "default": 0,
+              "description": "Where the first color begins."
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/GradientStop"
+              },
+              "minItems": 1,
+              "description": "The colors along the way."
+            },
+            "units": {
+              "$ref": "#/$defs/GradientUnits",
+              "default": "box",
+              "description": "What the coordinates count in."
+            }
+          },
+          "required": [
+            "type",
+            "stops"
+          ],
+          "additionalProperties": false,
+          "description": "Changes clockwise around (cx, cy), through one full turn."
+        }
+      ],
+      "description": "A color or a gradient. As JSON, a plain color is just its string."
+    },
+    "Path": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Path"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the outline."
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "Half falls on each side of the edge."
+        },
+        "strokeLineCap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt",
+          "description": "How open ends and dashes finish."
+        },
+        "strokeLineJoin": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter",
+          "description": "How corners are drawn."
+        },
+        "strokeMiterLimit": {
+          "$ref": "#/$defs/MiterLimit",
+          "default": 4,
+          "description": "A corner longer than this is cut off."
+        },
+        "strokeDashArray": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "minItems": 1,
+          "description": "Dashes and gaps, in turn."
+        },
+        "strokeDashOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "How far into the dashes it starts."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the outline."
+        },
+        "data": {
+          "type": "string",
+          "description": "The outline, in SVG path syntax."
+        },
+        "fillRule": {
+          "$ref": "#/$defs/FillRule",
+          "default": "nonzero",
+          "description": "What is inside when it crosses itself."
+        }
+      },
+      "required": [
+        "type",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate"
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "description": "A place in the canvas. x goes right and y goes down."
+    },
+    "Polygon": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Polygon"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the outline."
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "Half falls on each side of the edge."
+        },
+        "strokeLineCap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt",
+          "description": "How open ends and dashes finish."
+        },
+        "strokeLineJoin": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter",
+          "description": "How corners are drawn."
+        },
+        "strokeMiterLimit": {
+          "$ref": "#/$defs/MiterLimit",
+          "default": 4,
+          "description": "A corner longer than this is cut off."
+        },
+        "strokeDashArray": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "minItems": 1,
+          "description": "Dashes and gaps, in turn."
+        },
+        "strokeDashOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "How far into the dashes it starts."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the outline."
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "minItems": 1,
+          "description": "Three or more corners, in order."
+        },
+        "fillRule": {
+          "$ref": "#/$defs/FillRule",
+          "default": "nonzero",
+          "description": "What is inside when it crosses itself."
+        }
+      },
+      "required": [
+        "type",
+        "points"
+      ],
+      "additionalProperties": false,
+      "description": "Straight lines from point to point, and back to the first."
+    },
+    "Polyline": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Polyline"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the outline."
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "Half falls on each side of the edge."
+        },
+        "strokeLineCap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt",
+          "description": "How open ends and dashes finish."
+        },
+        "strokeLineJoin": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter",
+          "description": "How corners are drawn."
+        },
+        "strokeMiterLimit": {
+          "$ref": "#/$defs/MiterLimit",
+          "default": 4,
+          "description": "A corner longer than this is cut off."
+        },
+        "strokeDashArray": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "minItems": 1,
+          "description": "Dashes and gaps, in turn."
+        },
+        "strokeDashOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "How far into the dashes it starts."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the outline."
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "minItems": 1,
+          "description": "Two or more points, in order."
+        },
+        "fillRule": {
+          "$ref": "#/$defs/FillRule",
+          "default": "nonzero",
+          "description": "What is inside when it crosses itself."
+        }
+      },
+      "required": [
+        "type",
+        "points"
+      ],
+      "additionalProperties": false,
+      "description": "Straight lines from point to point, left open at the end."
+    },
+    "Rectangle": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Rectangle"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the outline."
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "Half falls on each side of the edge."
+        },
+        "strokeLineCap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt",
+          "description": "How open ends and dashes finish."
+        },
+        "strokeLineJoin": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter",
+          "description": "How corners are drawn."
+        },
+        "strokeMiterLimit": {
+          "$ref": "#/$defs/MiterLimit",
+          "default": 4,
+          "description": "A corner longer than this is cut off."
+        },
+        "strokeDashArray": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "minItems": 1,
+          "description": "Dashes and gaps, in turn."
+        },
+        "strokeDashOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "How far into the dashes it starts."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the outline."
+        },
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The left edge."
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The top edge."
+        },
+        "width": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "From side to side."
+        },
+        "height": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "From top to bottom."
+        },
+        "cornerRadius": {
+          "$ref": "#/$defs/Length",
+          "default": 0,
+          "description": "Never more than half the shorter side."
+        },
+        "cornerRadii": {
+          "$ref": "#/$defs/CornerRadii",
+          "description": "One for each corner, instead."
+        }
+      },
+      "required": [
+        "type",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "Sector": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Sector"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the outline."
+        },
+        "strokeWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "Half falls on each side of the edge."
+        },
+        "strokeLineCap": {
+          "$ref": "#/$defs/LineCap",
+          "default": "butt",
+          "description": "How open ends and dashes finish."
+        },
+        "strokeLineJoin": {
+          "$ref": "#/$defs/LineJoin",
+          "default": "miter",
+          "description": "How corners are drawn."
+        },
+        "strokeMiterLimit": {
+          "$ref": "#/$defs/MiterLimit",
+          "default": 4,
+          "description": "A corner longer than this is cut off."
+        },
+        "strokeDashArray": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "minItems": 1,
+          "description": "Dashes and gaps, in turn."
+        },
+        "strokeDashOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "How far into the dashes it starts."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint inside the outline."
+        },
+        "cx": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The center, across."
+        },
+        "cy": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The center, down."
+        },
+        "outerRadius": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "To the outer edge."
+        },
+        "innerRadius": {
+          "$ref": "#/$defs/CanvasLength",
+          "default": 0,
+          "description": "To the inner edge, if any."
+        },
+        "startAngle": {
+          "$ref": "#/$defs/Angle",
+          "default": 0,
+          "description": "Where the slice begins."
+        },
+        "sweepAngle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "Negative is counterclockwise."
+        }
+      },
+      "required": [
+        "type",
+        "outerRadius",
+        "sweepAngle"
+      ],
+      "additionalProperties": false,
+      "description": "A slice of a circle, or of a ring when it has an inner radius. Angles work as in Arc."
+    },
+    "Shadow": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/Color",
+          "description": "Usually partly transparent."
+        },
+        "x": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0,
+          "description": "How far it moves right."
+        },
+        "y": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0,
+          "description": "How far it moves down."
+        },
+        "blur": {
+          "$ref": "#/$defs/Length",
+          "default": 0,
+          "description": "How far the edge spreads, as in CSS and Figma."
+        }
+      },
+      "required": [
+        "color"
+      ],
+      "additionalProperties": false,
+      "description": "A soft copy of the shape, drawn behind it. The blur is twice its standard deviation."
+    },
+    "TextAnchor": {
+      "enum": [
+        "start",
+        "middle",
+        "end"
+      ]
+    },
+    "TextLine": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "TextLine"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "clip": {
+          "$ref": "#/$defs/FilledShape",
+          "description": "Only the part inside is drawn."
+        },
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "Where the text is placed, across."
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "Where the text is placed, down."
+        },
+        "textAnchor": {
+          "$ref": "#/$defs/TextAnchor",
+          "default": "start",
+          "description": "Which part is at x."
+        },
+        "verticalAnchor": {
+          "$ref": "#/$defs/VerticalAnchor",
+          "default": "baseline",
+          "description": "Which part is at y."
+        },
+        "fontSize": {
+          "$ref": "#/$defs/Length",
+          "default": 16,
+          "description": "In logical units."
+        },
+        "fontWeight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 400,
+          "description": "400 is regular, and 700 is bold."
+        },
+        "fontFamily": {
+          "type": "string",
+          "description": "Without it, the app's usual font."
+        },
+        "fontStyle": {
+          "$ref": "#/$defs/FontStyle",
+          "default": "normal",
+          "description": "Upright or slanted."
+        },
+        "letterSpacing": {
+          "type": "number",
+          "default": 0,
+          "description": "Extra space after each letter."
+        },
+        "fill": {
+          "$ref": "#/$defs/Paint",
+          "default": "#000000",
+          "description": "What the letters are painted with."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "text": {
+          "type": "string",
+          "description": "Line breaks count as spaces."
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "One line of text in one style, placed at a point."
+    },
+    "Timing": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "none"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "Changes at once."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "spring"
+            },
+            "duration": {
+              "$ref": "#/$defs/Duration",
+              "default": 400,
+              "description": "Roughly how long it takes."
+            },
+            "bounce": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 1,
+              "default": 0,
+              "description": "How far it overshoots."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "Moves like a spring, and keeps its speed when the target changes."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "tween"
+            },
+            "duration": {
+              "$ref": "#/$defs/Duration",
+              "default": 200,
+              "description": "How long it takes."
+            },
+            "easing": {
+              "$ref": "#/$defs/Easing",
+              "default": {
+                "x1": 0.2,
+                "y1": 0,
+                "x2": 0,
+                "y2": 1
+              },
+              "description": "The curve it follows."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "Follows a curve for a set time."
+        }
+      ],
+      "description": "How a value travels to its new target."
+    },
+    "Transform": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "translate"
+            },
+            "x": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0,
+              "description": "How far right."
+            },
+            "y": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0,
+              "description": "How far down."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "Moves it."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "scale"
+            },
+            "x": {
+              "type": "number",
+              "default": 1,
+              "description": "How many times as wide."
+            },
+            "y": {
+              "type": "number",
+              "description": "How many times as tall. The same as x if left out."
+            },
+            "cx": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0,
+              "description": "The point that stays in place, across."
+            },
+            "cy": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0,
+              "description": "The point that stays in place, down."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "Makes it larger or smaller."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "rotate"
+            },
+            "degrees": {
+              "$ref": "#/$defs/Angle",
+              "description": "How far to turn."
+            },
+            "cx": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0,
+              "description": "The point that stays in place, across."
+            },
+            "cy": {
+              "$ref": "#/$defs/Coordinate",
+              "default": 0,
+              "description": "The point that stays in place, down."
+            }
+          },
+          "required": [
+            "type",
+            "degrees"
+          ],
+          "additionalProperties": false,
+          "description": "Turns it clockwise."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "matrix"
+            },
+            "a": {
+              "type": "number",
+              "description": "How much x adds across."
+            },
+            "b": {
+              "type": "number",
+              "description": "How much x adds down."
+            },
+            "c": {
+              "type": "number",
+              "description": "How much y adds across."
+            },
+            "d": {
+              "type": "number",
+              "description": "How much y adds down."
+            },
+            "e": {
+              "type": "number",
+              "description": "How far right."
+            },
+            "f": {
+              "type": "number",
+              "description": "How far down."
+            }
+          },
+          "required": [
+            "type",
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "additionalProperties": false,
+          "description": "Moves the point (x, y) to (a*x + c*y + e, b*x + d*y + f)."
+        }
+      ],
+      "description": "A change to how an element is drawn. It never affects layout. In a list, the last step acts on the shape first, as in SVG. Scaling and rotation are about the point (cx, cy) in the element's own coordinates."
+    },
+    "Transition": {
+      "type": "object",
+      "properties": {
+        "movement": {
+          "$ref": "#/$defs/Timing",
+          "default": {
+            "type": "spring"
+          },
+          "description": "Position, size, shape and transforms."
+        },
+        "appearance": {
+          "$ref": "#/$defs/Timing",
+          "default": {
+            "type": "tween"
+          },
+          "description": "Opacity, colors and paint."
+        },
+        "delay": {
+          "$ref": "#/$defs/Duration",
+          "default": 0,
+          "description": "Wait before starting from rest."
+        }
+      },
+      "additionalProperties": false,
+      "description": "How changes to an element are shown."
+    },
+    "UIElement": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Group"
+        },
+        {
+          "$ref": "#/$defs/Rectangle"
+        },
+        {
+          "$ref": "#/$defs/Circle"
+        },
+        {
+          "$ref": "#/$defs/Ellipse"
+        },
+        {
+          "$ref": "#/$defs/Line"
+        },
+        {
+          "$ref": "#/$defs/Polyline"
+        },
+        {
+          "$ref": "#/$defs/Polygon"
+        },
+        {
+          "$ref": "#/$defs/Arc"
+        },
+        {
+          "$ref": "#/$defs/Sector"
+        },
+        {
+          "$ref": "#/$defs/Path"
+        },
+        {
+          "$ref": "#/$defs/TextLine"
+        },
+        {
+          "$ref": "#/$defs/Image"
+        },
+        {
+          "$ref": "#/$defs/Canvas"
+        }
+      ],
+      "description": "What every element has. A container that arranges its children reads the last five from them, and other parents ignore them."
+    },
+    "VerticalAnchor": {
+      "enum": [
+        "baseline",
+        "middle"
+      ],
+      "description": "The baseline, or the middle of a capital letter."
+    },
+    "ViewBox": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0,
+          "description": "The left edge."
+        },
+        "y": {
+          "$ref": "#/$defs/Coordinate",
+          "default": 0,
+          "description": "The top edge."
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "How many units fit across."
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "How many units fit down."
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "description": "The part of the coordinates that is scaled into the space the canvas has."
+    }
+  }
+}

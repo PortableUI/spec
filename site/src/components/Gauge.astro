@@ -1,0 +1,33 @@
+---
+/** The gauge from the example files, with a slider for its level. */
+import gauge from '../../../graphics/examples/gauge.json';
+---
+
+<level-gauge class="gauge not-content" data-drawing={JSON.stringify(gauge)}>
+  <div class="drawing"></div>
+  <div class="presets">
+    {[10, 25, 60, 90].map((level) => <button type="button" data-level={level}>{level}%</button>)}
+  </div>
+</level-gauge>
+
+<script>
+  import { CanvasView } from '@portableui/renderer/view.ts';
+  import type { Arc, Canvas, TextLine } from '@portableui/renderer/types.ts';
+
+  customElements.define('level-gauge', class extends HTMLElement {
+    connectedCallback(): void {
+      const at = (level: number): Canvas => {
+        const drawing: Canvas = JSON.parse(this.dataset.drawing!);
+        const [, arc, label] = drawing.children as [Arc, Arc, TextLine];
+        arc.sweepAngle = level * 2.7;
+        arc.stroke = level > 80 ? '#dc2626' : '#2563eb';
+        label.text = drawing.accessibility!.description = `${level}%`;
+        return drawing;
+      };
+      const view = new CanvasView(this.querySelector<HTMLElement>('.drawing')!, at(25));
+      for (const button of this.querySelectorAll<HTMLButtonElement>('button')) {
+        button.addEventListener('click', () => view.update(at(Number(button.dataset.level))));
+      }
+    }
+  });
+</script>
