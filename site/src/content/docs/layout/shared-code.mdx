@@ -1,6 +1,6 @@
 ---
 title: Shared layout code
-description: Code that an engine can use to support Layout, and how it did inside DrawnUI.
+description: Code that an engine can use to support Layout, and how it did inside DrawnUI and FerroUI.
 ---
 import Decision from '../../../components/Decision.astro';
 
@@ -10,8 +10,8 @@ back a place for each. A new kind of layout then only needs a new version of thi
 | Language | Where | For |
 | --- | --- | --- |
 | C# | [`layout/csharp`](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/layout/csharp) | Engines. It remembers sizes, so a change only redoes what it affects |
+| Rust | [`layout/rust`](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/layout/rust) | Engines, in the same way |
 | TypeScript | [`renderer/src/layout.ts`](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/renderer/src/layout.ts) | Checking the rules. It starts over each time |
-| Rust | Not written yet | |
 
 **An engine can also use a layout of its own,** if it [passes the tests](/engines/#what-support-means). A browser can use CSS, for example.
 
@@ -36,32 +36,40 @@ numbers, percentages or shares.
 The code goes from the element that changed to the ones around it, and stops at the first whose own size stays the same. When a
 clock in a card ticks, that is usually its row or the card, not the screen.
 
-## How it did in DrawnUI
+## How it did in DrawnUI and FerroUI
 
-We put it in [DrawnUI](/compare/drawnui/) as one control, without changing the engine, and laid out the same screens both ways. The
-pictures were the same. These are the times for layout alone, in milliseconds:
+We put it in [DrawnUI](/compare/drawnui/) as one control and in [FerroUI](/compare/ferroui/) as one panel, without changing either
+engine, and laid out the same screens with it and with the engine's own layouts. The pictures were the same, except for one
+switch that sat a pixel lower in FerroUI, because of rounding. These are the times for layout alone, in milliseconds:
 
-| | DrawnUI's layouts | Shared code |
-| --- | --- | --- |
-| **100 cards,** first time | 12 | 12 |
-| One short text changes | 0.14 | 0.02 |
-| One text gets more lines | 0.16 | 0.07 |
-| The width changes | 6.5 | 2 |
-| **50 settings** with DrawnUI's switches, buttons and grids, first time | 28 | 28 |
-| One button's text changes | 0.25 | 0.04 |
-| The width changes | 12 | 7 |
-| **A list of 1,000 cards,** for each card that comes on screen | 0.18 | 0.18 |
+| | DrawnUI | Shared (C#) | FerroUI | Shared (Rust) |
+| --- | --- | --- | --- | --- |
+| **100 cards,** first time | 12 | 12 | 4.7 | 4.1 |
+| One short text changes | 0.14 | 0.02 | 0.004 | 0.02 |
+| One text gets more lines | 0.16 | 0.07 | 0.02 | 0.11 |
+| The width changes | 6.5 | 2 | 0.8 | 0.5 |
+| **50 settings,** first time | 28 | 28 | 17 | 18 |
+| One button's text changes | 0.25 | 0.04 | 0.01 | 0.01 |
+| The width changes | 12 | 7 | 0.9 | 0.6 |
 
-- **The first time costs the same,** because most of it is measuring text, which DrawnUI does either way.
-- **A change costs least when the whole screen is one shared layout,** as in the rows on cards. With a layout for each card in
-  DrawnUI's own stack, both text changes take about as long as before, because the stack goes through all its cards.
-- **The list is DrawnUI's own in both.** It made 52 cards and used them again for the others. Whole frames took as long
-  too, about 1.7 ms.
-- **These are medians on a cloud machine, drawn offscreen.** We haven't tried a phone.
-- **A control's own size settings need care.** A DrawnUI button only takes its default size if it isn't told to fill its
-  parent, so the adapter lets it work that out first.
+- **Each setting has the engine's own controls in it:** a switch, two buttons and a grid.
+- **The first time costs the same,** because most of it is measuring text, which the engine does either way.
+- **In DrawnUI, a change costs least when the whole screen is one shared layout,** as in the rows on cards. In its own stack, a
+  change goes through all the cards.
+- **In FerroUI, it costs least when each card is a layout,** at 0.002 and 0.03. FerroUI then moves the cards below as a whole.
+  In one shared layout, the adapter moves everything in them, which takes the 0.11.
+- **A list of 1,000 cards scrolls as fast as before in both.** The list is the engine's own, and only its cards use the
+  shared code.
+- **These are medians on a cloud machine, drawn offscreen.** We haven't tried a phone. The engines were measured in different
+  ways, so the times don't say which of them is faster.
 
-[The adapter](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/adapters#layout) has the code for this, and says how to run it.
+**An engine's own controls took the most care:**
+
+- A DrawnUI button only takes its default size if it isn't told to fill its parent, so the adapter lets it work that out first.
+- FerroUI cuts off a control's size at the space it was measured in, so it doesn't tell when a button later needs more. The
+  adapter measures the controls that fit without a limit.
+
+[The adapters](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/adapters#layout) have the code for this, and say how to run it.
 
 ## Why this way
 

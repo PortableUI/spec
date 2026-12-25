@@ -28,3 +28,5 @@ jobs:
       - run: npm run build
       - run: dotnet run --project layout/csharp/tests
       - run: node --no-warnings layout/random.mjs 3000 | dotnet run --project layout/csharp/tests -- -
+      - run: cargo test --release --manifest-path layout/rust/Cargo.toml
+      - run: node --no-warnings layout/random.mjs 3000 | cargo test --release --manifest-path layout/rust/Cargo.toml -- -

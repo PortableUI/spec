@@ -575,16 +575,16 @@ export const decisions: Decision[] = [
     id: 'shared-layout',
     page: '/layout/shared-code/',
     choice: 'PortableUI provides layout code, and an engine may use its own',
-    status: 'Open',
+    status: 'Leaning',
     first: true,
-    why: 'Every engine gives the same result, and gets new layouts without work of its own. In DrawnUI, it was as fast as the engine’s own layout or faster.',
+    why: 'Every engine gives the same result, and gets new layouts without work of its own. In DrawnUI and FerroUI, it drew the same screens and was fast enough.',
     against: 'An engine then has two layouts, which people have to choose between. An engine with its own has to add each new kind of layout itself.'
   },
   {
     id: 'layout-languages',
     page: '/layout/shared-code/',
     choice: 'The same code in TypeScript, C# and Rust, not one library',
-    status: 'Open',
+    status: 'Leaning',
     why: 'It is about 1,000 lines, so an engine gets an ordinary package, and measuring text doesn’t cross between languages. Shared tests and thousands of random layouts keep the copies in step.',
     against: 'Every change has to be made three times. Taffy, the layout library of Servo and Zed, is one Rust library. Yoga, the one of React Native, is one C++ library.'
   },

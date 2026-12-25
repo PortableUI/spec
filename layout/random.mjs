@@ -3,6 +3,7 @@
  * comes to, so the layout code in another language can be compared with it:
  *
  *   node layout/random.mjs 5000 | dotnet run --project layout/csharp/tests -- -
+ *   node layout/random.mjs 5000 | cargo test --manifest-path layout/rust/Cargo.toml -- -
  *
  * The second argument is a seed, to get other layouts.
  */

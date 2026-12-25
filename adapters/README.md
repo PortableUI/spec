@@ -29,12 +29,18 @@ Both pass every test except `reduced-motion` and `points`, which they skip becau
 
 ## Layout
 
-[`drawnui/PortableLayout.cs`](drawnui/PortableLayout.cs) is a DrawnUI control that uses [the shared layout code](../layout/csharp).
-[`drawnui/LayoutTrial.cs`](drawnui/LayoutTrial.cs) compares it with DrawnUI's own layouts. It draws the same screens with
-both, into a folder, and prints how long they take:
+Both adapters also try [the shared layout code](../site/src/content/docs/layout/shared-code.mdx) inside the engine:
+
+| | The engine's control that uses it | The comparison with the engine's own layouts |
+| --- | --- | --- |
+| DrawnUI | [`PortableLayout.cs`](drawnui/PortableLayout.cs) | [`LayoutTrial.cs`](drawnui/LayoutTrial.cs) |
+| FerroUI | [`portable_layout.rs`](ferroui/src/portable_layout.rs) | [`layout_trial.rs`](ferroui/src/layout_trial.rs) |
+
+The comparison draws the same screens both ways, into a folder, and prints how long the layout takes:
 
 ```sh
 dotnet run -c Release --project drawnui -- --layout out <font folder>
+cargo run --release --manifest-path ferroui/Cargo.toml -- --layout out
 ```
 
 ## Drawing pictures
