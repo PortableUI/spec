@@ -16,4 +16,4 @@ A place may differ by 0.001.
 **Text uses a made-up font,** so that no engine depends on another's fonts. Every character, a space included, is half
 the font size wide. The ascent is 0.8 of the font size, and the descent is 0.2.
 
-The [web renderer](../../renderer/src/layout.ts) has the rules as code, and runs these tests.
+The rules are there as code [in TypeScript](../../renderer/src/layout.ts), [in C#](../csharp) and [in Rust](../rust), and all of them run these tests.

@@ -8,6 +8,12 @@ using SkiaSharp;
 
 // PortableUI Graphics prototype adapter for DrawnUI: reads the neutral JSON, builds DrawnUI shapes, and
 // animates on DrawnUI's own frame clock.
+if (args[0] == "--layout")
+{
+    // --layout <out folder>: compares the shared layout code with DrawnUI's own layouts.
+    LayoutTrial.Run(args[1..]);
+    return;
+}
 if (args[0] == "--still")
 {
     // --still <drawing.json> <out.png>: draws one picture, at two pixels per unit.

@@ -1,0 +1,21 @@
+[package]
+name = "portableui-layout"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+description = "PortableUI's layout, for an engine to use"
+publish = false
+
+[lib]
+test = false
+doctest = false
+
+[dev-dependencies]
+serde_json = "1"
+
+# `cargo test` runs the tests in ../tests.
+[[test]]
+name = "layout"
+harness = false
+
+[workspace]

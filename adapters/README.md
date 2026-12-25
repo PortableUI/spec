@@ -27,6 +27,22 @@ cargo run --manifest-path ferroui/Cargo.toml -- --tests ../graphics/tests
 
 Both pass every test except `reduced-motion` and `points`, which they skip because they don't support them yet.
 
+## Layout
+
+Both adapters also try [the shared layout code](../site/src/content/docs/layout/shared-code.mdx) inside the engine:
+
+| | The engine's control that uses it | The comparison with the engine's own layouts |
+| --- | --- | --- |
+| DrawnUI | [`PortableLayout.cs`](drawnui/PortableLayout.cs) | [`LayoutTrial.cs`](drawnui/LayoutTrial.cs) |
+| FerroUI | [`portable_layout.rs`](ferroui/src/portable_layout.rs) | [`layout_trial.rs`](ferroui/src/layout_trial.rs) |
+
+The comparison draws the same screens both ways, into a folder, and prints how long the layout takes:
+
+```sh
+dotnet run -c Release --project drawnui -- --layout out <font folder>
+cargo run --release --manifest-path ferroui/Cargo.toml -- --layout out
+```
+
 ## Drawing pictures
 
 Other arguments draw pictures instead. DrawnUI still takes the font folder last.

@@ -1,5 +1,8 @@
 // PortableUI Graphics prototype adapter for FerroUI: reads the neutral JSON, builds FerroUI shapes, and
 // animates on FerroUI's own animation-frame callback, with its manual test clock.
+mod layout_trial;
+mod portable_layout;
+
 use ferroui_base::animation::SignedDuration;
 use ferroui_base::media::imaging::{PngBitmapEncoderOptions, RenderTargetBitmap};
 use ferroui_base::media::{
@@ -325,21 +328,28 @@ impl View {
         Some(if same { Ok(()) } else { Err(shown) })
     }
     fn frame(&self, ms: f64) {
-        FerroHeadlessPlatform::advance_time(Duration::from_secs_f64(ms / 1000.));
-        // After a frame that changed nothing on screen, FerroUI waits for a real-time timer before the next one, which
-        // the test clock doesn't move. Asking for a frame here means each call draws one.
-        self.window.request_animation_frame(|_| {});
-        FerroHeadlessPlatform::force_render_timer_tick(1);
-        Dispatcher::ui_thread().run_jobs(None);
+        tick(&self.window, ms);
     }
     fn save(&self, p: &str) {
-        self.window.update_layout();
-        let b = RenderTargetBitmap::with_dpi(PixelSize::new(self.window.width() as i32 * 2, self.window.height() as i32 * 2), Vector::new(192., 192.));
-        let v: Ref<Visual> = self.window.clone().upcast();
-        b.render(&v);
-        b.save_to_file(p, &PngBitmapEncoderOptions::default().into())
-            .unwrap();
+        save(&self.window, p);
     }
+}
+/// Moves the test clock on, and draws a frame.
+fn tick(window: &Window, ms: f64) {
+    FerroHeadlessPlatform::advance_time(Duration::from_secs_f64(ms / 1000.));
+    // After a frame that changed nothing on screen, FerroUI waits for a real-time timer before the next one, which
+    // the test clock doesn't move. Asking for a frame here means each call draws one.
+    window.request_animation_frame(|_| {});
+    FerroHeadlessPlatform::force_render_timer_tick(1);
+    Dispatcher::ui_thread().run_jobs(None);
+}
+fn save(window: &Ref<Window>, p: &str) {
+    window.update_layout();
+    let b = RenderTargetBitmap::with_dpi(PixelSize::new(window.width() as i32 * 2, window.height() as i32 * 2), Vector::new(192., 192.));
+    let v: Ref<Visual> = window.clone().upcast();
+    b.render(&v);
+    b.save_to_file(p, &PngBitmapEncoderOptions::default().into())
+        .unwrap();
 }
 trait Baseline {
     fn baseline_offset_or(&self, size: f64) -> f64;
@@ -455,6 +465,8 @@ fn main() {
             );
             std::process::exit(failed as i32);
         }
+        // --layout <out folder>: compares the shared layout code with FerroUI's own panels.
+        "--layout" => layout_trial::run(&a[2]),
         // <examples folder> <out folder>: draws the gauge at four moments while it rises.
         examples => {
             std::fs::create_dir_all(&a[2]).unwrap();
