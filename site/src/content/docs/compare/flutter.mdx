@@ -55,6 +55,9 @@ A linear gradient runs from left to right by default in both.
 | `Row`, `Column` | The same, or `Wrap` where it wraps |
 | `Box` | `Container` |
 | `ZStack` | `Stack` |
+| `Grid`, `GridRow` | `Table`, `TableRow` |
+| `Grid` without rows | `GridView` |
+| `"auto"`, `"1fr"` | `IntrinsicColumnWidth`, `FlexColumnWidth` |
 | `Text` | `Text` |
 | `gap` | `spacing` |
 | `justifyContent`, `alignItems` | `mainAxisAlignment`, `crossAxisAlignment` |
@@ -67,6 +70,8 @@ A linear gradient runs from left to right by default in both.
 | What `grow` shares out | All the space the others leave | Only what is left over | <Why id="grow" /> |
 | Settings a parent reads | A widget around the child | Plain settings on the child | <Why id="placement" /> |
 | A row that is too full | The children run past the end | Text and containers narrow first | <Why id="narrows" /> |
+| A table and a gallery | Two widgets | One `Grid` | [Both are columns that line up](/layout/containers/grid/#grid-rows) |
+| Cells over several columns or rows | None in `Table` | `columnSpan`, `rowSpan` | Forms and calendars need them |
 | Margins | On a `Container` | None | <Why id="margin" /> |
 
 ## What PortableUI adds

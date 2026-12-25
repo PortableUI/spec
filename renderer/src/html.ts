@@ -1,7 +1,11 @@
 import { aspect, canvasSvg, escape, shapeBox, tag } from './svg.ts';
+import { arrange, gaps, isFlexible } from './grid.ts';
 import { canvasWidth, contents, isLayout, resizes, stretches } from './layout.ts';
 import { withoutPercentages } from './percentages.ts';
-import type { Alignment, Canvas, Container, CornerRadii, Element, LayoutElement, Paint, Text, TextLine } from './types.ts';
+import type {
+  Alignment, Box, Canvas, Column, Container, CornerRadii, Element, Grid, GridLength, LayoutElement, Paint, Row, Text,
+  TextLine, ZStack
+} from './types.ts';
 
 type Style = Record<string, string | number | undefined>;
 type Parent = Container['type'];
@@ -32,18 +36,18 @@ function color(paint: Paint | undefined): string | undefined {
 const corners = ({ topLeft = 0, topRight = 0, bottomRight = 0, bottomLeft = 0 }: CornerRadii) =>
   [topLeft, topRight, bottomRight, bottomLeft].map(px).join(' ');
 
-/** How an element sits in its parent. Baseline only means something in a row. */
+/** How an element sits in its parent. Baseline only means something in a row, or in a row of a grid. */
 function placement(e: Element, parent: Parent | undefined): Style {
   if (!parent) {
     return {};
   }
   const align = (value: Alignment | undefined, side: 'width' | 'height') => {
-    const plain = value === 'baseline' && parent !== 'Row' ? 'start' : value;
+    const plain = value === 'baseline' && (side === 'width' || (parent !== 'Row' && parent !== 'Grid')) ? 'start' : value;
     return (plain ?? 'stretch') === 'stretch' && !stretches(e, side) ? 'start' : plain && alignments[plain];
   };
-  if (parent === 'Box' || parent === 'ZStack') {
+  if (parent === 'Box' || parent === 'ZStack' || parent === 'Grid') {
     return {
-      'grid-area': '1/1',
+      'grid-area': parent === 'Grid' ? undefined : '1/1',
       'justify-self': align(e.justifySelf, 'width'),
       'align-self': align(e.alignSelf, 'height')
     };
@@ -98,8 +102,47 @@ function look(e: Container): Style {
   };
 }
 
+const trackSize = (size: GridLength, content: string) =>
+  typeof size === 'number' ? px(size) : size === 'auto' ? content : `minmax(0,${size})`;
+
+function gridHtml(e: Grid, around: Style, prefix: string, images: Record<string, string>): string {
+  const { columnGap, rowGap } = gaps(e);
+  const flexible = isFlexible(e);
+  // Where the space decides how many columns there are, the browser places the children. Only their spans count here.
+  const { cells, columns, rows } = arrange(e, Math.max(1, ...(e.children ?? []).map((child) => child.columnSpan ?? 1)));
+  const inside: Style = {
+    display: 'grid',
+    'grid-template-columns': flexible
+      ? `repeat(auto-fill,minmax(${px(e.minColumnWidth)},1fr))`
+      : columns.map((size) => trackSize(size, 'auto')).join(' '),
+    'grid-template-rows': flexible ? undefined : rows.map(({ height }) => trackSize(height, 'max-content')).join(' '),
+    'grid-auto-rows': flexible ? 'max-content' : undefined,
+    gap: `${px(rowGap)} ${px(columnGap)}`,
+    'place-content': 'start'
+  };
+  // Every row's background comes first, so that a child that covers several rows is on top of them all. With a position of
+  // its own, it takes up no space.
+  const backgrounds = rows.map(({ row }, i) => {
+    const place = { position: 'absolute', inset: 0, 'grid-area': `${i + 1}/1/${i + 2}/-1` };
+    return row?.background ? div({ ...place, background: color(row.background), opacity: row.opacity }) : '';
+  });
+  const children = cells.map(({ child, parent, path, row, column, rowSpan, columnSpan }) => {
+    const placed = {
+      ...child,
+      alignSelf: child.alignSelf ?? parent?.alignItems ?? e.alignItems,
+      justifySelf: child.justifySelf ?? e.justifyItems,
+      opacity: parent?.opacity === undefined ? child.opacity : parent.opacity * (child.opacity ?? 1)
+    };
+    const [inRow, inColumn] = [[row, rowSpan], [column, columnSpan]].map(
+      ([at, span]) => `${flexible ? '' : `${at + 1}/`}span ${span}`
+    );
+    return childHtml(placed, 'Grid', `${prefix}-${path.join('-')}`, images, { 'grid-row': inRow, 'grid-column': inColumn });
+  });
+  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, [...backgrounds, ...children].join(''));
+}
+
 function containerHtml(
-  e: Exclude<Container, Canvas>, around: Style, prefix: string, images: Record<string, string>
+  e: Row | Column | Box | ZStack, around: Style, prefix: string, images: Record<string, string>
 ): string {
   const inside: Style =
     e.type === 'Box' || e.type === 'ZStack'
@@ -117,7 +160,7 @@ function containerHtml(
           gap: px(e.gap),
           'justify-content': e.justifyContent && spreads[e.justifyContent]
         };
-  const children = contents(e).map((child, i) => {
+  const children = (contents(e) as Element[]).map((child, i) => {
     // The parent's setting goes on each child, because one that can't stretch is placed at the start instead.
     const placed = { ...child, alignSelf: child.alignSelf ?? e.alignItems };
     if (e.type === 'Box' || e.type === 'ZStack') {
@@ -154,9 +197,11 @@ function canvasHtml(e: Canvas, around: Style, prefix: string, images: Record<str
   return div({ ...around, ...sizes({ ...e, width }), ...noBaseline, ...look(e) }, space + picture);
 }
 
-function childHtml(e: Element, parent: Parent | undefined, prefix: string, images: Record<string, string>): string {
+function childHtml(
+  e: Element, parent: Parent | undefined, prefix: string, images: Record<string, string>, cell: Style = {}
+): string {
   // The browser draws elements with a position over those without. With one on each, later ones are on top.
-  const around: Style = { ...placement(e, parent), position: 'relative', opacity: e.opacity };
+  const around: Style = { ...placement(e, parent), ...cell, position: 'relative', opacity: e.opacity };
   switch (e.type) {
     case 'Text':
     case 'TextLine':
@@ -166,6 +211,8 @@ function childHtml(e: Element, parent: Parent | undefined, prefix: string, image
     case 'Box':
     case 'ZStack':
       return containerHtml(e, around, prefix, images);
+    case 'Grid':
+      return gridHtml(e, around, prefix, images);
     case 'Canvas':
       return canvasHtml(e, around, prefix, images);
     case 'Image': {

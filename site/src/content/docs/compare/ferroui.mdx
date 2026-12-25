@@ -82,6 +82,9 @@ Images fit inside their box by default in both.
 | `Row`, `Column` | `FlexPanel`, or `StackPanel` |
 | `Box` | `Border` |
 | `ZStack` | `Panel` |
+| `Grid`, with `columns` | `Grid`, with `ColumnDefinitions` |
+| `"auto"`, `"1fr"` | `Auto`, `*` |
+| `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
 | `Text` | `TextBlock` |
 | `gap` | `ColumnSpacing` and `RowSpacing`, on a `FlexPanel` |
 | `justifyContent`, `alignItems`, `wrap` | The same, on a `FlexPanel` |
@@ -92,6 +95,9 @@ Images fit inside their box by default in both.
 | Border, corners and padding | On a separate `Border`, or a `LayoutPanel` | On every container | <Why id="look" /> |
 | Margins | On every element | None | <Why id="margin" /> |
 | Settings a parent reads | Attached properties | Plain settings on the child | <Why id="placement" /> |
+| A child's cell in a `Grid` | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |
+| Row heights in a `Grid` | In `RowDefinitions` | On each `GridRow` | <Why id="row-heights" /> |
+| `Auto` columns when space is short | Keep their width, so text runs past the edge | Get narrower, so text wraps | <Why id="auto-narrows" /> |
 | A shape | Can stretch to its space | Keeps its size | <Why id="shape-stretch" /> |
 
 ## What FerroUI has that PortableUI doesn't
@@ -111,6 +117,7 @@ FerroUI already draws most of the definition. These are the gaps we found:
 - **`innerRadius` and `cornerRadii`:** draw a path, and build it again as the numbers change.
 - **Dashes:** divide by the stroke width.
 - **Shadows:** convert the blur, and find a way to put several on one shape.
+- **[`Grid`](/layout/containers/grid/):** give each child the numbers of its row and column, and work out how many columns fit. We haven't tried this yet.
 - **Animation:** start it when a value changes, and mix colors in OKLab, as [the trial adapter](/engines/#first-trial)
   does.
 

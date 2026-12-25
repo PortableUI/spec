@@ -83,7 +83,7 @@ export default defineConfig({
               label: 'Containers',
               items: [
                 { label: 'All containers', link: '/layout/containers/' },
-                ...['row', 'column', 'box', 'z-stack'].map((container) => `layout/containers/${container}`),
+                ...['row', 'column', 'box', 'z-stack', 'grid', 'grid-row'].map((container) => `layout/containers/${container}`),
                 'graphics/canvas'
               ]
             },

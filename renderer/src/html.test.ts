@@ -20,3 +20,14 @@ test('a canvas has the look of a container, and its children count from inside t
   assert.match(html, /viewBox="0 0 100 40"/);
   assert.match(html, /<rect x="50" y="0" width="50" height="40"/);
 });
+
+test('the backgrounds of all rows come before the cells, and take up no space', () => {
+  const row = (background: string, text: string, rowSpan?: number): any => ({
+    type: 'GridRow', background, children: [{ type: 'Text', text, rowSpan }]
+  });
+  const html = elementHtml({ type: 'Grid', columns: [40, '1fr'], children: [row('#dbeafe', 'a', 2), row('#eff6ff', 'b')] }, 'test');
+  assert.match(html, /grid-template-columns:40px minmax\(0,1fr\)/);
+  const order = ['background:#dbeafe', 'background:#eff6ff', '>a<', '>b<'].map((part) => html.indexOf(part));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.match(html, /position:absolute;inset:0;grid-area:1\/1\/2\/-1;background:#dbeafe/);
+});

@@ -1,0 +1,54 @@
+{
+  "type": "Grid",
+  "columns": [
+    "auto",
+    "1fr"
+  ],
+  "columnGap": 12,
+  "rowGap": 8,
+  "alignItems": "baseline",
+  "children": [
+    {
+      "type": "GridRow",
+      "children": [
+        {
+          "type": "Text",
+          "fontSize": 14,
+          "text": "Name"
+        },
+        {
+          "type": "Box",
+          "padding": 6,
+          "border": "#9ca3af",
+          "cornerRadius": 4,
+          "child": {
+            "type": "Text",
+            "fontSize": 14,
+            "text": "Ada"
+          }
+        }
+      ]
+    },
+    {
+      "type": "GridRow",
+      "children": [
+        {
+          "type": "Text",
+          "fontSize": 14,
+          "text": "Country"
+        },
+        {
+          "type": "Box",
+          "padding": 6,
+          "border": "#9ca3af",
+          "cornerRadius": 4,
+          "child": {
+            "type": "Text",
+            "fontSize": 14,
+            "text": "England"
+          }
+        }
+      ]
+    }
+  ]
+}

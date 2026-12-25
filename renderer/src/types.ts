@@ -53,6 +53,8 @@ interface Base {
   grow?: number;
   alignSelf?: Alignment;
   justifySelf?: Alignment;
+  columnSpan?: number;
+  rowSpan?: number;
 }
 
 interface Stroked extends Base {
@@ -199,8 +201,27 @@ export type Column = ContainerBase & Aligning & {
 };
 export type Box = ContainerBase & Aligning & { type: 'Box'; justifyItems?: Alignment; child?: Element };
 export type ZStack = ContainerBase & Aligning & { type: 'ZStack'; justifyItems?: Alignment; children?: Element[] };
+/** A length, `auto` or a share such as `1fr`. */
+export type GridLength = number | string;
+export type Grid = ContainerBase & Aligning & {
+  type: 'Grid';
+  columns?: GridLength[];
+  minColumnWidth?: number;
+  gap?: number;
+  columnGap?: number;
+  rowGap?: number;
+  justifyItems?: Alignment;
+  children?: (Element | GridRow)[];
+};
+/** Only in a `Grid`, so it isn't an `Element` here. */
+export type GridRow = Omit<Base, 'clip'> & Aligning & {
+  type: 'GridRow';
+  height?: GridLength;
+  background?: Paint;
+  children?: Element[];
+};
 export type Canvas = ContainerBase & { type: 'Canvas'; viewBox?: ViewBox; fit?: Fit; children?: Element[] };
-export type Container = Row | Column | Box | ZStack | Canvas;
+export type Container = Row | Column | Box | ZStack | Grid | Canvas;
 export type Text = Sized & {
   type: 'Text';
   fontSize?: number;

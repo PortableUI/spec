@@ -55,6 +55,9 @@ Here, a positive sweep is always clockwise.
 | `Row`, `Column` | `HStack`, `VStack` |
 | `Box` | Modifiers on the child, such as `padding` and `background` |
 | `ZStack` | The same |
+| `Grid`, `GridRow` | The same |
+| `minColumnWidth` | `LazyVGrid`, with an `.adaptive` column |
+| `columnSpan` | `gridCellColumns` |
 | `Text` | `Text` |
 | `gap` | `spacing` |
 | `width`, `height`, `maxWidth` | `frame` |
@@ -66,6 +69,8 @@ Here, a positive sweep is always clockwise.
 | Leftover space | Goes to a `Spacer` | `grow`, or `justifyContent` | <Why id="spreading" /> |
 | Border | Drawn over the content’s space | Takes up space | <Why id="border-inside" /> |
 | Aligning in a `ZStack` | One setting for both directions | One for each | <Why id="box-align" /> |
+| Columns of a `Grid` | As many as the longest row has, and as wide as their widest cell | Listed in `columns`, with that as the default | [Widths can be set, and shared out](/layout/containers/grid/#column-widths) |
+| A child of a `Grid` outside a `GridRow` | Covers the whole row | Fills the next cell | [A gallery needs no rows](/layout/containers/grid/#grid-rows) |
 | `gap` by default | Chosen by the system | 0 | <Why id="no-gap" /> |
 | A shape | Fits the space it is offered | Keeps its size | <Why id="shape-stretch" /> |
 

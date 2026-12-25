@@ -14,10 +14,13 @@ export function generateExamples(part, { $defs }) {
 }
 
 /** What a parent reads from a component is passed to the outermost element the component draws. */
-const handedOn = ['key', 'grow', 'alignSelf', 'justifySelf'];
+const handedOn = ['key', 'grow', 'alignSelf', 'justifySelf', 'columnSpan', 'rowSpan'];
 
 /** What the `percent` function in foundation.nx makes of 1%. No real coordinate is this large. */
 const percent = 1e300;
+/** The same for `fr` and `auto` in layout.nx. */
+const share = 1e200;
+const auto = 1e100;
 
 const typeName = ({ $type }) => $type.split('.').at(-1);
 
@@ -59,6 +62,12 @@ function json(value, schema, defs) {
   }
   if (typeof value === 'number' && Math.abs(value) >= percent) {
     return `${Number((value / percent).toPrecision(12))}%`;
+  }
+  if (typeof value === 'number' && value >= share) {
+    return `${Number((value / share).toPrecision(12))}fr`;
+  }
+  if (value === auto) {
+    return 'auto';
   }
   if (typeof value !== 'object') {
     return value;

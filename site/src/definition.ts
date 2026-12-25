@@ -50,6 +50,8 @@ const linked: Record<string, [text: string, href: string]> = {
   Accessibility: ['`Accessibility`', '/foundation/ui-element/#accessibility'],
   FilledShape: ['`FilledShape`', '/graphics/shapes/filled-shape/'],
   UIElement: ['`UIElement`', '/foundation/ui-element/'],
+  GridLength: ['`GridLength`', '/layout/containers/grid/#column-widths'],
+  GridRow: ['`GridRow`', '/layout/containers/grid-row/'],
   CanvasCoordinate: ['number or percentage', '/graphics/canvas/#percentages'],
   CanvasLength: ['number or percentage', '/graphics/canvas/#percentages']
 };
@@ -80,6 +82,9 @@ function typeText(property: Schema): string {
   }
   if (name && (properties || oneOf)) {
     return code(name);
+  }
+  if (oneOf) {
+    return oneOf.map(typeText).join(' or ');
   }
   return [type, range(name ? definitions[name] : property)].filter(Boolean).join(' ');
 }

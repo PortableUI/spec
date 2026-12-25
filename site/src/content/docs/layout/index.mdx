@@ -16,7 +16,7 @@ places, so content can change and the space can be any size.
 
 | Element | What it is |
 | --- | --- |
-| [Containers](/layout/containers/) | `Row`, `Column`, `Box` and `ZStack`, which place their children |
+| [Containers](/layout/containers/) | `Row`, `Column`, `Box`, `ZStack` and `Grid`, which place their children |
 | [`Text`](/layout/text/) | Text that wraps |
 
 A container can also hold a [`Canvas`](/graphics/canvas/), which places its children by coordinates, and
@@ -35,7 +35,7 @@ or its size.** So `Row` and `ZStack` are elements, while padding, a border and a
 
 ## If you know CSS
 
-**`Row` and `Column` act like flexboxes, and `Box` and `ZStack` like grids with one cell.** The settings have CSS's
+**`Row` and `Column` act like flexboxes, `Grid` like a grid, and `Box` and `ZStack` like grids with one cell.** The settings have CSS's
 names, and mean the same. [The CSS page](/compare/css/) lists what differs. The main points are:
 
 - **Sizes include the padding and border,** as with `box-sizing: border-box`.
@@ -44,7 +44,7 @@ names, and mean the same. [The CSS page](/compare/css/) lists what differs. The 
 
 ## Left for later
 
-- **A grid,** for columns that line up across rows. A `Row` that [wraps](/layout/containers/row/#wrapping) covers the simpler cases.
+- **More for grids,** such as [filling them by column](/layout/containers/grid/#left-for-later).
 - **Percentages outside a [canvas](/graphics/canvas/#percentages).** [`grow`](/layout/placing/) covers most uses.
 - **A `shape` for a container,** such as an ellipse or cut corners, which its background, border, shadow and clipping would
   follow.

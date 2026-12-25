@@ -72,6 +72,9 @@ Images fit inside their box by default in both.
 | `Row`, `Column` | `FlexLayout`, or `HorizontalStackLayout` and `VerticalStackLayout` |
 | `Box` | `Border` |
 | `ZStack` | `Grid` with one cell |
+| `Grid`, with `columns` | `Grid`, with `ColumnDefinitions` |
+| `"auto"`, `"1fr"` | `Auto`, `*` |
+| `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
 | `Text` | `Label` |
 | `gap` | `Spacing`, on the stack layouts |
 | `grow`, `alignSelf` | `FlexLayout.Grow`, `FlexLayout.AlignSelf` |
@@ -83,6 +86,8 @@ Images fit inside their box by default in both.
 | Border and corners | On a separate `Border` | On every container | <Why id="look" /> |
 | Settings a parent reads | Attached properties | Plain settings on the child | <Why id="placement" /> |
 | A flexbox that is too full | Every child narrows | Only text and containers do | <Why id="narrows" /> |
+| A child's cell in a `Grid` | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |
+| Row heights in a `Grid` | In `RowDefinitions` | On each `GridRow` | <Why id="row-heights" /> |
 | A shape | Can stretch to its space | Keeps its size | <Why id="shape-stretch" /> |
 
 ## What PortableUI adds

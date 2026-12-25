@@ -64,6 +64,13 @@ export function withoutPercentages<T extends Element>(element: T, space?: Space)
     }
   } else if (e.type === 'Box') {
     e.child = e.child && withoutPercentages(e.child);
+  } else if (e.type === 'Grid') {
+    // A row's height can be a string such as "1fr", which stays.
+    e.children = e.children?.map((child) =>
+      child.type === 'GridRow'
+        ? { ...child, children: child.children?.map((inner) => withoutPercentages(inner)) }
+        : withoutPercentages(child)
+    );
   } else if ('children' in e) {
     e.children = e.children?.map((child) => withoutPercentages(child, isLayout(e) ? undefined : space));
   }

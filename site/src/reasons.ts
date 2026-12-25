@@ -68,7 +68,10 @@ export const reasons = {
   // Layout
   look: { text: 'No extra element just for a border', link: '/layout/containers/#own-look' },
   margin: { text: 'The parent makes the space', link: '/layout/size/#no-margin' },
-  placement: { text: 'Shorter, and there are only three', link: '/layout/placing/#child-settings' },
+  placement: { text: 'Shorter, and there are only five', link: '/layout/placing/#child-settings' },
+  cells: { text: 'Nobody has to count, or renumber', link: '/layout/containers/grid/#grid-numbers' },
+  'row-heights': { text: 'The height is beside the row it is for', link: '/layout/containers/grid-row/#grid-row-settings' },
+  'auto-narrows': { text: 'Text stays readable on a narrow screen', link: '/layout/sizing-rules/#columns-of-a-grid' },
   spreading: { text: 'Buttons and headers often need it' },
   grow: { text: 'As in CSS, so it works with `width` and `wrap`', link: '/layout/placing/#grow-adds' },
   narrows: { text: 'Icons keep their shape, and a `width` means what it says', link: '/layout/sizing-rules/#who-narrows' },

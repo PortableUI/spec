@@ -1,0 +1,43 @@
+---
+title: GridRow
+description: One row of a grid.
+element: GridRow
+---
+import Decision from '../../../../components/Decision.astro';
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
+
+A `GridRow` starts a new row in a [`Grid`](/layout/containers/grid/), and its children fill that row. It works like SwiftUI's,
+and like HTML's `tr`.
+
+<Examples of={{ 'A price list': 'grid-table' }} />
+
+## Definition
+
+<Definition of={['GridRow']} />
+
+## Details
+
+- **It can only be in a `Grid`,** and not in another `GridRow`. It is the only element with such a rule.
+- **It isn't a container.** It has no padding, border or width of its own, because the grid decides where its cells are. For
+  space around the content, use a `Box` in the cell. Settings such as `grow` and `columnSpan` have no effect on the row itself.
+- **The background covers all the columns** and the gaps between them, but not the gap to the next row. For stripes that touch,
+  as above, leave `rowGap` at 0.
+- **Backgrounds are behind all the cells of the grid,** so a child that covers several rows is on top of each.
+- **`opacity` and `transform` apply to its background and to its children.**
+- **A cell that is taken** by a child with a `rowSpan` from a row above is skipped, as in an HTML table.
+
+## Heights
+
+`height` takes the same values as a [column's width](/layout/containers/grid/#column-widths). Without it, a row is as tall as its
+children need, as with `auto`.
+
+<Examples of={{ 'The middle row takes what is left': 'grid-heights' }} />
+
+- **A share only makes a difference in a grid that is taller than it needs to be,** because it has a `height` or its parent
+  stretches it.
+- **Rows never get shorter than their content,** apart from those with a height or a share.
+
+## Why this way
+
+<Decision id="grid-row-settings" />

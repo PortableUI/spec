@@ -1,0 +1,40 @@
+{
+  "type": "Grid",
+  "height": 120,
+  "columns": [
+    "1fr"
+  ],
+  "gap": 6,
+  "children": [
+    {
+      "type": "GridRow",
+      "children": [
+        {
+          "type": "Text",
+          "fontSize": 14,
+          "text": "Title"
+        }
+      ]
+    },
+    {
+      "type": "GridRow",
+      "height": "1fr",
+      "children": [
+        {
+          "type": "Box",
+          "background": "#93c5fd"
+        }
+      ]
+    },
+    {
+      "type": "GridRow",
+      "height": 20,
+      "children": [
+        {
+          "type": "Box",
+          "background": "#2563eb"
+        }
+      ]
+    }
+  ]
+}

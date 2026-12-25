@@ -3,7 +3,7 @@ import "../../graphics/nx/graphics.nx"
 import "../nx/layout.nx"
 
 <Canvas
-  viewBox=<ViewBox width=600 height=100 />
+  viewBox=<ViewBox width=720 height=100 />
   accessibility=<Accessibility label="One of each container" />
 >
   <Row
@@ -86,8 +86,28 @@ import "../nx/layout.nx"
       alignSelf=end
     />
   </ZStack>
-  <Canvas
+  <Grid
     x=498
+    y=18
+    width=84
+    height=64
+    padding=8
+    columns={18 fr(1)}
+    gap=6
+    background=<Paint.color color=#eff6ff />
+    border=<Paint.color color=#2563eb />
+    borderWidth=2
+    cornerRadius=8
+  >
+    <Box height=11 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
+    <Box cornerRadius=3 background=<Paint.color color=#60a5fa /> />
+    <Box height=11 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
+    <Box cornerRadius=3 background=<Paint.color color=#60a5fa /> />
+    <Box height=10 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
+    <Box cornerRadius=3 background=<Paint.color color=#60a5fa /> />
+  </Grid>
+  <Canvas
+    x=618
     y=18
     width=84
     height=64

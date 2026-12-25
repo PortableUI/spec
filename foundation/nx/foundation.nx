@@ -154,11 +154,11 @@ export type Transform =
     }
 
 // Where a child sits in the space its parent has for it. Baseline lines up the text
-// in a Row, and is the same as start elsewhere.
+// in a Row or in a row of a Grid, and is the same as start elsewhere.
 export type Alignment = stretch | start | center | end | baseline
 
-/// What every element has. A Row, Column, Box or ZStack reads the last three from its
-/// children, and other parents ignore them.
+/// What every element has. A container that arranges its children reads the last five from
+/// them, and other parents ignore them.
 export abstract external component <UIElement
   key?: string                              /// Tells it apart from its siblings.
   opacity: Opacity = 1                      /// Applied to it and its children as one.
@@ -169,7 +169,9 @@ export abstract external component <UIElement
   exit?: Offstage                           /// Where it goes when it is removed.
   grow: float64 where finite && >= 0.0 = 0  /// Its share of the space left over in a Row or Column.
   alignSelf?: Alignment                     /// Its own alignment, in place of the parent's alignItems.
-  justifySelf?: Alignment                   /// The same for justifyItems, in a Box or ZStack.
+  justifySelf?: Alignment                   /// The same for justifyItems, in a Box, ZStack or Grid.
+  columnSpan: int where >= 1 = 1            /// How many columns it covers in a Grid.
+  rowSpan: int where >= 1 = 1               /// How many rows it covers in a Grid.
 />
 
 /// An element whose size can follow from what is in it.

@@ -1,0 +1,18 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Grid columns={30 auto fr(1) fr(2)} gap=4>
+  <Box padding=4 background=<Paint.color color=#dbeafe />>
+    <Text fontSize=12>30</Text>
+  </Box>
+  <Box padding=4 background=<Paint.color color=#dbeafe />>
+    <Text fontSize=12>auto</Text>
+  </Box>
+  <Box padding=4 background=<Paint.color color=#dbeafe />>
+    <Text fontSize=12>1fr</Text>
+  </Box>
+  <Box padding=4 background=<Paint.color color=#dbeafe />>
+    <Text fontSize=12>2fr</Text>
+  </Box>
+</Grid>

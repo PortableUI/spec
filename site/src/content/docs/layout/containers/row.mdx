@@ -51,8 +51,8 @@ container that draws nothing itself.
 
 - **`stretch`** only affects a child without a `height`. In the pictures, that is the first one, and it has no height at all
   without it.
-- **`baseline`** lines up the first line of text in each child. A child without text sits on the line. Outside a `Row`,
-  it is the same as `start`.
+- **`baseline`** lines up the first line of text in each child. A child without text sits on the line. Outside a `Row`
+  or a [`Grid`](/layout/containers/grid/), it is the same as `start`.
 
 ## Wrapping
 
@@ -63,7 +63,7 @@ With `wrap`, a child that doesn't fit starts a new line. `gap` also applies betw
 - **Each line is as tall as its tallest child,** and children are aligned within their line.
 - **The lines start at the top,** even in a row with more height than they need.
 - **Children of the same width make even columns.** With `grow`, they fill each line, so a last line with fewer children
-  gets wider ones.
+  gets wider ones. In a [`Grid`](/layout/containers/grid/#as-many-columns-as-fit), every row has the same columns.
 
 ## Why this way
 

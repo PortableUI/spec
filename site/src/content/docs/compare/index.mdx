@@ -49,6 +49,19 @@ This is how a row works in each. A space is what separates two children.
 | [.NET MAUI](/compare/maui/) | `FlexLayout` | Stretch | `FlexLayout.Grow` | `Margin` |
 | [Uno](/compare/uno/) | `StackPanel` | Stretch | `Grid` | `Spacing` |
 
+In a grid, frameworks differ most in how a child gets its cell:
+
+| | A grid | A child's cell | A share of what is left |
+| --- | --- | --- | --- |
+| **PortableUI** | `Grid` | In order, or by `GridRow` | `1fr` |
+| [CSS](/compare/css/) | `display: grid` | In order, by number or by name | `1fr` |
+| [SwiftUI](/compare/swiftui/) | `Grid` | By `GridRow` | None |
+| | `LazyVGrid` | In order | `.flexible()` |
+| [Flutter](/compare/flutter/) | `Table` | By `TableRow` | `FlexColumnWidth` |
+| | `GridView` | In order | All columns are equal |
+| [DrawnUI](/compare/drawnui/) | `SkiaGrid` | By number | `*` |
+| [FerroUI](/compare/ferroui/), [WPF](/compare/wpf/), [Avalonia](/compare/avalonia/), [.NET MAUI](/compare/maui/), [Uno](/compare/uno/) | `Grid` | By number | `*` |
+
 SVG and HTML Canvas have no layout.
 
 ## Arcs

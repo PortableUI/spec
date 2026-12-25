@@ -9,6 +9,16 @@ export type JustifyContent = start | center | end | spaceBetween | spaceAround |
 
 export type TextAlign = start | center | end
 
+/// How wide a grid's column is, or how tall its row: a length, "auto" for as much as the content needs, or a share of
+/// what is left, written "1fr" in JSON.
+export type GridLength = float64 where finite && >= 0.0
+
+/// A share of what is left in a grid. As with percent, the number stands for "1fr" until NX can write that.
+export let fr(share: float64): float64 = { share * 1.0e200 }
+
+/// As much as the content needs, written "auto" in JSON.
+export let auto: float64 = { 1.0e100 }
+
 /// Children side by side.
 export external component <Row extends Container
   gap: Length = 0                         /// Space between children, and between lines.
@@ -38,6 +48,26 @@ export external component <ZStack extends Container
   justifyItems: Alignment = stretch  /// Where each child sits, side to side.
   alignItems: Alignment = stretch    /// Where each child sits, top to bottom.
   content children?: UIElement+      /// Later ones are on top.
+/>
+
+/// Children in columns and rows that line up.
+export external component <Grid extends Container
+  columns?: GridLength+                              /// The width of each column. Without it, each is auto.
+  minColumnWidth?: float64 where finite && > 0.0     /// As many equal columns as fit at this width, instead.
+  gap: Length = 0                                    /// Space between columns, and between rows.
+  columnGap?: Length                                 /// Between columns, instead.
+  rowGap?: Length                                    /// Between rows, instead.
+  justifyItems: Alignment = stretch                  /// Where each child sits in its cell, side to side.
+  alignItems: Alignment = stretch                    /// Where each child sits in its cell, top to bottom.
+  content children?: UIElement+                      /// Each fills the next free cell, or is a GridRow.
+/>
+
+/// A row of a grid, which its children fill from the start.
+export external component <GridRow extends UIElement
+  height?: GridLength            /// Without it, as tall as its children need.
+  alignItems?: Alignment         /// For its children, in place of the grid's.
+  background?: Paint             /// Paint behind the whole row.
+  content children?: UIElement+  /// Each fills the next free cell in the row.
 />
 
 /// Text in one style that wraps to the width it is given.

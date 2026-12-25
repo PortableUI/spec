@@ -88,7 +88,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -224,7 +236,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "x": {
           "$ref": "#/$defs/CanvasCoordinate",
@@ -380,7 +404,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "x": {
           "$ref": "#/$defs/CanvasCoordinate",
@@ -564,7 +600,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -696,7 +744,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "x": {
           "$ref": "#/$defs/CanvasCoordinate",
@@ -926,7 +986,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -1081,6 +1153,319 @@
       ],
       "description": "With box, 0 to 1 spans the box around the shape. With local, they are the shape's own coordinates."
     },
+    "Grid": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Grid"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The left edge. Only in a canvas."
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The top edge. Only in a canvas."
+        },
+        "width": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, the content and the parent decide."
+        },
+        "height": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, the content and the parent decide."
+        },
+        "minWidth": {
+          "$ref": "#/$defs/Length",
+          "description": "Never narrower than this."
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/Length",
+          "description": "Never wider than this."
+        },
+        "minHeight": {
+          "$ref": "#/$defs/Length",
+          "description": "Never shorter than this."
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/Length",
+          "description": "Never taller than this."
+        },
+        "padding": {
+          "$ref": "#/$defs/Length",
+          "default": 0,
+          "description": "Space inside every edge."
+        },
+        "paddingHorizontal": {
+          "$ref": "#/$defs/Length",
+          "description": "For the left and right, instead."
+        },
+        "paddingVertical": {
+          "$ref": "#/$defs/Length",
+          "description": "For the top and bottom, instead."
+        },
+        "background": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint behind the content."
+        },
+        "border": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint along the inside of the edge."
+        },
+        "borderWidth": {
+          "$ref": "#/$defs/Length",
+          "default": 1,
+          "description": "The border takes up this much space, if there is one."
+        },
+        "cornerRadius": {
+          "$ref": "#/$defs/Length",
+          "default": 0,
+          "description": "Never more than half the shorter side."
+        },
+        "cornerRadii": {
+          "$ref": "#/$defs/CornerRadii",
+          "description": "One for each corner, instead."
+        },
+        "shadows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shadow"
+          },
+          "minItems": 1,
+          "description": "The first is on top."
+        },
+        "clipToBounds": {
+          "type": "boolean",
+          "default": false,
+          "description": "True cuts off content at the inside of the border."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GridLength"
+          },
+          "minItems": 1,
+          "description": "The width of each column. Without it, each is auto."
+        },
+        "minColumnWidth": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "As many equal columns as fit at this width, instead."
+        },
+        "gap": {
+          "$ref": "#/$defs/Length",
+          "default": 0,
+          "description": "Space between columns, and between rows."
+        },
+        "columnGap": {
+          "$ref": "#/$defs/Length",
+          "description": "Between columns, instead."
+        },
+        "rowGap": {
+          "$ref": "#/$defs/Length",
+          "description": "Between rows, instead."
+        },
+        "justifyItems": {
+          "$ref": "#/$defs/Alignment",
+          "default": "stretch",
+          "description": "Where each child sits in its cell, side to side."
+        },
+        "alignItems": {
+          "$ref": "#/$defs/Alignment",
+          "default": "stretch",
+          "description": "Where each child sits in its cell, top to bottom."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/UIElement"
+              },
+              {
+                "$ref": "#/$defs/GridRow"
+              }
+            ]
+          },
+          "minItems": 1,
+          "description": "Each fills the next free cell, or is a GridRow."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "Children in columns and rows that line up."
+    },
+    "GridLength": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "const": "auto"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)?fr$"
+        }
+      ],
+      "description": "How wide a grid's column is, or how tall its row: a length, \"auto\" for as much as the content needs, or a share of what is left, written \"1fr\" in JSON."
+    },
+    "GridRow": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "GridRow"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "height": {
+          "$ref": "#/$defs/GridLength",
+          "description": "Without it, as tall as its children need."
+        },
+        "alignItems": {
+          "$ref": "#/$defs/Alignment",
+          "description": "For its children, in place of the grid's."
+        },
+        "background": {
+          "$ref": "#/$defs/Paint",
+          "description": "Paint behind the whole row."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UIElement"
+          },
+          "minItems": 1,
+          "description": "Each fills the next free cell in the row."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "A row of a grid, which its children fill from the start."
+    },
     "Group": {
       "type": "object",
       "properties": {
@@ -1132,7 +1517,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -1204,7 +1601,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -1311,7 +1720,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -1632,7 +2053,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -1771,7 +2204,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -1898,7 +2343,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -2025,7 +2482,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -2166,7 +2635,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "x": {
           "$ref": "#/$defs/CanvasCoordinate",
@@ -2336,7 +2817,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -2510,7 +3003,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "x": {
           "$ref": "#/$defs/CanvasCoordinate",
@@ -2678,7 +3183,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "clip": {
           "$ref": "#/$defs/FilledShape",
@@ -3037,10 +3554,13 @@
           "$ref": "#/$defs/ZStack"
         },
         {
+          "$ref": "#/$defs/Grid"
+        },
+        {
           "$ref": "#/$defs/Text"
         }
       ],
-      "description": "What every element has. A Row, Column, Box or ZStack reads the last three from its children, and other parents ignore them."
+      "description": "What every element has. A container that arranges its children reads the last five from them, and other parents ignore them."
     },
     "VerticalAnchor": {
       "enum": [
@@ -3131,7 +3651,19 @@
         },
         "justifySelf": {
           "$ref": "#/$defs/Alignment",
-          "description": "The same for justifyItems, in a Box or ZStack."
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
         },
         "x": {
           "$ref": "#/$defs/CanvasCoordinate",

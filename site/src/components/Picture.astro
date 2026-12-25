@@ -17,7 +17,7 @@ const element = example(name);
 const isPicture = element.type === 'Canvas' && !hasLook(element);
 const picture = (isPicture ? canvasSvg : elementHtml)(element as Canvas, name + copy, images);
 /** A container that draws nothing itself gets a dashed line, so that its size shows. */
-const plain = ['Row', 'Column', 'Box', 'ZStack'].includes(element.type) && !('background' in element) && !('border' in element);
+const plain = ['Row', 'Column', 'Box', 'ZStack', 'Grid'].includes(element.type) && !('background' in element) && !('border' in element);
 ---
 
 <div class:list={['engine-picture', 'not-content', { layout: !isPicture, plain }]} set:html={picture} />

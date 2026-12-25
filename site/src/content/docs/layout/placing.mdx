@@ -8,13 +8,14 @@ import Examples from '../../../components/Examples.astro';
 
 A parent places its children. These settings go on a child, and its parent reads them.
 
-<Definition of={['UIElement']} only={['grow', 'alignSelf', 'justifySelf']} />
+<Definition of={['UIElement']} only={['grow', 'alignSelf', 'justifySelf', 'columnSpan', 'rowSpan']} />
 
 | Setting | Read by |
 | --- | --- |
 | `grow` | `Row`, `Column` |
-| `alignSelf` | `Row`, `Column`, `Box`, `ZStack` |
-| `justifySelf` | `Box`, `ZStack` |
+| `alignSelf` | `Row`, `Column`, `Box`, `ZStack`, `Grid` |
+| `justifySelf` | `Box`, `ZStack`, `Grid` |
+| [`columnSpan`, `rowSpan`](/layout/containers/grid/#filling-the-cells) | `Grid` |
 
 **Any element can have them, and any other parent ignores them.** An element in a `Canvas` is placed by its coordinates.
 
@@ -34,7 +35,7 @@ numbers.
 ## Shapes in a layout
 
 **A shape always describes itself with its own numbers, and its parent decides where it goes.** In a `Canvas` or `Group`,
-its coordinates count. In a `Row`, `Column`, `Box` or `ZStack`, it takes up the space of the box around it, and is moved to
+its coordinates count. In a `Row`, `Column`, `Box`, `ZStack` or `Grid`, it takes up the space of the box around it, and is moved to
 its place. It never stretches.
 
 <Examples of={{ 'A circle beside text': 'status' }} />
@@ -49,8 +50,8 @@ its place. It never stretches.
 
 ## Settings on your own components
 
-`grow`, `alignSelf`, `justifySelf` and `key` can also go on a component written in NX. They then apply to the outermost
-element that the component draws, so the component doesn't have to know about them:
+These settings and `key` can also go on a component written in NX. They then apply to the outermost element that the
+component draws, so the component doesn't have to know about them:
 
 <Examples of={{ 'The second tag grows': 'tag-grows' }} />
 

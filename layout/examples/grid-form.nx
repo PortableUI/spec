@@ -1,0 +1,21 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+/// A place to type.
+component <Field extends UIElement text: string /> = {
+  <Box padding=6 border=<Paint.color color=#9ca3af /> cornerRadius=4>
+    <Text fontSize=14>{text}</Text>
+  </Box>
+}
+
+<Grid columns={auto fr(1)} columnGap=12 rowGap=8 alignItems=baseline>
+  <GridRow>
+    <Text fontSize=14>Name</Text>
+    <Field text="Ada" />
+  </GridRow>
+  <GridRow>
+    <Text fontSize=14>Country</Text>
+    <Field text="England" />
+  </GridRow>
+</Grid>

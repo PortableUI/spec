@@ -4,7 +4,7 @@
     "label": "One of each container"
   },
   "viewBox": {
-    "width": 600,
+    "width": 720,
     "height": 100
   },
   "children": [
@@ -128,8 +128,60 @@
       ]
     },
     {
-      "type": "Canvas",
+      "type": "Grid",
       "x": 498,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "columns": [
+        18,
+        "1fr"
+      ],
+      "gap": 6,
+      "children": [
+        {
+          "type": "Box",
+          "height": 11,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "height": 11,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "height": 10,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        }
+      ]
+    },
+    {
+      "type": "Canvas",
+      "x": 618,
       "y": 18,
       "width": 84,
       "height": 64,

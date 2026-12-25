@@ -1,7 +1,8 @@
 // Turns the NX files that define a part into the JSON Schema of what an engine receives.
 //
 // NX reads the files and lists what they declare. This turns that list into JSON: each element and union case names
-// itself in `type`, a color is a hex string, also where it is a whole paint, and a percentage is a string such as "50%".
+// itself in `type`, a color is a hex string, also where it is a whole paint, a percentage is a string such as "50%", and
+// a share of a grid is one such as "1fr".
 import { definition, host } from './nx.mjs';
 
 export function generateSchema(part) {
@@ -108,6 +109,19 @@ export function generateSchema(part) {
     return { ...schema, ...(required.length > 0 ? { required } : {}), additionalProperties: false };
   }
 
+  /** The elements that only one parent can have. NX can't say so, and lets any element go in any container. */
+  const onlyIn = { GridRow: 'Grid' };
+
+  /** The schema of an element, where some of its children can't be in any other. */
+  function componentSchema({ name, properties }) {
+    const schema = objectSchema(properties, name);
+    const extra = Object.keys(onlyIn).filter((child) => onlyIn[child] === name);
+    if (extra.length > 0) {
+      schema.properties.children.items = { oneOf: [ref('UIElement'), ...extra.map(ref)] };
+    }
+    return schema;
+  }
+
   const caseSchema = ({ name, properties, doc }) => ({ ...objectSchema(properties, name), ...described(doc) });
 
   function declarationSchema(declaration) {
@@ -118,6 +132,10 @@ export function generateSchema(part) {
     if (name === 'CanvasCoordinate' || name === 'CanvasLength') {
       const pattern = name === 'CanvasLength' ? '^\\d+(\\.\\d+)?%$' : '^-?\\d+(\\.\\d+)?%$';
       return { oneOf: [typeSchema(type, bounds), { type: 'string', pattern }], ...described(declaration.doc) };
+    }
+    if (name === 'GridLength') {
+      const written = [{ const: 'auto' }, { type: 'string', pattern: '^\\d+(\\.\\d+)?fr$' }];
+      return { oneOf: [typeSchema(type, bounds), ...written], ...described(declaration.doc) };
     }
     switch (kind) {
       case 'alias': {
@@ -135,8 +153,8 @@ export function generateSchema(part) {
           : { enum: cases.map((unionCase) => unionCase.name) };
       case 'component':
         return abstract.has(name)
-          ? { oneOf: [...own].filter((other) => !abstract.has(other) && extendsFrom(other, name)).map(ref) }
-          : objectSchema(properties, name);
+          ? { oneOf: [...own].filter((other) => canStandFor(other, name)).map(ref) }
+          : componentSchema(declaration);
       case 'record':
         return objectSchema(properties);
       default:
@@ -144,7 +162,9 @@ export function generateSchema(part) {
     }
   }
 
-  const extendsFrom = (name, base) => declarations.get(name).bases.includes(base);
+  /** Whether an element can go wherever its base can. */
+  const canStandFor = (name, base) =>
+    !abstract.has(name) && !(name in onlyIn) && declarations.get(name).bases.includes(base);
 
   /** The declaration in a library that `type`, such as design.Duration, names. */
   function imported(type) {

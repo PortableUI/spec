@@ -10,7 +10,7 @@ PortableUI is one spec with one version, in four parts. Each part builds only on
 | --- | --- | --- |
 | **Foundation** | [`UIElement`](/foundation/ui-element/), which every element is, [`Container`](/foundation/container/), [units](/foundation/units/), [paint](/foundation/paint/), [shadows](/foundation/shadows/), [fonts](/foundation/fonts/), [transforms](/foundation/transforms/), [animation](/foundation/animation/) | Nothing |
 | **Graphics** | [`Canvas`](/graphics/canvas/), [`Group`](/graphics/group/), [shapes](/graphics/shapes/), [`TextLine`](/graphics/text-line/), [`Image`](/graphics/image/) | Foundation |
-| **Layout** | [`Row`](/layout/containers/row/), [`Column`](/layout/containers/column/), [`Box`](/layout/containers/box/), [`ZStack`](/layout/containers/z-stack/), [`Text`](/layout/text/) | Foundation. `Canvas` connects it to Graphics |
+| **Layout** | [`Row`](/layout/containers/row/), [`Column`](/layout/containers/column/), [`Box`](/layout/containers/box/), [`ZStack`](/layout/containers/z-stack/), [`Grid`](/layout/containers/grid/), [`Text`](/layout/text/) | Foundation. `Canvas` connects it to Graphics |
 | **Components** | Buttons, text fields and more, made from the parts above | All of them. Later |
 
 ## What an engine supports
@@ -27,10 +27,11 @@ the others are described with.
 | In a | An element goes | Good for |
 | --- | --- | --- |
 | `Canvas` or `Group` | At its own coordinates | Charts, icons, gauges |
-| `Row`, `Column`, `Box` or `ZStack` | Where the parent puts it | Cards, lists, screens |
+| `Row`, `Column`, `Box`, `ZStack` or `Grid` | Where the parent puts it | Cards, forms, screens |
 
 **Any element can go in either.** A `Canvas` can be a child of a `Column`, such as a chart in a card. A `Row` can sit at a point
-in a `Canvas`, such as a legend in a chart. A `Circle` can go in a `Row`, [beside text](/layout/placing/#shapes-in-a-layout).
+in a `Canvas`, such as a legend in a chart. A `Circle` can go in a `Row`, [beside text](/layout/placing/#shapes-in-a-layout). Only a
+[`GridRow`](/layout/containers/grid-row/) needs a certain parent.
 
 <Examples of={{ 'A chart with a title': 'chart' }} />
 

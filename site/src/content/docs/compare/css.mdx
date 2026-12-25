@@ -5,7 +5,7 @@ sidebar:
   label: CSS
 ---
 
-**If you know flexbox, you know most of PortableUI Layout.** Settings that CSS has keep their names, with a capital in place
+**If you know flexbox, you know most of PortableUI Layout,** and `Grid` acts like a CSS grid. Settings that CSS has keep their names, with a capital in place
 of each hyphen: `justify-content` is `justifyContent`. This page lists what differs.
 
 ## Names
@@ -16,7 +16,10 @@ of each hyphen: `justify-content` is `justifyContent`. This page lists what diff
 | `Column` | `display: flex` with `flex-direction: column` |
 | `Box` | A `div` with one child |
 | `ZStack` | `display: grid`, with every child in the same cell |
-| `gap`, `padding`, `background`, `border` | The same |
+| `Grid`, with `columns` | `display: grid`, with `grid-template-columns` |
+| `minColumnWidth=200` | `repeat(auto-fill, minmax(200px, 1fr))` |
+| `columnSpan=2`, `rowSpan=2` | `grid-column: span 2`, `grid-row: span 2` |
+| `gap`, `columnGap`, `rowGap`, `padding`, `background`, `border` | The same |
 | `justifyContent`, `alignItems`, `alignSelf`, `justifyItems`, `justifySelf` | The same, joined |
 | `spaceBetween`, `spaceAround`, `spaceEvenly` | The same, joined |
 | `grow`, `wrap` | `flex-grow`, `flex-wrap` |
@@ -34,6 +37,9 @@ of each hyphen: `justify-content` is `justifyContent`. This page lists what diff
 | A row that is too full | Every child narrows, unless told not to | Only text and containers without a `width` do | [Icons keep their shape](/layout/sizing-rules/#who-narrows) |
 | Children centered by `justifyContent` that don't fit | Run past both ends | Run past the end only | The start can always be read |
 | Lines in a row with more height than it needs | Share the height | Start at the top | Lines keep their distance |
+| A `1fr` column with a long word | Gets wider | Keeps its share, as with `minmax(0, 1fr)` | [Equal shares stay equal](/layout/containers/grid/#grid-equal) |
+| `auto` columns with space left over | Stretch to fill it | Stay as wide as their content | A `1fr` column says where it goes |
+| Rows of a grid | Only in the CSS | A [`GridRow`](/layout/containers/grid-row/), if you want one | [The code shows the rows](/layout/containers/grid/#grid-rows) |
 | Line height by default | Up to the font | 1.5 | [The same height on every engine](/layout/text/#line-height) |
 | Sizes in `%` | Anywhere | In a [`Canvas`](/graphics/canvas/#percentages) only | [`grow` covers most uses](/layout/#left-for-later) |
 | Sizes in `em` and so on | Many units | Logical units only | The program can work them out |
@@ -41,7 +47,7 @@ of each hyphen: `justify-content` is `justifyContent`. This page lists what diff
 
 ## What it leaves out
 
-- **Grid with rows and columns,** which may [come later](/layout/#left-for-later).
+- **Placing in a grid by number or name,** and [filling it by column](/layout/containers/grid/#left-for-later).
 - **`order`, `flex-shrink` and `flex-basis`.** `width` is the size to start from, and `minWidth` says how far a child can
   narrow.
 - **Styles passed down,** such as a font set on the whole page. [Each element says how it
@@ -51,4 +57,4 @@ of each hyphen: `justify-content` is `justifyContent`. This page lists what diff
 ## Where this comes from
 
 The specifications for [flexbox](https://www.w3.org/TR/css-flexbox-1/) and [grid](https://www.w3.org/TR/css-grid-1/). We also
-compared about 3,000 random layouts with Chromium, as [the sizing rules](/layout/sizing-rules/#details) describe.
+compared about 7,000 random layouts with Chromium, as [the sizing rules](/layout/sizing-rules/#details) describe.

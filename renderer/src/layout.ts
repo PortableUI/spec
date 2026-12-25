@@ -1,7 +1,9 @@
+import { arrange, fitting, gaps, isFlexible, isRow, Tracks, type Cells, type Need } from './grid.ts';
 import { withoutPercentages } from './percentages.ts';
 import { shapeBox } from './svg.ts';
 import type {
-  Alignment, Box, Canvas, Column, Container, Element, JustifyContent, LayoutElement, Row, Text, TextLine, ZStack
+  Alignment, Box, Canvas, Column, Container, Element, Grid, GridRow, JustifyContent, LayoutElement, Row, Text, TextLine,
+  ZStack
 } from './types.ts';
 
 /** The rules on the site's page "How sizes are worked out", step by step. The numbers in brackets are its steps. */
@@ -24,24 +26,24 @@ export interface MeasuredText {
 export type Measure = (text: Text | TextLine, width: number) => MeasuredText;
 
 type Side = 'width' | 'height';
-const containers = ['Row', 'Column', 'Box', 'ZStack', 'Canvas'];
-const isContainer = (e: Element): e is Container => containers.includes(e.type);
+const containers = ['Row', 'Column', 'Box', 'ZStack', 'Grid', 'Canvas'];
+const isContainer = (e: Element | GridRow): e is Container => containers.includes(e.type);
 /** A box places its child as a `ZStack` places each of its children. */
-const isLayered = (e: Element): e is Box | ZStack => e.type === 'Box' || e.type === 'ZStack';
+const isLayered = (e: Element | GridRow): e is Box | ZStack => e.type === 'Box' || e.type === 'ZStack';
 /** What a container arranges. A canvas has nothing to arrange, because its children have places of their own. */
-export function contents(e: Container): Element[] {
+export function contents(e: Container | GridRow): (Element | GridRow)[] {
   if (e.type === 'Canvas') {
     return [];
   }
   return e.type === 'Box' ? (e.child ? [e.child] : []) : (e.children ?? []);
 }
-export const isLayout = (e: Element): e is LayoutElement => isContainer(e) || e.type === 'Text';
+export const isLayout = (e: Element | GridRow): e is LayoutElement => isContainer(e) || e.type === 'Text';
 
 /** Whether an element can take a size that its parent gives it. A shape, a group and a `TextLine` keep their own. */
-export const resizes = (e: Element): boolean => isLayout(e) || e.type === 'Image';
+export const resizes = (e: Element | GridRow): boolean => isLayout(e) || e.type === 'Image';
 
 /** Whether an element without this size takes the one its parent offers. */
-export function stretches(e: Element, side: Side): boolean {
+export function stretches(e: Element | GridRow, side: Side): boolean {
   if (e.type === 'Canvas' && e.viewBox && (e.width ?? e.height) !== undefined) {
     return false; // The view box keeps its proportions.
   }
@@ -73,7 +75,7 @@ const sum = (values: number[]) => values.reduce((total, value) => total + value,
 const most = (values: number[]) => Math.max(0, ...values);
 
 /** A size within an element's own limits. The lower limit wins if they disagree. */
-function limit(e: Element, side: Side, value: number): number {
+function limit(e: Element | GridRow, side: Side, value: number): number {
   if (!isLayout(e)) {
     return value;
   }
@@ -83,7 +85,7 @@ function limit(e: Element, side: Side, value: number): number {
 
 /** One element, with what is known about it so far. */
 class Node {
-  readonly e: Element;
+  readonly e: Element | GridRow;
   readonly children: Node[];
   /** The edges and what the border and padding take up, across and down. */
   readonly across: number = 0;
@@ -96,12 +98,14 @@ class Node {
   y = 0;
   width = 0;
   height = 0;
+  /** In a grid, the cells of its children at its width, and how wide the columns are. */
+  #grid?: Placed;
 
   /** [1] Natural widths, from the innermost elements out. */
-  constructor(e: Element, measure: Measure) {
+  constructor(e: Element | GridRow, measure: Measure) {
     this.e = e;
     this.#measure = measure;
-    this.children = isContainer(e) ? contents(e).map((child) => new Node(child, measure)) : [];
+    this.children = isContainer(e) || isRow(e) ? contents(e).map((child) => new Node(child, measure)) : [];
     if (isContainer(e)) {
       ({ across: this.across, down: this.down } = edges(e));
     }
@@ -121,6 +125,14 @@ class Node {
     if (e.type === 'Text' || e.type === 'TextLine') {
       const { width, longestWord } = this.#measure(e, Infinity);
       return e.type === 'Text' ? [width, longestWord] : [width, width];
+    }
+    if (e.type === 'Grid') {
+      const { tracks } = this.#placed(e, 1);
+      const { total, least } = tracks;
+      return [total + this.across * 2, least + this.across * 2];
+    }
+    if (isRow(e)) {
+      return [0, 0]; // Its grid decides.
     }
     if (!isContainer(e)) {
       const own = shapeBox(e)?.[2] ?? 0;
@@ -150,16 +162,62 @@ class Node {
       for (const line of this.#lines(e)) {
         spread(line, inner - (e.gap ?? 0) * (line.length - 1));
       }
+    } else if (e.type === 'Grid') {
+      this.#grid = this.#placed(e, isFlexible(e) ? fitting(e, inner) : 1);
+      const { cells, tracks, columns } = this.#grid;
+      const widths = (this.#grid.widths = tracks.within(inner));
+      const { columnGap } = gaps(e);
+      for (const { node, column, columnSpan } of cells) {
+        node.#setWidthIn(covering(widths, columnGap, column, columnSpan), node.e.justifySelf ?? e.justifyItems);
+      }
+      for (const child of children.filter(({ e }) => isRow(e))) {
+        child.width = covering(widths, columnGap, 0, columns.length);
+      }
     } else if (isContainer(e) && e.type !== 'Canvas') {
       for (const child of children) {
-        const alignment = isLayered(e) ? (child.e.justifySelf ?? e.justifyItems) : (child.e.alignSelf ?? e.alignItems);
-        child.setWidth(
-          (alignment ?? 'stretch') === 'stretch' && stretches(child.e, 'width')
-            ? limit(child.e, 'width', Math.max(inner, child.across * 2))
-            : Math.min(child.natural, Math.max(child.least, inner))
-        );
+        child.#setWidthIn(inner, isLayered(e) ? (child.e.justifySelf ?? e.justifyItems) : (child.e.alignSelf ?? e.alignItems));
       }
     }
+  }
+
+  /** Sets the width within a space that holds nothing else. */
+  #setWidthIn(space: number, alignment: Alignment = 'stretch'): void {
+    this.setWidth(
+      alignment === 'stretch' && stretches(this.e, 'width')
+        ? limit(this.e, 'width', Math.max(space, this.across * 2))
+        : Math.min(this.natural, Math.max(this.least, space))
+    );
+  }
+
+  /** A grid's children in their cells, and what the columns need, where `count` fit if the space decides that. */
+  #placed(e: Grid, count: number): Placed {
+    const arranged = arrange(e, count);
+    const cells = arranged.cells.map((cell) => {
+      const [i, j] = cell.path;
+      return { ...cell, node: j === undefined ? this.children[i] : this.children[i].children[j] };
+    });
+    const needs = cells.map(({ node, column, columnSpan }) => ({
+      at: column, span: columnSpan, natural: node.natural, least: node.floor
+    }));
+    const tracks = new Tracks(arranged.columns, gaps(e).columnGap, needs, isFlexible(e) ? e.minColumnWidth : 0);
+    return { ...arranged, cells, tracks, widths: [] };
+  }
+
+  /** The heights of a grid's rows, with what their children need. */
+  #rowTracks(e: Grid): Tracks {
+    const { cells, rows } = this.#grid!;
+    const needs: Need[] = cells.map((cell) => {
+      const height = cell.node.naturalHeight();
+      const needed = hangs(cell, e) ? this.#hang(cell.row, e) - cell.node.#settledBaseline() + height : height;
+      return { at: cell.row, span: cell.rowSpan, natural: needed, least: needed };
+    });
+    return new Tracks(rows.map(({ height }) => height), gaps(e).rowGap, needs);
+  }
+
+  /** How far below the top of a grid's row its baseline is. */
+  #hang(row: number, e: Grid): number {
+    const hanging = this.#grid!.cells.filter((cell) => cell.row === row && hangs(cell, e));
+    return most(hanging.map(({ node }) => node.#settledBaseline()));
   }
 
   /** The children of a row, line by line. */
@@ -168,7 +226,7 @@ class Node {
     const lines: Node[][] = [[]];
     let used = 0;
     for (const child of this.children) {
-      if (wrap && used > 0 && used + child.natural > inner + 1e-6) {
+      if (wrap && lines.at(-1)!.length > 0 && used + child.natural > inner + 1e-6) {
         lines.push([]);
         used = 0;
       }
@@ -197,6 +255,12 @@ class Node {
     if (e.type === 'Row') {
       const lines = this.#lines(e);
       return sum(lines.map((line) => lineHeight(line, e.alignItems))) + (e.gap ?? 0) * (lines.length - 1) + this.down * 2;
+    }
+    if (e.type === 'Grid') {
+      return this.#rowTracks(e).total + this.down * 2;
+    }
+    if (isRow(e)) {
+      return this.height;
     }
     if (isContainer(e)) {
       const heights = children.map((child) => child.naturalHeight());
@@ -231,11 +295,36 @@ class Node {
         child.x = this.across + child.#across(child.e.alignSelf ?? e.alignItems, this.width - this.across * 2);
       });
       place(children, 'height', this.down, inner, e);
+    } else if (e.type === 'Grid') {
+      this.#setRows(e, inner);
     } else if (isLayered(e)) {
       for (const child of children) {
         child.x = this.across + child.#across(child.e.justifySelf ?? e.justifyItems, this.width - this.across * 2);
         child.y = this.down + child.#align('height', child.e.alignSelf ?? e.alignItems, inner);
       }
+    }
+  }
+
+  /** Places a grid's children in their cells, at the heights its rows get in a space. */
+  #setRows(e: Grid, space: number): void {
+    const { cells, widths, rows } = this.#grid!;
+    const { columnGap, rowGap } = gaps(e);
+    const heights = this.#rowTracks(e).within(space);
+    const left = (column: number) => covering(widths, columnGap, 0, column) + (column > 0 ? columnGap : 0);
+    const top = (row: number) => covering(heights, rowGap, 0, row) + (row > 0 ? rowGap : 0);
+    for (const child of this.children.filter(({ e }) => isRow(e))) {
+      const at = rows.findIndex(({ row }) => row === child.e);
+      child.height = heights[at];
+      [child.x, child.y] = [this.across, this.down + top(at)];
+    }
+    for (const cell of cells) {
+      const { node, row, column, rowSpan, columnSpan, parent } = cell;
+      const used = node.#align('height', alignmentIn(cell, e), covering(heights, rowGap, row, rowSpan));
+      const y = hangs(cell, e) ? this.#hang(row, e) - node.#settledBaseline() : used;
+      const x = node.#across(node.e.justifySelf ?? e.justifyItems, covering(widths, columnGap, column, columnSpan));
+      // The place of a child counts from its parent, which is the row if it is in one.
+      node.x = x + left(column) + (parent ? 0 : this.across);
+      node.y = y + (parent ? 0 : this.down + top(row));
     }
   }
 
@@ -262,6 +351,11 @@ class Node {
       return this.#measure(this.e, this.width).baseline;
     }
     const [first] = this.children;
+    if (this.#grid) {
+      const cell = this.#grid.cells.at(0);
+      const row = cell?.parent && this.children[cell.path[0]];
+      return cell ? (row?.y ?? 0) + cell.node.y + cell.node.baseline() : this.height;
+    }
     return first ? first.y + first.baseline() : this.height;
   }
 
@@ -281,8 +375,21 @@ class Node {
   }
 }
 
+interface Placed extends Cells {
+  cells: (Cells['cells'][number] & { node: Node })[];
+  tracks: Tracks;
+  widths: number[];
+}
+
+const alignmentIn = ({ child, parent }: Cells['cells'][number], e: Grid) =>
+  child.alignSelf ?? parent?.alignItems ?? e.alignItems;
+const hangs = (cell: Cells['cells'][number], e: Grid) => alignmentIn(cell, e) === 'baseline';
+/** The size of the columns or rows from `at` on, with the gaps between them. */
+const covering = (sizes: number[], gap: number, at: number, span: number) =>
+  sum(sizes.slice(at, at + span)) + gap * Math.max(0, span - 1);
+
 const lineHeight = Node.line;
-const onBaseline = ({ alignSelf }: Element, alignItems?: Alignment) => (alignSelf ?? alignItems) === 'baseline';
+const onBaseline = ({ alignSelf }: Element | GridRow, alignItems?: Alignment) => (alignSelf ?? alignItems) === 'baseline';
 const offset = (alignment: Alignment, free: number) =>
   alignment === 'center' ? free / 2 : alignment === 'end' ? free : 0;
 

@@ -1,0 +1,88 @@
+{
+  "type": "Grid",
+  "columns": [
+    "1fr",
+    "auto"
+  ],
+  "children": [
+    {
+      "type": "GridRow",
+      "background": "#e5e7eb",
+      "children": [
+        {
+          "type": "Box",
+          "paddingHorizontal": 8,
+          "paddingVertical": 4,
+          "child": {
+            "type": "Text",
+            "fontSize": 14,
+            "text": "Fruit"
+          }
+        },
+        {
+          "type": "Box",
+          "paddingHorizontal": 8,
+          "paddingVertical": 4,
+          "child": {
+            "type": "Text",
+            "fontSize": 14,
+            "text": "Price"
+          }
+        }
+      ]
+    },
+    {
+      "type": "GridRow",
+      "children": [
+        {
+          "type": "Box",
+          "paddingHorizontal": 8,
+          "paddingVertical": 4,
+          "child": {
+            "type": "Text",
+            "fontSize": 14,
+            "text": "Apples"
+          }
+        },
+        {
+          "type": "Box",
+          "paddingHorizontal": 8,
+          "paddingVertical": 4,
+          "child": {
+            "type": "Text",
+            "fontSize": 14,
+            "text": "1.20"
+          },
+          "justifySelf": "end"
+        }
+      ]
+    },
+    {
+      "type": "GridRow",
+      "background": "#f3f4f6",
+      "children": [
+        {
+          "type": "Box",
+          "paddingHorizontal": 8,
+          "paddingVertical": 4,
+          "child": {
+            "type": "Text",
+            "fontSize": 14,
+            "text": "Mangoes"
+          }
+        },
+        {
+          "type": "Box",
+          "paddingHorizontal": 8,
+          "paddingVertical": 4,
+          "child": {
+            "type": "Text",
+            "fontSize": 14,
+            "text": "12.50"
+          },
+          "justifySelf": "end"
+        }
+      ]
+    }
+  ]
+}

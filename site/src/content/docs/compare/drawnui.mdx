@@ -82,6 +82,9 @@ layout, and that one `SkiaShape` type covers them all.
 | `Row`, `Column` | `SkiaRow`, `SkiaStack`, or `SkiaWrap` where it wraps |
 | `Box` | `SkiaShape` around its content |
 | `ZStack` | `SkiaLayer` |
+| `Grid`, with `columns` | `SkiaGrid`, with `ColumnDefinitions` |
+| `"auto"`, `"1fr"` | `Auto`, `*` |
+| `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
 | `Text` | `SkiaLabel` |
 | `gap` | `Spacing` |
 | `alignSelf`, `justifySelf` | `HorizontalOptions`, `VerticalOptions` |
@@ -93,6 +96,8 @@ layout, and that one `SkiaShape` type covers them all.
 | `gap` by default | 8 | 0 | <Why id="no-gap" /> |
 | Alignment by default | Start, on most controls | `stretch` | <Why id="stretch" /> |
 | Margins | On every control | None | <Why id="margin" /> |
+| A child's cell in a grid | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |
+| Row heights in a grid | In `RowDefinitions` | On each `GridRow` | <Why id="row-heights" /> |
 | A shape | Can fill its space | Keeps its size | <Why id="shape-stretch" /> |
 
 ## What DrawnUI has that PortableUI doesn't
@@ -110,6 +115,7 @@ DrawnUI already draws most of the definition. These are the gaps we found:
 - **[`Sector`](/graphics/shapes/sector/):** draw it as a path, and build the path again whenever an angle changes.
 - **Strokes:** `strokeLineJoin`, `strokeMiterLimit` and `strokeDashOffset` have no setting of their own.
 - **Fill rule:** none found for `Path`, `Polygon` or `Polyline`.
+- **[`Grid`](/layout/containers/grid/):** give each child the numbers of its row and column, and work out how many columns fit. We haven't tried this yet.
 - **Animation:** start it when a value changes, as [the trial adapter](/engines/#first-trial) does.
 - **Reduced motion:** we found no support for the system setting.
 

@@ -75,3 +75,20 @@ test('a row in a canvas is valid in a layout only', () => {
   isValid(validateLayout, canvas(row));
   assert.equal(validate(canvas(row)), false);
 });
+
+const grid = (properties) => ({ type: 'Grid', ...properties });
+const gridRow = { type: 'GridRow', height: '1fr', children: [{ type: 'Text', text: 'x', columnSpan: 2 }] };
+test('a grid can have every kind of column, and rows', () =>
+  isValid(validateLayout, grid({ columns: [40, 'auto', '1fr', '0.5fr'], children: [gridRow, arc] })));
+const invalidGrids = {
+  'a column in XAML’s stars': grid({ columns: ['2*'] }),
+  'a negative share': grid({ columns: ['-1fr'] }),
+  'a list without columns': grid({ columns: [] }),
+  'a column that needs no width': grid({ minColumnWidth: 0 }),
+  'a span of 0': grid({ children: [{ type: 'Box', columnSpan: 0 }] }),
+  'a GridRow in a Column': { type: 'Column', children: [gridRow] },
+  'a GridRow in another': grid({ children: [{ type: 'GridRow', children: [gridRow] }] })
+};
+for (const [name, value] of Object.entries(invalidGrids)) {
+  test(`${name} is not valid`, () => assert.equal(validateLayout(value), false));
+}

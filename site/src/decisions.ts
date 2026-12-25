@@ -404,8 +404,8 @@ export const decisions: Decision[] = [
     page: '/layout/containers/row/',
     choice: 'A row can wrap',
     status: 'Open',
-    why: 'Tags, buttons and cards need it on narrow screens, and it stands in for a grid in the simpler cases.',
-    against: 'Compose, Flutter, WPF and Avalonia have a separate element for it. A grid would do the job of even columns better.'
+    why: 'Tags, buttons and cards need it on narrow screens, and a `Grid` would make them all the same width.',
+    against: 'Compose, Flutter, WPF and Avalonia have a separate element for it. A `Grid` does the job of even columns better.'
   },
   {
     id: 'box-name',
@@ -436,8 +436,57 @@ export const decisions: Decision[] = [
     page: '/layout/containers/z-stack/',
     choice: 'Two settings place a child in a `Box` or `ZStack`, one for each direction',
     status: 'Open',
-    why: 'They are CSS grid’s, and `alignItems` then means “top to bottom” here and in a `Row` alike. A child can stretch in one direction only.',
+    why: 'They are CSS grid’s, and `alignItems` then means “top to bottom” here and in a `Row` alike. A child can stretch in one direction only. A `Grid` has the same two.',
     against: 'Compose, SwiftUI and Flutter have one setting with nine values, such as `bottomEnd`. That is shorter for the common cases.'
+  },
+  {
+    id: 'grid-rows',
+    page: '/layout/containers/grid/',
+    choice: 'Rows are written with `GridRow`, or left out',
+    status: 'Open',
+    first: true,
+    why: 'With a `GridRow`, the code has the shape of the picture, and a cell can be added without moving the others. SwiftUI, Slint, HTML tables and Android’s `TableLayout` do this. A gallery has no rows to write, so there the children fill the cells by themselves, as in CSS.',
+    against: 'There are two ways to do one thing. CSS and Compose have no element for a row, and an engine built on them has to work out the numbers.'
+  },
+  {
+    id: 'grid-numbers',
+    page: '/layout/containers/grid/',
+    choice: 'A child can’t name its row and column',
+    status: 'Open',
+    why: 'Order is enough for forms, tables and galleries, and nobody has to count, or renumber when a row is added. An adapter works out the numbers that WPF, FerroUI or DrawnUI need.',
+    against: 'XAML has only `Grid.Row` and `Grid.Column`, and CSS and Compose have both ways. Numbers let children overlap, and come in any order. They could be added later without changing the rest.'
+  },
+  {
+    id: 'grid-lengths',
+    page: '/layout/containers/grid/',
+    choice: 'A column’s width is a number, `auto` or a share such as `1fr`',
+    status: 'Open',
+    why: 'These are the three kinds that CSS, Compose and XAML all have. `fr` is the name in CSS and Compose.',
+    against: 'XAML writes a share as `*`. A string such as `"1fr"` has to be read by each engine, where an object with a type would not.'
+  },
+  {
+    id: 'grid-equal',
+    page: '/layout/containers/grid/',
+    choice: 'Equal shares are always equal',
+    status: 'Open',
+    why: 'A column doesn’t change its width when its content does. It works this way in XAML, and many CSS grids use `minmax(0, 1fr)` to get it.',
+    against: 'In CSS, a plain `1fr` column gets wider for a long word or a picture, so nothing runs past the edge.'
+  },
+  {
+    id: 'grid-fit',
+    page: '/layout/containers/grid/',
+    choice: 'Have `minColumnWidth` for as many columns as fit',
+    status: 'Open',
+    why: 'Galleries need it on every screen size, and it takes one number. SwiftUI has `.adaptive(minimum:)`, and Compose and DrawnUI have a version too.',
+    against: 'It takes the place of `columns` and does nothing beside a `GridRow`. CSS can also mix it with fixed columns.'
+  },
+  {
+    id: 'grid-row-settings',
+    page: '/layout/containers/grid-row/',
+    choice: 'A row’s height goes on the `GridRow`, and there is no list of rows',
+    status: 'Open',
+    why: 'The height is beside what it applies to, so rows can be added or moved without changing a second list.',
+    against: 'CSS and XAML have a list of rows beside the list of columns. Rows without a `GridRow` can’t have a height of their own here, and it is the only element that needs a certain parent.'
   },
   {
     id: 'line-height',
@@ -470,7 +519,7 @@ export const decisions: Decision[] = [
     choice: 'Plain settings on a child, not attached properties',
     status: 'Open',
     first: true,
-    why: 'There are only three. `grow` is shorter than `Row.grow`, and still works when a `Row` becomes a `Column`. CSS and React Native do the same.',
+    why: 'There are only five. `grow` is shorter than `Row.grow`, and still works when a `Row` becomes a `Column`. CSS and React Native do the same.',
     against: 'XAML’s `Grid.Row` says which parent reads it, and lets anyone’s own container add settings. Here, one that no parent reads is ignored without a warning.'
   },
   {
