@@ -99,8 +99,17 @@ export interface Need {
 }
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
-const share = (size: GridLength) => (typeof size === 'string' && size !== 'auto' ? parseFloat(size) : 0);
-const isShare = (size: GridLength) => typeof size === 'string' && size !== 'auto';
+const isShare = (size: GridLength): size is string => typeof size === 'string' && size.endsWith('fr');
+const share = (size: GridLength) => (isShare(size) ? parseFloat(size) : 0);
+
+/** The sizes with percentages worked out. Until the space is known, they are `auto`. */
+const withoutParts = (sizes: GridLength[], space?: number): GridLength[] =>
+  sizes.map((size) => {
+    if (typeof size !== 'string' || !size.endsWith('%')) {
+      return size;
+    }
+    return space === undefined ? 'auto' : (parseFloat(size) / 100) * space;
+  });
 
 /** The sizes of columns or rows, with what their content needs known. */
 export class Tracks {
@@ -112,8 +121,9 @@ export class Tracks {
   /** The size of one share with room to spare. */
   readonly #share: number;
 
-  /** No share is smaller than `smallest`. */
-  constructor(sizes: GridLength[], gap: number, needs: Need[], smallest = 0) {
+  /** Percentages are of `space`. No share is smaller than `smallest`. */
+  constructor(lengths: GridLength[], gap: number, needs: Need[], space?: number, smallest = 0) {
+    const sizes = withoutParts(lengths, space);
     this.#sizes = sizes;
     this.#gap = gap;
     const fixed = sizes.map((size) => (typeof size === 'number' ? size : isShare(size) ? smallest : 0));

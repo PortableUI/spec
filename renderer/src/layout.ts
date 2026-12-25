@@ -127,7 +127,7 @@ class Node {
       return e.type === 'Text' ? [width, longestWord] : [width, width];
     }
     if (e.type === 'Grid') {
-      const { tracks } = this.#placed(e, 1);
+      const { tracks } = this.#placed(e);
       const { total, least } = tracks;
       return [total + this.across * 2, least + this.across * 2];
     }
@@ -163,7 +163,7 @@ class Node {
         spread(line, inner - (e.gap ?? 0) * (line.length - 1));
       }
     } else if (e.type === 'Grid') {
-      this.#grid = this.#placed(e, isFlexible(e) ? fitting(e, inner) : 1);
+      this.#grid = this.#placed(e, inner);
       const { cells, tracks, columns } = this.#grid;
       const widths = (this.#grid.widths = tracks.within(inner));
       const { columnGap } = gaps(e);
@@ -189,9 +189,9 @@ class Node {
     );
   }
 
-  /** A grid's children in their cells, and what the columns need, where `count` fit if the space decides that. */
-  #placed(e: Grid, count: number): Placed {
-    const arranged = arrange(e, count);
+  /** A grid's children in their cells, and what the columns need, in a space if that is known. */
+  #placed(e: Grid, space?: number): Placed {
+    const arranged = arrange(e, isFlexible(e) && space !== undefined ? fitting(e, space) : 1);
     const cells = arranged.cells.map((cell) => {
       const [i, j] = cell.path;
       return { ...cell, node: j === undefined ? this.children[i] : this.children[i].children[j] };
@@ -199,19 +199,19 @@ class Node {
     const needs = cells.map(({ node, column, columnSpan }) => ({
       at: column, span: columnSpan, natural: node.natural, least: node.floor
     }));
-    const tracks = new Tracks(arranged.columns, gaps(e).columnGap, needs, isFlexible(e) ? e.minColumnWidth : 0);
+    const tracks = new Tracks(arranged.columns, gaps(e).columnGap, needs, space, isFlexible(e) ? e.minColumnWidth : 0);
     return { ...arranged, cells, tracks, widths: [] };
   }
 
-  /** The heights of a grid's rows, with what their children need. */
-  #rowTracks(e: Grid): Tracks {
+  /** The heights of a grid's rows, with what their children need, in a space if that is known. */
+  #rowTracks(e: Grid, space?: number): Tracks {
     const { cells, rows } = this.#grid!;
     const needs: Need[] = cells.map((cell) => {
       const height = cell.node.naturalHeight();
       const needed = hangs(cell, e) ? this.#hang(cell.row, e) - cell.node.#settledBaseline() + height : height;
       return { at: cell.row, span: cell.rowSpan, natural: needed, least: needed };
     });
-    return new Tracks(rows.map(({ height }) => height), gaps(e).rowGap, needs);
+    return new Tracks(rows.map(({ height }) => height), gaps(e).rowGap, needs, space);
   }
 
   /** How far below the top of a grid's row its baseline is. */
@@ -309,7 +309,7 @@ class Node {
   #setRows(e: Grid, space: number): void {
     const { cells, widths, rows } = this.#grid!;
     const { columnGap, rowGap } = gaps(e);
-    const heights = this.#rowTracks(e).within(space);
+    const heights = this.#rowTracks(e, space).within(space);
     const left = (column: number) => covering(widths, columnGap, 0, column) + (column > 0 ? columnGap : 0);
     const top = (row: number) => covering(heights, rowGap, 0, row) + (row > 0 ? rowGap : 0);
     for (const child of this.children.filter(({ e }) => isRow(e))) {

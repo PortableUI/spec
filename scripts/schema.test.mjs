@@ -79,10 +79,11 @@ test('a row in a canvas is valid in a layout only', () => {
 const grid = (properties) => ({ type: 'Grid', ...properties });
 const gridRow = { type: 'GridRow', height: '1fr', children: [{ type: 'Text', text: 'x', columnSpan: 2 }] };
 test('a grid can have every kind of column, and rows', () =>
-  isValid(validateLayout, grid({ columns: [40, 'auto', '1fr', '0.5fr'], children: [gridRow, arc] })));
+  isValid(validateLayout, grid({ columns: [40, '12.5%', 'auto', '1fr', '0.5fr'], children: [{ ...gridRow, height: '50%' }, gridRow, arc] })));
 const invalidGrids = {
   'a column in XAML’s stars': grid({ columns: ['2*'] }),
   'a negative share': grid({ columns: ['-1fr'] }),
+  'a negative percentage as a column': grid({ columns: ['-10%'] }),
   'a list without columns': grid({ columns: [] }),
   'a column that needs no width': grid({ minColumnWidth: 0 }),
   'a span of 0': grid({ children: [{ type: 'Box', columnSpan: 0 }] }),

@@ -201,7 +201,7 @@ export type Column = ContainerBase & Aligning & {
 };
 export type Box = ContainerBase & Aligning & { type: 'Box'; justifyItems?: Alignment; child?: Element };
 export type ZStack = ContainerBase & Aligning & { type: 'ZStack'; justifyItems?: Alignment; children?: Element[] };
-/** A length, `auto` or a share such as `1fr`. */
+/** A length, a percentage of the grid such as `30%`, `auto`, or a share such as `1fr`. */
 export type GridLength = number | string;
 export type Grid = ContainerBase & Aligning & {
   type: 'Grid';

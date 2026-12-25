@@ -103,7 +103,7 @@ function look(e: Container): Style {
 }
 
 const trackSize = (size: GridLength, content: string) =>
-  typeof size === 'number' ? px(size) : size === 'auto' ? content : `minmax(0,${size})`;
+  typeof size === 'number' ? px(size) : size === 'auto' ? content : size.endsWith('%') ? size : `minmax(0,${size})`;
 
 function gridHtml(e: Grid, around: Style, prefix: string, images: Record<string, string>): string {
   const { columnGap, rowGap } = gaps(e);

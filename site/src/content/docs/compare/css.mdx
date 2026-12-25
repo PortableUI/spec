@@ -41,7 +41,7 @@ of each hyphen: `justify-content` is `justifyContent`. This page lists what diff
 | `auto` columns with space left over | Stretch to fill it | Stay as wide as their content | A `1fr` column says where it goes |
 | Rows of a grid | Only in the CSS | A [`GridRow`](/layout/containers/grid-row/), if you want one | [The code shows the rows](/layout/containers/grid/#grid-rows) |
 | Line height by default | Up to the font | 1.5 | [The same height on every engine](/layout/text/#line-height) |
-| Sizes in `%` | Anywhere | In a [`Canvas`](/graphics/canvas/#percentages) only | [`grow` covers most uses](/layout/#left-for-later) |
+| Sizes in `%` | Anywhere | In a [`Canvas`](/graphics/canvas/#percentages), and for the columns and rows of a `Grid` | [`grow` covers most other uses](/layout/#left-for-later) |
 | Sizes in `em` and so on | Many units | Logical units only | The program can work them out |
 | Position | `absolute`, `sticky` and others | A `ZStack`, or a `Canvas` | One way for each job |
 
@@ -57,4 +57,4 @@ of each hyphen: `justify-content` is `justifyContent`. This page lists what diff
 ## Where this comes from
 
 The specifications for [flexbox](https://www.w3.org/TR/css-flexbox-1/) and [grid](https://www.w3.org/TR/css-grid-1/). We also
-compared about 7,000 random layouts with Chromium, as [the sizing rules](/layout/sizing-rules/#details) describe.
+compared about 9,000 random layouts with Chromium, as [the sizing rules](/layout/sizing-rules/#details) describe.

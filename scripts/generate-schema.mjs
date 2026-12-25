@@ -134,7 +134,7 @@ export function generateSchema(part) {
       return { oneOf: [typeSchema(type, bounds), { type: 'string', pattern }], ...described(declaration.doc) };
     }
     if (name === 'GridLength') {
-      const written = [{ const: 'auto' }, { type: 'string', pattern: '^\\d+(\\.\\d+)?fr$' }];
+      const written = [{ const: 'auto' }, { type: 'string', pattern: '^\\d+(\\.\\d+)?(fr|%)$' }];
       return { oneOf: [typeSchema(type, bounds), ...written], ...described(declaration.doc) };
     }
     switch (kind) {

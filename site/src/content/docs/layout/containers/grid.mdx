@@ -33,15 +33,20 @@ A child can cover several cells with `columnSpan` and `rowSpan`:
 
 ## Column widths
 
-<Examples of={{ 'Four kinds of columns': 'grid-columns' }} />
+<Examples of={{ 'A number, auto and shares': 'grid-columns', 'A percentage and a share': 'grid-percentages' }} />
 
 | JSON | NX | Width |
 | --- | --- | --- |
 | `30` | `30` | That many units |
 | `"auto"` | `auto` | As much as its widest child needs |
-| `"1fr"` | `fr(1)` | A share of what the other columns leave. `2fr` is twice as wide as `1fr` |
+| `"30%"` | `percent(30)` | That part of the space inside the grid |
+| `"1fr"` | `fr(1)` | A share of what the other columns and the gaps leave. `2fr` is twice as wide as `1fr` |
 
 - **`fr` is CSS's unit,** and works like `*` in XAML.
+- **Use shares for columns that fill the grid.** `50%` and `50%` with a gap between them are too wide together, as in CSS, while
+  `1fr` and `1fr` always fit. `30fr` and `70fr` split the space 30 to 70. A percentage suits one part of a known size, such
+  as a sidebar.
+- **Where the grid's own size follows from its content,** a percentage counts as `auto` until that size is known.
 - **Shares have nothing to do with the content.** Two `1fr` columns are always the same width, even if a long word then runs past
   the edge. In CSS, that takes `minmax(0, 1fr)`.
 - **When space is short,** `auto` columns get narrower and their text wraps.

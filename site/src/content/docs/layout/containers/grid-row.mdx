@@ -34,9 +34,9 @@ children need, as with `auto`.
 
 <Examples of={{ 'The middle row takes what is left': 'grid-heights' }} />
 
-- **A share only makes a difference in a grid that is taller than it needs to be,** because it has a `height` or its parent
-  stretches it.
-- **Rows never get shorter than their content,** apart from those with a height or a share.
+- **Shares and percentages are for a grid whose height is set,** by its own `height` or by a parent that stretches it. Otherwise,
+  there is no extra height to give out.
+- **Rows never get shorter than their content,** apart from those with a number, a percentage or a share.
 
 ## Why this way
 

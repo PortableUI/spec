@@ -1369,10 +1369,10 @@
         },
         {
           "type": "string",
-          "pattern": "^\\d+(\\.\\d+)?fr$"
+          "pattern": "^\\d+(\\.\\d+)?(fr|%)$"
         }
       ],
-      "description": "How wide a grid's column is, or how tall its row: a length, \"auto\" for as much as the content needs, or a share of what is left, written \"1fr\" in JSON."
+      "description": "How wide a grid's column is, or how tall its row: a length, a percentage of the grid, \"auto\" for as much as the content needs, or a share of what is left, written \"1fr\" in JSON."
     },
     "GridRow": {
       "type": "object",

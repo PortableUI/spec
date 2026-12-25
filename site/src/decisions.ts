@@ -459,10 +459,10 @@ export const decisions: Decision[] = [
   {
     id: 'grid-lengths',
     page: '/layout/containers/grid/',
-    choice: 'A column’s width is a number, `auto` or a share such as `1fr`',
-    status: 'Open',
-    why: 'These are the three kinds that CSS, Compose and XAML all have. `fr` is the name in CSS and Compose.',
-    against: 'XAML writes a share as `*`. A string such as `"1fr"` has to be read by each engine, where an object with a type would not.'
+    choice: 'A column’s width is a number, a percentage, `auto` or a share such as `1fr`',
+    status: 'Leaning',
+    why: 'CSS and Compose have these four, and `fr` is the name in both. A percentage suits a sidebar. A share suits columns that fill the grid, because it leaves room for the gaps and for columns with a fixed width.',
+    against: 'XAML has no percentages, and writes a share as `*`. Percentages and shares look alike, and columns that add up to 100% don’t fit once there is a gap. A string such as `"1fr"` also has to be read by each engine.'
   },
   {
     id: 'grid-equal',

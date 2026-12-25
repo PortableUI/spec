@@ -92,6 +92,7 @@ one. The columns are then equal shares that are never narrower than `minColumnWi
 - **A column with a number** has that width.
 - **An `auto` column** is as wide as its widest child, looking only at children in one column. For its narrowest width, a child
   counts with its `minWidth` if it has one, and otherwise with its narrowest width.
+- **A percentage** counts as `auto` here.
 - **Then come children that cover two columns, then three, and so on.** If one needs more than its columns and gaps have, the
   `auto` columns that have no child yet share what is missing. If there are none, all its `auto` columns do. The parts are
   equal, and where several children ask for more, a column takes the largest part. A child that also covers a share asks for
@@ -101,6 +102,7 @@ one. The columns are then equal shares that are never narrower than `minColumnWi
 
 **Final widths** (step 2):
 
+- **A percentage** becomes a number, as a part of the space inside the grid. The steps above are then done again with it.
 - **`auto` columns** start at their narrowest widths. What the space has left goes to them in equal parts, until each has its
   natural width.
 - **Shares** divide the rest. If they add up to less than 1, they only take that part of it.
@@ -123,7 +125,7 @@ if its other side is set.
 ## Details
 
 - **Nothing is rounded.** An engine may line up edges with whole pixels when it draws, but not while it works out sizes.
-- **On the web,** the browser's own flexbox and grid give the same result. We compared about 7,000 random layouts with
+- **On the web,** the browser's own flexbox and grid give the same result. We compared about 9,000 random layouts with
   Chromium, and found four exceptions:
   - In a `Box` or `ZStack` that is too narrow for a child, a browser widens the space for every child.
   - If an element with `grow` has a `minWidth` or `minHeight` larger than its own size, it grows from that here. In a browser,
