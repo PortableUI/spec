@@ -3,8 +3,8 @@ import { arrange, gaps, isFlexible } from './grid.ts';
 import { canvasWidth, contents, isLayout, resizes, stretches } from './layout.ts';
 import { withoutPercentages } from './percentages.ts';
 import type {
-  Alignment, Behavior, Box, Canvas, Column, Container, CornerRadii, DragArea, Element, FocusGroup, Grid, GridLength,
-  LayoutElement, Paint, Popup, Pressable, Row, ScrollView, Text, TextEditor, TextLine, Timing, Transform, ZStack
+  Alignment, Wrapper, Box, Canvas, Column, Container, CornerRadii, DragArea, Element, FocusGroup, Grid, GridLength,
+  LayoutElement, Paint, Popup, PressArea, Row, ScrollView, Text, TextInput, TextLine, Timing, Transform, ZStack
 } from './types.ts';
 
 type Style = Record<string, string | number | undefined>;
@@ -208,10 +208,10 @@ const plain: Style = { margin: 0, padding: 0, border: 0, background: 'none', fon
 
 /** How an element with one child holds it. */
 const holding: Style = { display: 'grid', 'grid-template': 'minmax(0,1fr)/1fr' };
-const held = (e: Behavior, prefix: string, images: Record<string, string>) => childHtml(e.child, 'Box', `${prefix}-0`, images);
+const held = (e: Wrapper, prefix: string, images: Record<string, string>) => childHtml(e.child, 'Box', `${prefix}-0`, images);
 
 /** `data-node` says which element it is, for code that handles its events. */
-function pressableHtml(e: Pressable, around: Style, prefix: string, images: Record<string, string>): string {
+function pressAreaHtml(e: PressArea, around: Style, prefix: string, images: Record<string, string>): string {
   const inside: Style = {
     ...plain, ...holding, 'text-align': 'start',
     cursor: e.enabled === false ? 'default' : 'pointer', 'touch-action': 'manipulation', 'user-select': 'none',
@@ -243,7 +243,7 @@ function focusGroupHtml(e: FocusGroup, around: Style, prefix: string, images: Re
 }
 
 function dragAreaHtml(e: DragArea, around: Style, prefix: string, images: Record<string, string>): string {
-  const { range, enabled = true } = e;
+  const { range, axis = 'both', enabled = true } = e;
   const attributes = {
     'data-node': prefix,
     'data-drag': '',
@@ -257,7 +257,7 @@ function dragAreaHtml(e: DragArea, around: Style, prefix: string, images: Record
     tabindex: enabled ? 0 : undefined,
     style: css({
       ...holding, outline: 'none', cursor: enabled ? 'pointer' : 'default', 'user-select': 'none',
-      '-webkit-tap-highlight-color': 'transparent', 'touch-action': 'pan-y',
+      '-webkit-tap-highlight-color': 'transparent', 'touch-action': { horizontal: 'pan-y', vertical: 'pan-x', both: 'none' }[axis],
       ...around, ...sizes(e)
     })
   };
@@ -290,7 +290,7 @@ function scrollViewHtml(e: ScrollView, around: Style, prefix: string, images: Re
   return tag('div', { 'data-scroll': '', style }, held(e, prefix, images));
 }
 
-function textEditorHtml(e: TextEditor, around: Style, prefix: string): string {
+function textInputHtml(e: TextInput, around: Style, prefix: string): string {
   const { paddingHorizontal = 0, paddingVertical = 0, multiline } = e;
   const attributes = {
     'data-node': prefix,
@@ -372,8 +372,8 @@ function drawnHtml(e: Element, around: Style, prefix: string, images: Record<str
       return containerHtml(e, around, prefix, images);
     case 'Grid':
       return gridHtml(e, around, prefix, images);
-    case 'Pressable':
-      return pressableHtml(e, around, prefix, images);
+    case 'PressArea':
+      return pressAreaHtml(e, around, prefix, images);
     case 'FocusGroup':
       return focusGroupHtml(e, around, prefix, images);
     case 'DragArea':
@@ -382,8 +382,8 @@ function drawnHtml(e: Element, around: Style, prefix: string, images: Record<str
       return popupHtml(e, around, prefix, images);
     case 'ScrollView':
       return scrollViewHtml(e, around, prefix, images);
-    case 'TextEditor':
-      return textEditorHtml(e, around, prefix);
+    case 'TextInput':
+      return textInputHtml(e, around, prefix);
     case 'Canvas':
       return canvasHtml(e, around, prefix, images);
     case 'Image': {
@@ -410,7 +410,8 @@ export const elementHtml = (e: Element, prefix: string, images: Record<string, s
 
 /** A layout inside a canvas. Without a width of its own, it is as wide as its content. */
 export function layoutHtml(e: LayoutElement, prefix: string, images: Record<string, string>): string {
-  const { opacity, ...rest } = e;
+  // The canvas draws these around it.
+  const { opacity, transform, ...rest } = e;
   const style = css({ width: e.width === undefined ? 'max-content' : undefined });
   return tag('div', { style }, childHtml(rest, undefined, prefix, images));
 }

@@ -240,8 +240,8 @@ export type Text = Sized & {
 
 /** The behavior in `components/nx/behavior.nx`, a trial. Each event is the handler that takes it, if there is one. */
 export type Handler = number;
-export type Pressable = Sized & {
-  type: 'Pressable';
+export type PressArea = Sized & {
+  type: 'PressArea';
   label: string;
   role?: 'button' | 'checkbox' | 'switch' | 'radio' | 'comboBox' | 'option';
   checked?: boolean;
@@ -251,8 +251,8 @@ export type Pressable = Sized & {
   onTapped?: Handler;
   onInteractionChanged?: Handler;
 };
-export type TextEditor = Sized & {
-  type: 'TextEditor';
+export type TextInput = Sized & {
+  type: 'TextInput';
   label: string;
   value: string;
   placeholder?: string;
@@ -284,6 +284,7 @@ export type FocusGroup = Sized & {
 export type DragArea = Sized & {
   type: 'DragArea';
   label: string;
+  axis?: 'horizontal' | 'vertical' | 'both';
   range?: { value: number; minimum: number; maximum: number; text?: string };
   enabled?: boolean;
   paddingHorizontal?: number;
@@ -307,6 +308,6 @@ export type Popup = Sized & {
   onDismissRequested?: Handler;
 };
 export type ScrollView = Sized & { type: 'ScrollView'; child: Element };
-/** What holds one child and gives it behavior. */
-export type Behavior = Pressable | FocusGroup | DragArea | Popup | ScrollView;
-export type LayoutElement = Container | Text | TextEditor | Behavior;
+/** What holds one child and adds behavior to it. */
+export type Wrapper = PressArea | FocusGroup | DragArea | Popup | ScrollView;
+export type LayoutElement = Container | Text | TextInput | Wrapper;

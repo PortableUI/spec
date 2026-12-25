@@ -1,5 +1,5 @@
 // PortableUI Components, trial: portable components, made only of what every engine already draws. An engine never sees
-// a Button. It gets the Pressable and the elements that the button's template draws.
+// a Button. It gets the PressArea and the elements that the button's template draws.
 //
 // The looks read NX's design tokens, so a theme is a set of token values. The names and variants follow shadcn/ui.
 import "../../foundation/nx/foundation.nx"
@@ -8,6 +8,7 @@ import "../../layout/nx/layout.nx"
 import "@nx/design" as design
 import "@nx/math" as math
 import "./behavior.nx"
+import "./scroll-view.nx"
 
 let paint(color: Color): Paint = { <Paint.color color={color} /> }
 let clear: Paint = <Paint.color color=#00000000 />
@@ -99,7 +100,7 @@ export component <Button extends UIElement
 /> = {
   state { interaction: Interaction = <Interaction /> }
 
-  <Pressable
+  <PressArea
     label={label} enabled={enabled} grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}
     onTapped=<Button.Tapped />
     onInteractionChanged=<State.Update interaction={action.interaction} />
@@ -108,7 +109,7 @@ export component <Button extends UIElement
       look={template ?? env.buttonTemplate}
       label={label} variant={variant} size={size} enabled={enabled} interaction={interaction}
     />
-  </Pressable>
+  </PressArea>
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -157,26 +158,26 @@ export component <Switch extends UIElement
 /> = {
   state { interaction: Interaction = <Interaction /> }
 
-  <Pressable
+  <PressArea
     label={label} role=switch checked={checked} enabled={enabled}
     grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}
     onTapped=<Switch.CheckedChanged checked={!checked} />
     onInteractionChanged=<State.Update interaction={action.interaction} />
   >
     <DrawSwitch look={template ?? env.switchTemplate} checked={checked} enabled={enabled} interaction={interaction} />
-  </Pressable>
+  </PressArea>
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Input
+// TextField
 // ---------------------------------------------------------------------------------------------------------------------
 
 /// Draws the frame around the editor it is given.
-export type InputTemplate =
+export type TextFieldTemplate =
   <function enabled: boolean invalid: boolean focused: boolean content editor: UIElement />: UIElement
 
-/// The usual look of an input.
-export let <StandardInput enabled: boolean invalid: boolean focused: boolean content editor: UIElement />: UIElement =
+/// The usual look of a text field.
+export let <StandardTextField enabled: boolean invalid: boolean focused: boolean content editor: UIElement />: UIElement =
   <FocusRing visible={focused} cornerRadius={env.radius.lg}>
     <Box
       cornerRadius={env.radius.lg} background={paint(env.color.surface)} transition=<Transition />
@@ -185,16 +186,16 @@ export let <StandardInput enabled: boolean invalid: boolean focused: boolean con
     >{editor}</Box>
   </FocusRing>
 
-/// What draws every input that has no template of its own.
-export environment inputTemplate: InputTemplate = {StandardInput}
+/// What draws every text field that has no template of its own.
+export environment textFieldTemplate: TextFieldTemplate = {StandardTextField}
 
-let <DrawInput
-  look: InputTemplate enabled: boolean invalid: boolean focused: boolean content editor: UIElement
+let <DrawTextField
+  look: TextFieldTemplate enabled: boolean invalid: boolean focused: boolean content editor: UIElement
 />: UIElement =
   <look enabled={enabled} invalid={invalid} focused={focused}>{editor}</look>
 
 /// A line of text to fill in, or several.
-export component <Input extends UIElement
+export component <TextField extends UIElement
   label: string               /// Its name for a screen reader. It isn't shown.
   value: string               /// The text. Typing asks to change it, and only the app does.
   placeholder?: string        /// Shown while there is no text.
@@ -203,7 +204,7 @@ export component <Input extends UIElement
   enabled: boolean = true     /// False can't be focused.
   readOnly: boolean = false   /// True can be focused and copied, but not changed.
   invalid: boolean = false    /// True shows that something is wrong with it.
-  template?: InputTemplate    /// Draws this one, in place of the usual look.
+  template?: TextFieldTemplate    /// Draws this one, in place of the usual look.
   emits {
     ValueChanged { value: string }
     Submitted { value: string }
@@ -212,18 +213,18 @@ export component <Input extends UIElement
   state { focused: boolean = false }
 
   <Box grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}>
-    <DrawInput look={template ?? env.inputTemplate} enabled={enabled} invalid={invalid} focused={focused}>
-      <TextEditor
+    <DrawTextField look={template ?? env.textFieldTemplate} enabled={enabled} invalid={invalid} focused={focused}>
+      <TextInput
         label={label} value={value} placeholder={placeholder} kind={kind} multiline={multiline}
         enabled={enabled} readOnly={readOnly} invalid={invalid}
         paddingHorizontal=11 paddingVertical=7
         fontSize={env.text.label.size} lineHeight=1.43
         fill={paint(env.color.text.normal)} placeholderFill={paint(env.color.text.muted)}
-        onValueChanged=<Input.ValueChanged value={action.value} />
-        onSubmitted=<Input.Submitted value={action.value} />
+        onValueChanged=<TextField.ValueChanged value={action.value} />
+        onSubmitted=<TextField.Submitted value={action.value} />
         onFocusChanged=<State.Update focused={action.focused} />
       />
-    </DrawInput>
+    </DrawTextField>
   </Box>
 }
 
@@ -282,7 +283,7 @@ component <Radio extends UIElement
 /> = {
   state { interaction: Interaction = <Interaction /> }
 
-  <Pressable
+  <PressArea
     label={option.label} role=radio checked={checked} enabled={option.enabled} alignSelf=start
     onTapped=<Radio.Chosen value={option.value} />
     onInteractionChanged=<State.Update interaction={action.interaction} />
@@ -290,7 +291,7 @@ component <Radio extends UIElement
     <DrawRadio
       look={template} label={option.label} checked={checked} enabled={option.enabled} interaction={interaction}
     />
-  </Pressable>
+  </PressArea>
 }
 
 /// Shows a few options, of which one can be chosen.
@@ -356,6 +357,11 @@ let snapped(value: float64, minimum: float64, maximum: float64, step: float64): 
   math.min(math.max(minimum + math.round((value - minimum) / step) * step, minimum), maximum)
 }
 
+/// The value at a place from 0 to 1 along the slider.
+let valueAt(position: float64, minimum: float64, maximum: float64, step: float64): float64 = {
+  snapped(minimum + position * (maximum - minimum), minimum, maximum, step)
+}
+
 /// Chooses a number by dragging.
 export component <Slider extends UIElement
   label: string                                  /// Its name for a screen reader. It isn't shown.
@@ -366,17 +372,41 @@ export component <Slider extends UIElement
   text?: string                                  /// What a screen reader says in place of the number.
   enabled: boolean = true                        /// False can't be dragged.
   template?: SliderTemplate                      /// Draws this one, in place of the usual look.
-  emits { ValueChanged { value: float64 } }
+  emits {
+    ValueChanged { value: float64 }    /// It was dragged or stepped to another number.
+    ValueCommitted { value: float64 }  /// It was let go at another number, or a key was pressed.
+  }
 /> = {
-  state { interaction: Interaction = <Interaction /> }
+  state { interaction: Interaction = <Interaction /> before: float64 = 0 }
 
   <DragArea
-    label={label} enabled={enabled} paddingHorizontal=10
+    label={label} axis=horizontal enabled={enabled} paddingHorizontal=10
     grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}
     range=<RangeValue value={value} minimum={minimum} maximum={maximum} text={text} />
-    onDragged=<Slider.ValueChanged value={snapped(minimum + action.position * (maximum - minimum), minimum, maximum, step)} />
-    onStepped=<Slider.ValueChanged value={snapped(value + action.by * step, minimum, maximum, step)} />
-    onInteractionChanged=<State.Update interaction={action.interaction} />
+    onDragged={
+      if interaction.pressed {
+        <Slider.ValueChanged value={valueAt(action.position.x, minimum, maximum, step)} />
+      } else {
+        <Slider.ValueChanged value={valueAt(action.position.x, minimum, maximum, step)} />
+        <Slider.ValueCommitted value={valueAt(action.position.x, minimum, maximum, step)} />
+      }
+    }
+    onStepped={
+      <Slider.ValueChanged value={snapped(value + (action.x - action.y) * step, minimum, maximum, step)} />
+      <Slider.ValueCommitted value={snapped(value + (action.x - action.y) * step, minimum, maximum, step)} />
+    }
+    onInteractionChanged={
+      if interaction.pressed == action.interaction.pressed {
+        <State.Update interaction={action.interaction} />
+      } else {
+        if action.interaction.pressed || value == before {
+          <State.Update interaction={action.interaction} before={value} />
+        } else {
+          <State.Update interaction={action.interaction} />
+          <Slider.ValueCommitted value={value} />
+        }
+      }
+    }
   >
     <DrawSlider
       look={template ?? env.sliderTemplate} enabled={enabled} interaction={interaction}
@@ -465,7 +495,7 @@ component <OptionItem extends UIElement
 /> = {
   state { interaction: Interaction = <Interaction /> }
 
-  <Pressable
+  <PressArea
     label={option.label} role=option checked={checked} enabled={option.enabled}
     onTapped=<OptionItem.Chosen value={option.value} />
     onInteractionChanged=<State.Update interaction={action.interaction} />
@@ -474,7 +504,7 @@ component <OptionItem extends UIElement
       look={env.optionTemplate} label={option.label} checked={checked} enabled={option.enabled}
       interaction={interaction}
     />
-  </Pressable>
+  </PressArea>
 }
 
 /// Shows the chosen option, and a list of all of them when it is pressed.
@@ -490,7 +520,7 @@ export component <Select extends UIElement
   state { open: boolean = false interaction: Interaction = <Interaction /> }
 
   <ZStack grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}>
-    <Pressable
+    <PressArea
       label={label} role=comboBox expanded={open} enabled={enabled}
       onTapped=<State.Update open={!open} />
       onInteractionChanged=<State.Update interaction={action.interaction} />
@@ -499,7 +529,7 @@ export component <Select extends UIElement
         look={template ?? env.selectTemplate} placeholder={placeholder} open={open} enabled={enabled}
         interaction={interaction} chosen={for option in options { if option.value == value { option.label } }}
       />
-    </Pressable>
+    </PressArea>
     {if open {
       <Popup
         label={label} matchWidth=true enter=<Offstage opacity=0 y=-4 /> transition=<Transition />

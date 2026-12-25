@@ -1,5 +1,7 @@
-// PortableUI Components, trial: the behavior that every engine provides. These elements have no look of their own.
+// PortableUI Components, trial: the behavior that every engine provides. These elements have no look of their own. An
+// "Area" is an invisible region around content that you give it.
 import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
 
 /// How someone is interacting with an element.
 export type Interaction = {
@@ -9,12 +11,12 @@ export type Interaction = {
 }
 
 /// What a screen reader calls it.
-export type PressableRole = button | checkbox | switch | radio | comboBox | option
+export type PressRole = button | checkbox | switch | radio | comboBox | option
 
 /// Something to press, with a mouse, a finger or the keyboard. Its child fills it.
-export external component <Pressable extends LayoutElement
+export external component <PressArea extends LayoutElement
   label: string                   /// The name a screen reader says.
-  role: PressableRole = button    /// What it is.
+  role: PressRole = button    /// What it is.
   checked?: boolean               /// Whether a checkbox, switch, radio button or option is on.
   expanded?: boolean              /// Whether the list that a combo box opens is showing.
   enabled: boolean = true         /// False ignores presses, and leaves it out of the tab order.
@@ -30,7 +32,7 @@ export type InputKind = text | email | number | password | search | tel | url
 
 /// Editable text: the caret, selection, clipboard and input methods. A press anywhere in it, padding included, puts the
 /// caret there.
-export external component <TextEditor extends LayoutElement
+export external component <TextInput extends LayoutElement
   label: string                                          /// The name a screen reader says.
   value: string                                          /// The text. Typing asks to change it, and only the app does.
   placeholder?: string                                   /// Shown while there is no text.
@@ -75,6 +77,9 @@ export external component <FocusGroup extends LayoutElement
 // Dragging
 // ---------------------------------------------------------------------------------------------------------------------
 
+/// Which ways something can be dragged.
+export type DragAxis = horizontal | vertical | both
+
 /// A number that a screen reader says and can change, such as that of a slider.
 export type RangeValue = {
   value: float64
@@ -83,24 +88,26 @@ export type RangeValue = {
   text?: string  /// What to say in place of the number, such as "20 dollars".
 }
 
-/// An area to drag across, or to press at one place. It says where as a part of its own width, because only the engine
-/// knows how large it is. The arrow keys work too. Moving a finger up or down on it still scrolls the page.
+/// Something to drag, or to press at one place. It doesn't move by itself: the app moves it, or changes a value.
 export external component <DragArea extends LayoutElement
   label: string                   /// The name a screen reader says.
-  range?: RangeValue              /// Makes it a slider for a screen reader.
+  axis: DragAxis = both           /// A finger that moves the other way scrolls the page.
+  range?: RangeValue              /// Makes it a slider for a screen reader. Home and End then go to the ends.
   enabled: boolean = true         /// False ignores presses, and leaves it out of the tab order.
-  paddingHorizontal: Length = 0   /// Space at the left and right that can be pressed, but counts as 0 or 1.
+  paddingHorizontal: Length = 0   /// Space at the left and right that can be pressed, but has position 0 or 1.
   paddingVertical: Length = 0     /// The same at the top and bottom.
   content child: UIElement        /// What it looks like. It fills the area, padding included.
   emits {
-    Dragged { position: float64 }                    /// From 0 at the left to 1 at the right.
-    Stepped { by: int }                              /// An arrow key: 1 or -1. Page Up and Page Down: 10 or -10.
-    InteractionChanged { interaction: Interaction }  /// As for a Pressable. Pressed lasts for the whole drag.
+    /// Pressed, or moved while it is. `position` is where in the area, from 0 to 1 across and down. `translation` is how
+    /// far it is from where it was pressed, in the coordinates of the parent, so that a zoomed canvas needs no sums.
+    Dragged { position: Point translation: Point }
+    Stepped { x: int y: int }                        /// An arrow key: 1 to the right or down. Page Down: 10 down.
+    InteractionChanged { interaction: Interaction }  /// As for a PressArea. Pressed lasts for the whole drag.
   }
 />
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Popups and scrolling
+// Popups
 // ---------------------------------------------------------------------------------------------------------------------
 
 export type PopupPlacement = below | above | window
@@ -117,6 +124,3 @@ export external component <Popup extends LayoutElement
   content child: UIElement            /// What it looks like.
   emits { DismissRequested { } }      /// Escape, the focus left, or a press outside it and its parent.
 />
-
-/// Shows a part of its child, and scrolls to the rest, down only. It keeps what has the focus in view.
-export external component <ScrollView extends LayoutElement content child: UIElement />

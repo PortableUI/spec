@@ -3,6 +3,7 @@ import "../../foundation/nx/foundation.nx"
 import "../../graphics/nx/graphics.nx"
 import "../../layout/nx/layout.nx"
 import "@nx/design" as design
+import "@nx/math" as math
 import "../nx/behavior.nx"
 import "../nx/components.nx"
 
@@ -40,8 +41,8 @@ let <GlossyButton label: string enabled: boolean interaction: Interaction />: UI
     </Row>
   </ZStack>
 
-/// An input template with a line under it, in place of a frame.
-let <UnderlinedInput invalid: boolean focused: boolean content editor: UIElement />: UIElement =
+/// a text field template with a line under it, in place of a frame.
+let <UnderlinedField invalid: boolean focused: boolean content editor: UIElement />: UIElement =
   <Column>
     {editor}
     <Box
@@ -147,10 +148,10 @@ component <SignUp extends UIElement /> = {
   state { name: string = "" password: string = "" note: string = "" tried: boolean = false done: boolean = false }
 
   <Panel>
-    <Title>Input</Title>
+    <Title>TextField</Title>
     <Column gap=6>
       <Body>Name</Body>
-      <Input
+      <TextField
         label="Name" value={name} placeholder="Ada Lovelace" invalid={tried && name == ""}
         onValueChanged=<State.Update name={action.value} done=false />
         onSubmitted=<State.Update tried=true done={name != "" && password != ""} />
@@ -159,7 +160,7 @@ component <SignUp extends UIElement /> = {
     </Column>
     <Column gap=6>
       <Body>Password</Body>
-      <Input
+      <TextField
         label="Password" value={password} kind=password invalid={tried && password == ""}
         onValueChanged=<State.Update password={action.value} done=false />
         onSubmitted=<State.Update tried=true done={name != "" && password != ""} />
@@ -168,7 +169,7 @@ component <SignUp extends UIElement /> = {
     </Column>
     <Column gap=6>
       <Body>Note</Body>
-      <Input
+      <TextField
         label="Note" value={note} multiline=true placeholder="Several lines are fine"
         onValueChanged=<State.Update note={action.value} />
       />
@@ -212,13 +213,16 @@ component <Choices extends UIElement /> = {
 }
 
 component <Sliders extends UIElement /> = {
-  state { volume: float64 = 40 rating: float64 = 3 }
+  state { volume: float64 = 40 saved: float64 = 40 rating: float64 = 3 }
 
   <Panel>
     <Title>Slider</Title>
     <Column gap=6>
-      <Setting label="Volume"><Body muted=true>{"" + volume}</Body></Setting>
-      <Slider label="Volume" value={volume} onValueChanged=<State.Update volume={action.value} /> />
+      <Setting label="Volume"><Body muted=true>{volume + ", saved " + saved}</Body></Setting>
+      <Slider
+        label="Volume" value={volume} onValueChanged=<State.Update volume={action.value} />
+        onValueCommitted=<State.Update saved={action.value} />
+      />
     </Column>
     <Column gap=6>
       <Setting label="Rating, in halves"><Body muted=true>{rating + " of 5"}</Body></Setting>
@@ -228,6 +232,75 @@ component <Sliders extends UIElement /> = {
       />
     </Column>
     <Slider label="Not enabled" value=60 enabled=false />
+  </Panel>
+}
+
+/// Something on the board, and where it is.
+type Piece = { id: string label: string color: Color x: float64 y: float64 }
+
+let pieces: Piece+ = {
+  <Piece id="a" label="Red" color=#ef4444 x=30 y=30 /> <Piece id="b" label="Green" color=#22c55e x=150 y=90 />
+  <Piece id="c" label="Blue" color=#3b82f6 x=270 y=40 />
+}
+
+/// A piece that asks to be moved, by dragging or with the arrow keys.
+component <PieceView extends UIElement
+  piece: Piece
+  emits { Moved { id: string x: float64 y: float64 } }
+/> = {
+  state { interaction: Interaction = <Interaction /> startX: float64 = 0 startY: float64 = 0 }
+
+  <DragArea
+    label={piece.label} x={piece.x} y={piece.y} width=80 height=56
+    onDragged=<PieceView.Moved
+      id={piece.id} x={startX + action.translation.x} y={startY + action.translation.y}
+    />
+    onStepped=<PieceView.Moved id={piece.id} x={piece.x + action.x * 10} y={piece.y + action.y * 10} />
+    onInteractionChanged=<State.Update
+      interaction={action.interaction}
+      startX={if interaction.pressed { startX } else { piece.x }}
+      startY={if interaction.pressed { startY } else { piece.y }}
+    />
+  >
+    <Box
+      cornerRadius=10 background=<Paint.color color={piece.color} /> transition=<Transition /> borderWidth=3
+      border=<Paint.color color={if interaction.focused { env.color.text.normal } else { piece.color }} />
+      shadows=<Shadow color=#00000055 y={if interaction.pressed { 6.0 } else { 1.0 }} blur={if interaction.pressed { 12.0 } else { 3.0 }} />
+    >
+      <Row alignItems=center justifyContent=center>
+        <Text fontSize=14 fontWeight=600 fill=<Paint.color color=#ffffff />>{piece.label}</Text>
+      </Row>
+    </Box>
+  </DragArea>
+}
+
+component <Board extends UIElement /> = {
+  state { placed: Piece+ = {pieces} zoom: float64 = 100 }
+
+  <Panel>
+    <Title>DragArea on a canvas</Title>
+    <Canvas
+      viewBox=<ViewBox width={38000 / zoom} height={18000 / zoom} /> clipToBounds=true cornerRadius=10
+      background=<Paint.color color={env.color.surfaceMuted} />
+    >
+      {for piece in placed key piece.id {
+        <PieceView
+          piece={piece}
+          onMoved=<State.Update
+            placed={for old in placed {
+              if old.id == action.id { old with { x={math.clamp(action.x, 0.0, 300.0)} y={math.clamp(action.y, 0.0, 124.0)} } } else { old }
+            }}
+          />
+        />
+      }}
+    </Canvas>
+    <Column gap=6>
+      <Setting label="Zoom"><Body muted=true>{zoom + "%"}</Body></Setting>
+      <Slider
+        label="Zoom" value={zoom} minimum=50 maximum=200 step=10 text={zoom + "%"}
+        onValueChanged=<State.Update zoom={action.value} />
+      />
+    </Column>
   </Panel>
 }
 
@@ -245,7 +318,7 @@ component <Dialogs extends UIElement /> = {
         <Body muted=true>Nothing behind this can be used until it closes. Escape or a press outside closes it too.</Body>
         <Column gap=6>
           <Body>Name on the order</Body>
-          <Input label="Name on the order" value={name} onValueChanged=<State.Update name={action.value} /> />
+          <TextField label="Name on the order" value={name} onValueChanged=<State.Update name={action.value} /> />
         </Column>
         <Column gap=6>
           <Body>Order size</Body>
@@ -284,7 +357,7 @@ component <Themed extends UIElement
   <Column
     grow=1 env.color={if shadcn { if dark { shadcnDark } else { shadcnLight } } else { env.color }}
     env.buttonTemplate={if custom { GlossyButton } else { env.buttonTemplate }}
-    env.inputTemplate={if custom { UnderlinedInput } else { env.inputTemplate }}
+    env.textFieldTemplate={if custom { UnderlinedField } else { env.textFieldTemplate }}
     env.radioTemplate={if custom { CardRadio } else { env.radioTemplate }}
     env.sliderTemplate={if custom { BarSlider } else { env.sliderTemplate }}
   >
@@ -301,7 +374,7 @@ component <Page extends UIElement
   emits { DarkChanged { on: boolean } ShadcnChanged { on: boolean } CustomChanged { on: boolean } }
 /> = {
   <Row justifyContent=center background=<Paint.color color={env.color.background} /> grow=1>
-    <Column padding=20 gap=16 grow=1 maxWidth=600>
+    <Column padding=20 gap=16 grow=1 minWidth=0 maxWidth=600>
       <Panel>
         <Setting label="Dark">
           <Switch label="Dark" checked={dark} onCheckedChanged=<Page.DarkChanged on={action.checked} /> />
@@ -318,6 +391,7 @@ component <Page extends UIElement
       <SignUp />
       <Choices />
       <Sliders />
+      <Board />
       <Dialogs />
     </Column>
   </Row>

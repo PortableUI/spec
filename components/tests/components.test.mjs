@@ -44,8 +44,8 @@ test('an engine only gets behavior elements and what it already draws', () => {
   send('Ask', 'Tapped');
   const types = new Set(shown().map((e) => e.type));
   assert.deepEqual([...types].sort(), [
-    'Box', 'Canvas', 'Column', 'DragArea', 'FocusGroup', 'Polyline', 'Popup', 'Pressable', 'Row', 'ScrollView', 'Text',
-    'TextEditor', 'ZStack'
+    'Box', 'Canvas', 'Column', 'DragArea', 'FocusGroup', 'Polyline', 'Popup', 'PressArea', 'Row', 'ScrollView', 'Text',
+    'TextInput', 'ZStack'
   ]);
 });
 
@@ -113,15 +113,37 @@ test('a select opens a list, and closes it when an option is chosen', () => {
 
 test('a slider gives whole steps inside its range', () => {
   const value = () => labelled('Volume').range.value;
-  const drag = (position) => send('Volume', 'Dragged', { position });
+  const drag = (x) => {
+    const point = (x, y) => ({ $type: 'Point', x, y });
+    send('Volume', 'Dragged', { position: point(x, 0.5), translation: point(0, 0) });
+  };
   drag(0.6);
   assert.equal(value(), 0.25);
   drag(1);
   assert.equal(value(), 1);
-  send('Volume', 'Stepped', { by: 1 });
+  send('Volume', 'Stepped', { x: 1, y: 0 });
   assert.equal(value(), 1);
-  send('Volume', 'Stepped', { by: -10 });
+  send('Volume', 'Stepped', { x: 0, y: 10 });
   assert.equal(value(), -1);
+  send('Volume', 'Stepped', { x: 0, y: -1 });
+  assert.equal(value(), -0.75);
+});
+
+test('a slider says once when it is let go, and not if nothing changed', () => {
+  const saves = () => shown().find((e) => e.type === 'Text' && e.text.startsWith('Saves')).text;
+  const point = (x, y) => ({ $type: 'Point', x, y });
+  const drag = (x) => send('Volume', 'Dragged', { position: point(x, 0.5), translation: point(0, 0) });
+  interact('Volume', { pressed: true });
+  drag(0.6);
+  drag(0.75);
+  assert.equal(saves(), 'Saves ');
+  interact('Volume', { focused: true });
+  assert.equal(saves(), 'Saves 0.5;');
+  interact('Volume', { pressed: true, focused: true });
+  interact('Volume', { focused: true });
+  assert.equal(saves(), 'Saves 0.5;');
+  send('Volume', 'Stepped', { x: 1, y: 0 });
+  assert.equal(saves(), 'Saves 0.5;0.75;');
 });
 
 test('a thumb springs, but not while it is dragged', () => {
@@ -149,4 +171,15 @@ test('a screen reader gets lists, sliders and dialogs too', () => {
   assert.match(html, /role="option" aria-label="Small" aria-selected="false"/);
   assert.match(html, /role="slider" aria-label="Volume" aria-valuenow="0" aria-valuemin="-1" aria-valuemax="1"/);
   assert.match(html, /<dialog [^>]*aria-label="Sure\?"/);
+});
+
+test('what can be used in a canvas is not hidden in a picture', () => {
+  const area = { type: 'DragArea', label: 'Piece', x: 10, y: 20, width: 30, height: 40, child: { type: 'Box' } };
+  const canvas = (children) => elementHtml({ type: 'Canvas', viewBox: { width: 100, height: 100 }, children }, 'test');
+  assert.match(canvas([{ type: 'Circle', r: 5 }]), /<svg [^>]*role="img"/);
+  assert.match(canvas([{ type: 'Group', children: [area] }]), /<svg [^>]*role="group"/);
+  // The canvas draws a transform, so the area inside doesn't repeat it.
+  const turned = canvas([{ ...area, transform: [{ type: 'rotate', degrees: 45 }] }]);
+  assert.equal(turned.match(/rotate\(/g).length, 1);
+  assert.match(turned, /<foreignObject x="10" y="20"/);
 });

@@ -2,7 +2,7 @@ import { arrange, fitting, gaps, isFlexible, isRow, Tracks, type Cells, type Nee
 import { withoutPercentages } from './percentages.ts';
 import { shapeBox } from './svg.ts';
 import type {
-  Alignment, Behavior, Box, Canvas, Column, Container, Element, Grid, GridRow, JustifyContent, LayoutElement, Row, Text, TextLine,
+  Alignment, Wrapper, Box, Canvas, Column, Container, Element, Grid, GridRow, JustifyContent, LayoutElement, Row, Text, TextLine,
   ZStack
 } from './types.ts';
 
@@ -30,17 +30,17 @@ const containers = ['Row', 'Column', 'Box', 'ZStack', 'Grid', 'Canvas'];
 const isContainer = (e: Element | GridRow): e is Container => containers.includes(e.type);
 /** A box places its child as a `ZStack` places each of its children. */
 const isLayered = (e: Element | GridRow): e is Box | ZStack => e.type === 'Box' || e.type === 'ZStack';
-export const isBehavior = (e: { type: string }): e is Behavior =>
-  ['Pressable', 'FocusGroup', 'DragArea', 'Popup', 'ScrollView'].includes(e.type);
+export const isWrapper = (e: { type: string }): e is Wrapper =>
+  ['PressArea', 'FocusGroup', 'DragArea', 'Popup', 'ScrollView'].includes(e.type);
 /** What a container arranges. A canvas has nothing to arrange, because its children have places of their own. */
-export function contents(e: Container | GridRow | Behavior): (Element | GridRow)[] {
+export function contents(e: Container | GridRow | Wrapper): (Element | GridRow)[] {
   if (e.type === 'Canvas') {
     return [];
   }
-  return e.type === 'Box' || isBehavior(e) ? (e.child ? [e.child] : []) : (e.children ?? []);
+  return e.type === 'Box' || isWrapper(e) ? (e.child ? [e.child] : []) : (e.children ?? []);
 }
 export const isLayout = (e: Element | GridRow): e is LayoutElement =>
-  isContainer(e) || isBehavior(e) || e.type === 'Text' || e.type === 'TextEditor';
+  isContainer(e) || isWrapper(e) || e.type === 'Text' || e.type === 'TextInput';
 
 /** Whether an element can take a size that its parent gives it. A shape, a group and a `TextLine` keep their own. */
 export const resizes = (e: Element | GridRow): boolean => isLayout(e) || e.type === 'Image';

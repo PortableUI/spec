@@ -2,10 +2,10 @@ import { linkNxIrProgram, prepareNxIrModule } from '@nx-lang/ir-runtime';
 import { startSession, type NxSession } from '@nx-lang/ir-runtime/session';
 import { HostMirror, type MValue } from '@nx-lang/value-stream';
 import { elementHtml } from '@portableui/renderer/html.ts';
-import { contents } from '@portableui/renderer/layout.ts';
+import { contents, isLayout } from '@portableui/renderer/layout.ts';
 import { Track } from '@portableui/renderer/motion.ts';
 import type {
-  DragArea, Element as UIElement, FocusGroup, Popup, Pressable, TextEditor, Timing
+  DragArea, Element as UIElement, FocusGroup, Popup, PressArea, TextInput, Timing
 } from '@portableui/renderer/types.ts';
 import { moveFocus, updateGroups } from './focus.ts';
 import { Popups } from './popups.ts';
@@ -16,6 +16,7 @@ interface Interaction {
   pressed: boolean;
   focused: boolean;
 }
+type Point = { x: number; y: number };
 const idle: Interaction = { hovered: false, pressed: false, focused: false };
 
 export interface HostOptions {
@@ -39,7 +40,7 @@ export class ComponentHost {
   readonly #tracks = new Map<HTMLElement, Track>();
   readonly #reduced = matchMedia('(prefers-reduced-motion: reduce)');
   #under: HTMLElement | undefined;
-  #lastDrag = NaN;
+  #lastDrag = '';
   #running = false;
   /** While the page is being changed, the focus events are about nodes that are going away. */
   #drawing = false;
@@ -74,7 +75,7 @@ export class ComponentHost {
     updateGroups(this.#container);
     this.#move(places);
     for (const editor of this.#container.querySelectorAll<HTMLInputElement>('input,textarea')) {
-      const { value } = this.#elementOf(editor) as TextEditor;
+      const { value } = this.#elementOf(editor) as TextInput;
       // Setting the same text again would move the caret.
       if (editor.value !== value) {
         editor.value = value;
@@ -131,7 +132,7 @@ export class ComponentHost {
   /** The element that a node of the page shows. Its path is in the attribute. */
   #elementOf(node: HTMLElement): UIElement {
     const [, ...path] = (node.dataset.node ?? node.dataset.moves)!.split('-').map(Number);
-    return path.reduce((e, i) => contents(e as never)[i] as UIElement, this.shown);
+    return path.reduce((e, i) => (e.type === 'Canvas' ? drawnApart(e.children) : contents(e as never))[i] as UIElement, this.shown);
   }
 
   // Events
@@ -154,7 +155,7 @@ export class ComponentHost {
     const after = { ...before, ...change };
     if (node.isConnected && Object.keys(idle).some((name) => before[name as never] !== after[name as never])) {
       this.#interactions.set(node, after);
-      const { type, onInteractionChanged } = this.#elementOf(node) as Pressable | DragArea;
+      const { type, onInteractionChanged } = this.#elementOf(node) as PressArea | DragArea;
       this.#send(onInteractionChanged, {
         $type: `${type}.InteractionChanged`,
         interaction: { $type: 'Interaction', ...after }
@@ -211,17 +212,19 @@ export class ComponentHost {
     }
 
     // It keeps the pointer until it is let go. A finger may be about to scroll the page, so it doesn't count until it moves
-    // sideways, or is lifted. If the page does scroll, the browser takes the pointer away.
+    // the way the area does, or is lifted. If the page does scroll, the browser takes the pointer away.
     let dragged: HTMLElement | undefined;
-    let start: PointerEvent | undefined;
+    let start: PointerEvent;
+    let waits = false;
     on('pointerdown', (event) => {
       dragged = event.button === 0 ? area(event.target) : undefined;
       if (dragged) {
         dragged.setPointerCapture(event.pointerId);
         this.#interact(dragged, { pressed: true });
-        start = event.pointerType === 'touch' ? event : undefined;
-        if (!start) {
-          this.#drag(dragged, event);
+        start = event;
+        waits = event.pointerType === 'touch' && (this.#elementOf(dragged) as DragArea).axis !== 'both';
+        if (!waits) {
+          this.#drag(dragged, event, start);
         }
       }
     });
@@ -229,18 +232,18 @@ export class ComponentHost {
       if (!dragged) {
         return;
       }
-      if (start) {
-        const [x, y] = [Math.abs(event.clientX - start.clientX), Math.abs(event.clientY - start.clientY)];
-        if (x < 4 || x < y) {
+      if (waits) {
+        const { along, across } = this.#moved(dragged, event, start);
+        if (along < 4 || along < across) {
           return;
         }
-        start = undefined;
+        waits = false;
       }
-      this.#drag(dragged, event);
+      this.#drag(dragged, event, start);
     });
     on('pointerup', (event) => {
-      if (dragged && !(start && Math.abs(event.clientY - start.clientY) > 10)) {
-        this.#drag(dragged, event);
+      if (dragged && !(waits && this.#moved(dragged, event, start).across > 10)) {
+        this.#drag(dragged, event, start);
       }
     });
     on('lostpointercapture', () => {
@@ -254,7 +257,7 @@ export class ComponentHost {
     on('click', (event) => {
       const node = pressable(event.target);
       if (node) {
-        this.#send((this.#elementOf(node) as Pressable).onTapped, { $type: 'Pressable.Tapped' });
+        this.#send((this.#elementOf(node) as PressArea).onTapped, { $type: 'PressArea.Tapped' });
       }
     });
     on('keydown', (event) => {
@@ -285,8 +288,8 @@ export class ComponentHost {
       }
       const input = editor(event.target);
       if (input?.matches('input') && event.key === 'Enter' && !event.isComposing) {
-        this.#send((this.#elementOf(input) as TextEditor).onSubmitted, {
-          $type: 'TextEditor.Submitted', value: input.value
+        this.#send((this.#elementOf(input) as TextInput).onSubmitted, {
+          $type: 'TextInput.Submitted', value: input.value
         });
       }
     });
@@ -302,42 +305,63 @@ export class ComponentHost {
     on('input', (event) => {
       const input = editor(event.target);
       if (input) {
-        this.#send((this.#elementOf(input) as TextEditor).onValueChanged, {
-          $type: 'TextEditor.ValueChanged', value: input.value
+        this.#send((this.#elementOf(input) as TextInput).onValueChanged, {
+          $type: 'TextInput.ValueChanged', value: input.value
         });
       }
     });
   }
 
-  #drag(node: HTMLElement, event: PointerEvent): void {
-    const { paddingHorizontal = 0, onDragged } = this.#elementOf(node) as DragArea;
-    const box = node.getBoundingClientRect();
-    const position = (event.clientX - box.left - paddingHorizontal) / (box.width - paddingHorizontal * 2);
-    this.#dragTo(onDragged, Math.min(1, Math.max(0, position)), event.type === 'pointerdown');
+  /** How far a finger has moved the way an area does, and the other way. */
+  #moved(node: HTMLElement, event: PointerEvent, start: PointerEvent): { along: number; across: number } {
+    const [x, y] = [Math.abs(event.clientX - start.clientX), Math.abs(event.clientY - start.clientY)];
+    return (this.#elementOf(node) as DragArea).axis === 'vertical' ? { along: y, across: x } : { along: x, across: y };
   }
 
-  #dragTo(token: number | undefined, position: number, starts: boolean): void {
-    if (starts || position !== this.#lastDrag) {
-      this.#lastDrag = position;
-      this.#send(token, { $type: 'DragArea.Dragged', position });
+  #drag(node: HTMLElement, event: PointerEvent, start: PointerEvent): void {
+    const e = this.#elementOf(node) as DragArea;
+    const { axis = 'both', paddingHorizontal = 0, paddingVertical = 0 } = e;
+    const box = node.getBoundingClientRect();
+    const part = (at: number, size: number) => (size > 0 ? Math.min(1, Math.max(0, at / size)) : 0);
+    const moved = parentSpace(node, e).inverse()
+      .transformPoint({ x: event.clientX - start.clientX, y: event.clientY - start.clientY });
+    this.#dragTo(
+      e.onDragged,
+      {
+        x: part(event.clientX - box.left - paddingHorizontal, box.width - paddingHorizontal * 2),
+        y: part(event.clientY - box.top - paddingVertical, box.height - paddingVertical * 2)
+      },
+      { x: axis === 'vertical' ? 0 : moved.x, y: axis === 'horizontal' ? 0 : moved.y },
+      event.type === 'pointerdown'
+    );
+  }
+
+  #dragTo(token: number | undefined, position: Point, translation: Point, starts: boolean): void {
+    const drag = JSON.stringify([position, translation]);
+    if (starts || drag !== this.#lastDrag) {
+      this.#lastDrag = drag;
+      this.#send(token, {
+        $type: 'DragArea.Dragged', position: { $type: 'Point', ...position }, translation: { $type: 'Point', ...translation }
+      });
     }
   }
 
   #step(node: HTMLElement, event: KeyboardEvent): void {
-    const { onDragged, onStepped } = this.#elementOf(node) as DragArea;
-    const steps: Record<string, number> = {
-      ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -Infinity, End: Infinity
+    const { range, onDragged, onStepped } = this.#elementOf(node) as DragArea;
+    const steps: Record<string, [x: number, y: number]> = {
+      ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], PageUp: [0, -10], PageDown: [0, 10]
     };
-    const by = steps[event.key];
-    if (by === undefined || event.ctrlKey || event.metaKey || event.altKey) {
+    const step = steps[event.key];
+    const toEnd = range && ['Home', 'End'].indexOf(event.key);
+    if (event.ctrlKey || event.metaKey || event.altKey || (!step && !(toEnd !== undefined && toEnd >= 0))) {
       return;
     }
     event.preventDefault();
     this.#interact(node, { focused: true });
-    if (Number.isFinite(by)) {
-      this.#send(onStepped, { $type: 'DragArea.Stepped', by });
+    if (step) {
+      this.#send(onStepped, { $type: 'DragArea.Stepped', x: step[0], y: step[1] });
     } else {
-      this.#dragTo(onDragged, by > 0 ? 1 : 0, true);
+      this.#dragTo(onDragged, { x: toEnd!, y: toEnd! }, { x: 0, y: 0 }, true);
     }
   }
 
@@ -348,9 +372,30 @@ export class ComponentHost {
     if (node.matches('button[data-node],[data-drag]')) {
       this.#interact(node, focused ? { focused: node.matches(':focus-visible') } : { focused, pressed: false });
     } else if (node.matches('input,textarea')) {
-      this.#send((this.#elementOf(node) as TextEditor).onFocusChanged, { $type: 'TextEditor.FocusChanged', focused });
+      this.#send((this.#elementOf(node) as TextInput).onFocusChanged, { $type: 'TextInput.FocusChanged', focused });
     }
   }
+}
+
+/** What a canvas draws as pages of their own, in the order that `svg.ts` numbers them. */
+const drawnApart = (children: UIElement[] = []): UIElement[] =>
+  children.flatMap((e) => (e.type === 'Group' ? drawnApart(e.children) : e.type === 'Canvas' || isLayout(e) ? [e] : []));
+
+/** How the coordinates of an element's parent are turned and scaled on the screen. */
+function parentSpace(node: Element, e: UIElement): DOMMatrix {
+  let space = new DOMMatrix();
+  for (let outer = node.parentElement; outer && !outer.matches('[data-popup]'); outer = outer.parentElement) {
+    if (outer instanceof SVGForeignObjectElement) {
+      // The element's own transform is on a group around it, which isn't the parent.
+      const isOwn = node.parentElement!.parentElement === outer && (!!e.transform || (e.opacity ?? 1) !== 1);
+      const parent = (isOwn ? outer.parentElement!.parentElement : outer) as unknown as SVGGraphicsElement;
+      space = DOMMatrix.fromMatrix(parent.getScreenCTM()!).multiply(space);
+      break;
+    }
+    const { transform } = getComputedStyle(outer);
+    space = transform === 'none' ? space : new DOMMatrix(transform).multiply(space);
+  }
+  return new DOMMatrix([space.a, space.b, space.c, space.d, 0, 0]);
 }
 
 /**

@@ -27,7 +27,7 @@ writeFileSync(
 <meta name="claude:search" content="A page to try PortableUI's trial components: buttons, switches, text inputs, radio buttons, sliders, selects and dialogs written in NX and running live. Switches at the top change between light and dark, two color themes and custom templates.">
 <style>
   body { margin: 0; font-family: system-ui, sans-serif; }
-  main { display: grid; min-height: 100vh; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
   dialog::backdrop { background: var(--backdrop); }
   /* Only behavior takes presses. Without this, a focus ring drawn over an input would block it. */
   main div { pointer-events: none; }
