@@ -70,8 +70,8 @@ export external component <DragArea extends LayoutElement
 // Typing
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// What is typed, which decides the keyboard that a phone shows.
-export type InputKind = text | email | number | password | search | tel | url
+/// What is typed, which decides the keyboard of a phone. number has only digits, and decimal also a decimal point.
+export type InputKind = text | email | number | decimal | password | search | tel | url
 
 /// Text that can be edited: the letters, caret, selection, clipboard and input methods.
 export external component <TextInput extends LayoutElement
@@ -79,6 +79,7 @@ export external component <TextInput extends LayoutElement
   value: string                                          /// The text. Typing shows at once, and asks the app to change this.
   placeholder?: string                                   /// Shown while there is no text.
   kind: InputKind = text                                 /// What is typed.
+  maxLength?: int where >= 1                             /// The most that can be typed. An emoji counts as 2 or more.
   multiline: boolean = false                             /// True wraps, and Enter starts a new line.
   enabled: boolean = true                                /// False can't be focused.
   readOnly: boolean = false                              /// True can be focused and copied, but not changed.

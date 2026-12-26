@@ -199,6 +199,7 @@ export component <TextField extends UIElement
   value: string               /// The text. Typing shows at once, and asks the app to change this.
   placeholder?: string        /// Shown while there is no text.
   kind: InputKind = text      /// What is typed.
+  maxLength?: int where >= 1  /// The most that can be typed. An emoji counts as 2 or more.
   multiline: boolean = false  /// True wraps, and Enter starts a new line.
   enabled: boolean = true     /// False can't be focused.
   readOnly: boolean = false   /// True can be focused and copied, but not changed.
@@ -214,8 +215,8 @@ export component <TextField extends UIElement
   <Box grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}>
     <DrawTextField look={template ?? env.textFieldTemplate} enabled={enabled} invalid={invalid} focused={focused}>
       <TextInput
-        label={label} value={value} placeholder={placeholder} kind={kind} multiline={multiline}
-        enabled={enabled} readOnly={readOnly} invalid={invalid}
+        label={label} value={value} placeholder={placeholder} kind={kind} maxLength={maxLength}
+        multiline={multiline} enabled={enabled} readOnly={readOnly} invalid={invalid}
         paddingHorizontal=11 paddingVertical=7
         fontSize={env.text.label.size} lineHeight=1.43
         fill={paint(env.color.text.normal)} placeholderFill={paint(env.color.text.muted)}

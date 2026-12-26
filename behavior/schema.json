@@ -1981,12 +1981,13 @@
         "text",
         "email",
         "number",
+        "decimal",
         "password",
         "search",
         "tel",
         "url"
       ],
-      "description": "What is typed, which decides the keyboard that a phone shows."
+      "description": "What is typed, which decides the keyboard of a phone. number has only digits, and decimal also a decimal point."
     },
     "Interaction": {
       "type": "object",
@@ -4058,6 +4059,11 @@
           "$ref": "#/$defs/InputKind",
           "default": "text",
           "description": "What is typed."
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The most that can be typed. An emoji counts as 2 or more."
         },
         "multiline": {
           "type": "boolean",

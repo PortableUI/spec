@@ -256,7 +256,8 @@ export type TextInput = Sized & {
   label: string;
   value: string;
   placeholder?: string;
-  kind?: 'text' | 'email' | 'number' | 'password' | 'search' | 'tel' | 'url';
+  kind?: 'text' | 'email' | 'number' | 'decimal' | 'password' | 'search' | 'tel' | 'url';
+  maxLength?: number;
   multiline?: boolean;
   enabled?: boolean;
   readOnly?: boolean;

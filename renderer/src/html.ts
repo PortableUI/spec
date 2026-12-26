@@ -291,10 +291,14 @@ function scrollViewHtml(e: ScrollView, around: Style, prefix: string, images: Re
 }
 
 function textInputHtml(e: TextInput, around: Style, prefix: string): string {
-  const { paddingHorizontal = 0, paddingVertical = 0, multiline } = e;
+  const { paddingHorizontal = 0, paddingVertical = 0, multiline, kind } = e;
+  // A browser's own number input gives no text while it isn't a number yet, such as "-", and has no longest length.
+  const digits = kind === 'number' ? 'numeric' : kind === 'decimal' ? 'decimal' : undefined;
   const attributes = {
     'data-node': prefix,
-    type: multiline ? undefined : e.kind,
+    type: multiline ? undefined : digits ? 'text' : kind,
+    inputmode: digits ?? (multiline && kind !== 'password' ? kind : undefined),
+    maxlength: e.maxLength,
     value: multiline ? undefined : e.value,
     placeholder: e.placeholder,
     'aria-label': e.accessibility?.label ?? e.label,

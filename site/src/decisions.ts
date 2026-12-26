@@ -648,6 +648,14 @@ export const decisions: Decision[] = [
     against: 'Every checkbox needs a line of code to work at all. In XAML and HTML, they change by themselves, and in SwiftUI they write to the app’s value directly. Where the app is on a server, a press shows nothing until the answer comes.'
   },
   {
+    id: 'events-answered',
+    page: '/behavior/',
+    choice: 'The app answers every event, also when nothing changes',
+    status: 'Open',
+    why: 'Without an answer, the engine can’t tell a change that the app refused from one that is still on its way. In one program, the answer is only that the handler has run.',
+    against: 'Today, only typing needs it. An app that is far away sends a message for every event, even where nothing happened.'
+  },
+  {
     id: 'events-apart',
     page: '/behavior/',
     choice: 'The definition names the events, and each language has its own handlers',
@@ -742,7 +750,23 @@ export const decisions: Decision[] = [
     status: 'Open',
     first: true,
     why: 'Letters come fast, so nobody should have to wait for the app, above all if it is on a server. Compose had a field that followed the app’s value exactly. Late answers lost letters there, and it now has one that holds the text itself.',
-    against: 'It is an exception to the rule that only the app makes a change. A letter that isn’t allowed shows for a moment. The engine has to know which text an answer is about.'
+    against: 'It is an exception to the rule that only the app makes a change. A letter that isn’t allowed can show until the answer comes. The engine has to know which text an answer is about.'
+  },
+  {
+    id: 'input-kind-numbers',
+    page: '/behavior/text-input/',
+    choice: '`number` and `decimal` are two kinds, and only pick the keyboard',
+    status: 'Open',
+    why: 'Phones have one keyboard with only digits and one that adds a decimal point. A code needs the first, and a price the second. Compose has the same two names. HTML has them too, as `numeric` and `decimal`.',
+    against: 'It looks as if `number` lets only numbers in. Compose has two more with a minus sign, which the iPhone’s number keyboards don’t have.'
+  },
+  {
+    id: 'max-length-units',
+    page: '/behavior/text-input/',
+    choice: '`maxLength` counts UTF-16 units',
+    status: 'Open',
+    why: 'HTML and WPF do, so an engine can use the platform’s own setting. An app in JavaScript, C# or Java gets the same number when it counts.',
+    against: 'Nobody who types an emoji expects it to count as two or more. Flutter counts what people see as one letter, and Rust and Swift count differently from UTF-16 as well.'
   },
   {
     id: 'text-input-draws',
