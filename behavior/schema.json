@@ -4048,7 +4048,7 @@
         },
         "value": {
           "type": "string",
-          "description": "The text. Typing asks to change it, and only the app does."
+          "description": "The text. Typing shows at once, and asks the app to change this."
         },
         "placeholder": {
           "type": "string",

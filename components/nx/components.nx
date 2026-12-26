@@ -196,7 +196,7 @@ let <DrawTextField
 /// A line of text to fill in, or several.
 export component <TextField extends UIElement
   label: string               /// Its name for a screen reader. It isn't shown.
-  value: string               /// The text. Typing asks to change it, and only the app does.
+  value: string               /// The text. Typing shows at once, and asks the app to change this.
   placeholder?: string        /// Shown while there is no text.
   kind: InputKind = text      /// What is typed.
   multiline: boolean = false  /// True wraps, and Enter starts a new line.

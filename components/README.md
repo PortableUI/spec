@@ -32,7 +32,8 @@ the components, but a `PressArea` also makes a card that can be tapped, and a `D
 
 An engine never gets a `Button`. NX turns it into a `PressArea` with a `ZStack`, `Box` and `Text` inside.
 
-- **State:** the app owns a value such as `checked`. A component sends an event that asks to change it.
+- **State:** the app owns a value such as `checked`. A component sends an event that asks to change it. Only typing shows
+  before the app answers.
 - **Look:** the usual templates read NX's design tokens, so a theme is a set of token values. `template` replaces the look of
   one component, and `env.buttonTemplate` and the like replace it for everything inside an element.
 

@@ -644,8 +644,8 @@ export const decisions: Decision[] = [
     choice: 'An element asks for a change, and only the app makes it',
     status: 'Open',
     first: true,
-    why: 'There is one place that knows whether something is on or what the text is, so the two can’t differ. The app can refuse a change or correct it. React calls this a controlled input.',
-    against: 'Every checkbox needs a line of code to work at all. In XAML and HTML, they change by themselves. Where the app is on a server, each letter would have to go there and back.'
+    why: 'There is one place that knows whether something is on, so the screen and the app can’t differ, and the app can refuse a change. Flutter and Compose do the same, and so does React for what it calls a controlled input. Typing is the exception.',
+    against: 'Every checkbox needs a line of code to work at all. In XAML and HTML, they change by themselves, and in SwiftUI they write to the app’s value directly. Where the app is on a server, a press shows nothing until the answer comes.'
   },
   {
     id: 'events-apart',
@@ -734,6 +734,15 @@ export const decisions: Decision[] = [
     status: 'Open',
     why: 'React Native and Slint have the same name for the same thing. A `TextField` is then what people see, with its frame.',
     against: 'In React Native, it is what apps use directly. SwiftUI’s and Flutter’s `TextField`, and the `TextBox` of WPF, are closer to the component.'
+  },
+  {
+    id: 'typing-shows-first',
+    page: '/behavior/text-input/',
+    choice: 'Typing shows at once, and the app answers afterwards',
+    status: 'Open',
+    first: true,
+    why: 'Letters come fast, so nobody should have to wait for the app, above all if it is on a server. Compose had a field that followed the app’s value exactly. Late answers lost letters there, and it now has one that holds the text itself.',
+    against: 'It is an exception to the rule that only the app makes a change. A letter that isn’t allowed shows for a moment. The engine has to know which text an answer is about.'
   },
   {
     id: 'text-input-draws',

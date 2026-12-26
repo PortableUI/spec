@@ -18,18 +18,20 @@ A `Popup` shows what it holds over the rest of the app. It is for lists of optio
 ## Open and closed
 
 - **It is open for as long as it is there.** There is no `open` setting: the app adds the popup and takes it away again.
-- **The engine only asks.** It sends `DismissRequested` for Escape, for a press outside, and when the focus goes elsewhere. The app can
-  say no, for example while a form has changes that aren't saved.
-- **The focus goes in when it opens,** to the first thing in it that can have it. It goes back where it was when the popup closes, unless it
-  has moved on.
-- **A press outside also does what it does there,** so choosing something else takes one press. With `modal`, it only asks to close.
-- **A press on its parent counts as inside.** Otherwise the button that opens a list would close it and open it again at once.
+- **The engine only asks.** It sends `DismissRequested` for Escape, for a press outside, and when the focus goes
+  elsewhere. The app can say no, for example while a form has changes that aren't saved.
+- **The focus goes in when it opens,** to the first thing in it that can have it. It goes back where it was when the
+  popup closes, unless it has moved on.
+- **A press outside also does what it does there,** so choosing something else takes one press. With `modal`, it only
+  asks to close.
+- **A press on its parent counts as inside.** Otherwise the button that opens a list would close it and open it again at
+  once.
 - **Several can be open,** such as a list in a dialog. Escape is for the last one.
 
 ## Where it goes
 
-- **`below` and `above` are beside its parent,** lined up with the parent's left edge. If there is too little room there and more on the other
-  side, it changes sides.
+- **`below` and `above` are beside its parent,** lined up with the parent's left edge. If there is too little room there
+  and more on the other side, it changes sides.
 - **`window` is the middle of the window.**
 - **It stays 8 units from the edges of the window.** If it is too tall for that, it gets shorter, so a long list needs a
   [`ScrollView`](/layout/scroll-view/).

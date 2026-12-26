@@ -1,7 +1,7 @@
 // PortableUI Behavior, draft: what someone can do with an element. These elements have no look of their own, apart from
 // the letters of a TextInput. What they hold is what shows.
 //
-// An event that asks for a change, such as ValueChanged, changes nothing by itself. The app does.
+// An event that asks for a change changes nothing by itself. The app does. Only typing shows before the app answers.
 import "../../foundation/nx/foundation.nx"
 import "../../graphics/nx/graphics.nx"
 
@@ -76,7 +76,7 @@ export type InputKind = text | email | number | password | search | tel | url
 /// Text that can be edited: the letters, caret, selection, clipboard and input methods.
 export external component <TextInput extends LayoutElement
   label: string                                          /// The name a screen reader says.
-  value: string                                          /// The text. Typing asks to change it, and only the app does.
+  value: string                                          /// The text. Typing shows at once, and asks the app to change this.
   placeholder?: string                                   /// Shown while there is no text.
   kind: InputKind = text                                 /// What is typed.
   multiline: boolean = false                             /// True wraps, and Enter starts a new line.

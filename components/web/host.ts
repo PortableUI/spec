@@ -41,6 +41,8 @@ export class ComponentHost {
   readonly #reduced = matchMedia('(prefers-reduced-motion: reduce)');
   #under: HTMLElement | undefined;
   #lastDrag = '';
+  /** The input that an input method is composing in. */
+  #composing: EventTarget | null = null;
   #running = false;
   /** While the page is being changed, the focus events are about nodes that are going away. */
   #drawing = false;
@@ -73,13 +75,24 @@ export class ComponentHost {
     updateGroups(this.#container);
     this.#move(places);
     for (const editor of this.#container.querySelectorAll<HTMLInputElement>('input,textarea')) {
-      const { value } = this.#elementOf(editor) as TextInput;
-      // Setting the same text again would move the caret.
-      if (editor.value !== value) {
-        editor.value = value;
-      }
+      this.#answer(editor);
     }
     this.#popups.update(active);
+  }
+
+  /**
+   * Shows the app's text in place of what was typed, if they differ. The program answers each event before the next one, so
+   * this is never about older text. While an input method is composing, it waits.
+   */
+  #answer(editor: HTMLInputElement): void {
+    if (!editor.isConnected || editor === this.#composing) {
+      return;
+    }
+    const { value } = this.#elementOf(editor) as TextInput;
+    // Setting the same text again would move the caret.
+    if (editor.value !== value) {
+      editor.value = value;
+    }
   }
 
   /** Where the elements that move are, relative to their parents, so that one doesn't move because its parent does. */
@@ -300,17 +313,18 @@ export class ComponentHost {
 
     on('focusin', (event) => this.#focus(event.target as HTMLElement, true));
     on('focusout', (event) => this.#focus(event.target as HTMLElement, false));
+    on('compositionstart', (event) => (this.#composing = event.target));
+    on('compositionend', (event) => {
+      this.#composing = null;
+      this.#answer(event.target as HTMLInputElement);
+    });
     on('input', (event) => {
       const input = editor(event.target);
       if (input) {
         this.#send((this.#elementOf(input) as TextInput).onValueChanged, {
           $type: 'TextInput.ValueChanged', value: input.value
         });
-        // Only the app changes the text, so what it didn't take goes away again.
-        const { value } = this.#elementOf(input) as TextInput;
-        if (input.isConnected && input.value !== value) {
-          input.value = value;
-        }
+        this.#answer(input);
       }
     });
   }
