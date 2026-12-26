@@ -1,0 +1,54 @@
+---
+title: FocusGroup
+description: Several things to press that the Tab key reaches as one.
+element: FocusGroup
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Programs from '../../../components/Programs.astro';
+
+A `FocusGroup` turns several [`PressArea`](/behavior/press-area/)s into one stop for the Tab key. The arrow keys move inside it. Radio
+buttons, lists of options and toolbars work this way, so that someone with a keyboard doesn't have to go through every button to
+get past them.
+
+<Programs of={{ 'Press Tab, then the arrow keys': 'focus-group' }} />
+
+## Definition
+
+<Definition of={['FocusGroup']} />
+
+## Keys
+
+| Key | What it does |
+| --- | --- |
+| Tab | Goes to the checked one, or else the first. From inside, it leaves the group |
+| Right, Down | The next one |
+| Left, Up | The one before |
+| Home, End | The first and the last one |
+| A letter, in a `listBox` | The next option whose `label` starts with it. Typed quickly, several letters make a word |
+
+- **The order is that of the elements,** however deep they are and wherever they are drawn.
+- **One that isn't `enabled`** is left out.
+- **With `tapOnMove`,** moving to one also taps it. That is what people expect of radio buttons. In a list that does something at
+  once, such as a menu, it would do too much.
+
+## In other frameworks
+
+| | The nearest thing |
+| --- | --- |
+| HTML | `focusgroup`, an attribute that is still a proposal |
+| React Aria | Part of `RadioGroup`, `ListBox`, `Toolbar` and others |
+| WPF | `KeyboardNavigation.TabNavigation="Once"` on any container |
+| Compose | `Modifier.focusGroup`, and `selectableGroup` for a screen reader |
+| Flutter | `FocusTraversalGroup`, which sets the order and isn’t one stop |
+
+## Left for later
+
+- **Groups in two directions,** such as the days of a calendar, where Down goes to the next week.
+- **Menus and tabs** as roles.
+- **Remembering the last one** that had the focus. HTML's proposal does that.
+
+## Why this way
+
+<Decision id="focus-group-element" />
+<Decision id="focus-group-tap" />

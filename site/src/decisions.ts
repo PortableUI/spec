@@ -620,6 +620,185 @@ export const decisions: Decision[] = [
     why: 'An icon with a `viewBox` of 24 by 24 is then 24 units wide without saying so again.',
     against: 'A view box can count in anything, such as years and dollars in a chart. That one needs a size, or a parent that stretches it.'
   },
+  // Behavior
+  {
+    id: 'behavior-elements',
+    page: '/behavior/',
+    choice: 'Every engine provides behavior without a look',
+    status: 'Open',
+    first: true,
+    why: 'A component can then be written once and look the same on every engine, while the keyboard, screen readers and input methods still work as they should. The trial wrote seven components with five elements.',
+    against: 'Each engine has to build these, though its own controls already do the same inside. An app that wants the platform’s own buttons gains nothing from them.'
+  },
+  {
+    id: 'behavior-names',
+    page: '/behavior/',
+    choice: 'An “Area” is an invisible region, and nothing else gets a prefix or suffix',
+    status: 'Open',
+    why: '`PressArea` and `DragArea` say that they draw nothing, and leave `Button` and `Slider` free for components. `TextInput` draws its letters, so it isn’t an area.',
+    against: 'Nothing in the names of the other three says that they are for writing components, and not for everyday use. A shared prefix would.'
+  },
+  {
+    id: 'app-owns-value',
+    page: '/behavior/',
+    choice: 'An element asks for a change, and only the app makes it',
+    status: 'Open',
+    first: true,
+    why: 'There is one place that knows whether something is on or what the text is, so the two can’t differ. The app can refuse a change or correct it. React calls this a controlled input.',
+    against: 'Every checkbox needs a line of code to work at all. In XAML and HTML, they change by themselves. Where the app is on a server, each letter would have to go there and back.'
+  },
+  {
+    id: 'events-apart',
+    page: '/behavior/',
+    choice: 'The definition names the events, and each language has its own handlers',
+    status: 'Open',
+    why: 'An element stays plain data that can be sent and compared. NX, C# and Rust each have their own way to say what happens on a tap.',
+    against: 'Without a shared form for the report of an event, two engines that take the same JSON could still need different apps.'
+  },
+  {
+    id: 'press-area-name',
+    page: '/behavior/press-area/',
+    choice: 'Call it `PressArea`',
+    status: 'Open',
+    why: 'It is a noun, like the names of other elements, and says that the element is only a region. “Press” suits a mouse, a finger and a key.',
+    against: '`Pressable` is the name in React Native and React Aria, and means the same thing. `Tapped`, its event, uses a different word.'
+  },
+  {
+    id: 'press-area-roles',
+    page: '/behavior/press-area/',
+    choice: 'One element with a `role`, not one for each kind of control',
+    status: 'Open',
+    why: 'Buttons, checkboxes, switches and options are all pressed in the same way. Only what a screen reader says differs.',
+    against: 'Some combinations mean nothing, such as a button with `checked`, and nothing in the types stops them. A `Checkable` element would.'
+  },
+  {
+    id: 'interaction-event',
+    page: '/behavior/press-area/',
+    choice: 'One event says whether it is hovered, pressed or focused',
+    status: 'Open',
+    why: 'A template needs all three together, and can’t miss one. New states, such as being dragged over, would fit in without a new event.',
+    against: 'The app has to keep the state and pass it on. An engine could give it to the child directly, as SwiftUI’s `ButtonStyle` does, without going through the app.'
+  },
+  {
+    id: 'required-label',
+    page: '/behavior/press-area/',
+    choice: 'A `label` is required',
+    status: 'Open',
+    why: 'Everything that can be used then has a name for a screen reader. Leaving it out is an error, not something to find later.',
+    against: 'A button with text says its name twice. An engine could read the text inside it, as browsers do. Every element also has `accessibility.label`, so there are two places for a name.'
+  },
+  {
+    id: 'drag-area-name',
+    page: '/behavior/drag-area/',
+    choice: 'Call it `DragArea`',
+    status: 'Open',
+    why: 'Most frameworks say “drag” for this, as in SwiftUI’s `DragGesture`, Compose’s `draggable` and WPF’s `DragDelta`.',
+    against: 'People may expect drag and drop. In Slint, a `DragArea` is just that. `PanArea` avoids it, but “pan” suggests moving a map.'
+  },
+  {
+    id: 'drag-both-numbers',
+    page: '/behavior/drag-area/',
+    choice: 'Each `Dragged` has both a `position` and a `translation`',
+    status: 'Open',
+    why: 'A slider needs one, and moving a shape the other. With both, neither has to know the size of the area or work anything out from the last event.',
+    against: 'Two numbers that mean different things are easy to mix up. Two elements, or two events, would each be simpler.'
+  },
+  {
+    id: 'drag-parent-space',
+    page: '/behavior/drag-area/',
+    choice: '`translation` is in the coordinates of the parent',
+    status: 'Open',
+    why: 'What moves is placed in its parent, so the number can be added to `x` and `y` directly. In a zoomed canvas, it stays under the finger without any math.',
+    against: 'An engine has to undo the zoom and turns of every parent. Compose and SwiftUI give distances in the element’s own space unless told otherwise.'
+  },
+  {
+    id: 'drag-steps',
+    page: '/behavior/drag-area/',
+    choice: 'Arrow keys send steps, not distances',
+    status: 'Open',
+    why: 'Only the app knows whether a step is 1 unit, 5% or a day. Having the keys on the element itself also makes it hard to forget them.',
+    against: 'React Aria’s `useMove` sends the arrow keys as ordinary moves, so one handler does everything.'
+  },
+  {
+    id: 'drag-axis',
+    page: '/behavior/drag-area/',
+    choice: 'It goes both ways unless told otherwise',
+    status: 'Open',
+    why: 'Moving something is the general case, and a slider says `axis=horizontal`.',
+    against: 'On a phone, whoever forgets the `axis` of a slider makes a page that can’t be scrolled from there.'
+  },
+  {
+    id: 'text-input-name',
+    page: '/behavior/text-input/',
+    choice: 'Call it `TextInput`, and leave `TextField` for the component',
+    status: 'Open',
+    why: 'React Native and Slint have the same name for the same thing. A `TextField` is then what people see, with its frame.',
+    against: 'In React Native, it is what apps use directly. SwiftUI’s and Flutter’s `TextField`, and the `TextBox` of WPF, are closer to the component.'
+  },
+  {
+    id: 'text-input-draws',
+    page: '/behavior/text-input/',
+    choice: 'It draws its own text and caret',
+    status: 'Open',
+    why: 'Text, caret and selection have to match exactly, and the platform’s own input already does all three. An engine can use that.',
+    against: 'It is the one behavior element with a look, and repeats the settings of `Text`. Letters can look slightly different from the `Text` beside them.'
+  },
+  {
+    id: 'text-input-padding',
+    page: '/behavior/text-input/',
+    choice: 'Padding is part of the `TextInput`',
+    status: 'Open',
+    why: 'A press near the edge of a field should put the caret in it, and only the `TextInput` can do that.',
+    against: 'The other containers have their padding on the frame. Here, a template that draws the frame can’t set it.'
+  },
+  {
+    id: 'focus-group-element',
+    page: '/behavior/focus-group/',
+    choice: 'A group is an element around the others',
+    status: 'Open',
+    why: 'It fits any layout inside, and gives the group a name and a role for a screen reader. HTML’s proposal has the same roles.',
+    against: 'A setting on `Row` and `Column` would save an element. In HTML’s proposal, `focusgroup` is an attribute on any element.'
+  },
+  {
+    id: 'focus-group-tap',
+    page: '/behavior/focus-group/',
+    choice: 'Moving taps only with `tapOnMove`',
+    status: 'Open',
+    why: 'Radio buttons change as you move, and lists don’t. Both exist on every platform.',
+    against: 'It could follow from `role`, with nothing to set and nothing to get wrong.'
+  },
+  {
+    id: 'popup-in-place',
+    page: '/behavior/popup/',
+    choice: 'A popup is written where it belongs, and shown over everything',
+    status: 'Open',
+    why: 'It is placed beside its parent without naming it, and is there exactly when the code that adds it says so. WPF, Compose and the web’s `popover` do the same.',
+    against: 'An engine has to lift it out of its place in the tree. In SwiftUI and Flutter, dialogs are shown with a call or a setting instead.'
+  },
+  {
+    id: 'popup-app-closes',
+    page: '/behavior/popup/',
+    choice: 'Only the app closes a popup',
+    status: 'Open',
+    why: 'The app always knows whether it is open, and can keep it open. Compose has the same rule, with `onDismissRequest`.',
+    against: 'A popup without a handler for `DismissRequested` can’t be closed at all. WPF and the web can close one by themselves.'
+  },
+  {
+    id: 'popup-one-element',
+    page: '/behavior/popup/',
+    choice: 'Lists, menus and dialogs are one element',
+    status: 'Open',
+    why: 'They differ only in where they go, and in whether the rest can be used. An engine has one thing to build.',
+    against: '`gap` and `matchWidth` mean nothing in the middle of the window, and `backdrop` nothing without `modal`. Phones also show dialogs and sheets in their own way.'
+  },
+  {
+    id: 'scroll-in-layout',
+    page: '/layout/scroll-view/',
+    choice: 'Scrolling is part of Layout',
+    status: 'Open',
+    why: 'Apps use it directly, as they do a `Column`, and it decides how much space its child gets.',
+    against: 'It takes input and moves the focus, so it needs more from an engine than the rest of Layout. An engine that only shows screens, such as one that makes pictures, has to leave it out.'
+  },
   // Animation
   {
     id: 'timing-groups',

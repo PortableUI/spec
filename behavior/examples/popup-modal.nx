@@ -1,0 +1,47 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../nx/behavior.nx"
+
+component <TextButton extends UIElement
+  content label: string
+  emits { Tapped { } }
+/> = {
+  state { at: Interaction = <Interaction /> }
+
+  <PressArea
+    label={label} onTapped=<TextButton.Tapped />
+    onInteractionChanged=<State.Update at={action.interaction} />
+  >
+    <Box
+      padding=8 cornerRadius=6 borderWidth=2
+      border=<Paint.color color={if at.focused { #1d4ed8 } else { #bfdbfe }} />
+    >
+      <Text>{label}</Text>
+    </Box>
+  </PressArea>
+}
+
+export component <Example /> = {
+  state { asking: boolean = false files: int = 3 }
+
+  <Column gap=8 alignItems=start>
+    <Text>{files + " files"}</Text>
+    <TextButton onTapped=<State.Update asking=true />>Delete all</TextButton>
+    {if asking {
+      <Popup
+        label="Delete all files?" placement=window modal=true width=260
+        backdrop=<Paint.color color=#00000066 />
+        onDismissRequested=<State.Update asking=false />
+      >
+        <Column padding=20 gap=16 cornerRadius=12 background=<Paint.color color=#ffffff />>
+          <Text>Delete all files?</Text>
+          <Row gap=8 justifyContent=end>
+            <TextButton onTapped=<State.Update asking=false />>Keep</TextButton>
+            <TextButton onTapped=<State.Update asking=false files=0 />>Delete</TextButton>
+          </Row>
+        </Column>
+      </Popup>
+    }}
+  </Column>
+}

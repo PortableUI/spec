@@ -1,0 +1,67 @@
+---
+title: PressArea
+description: Something to press, with a mouse, a finger or the keyboard.
+element: PressArea
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Programs from '../../../components/Programs.astro';
+
+A `PressArea` makes what is in it something to press. It is what a button is made of, and also a checkbox, a switch or a card
+that opens something. It draws nothing itself: `InteractionChanged` says when it is hovered, pressed or focused, and what it
+holds can show that.
+
+<Programs of={{ 'A card that counts': 'press-area', 'A checkbox': 'press-area-checkbox' }} />
+
+Try them with the Tab key and Space too.
+
+## Definition
+
+<Definition of={['PressArea', 'Interaction']} />
+
+## What counts as a tap
+
+- **A press that is let go on it.** Moving off it cancels the press, and moving back on resumes it. Only a mouse's main button
+  counts.
+- **Space or Enter, while it has the focus.** Holding the key down is one tap.
+- **A screen reader's own press.**
+- **Not a finger that scrolls the page.** When scrolling starts, `pressed` turns false and there is no tap.
+
+## Details
+
+- **`focused` is only true when it should show.** That is after using the keyboard, but not after a click, like CSS's
+  `:focus-visible`. A `TextInput` always reports its focus.
+- **`role` changes what a screen reader says, and nothing else.** A checkbox doesn't check itself. The app changes `checked`.
+- **`label` is always needed,** because the engine can't tell what a drawing says. If there is an `accessibility.label`, that one
+  is read instead.
+- **When it isn't `enabled`,** it still keeps presses from what is behind it. It doesn't look any different until its child does.
+- **It can't hold another element with behavior,** such as a button in a card that can be pressed. HTML has the same rule.
+- **For a chart,** the engine can also [say which element was tapped](/graphics/canvas/#pointer). That needs no `PressArea`, but
+  doesn't give a slice a name or a place in the tab order.
+
+## In other frameworks
+
+| | The nearest thing |
+| --- | --- |
+| HTML | `button` |
+| React Native, React Aria | `Pressable` |
+| SwiftUI | `Button` with a `ButtonStyle` |
+| Compose | `Modifier.clickable` |
+| Flutter | `GestureDetector`, with a `FocusableActionDetector` for the keyboard |
+| WPF | `ButtonBase` |
+| Slint | `TouchArea`, without the keyboard |
+
+These come from each one’s documentation, not from running them.
+
+## Left for later
+
+- **Long presses, double clicks and other mouse buttons.**
+- **Links,** which a screen reader and a browser treat differently from buttons.
+- **A larger area to press than what is shown,** such as React Native's `hitSlop`.
+
+## Why this way
+
+<Decision id="press-area-name" />
+<Decision id="press-area-roles" />
+<Decision id="interaction-event" />
+<Decision id="required-label" />

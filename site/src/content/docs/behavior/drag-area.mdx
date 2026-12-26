@@ -1,0 +1,80 @@
+---
+title: DragArea
+description: Something to drag, or to press at one place.
+element: DragArea
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Programs from '../../../components/Programs.astro';
+
+A `DragArea` says where it is pressed, and how far the pointer has moved since. It is enough for a slider, for moving a shape in
+a canvas, and for resizing a panel. Nothing moves by itself: the app changes a value or a place, and the area follows.
+
+<Programs of={{ 'Moving something': 'drag-area-move', 'Choosing a value': 'drag-area-slider' }} />
+
+The arrow keys work too, once it has the focus.
+
+## Definition
+
+<Definition of={['DragArea', 'RangeValue', 'Interaction']} />
+
+## Two numbers for two uses
+
+Each `Dragged` has both:
+
+| | Says | Good for |
+| --- | --- | --- |
+| `position` | Where in the area the pointer is. 0, 0 is the top left, and 1, 1 the bottom right | A slider, a color picker |
+| `translation` | How far it is from where it was pressed | Moving or resizing something |
+
+- **`position` is a part of the area, not a number of units.** The app doesn't have to know how wide its slider is. Outside the
+  area, it stays at 0 or 1.
+- **`translation` is in the coordinates of the parent.** So `startX + translation.x` is the new `x`, also in a canvas that is
+  zoomed or turned.
+- **It always counts from the press,** not from the last event. An app that snaps to a grid then doesn't add up small errors.
+- **With one `axis`,** the other half of `translation` is 0. `position` still has both.
+
+## What starts a drag
+
+- **Pressing it sends a `Dragged` at once,** with a `translation` of 0. A click on a slider then goes there.
+- **The pointer is its own until it is let go,** also outside the area.
+- **A finger may be about to scroll the page.** With one `axis`, there is no `Dragged` until the finger moves that way, or is
+  lifted without having moved. If it moves the other way, the page scrolls. With `both`, a finger on it never scrolls the page.
+- **To act only at the end of a drag,** wait for `pressed` to turn false in `InteractionChanged`.
+
+## Details
+
+- **The arrow keys send `Stepped`,** in either direction whatever the `axis`. The app decides how far a step is, and that Up means
+  more on a slider.
+- **With a `range`,** a screen reader reads it as a slider. Home and End send a `Dragged` with a `position` of 0 or 1.
+- **Padding is for a thumb.** With a thumb 20 wide that stays inside the slider, its center goes from 10 to 10 before the end. With
+  `paddingHorizontal=10`, those are 0 and 1.
+- **It can't hold another element with behavior,** as with a [`PressArea`](/behavior/press-area/).
+
+## In other frameworks
+
+| | The nearest thing |
+| --- | --- |
+| HTML | Pointer events |
+| React Native | `PanResponder` |
+| React Aria | `useMove`, with the arrow keys |
+| SwiftUI | `DragGesture`, with a `translation` |
+| Compose | `Modifier.draggable2D`, and `draggable` for one direction |
+| Flutter | `GestureDetector`, with `onPanUpdate` |
+| WPF | `Thumb`, with `DragDelta` |
+| Slint | `TouchArea`. Its `DragArea` is for drag and drop |
+
+## Left for later
+
+- **Drag and drop,** where something is dropped on another element or app. That needs a source, a target and the data that goes
+  with it.
+- **Two fingers,** for zooming and turning.
+- **How fast it was let go,** to let something glide on.
+
+## Why this way
+
+<Decision id="drag-area-name" />
+<Decision id="drag-both-numbers" />
+<Decision id="drag-parent-space" />
+<Decision id="drag-steps" />
+<Decision id="drag-axis" />

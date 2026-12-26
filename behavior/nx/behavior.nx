@@ -1,0 +1,136 @@
+// PortableUI Behavior, draft: what someone can do with an element. These elements have no look of their own, apart from
+// the letters of a TextInput. What they hold is what shows.
+//
+// An event that asks for a change, such as ValueChanged, changes nothing by itself. The app does.
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Pressing
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// How someone is interacting with an element.
+export type Interaction = {
+  hovered: boolean = false  /// A mouse is over it. Never true for touch.
+  pressed: boolean = false  /// It is held down. For a PressArea, only while the pointer is still on it.
+  focused: boolean = false  /// It has the focus, and that should show. A click doesn't count.
+}
+
+/// What a screen reader calls it.
+export type PressRole = button | checkbox | switch | radio | comboBox | option
+
+/// Something to press, with a mouse, a finger or the keyboard.
+export external component <PressArea extends LayoutElement
+  label: string              /// The name a screen reader says.
+  role: PressRole = button   /// What it is.
+  checked?: boolean          /// Whether a checkbox, switch, radio button or option is on.
+  expanded?: boolean         /// Whether the list that a combo box opens is showing.
+  enabled: boolean = true    /// False ignores presses, and leaves it out of the tab order.
+  content child: UIElement   /// What it looks like. It fills the area.
+  emits {
+    Tapped { }                                       /// It was pressed and let go, or Space or Enter was.
+    InteractionChanged { interaction: Interaction }  /// It was hovered, pressed or focused, or no longer is.
+  }
+/>
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Dragging
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Which ways something can be dragged.
+export type DragAxis = horizontal | vertical | both
+
+/// A number that a screen reader says and can change, such as that of a slider.
+export type RangeValue = {
+  value: float64    /// The number now.
+  minimum: float64  /// The number at the start.
+  maximum: float64  /// The number at the end.
+  text?: string     /// What to say in place of the number, such as "20 dollars".
+}
+
+/// Something to drag, or to press at one place. It doesn't move by itself.
+export external component <DragArea extends LayoutElement
+  label: string                  /// The name a screen reader says.
+  axis: DragAxis = both          /// Which way it goes. A finger that moves the other way scrolls the page.
+  range?: RangeValue             /// Makes it a slider for a screen reader. Home and End then go to the ends.
+  enabled: boolean = true        /// False ignores presses, and leaves it out of the tab order.
+  paddingHorizontal: Length = 0  /// Space at the left and right that can be pressed, but where position is 0 or 1.
+  paddingVertical: Length = 0    /// The same at the top and bottom.
+  content child: UIElement       /// What it looks like. It fills the area, padding included.
+  emits {
+    /// It was pressed, or the pointer moved since. position is where in the area, from 0 to 1 across and down.
+    /// translation is how far that is from where it was pressed, in the coordinates of the parent.
+    Dragged { position: Point translation: Point }
+    Stepped { x: int y: int }                        /// An arrow key. 1 is right or down, and Page Down is 10 down.
+    InteractionChanged { interaction: Interaction }  /// As for a PressArea, but it stays pressed for the whole drag.
+  }
+/>
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Typing
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// What is typed, which decides the keyboard that a phone shows.
+export type InputKind = text | email | number | password | search | tel | url
+
+/// Text that can be edited: the letters, caret, selection, clipboard and input methods.
+export external component <TextInput extends LayoutElement
+  label: string                                          /// The name a screen reader says.
+  value: string                                          /// The text. Typing asks to change it, and only the app does.
+  placeholder?: string                                   /// Shown while there is no text.
+  kind: InputKind = text                                 /// What is typed.
+  multiline: boolean = false                             /// True wraps, and Enter starts a new line.
+  enabled: boolean = true                                /// False can't be focused.
+  readOnly: boolean = false                              /// True can be focused and copied, but not changed.
+  invalid: boolean = false                               /// True tells a screen reader that something is wrong with it.
+  paddingHorizontal: Length = 0                          /// Space at the left and right. A press there moves the caret.
+  paddingVertical: Length = 0                            /// The same at the top and bottom.
+  fontSize: Length = 16                                  /// In logical units.
+  fontWeight: int where in 1..=1000 = 400                /// 400 is regular, and 700 is bold.
+  fontFamily?: string                                    /// Without it, the app's usual font.
+  lineHeight: float64 where finite && > 0.0 = 1.5        /// The height of a line, in font sizes.
+  fill: Paint = <Paint.color color=#000000 />            /// What the text is painted with.
+  placeholderFill: Paint = <Paint.color color=#737373 /> /// What the placeholder is painted with.
+  emits {
+    ValueChanged { value: string }     /// Something was typed, pasted or deleted. This is the whole new text.
+    Submitted { value: string }        /// Enter was pressed, when it isn't multiline.
+    FocusChanged { focused: boolean }  /// It got or lost the focus.
+  }
+/>
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Groups
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// What a screen reader calls a group.
+export type FocusGroupRole = radioGroup | listBox | toolbar
+
+/// Several things to press that the Tab key reaches as one, with the arrow keys moving inside it.
+export external component <FocusGroup extends LayoutElement
+  label: string                   /// The name a screen reader says.
+  role: FocusGroupRole = toolbar  /// What it is. In a list box, typing goes to the option that starts with it.
+  tapOnMove: boolean = false      /// True taps what the arrow keys move to, as radio buttons do.
+  loop: boolean = true            /// True goes on from the last one to the first.
+  content child: UIElement        /// What holds the things to press.
+/>
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Popups
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Where a popup goes: beside its parent, or in the middle of the window.
+export type PopupPlacement = below | above | window
+
+/// Something over the rest of the app, which is open for as long as it is there.
+export external component <Popup extends LayoutElement
+  label: string                      /// The name a screen reader says.
+  placement: PopupPlacement = below  /// It changes sides where there is more room.
+  gap: Length = 4                    /// Space between it and its parent.
+  matchWidth: boolean = false        /// True is at least as wide as its parent.
+  modal: boolean = false             /// True keeps everything behind it from being used.
+  backdrop?: Paint                   /// Covers what is behind a modal one.
+  content child: UIElement           /// What it looks like.
+  emits {
+    DismissRequested { }  /// Escape, a press outside it and its parent, or the focus going elsewhere.
+  }
+/>

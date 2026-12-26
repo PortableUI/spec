@@ -1,7 +1,7 @@
 // Compiles an NX file that uses the components, with everything it imports, into the images that a browser runs.
 import { host, nxFiles } from '../../scripts/nx.mjs';
 
-const folders = ['foundation/nx', 'graphics/nx', 'layout/nx', 'components/nx'];
+const folders = ['foundation/nx', 'graphics/nx', 'layout/nx', 'behavior/nx', 'components/nx'];
 
 /** The compiled modules, by name. `entry` is a path from the top of the repository, such as "components/examples/demo.nx". */
 export function compile(entry) {

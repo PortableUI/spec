@@ -1,7 +1,7 @@
 # PortableUI Components, a trial
 
 `Button`, `Switch`, `TextField`, `RadioGroup`, `Slider`, `Select` and `Dialog`, working in a browser. This is here to find
-out what components need before any of it goes into the spec.
+out what components need from the spec.
 
 ```sh
 npm install                            # once, at the top of the repository
@@ -13,9 +13,9 @@ npm test --workspace components
 
 | Part | Where | Who provides it |
 | --- | --- | --- |
-| Behavior without a look, in the table below | [`nx/behavior.nx`](nx/behavior.nx) | Every engine |
+| Behavior without a look, in the table below | [`../behavior/`](../behavior) | Every engine |
 | The portable components | [`nx/components.nx`](nx/components.nx) | Written once, in NX |
-| A browser host for the trial | [`web/`](web) | Only for this trial |
+| A browser host for the trial | [`web/`](web) | Only for this trial, and the examples on the site |
 
 | Behavior element | What it does | Used by |
 | --- | --- | --- |
@@ -27,7 +27,8 @@ npm test --workspace components
 
 An "Area" is an invisible region around content that you give it. The names have no other prefix or suffix. Apps mostly use
 the components, but a `PressArea` also makes a card that can be tapped, and a `DragArea` a shape that can be moved.
-[`ScrollView`](nx/scroll-view.nx) is apart from these, because it belongs with Layout: apps use it directly, like a `Column`.
+[`ScrollView`](../layout/nx/layout.nx) is apart from these, because it belongs with Layout: apps use it directly, like a
+`Column`. The [spec has draft pages](../site/src/content/docs/behavior/index.mdx) for all of them.
 
 An engine never gets a `Button`. NX turns it into a `PressArea` with a `ZStack`, `Box` and `Text` inside.
 

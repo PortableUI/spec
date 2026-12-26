@@ -2,9 +2,9 @@
 import "../../foundation/nx/foundation.nx"
 import "../../graphics/nx/graphics.nx"
 import "../../layout/nx/layout.nx"
+import "../../behavior/nx/behavior.nx"
 import "@nx/design" as design
 import "@nx/math" as math
-import "../nx/behavior.nx"
 import "../nx/components.nx"
 
 /// shadcn/ui's neutral theme, as values for NX's design tokens.

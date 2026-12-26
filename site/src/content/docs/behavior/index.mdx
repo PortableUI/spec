@@ -1,0 +1,57 @@
+---
+title: Behavior
+description: What every engine provides so that components can be written once.
+---
+import Decision from '../../../components/Decision.astro';
+import Programs from '../../../components/Programs.astro';
+
+**This part is a first proposal, and every choice in it is Open.** It comes from
+[a trial](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/components) of seven components in a browser: `Button`,
+`Switch`, `TextField`, `RadioGroup`, `Slider`, `Select` and `Dialog`.
+
+A button is two things: what it does, and what it looks like. How it looks can be drawn with [Graphics](/graphics/) and
+[Layout](/layout/). What it does can’t, because the keyboard, the screen reader and text input belong to the platform. **Behavior is
+that half: five elements that do something and have no look.** With them, a component can be written once, in NX, and work in
+every engine.
+
+<Programs of={{ 'A card to press': 'press-area' }} />
+
+## Elements
+
+| Element | What it does | Used in |
+| --- | --- | --- |
+| [`PressArea`](/behavior/press-area/) | Something to press | Buttons, checkboxes, switches, cards |
+| [`DragArea`](/behavior/drag-area/) | Something to drag, or to press at one place | Sliders, moving a shape in a canvas |
+| [`TextInput`](/behavior/text-input/) | Text that can be edited | Text fields |
+| [`FocusGroup`](/behavior/focus-group/) | Several things that Tab reaches as one | Radio buttons, lists, toolbars |
+| [`Popup`](/behavior/popup/) | Something over the rest of the app | Menus, lists of options, dialogs |
+
+Most people will use components, not these. They are for writing a component, and for what no component covers, such as a card that can be
+pressed. [`ScrollView`](/layout/scroll-view/) also needs an engine's help, but it is in Layout, because apps use it directly.
+
+If you know XAML, this is the behavior of a lookless control, without the control: a template draws the rest. Each page says what
+other frameworks call the same thing.
+
+## Rules for all of them
+
+- **They are in the tree like any other element.** Each one is a [`LayoutElement`](/foundation/layout-element/), so it has a size and can go in a
+  `Row` or at a point in a `Canvas`. All but `TextInput` hold one child, which they lay out like a `Box`.
+- **They say what happened, and the app decides what changes.** A press on a checkbox doesn't check it. Until the app changes
+  `checked`, it stays as it is.
+- **Only behavior takes presses.** A `Box` or a shape on top of a `PressArea`, such as a focus ring, lets a press through.
+- **They change at once.** The engine shows what an event led to before the next one.
+
+## Events
+
+The tables list the events of each element, and the values that come with them. How a program listens is up to its language:
+
+- **In NX,** `onTapped=` on the element says what to do.
+- **Where an engine gets JSON,** the elements can't hold code. The engine reports the event, its values and the
+  [`key`](/foundation/ui-element/)s that lead to the element. The form of that report isn't in the draft yet.
+
+## Why this way
+
+<Decision id="behavior-elements" />
+<Decision id="behavior-names" />
+<Decision id="app-owns-value" />
+<Decision id="events-apart" />

@@ -1,0 +1,57 @@
+---
+title: TextInput
+description: Text that can be edited.
+element: TextInput
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Programs from '../../../components/Programs.astro';
+
+A `TextInput` is text that can be edited: the letters, the caret, the selection, the clipboard and input methods for languages such
+as Japanese. The frame around it isn't part of it. A `Box` draws that.
+
+<Programs of={{ 'A field with a frame': 'text-input' }} />
+
+## Definition
+
+<Definition of={['TextInput']} />
+
+## Typing
+
+- **`value` is always what shows.** Typing sends `ValueChanged` with the whole new text, and the app sets `value` to it, as with a
+  controlled input in React. An app that sets something else, such as only the digits, shows that. If it sets nothing, the typing
+  goes away again.
+- **`Submitted` is for Enter,** and only on one line. With `multiline`, Enter starts a new line.
+- **`kind` picks the keyboard that a phone shows,** and `password` hides the letters. It doesn't check the text.
+
+## Details
+
+- **Padding is on the `TextInput`, not on the `Box` around it.** A press on the padding then also puts the caret in the text.
+- **It has settings for its letters,** because it draws them. The caret has the color of the text, and the engine picks the color
+  of the selection.
+- **Its size:** on one line, it is as tall as the line and the padding. With `multiline`, it grows with the text up to `maxHeight`,
+  and then scrolls.
+- **`invalid` changes nothing you can see.** The frame can.
+
+## In other frameworks
+
+| | The nearest thing |
+| --- | --- |
+| HTML | `input` and `textarea`, without their frame |
+| React Native, Slint | `TextInput` |
+| Compose | `BasicTextField` |
+| Flutter | `EditableText`, which `TextField` is made with |
+| SwiftUI | `TextField` with a plain style |
+| WPF | `TextBox`, without its template |
+
+## Left for later
+
+- **The selection as a value,** which an app needs to put something at the caret.
+- **A longest length,** suggestions, spelling and what the Enter key of a phone says.
+- **Text in several styles.**
+
+## Why this way
+
+<Decision id="text-input-name" />
+<Decision id="text-input-draws" />
+<Decision id="text-input-padding" />

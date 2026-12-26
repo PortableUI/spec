@@ -2766,6 +2766,117 @@
       "additionalProperties": false,
       "description": "Children side by side."
     },
+    "ScrollView": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ScrollView"
+        },
+        "key": {
+          "type": "string",
+          "description": "Tells it apart from its siblings."
+        },
+        "opacity": {
+          "$ref": "#/$defs/Opacity",
+          "default": 1,
+          "description": "Applied to it and its children as one."
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          },
+          "minItems": 1,
+          "description": "Steps that move, scale or turn it."
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Accessibility",
+          "description": "What a screen reader says."
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition",
+          "description": "How its changes animate."
+        },
+        "enter": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it comes from when it appears."
+        },
+        "exit": {
+          "$ref": "#/$defs/Offstage",
+          "description": "Where it goes when it is removed."
+        },
+        "grow": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "description": "Its share of the space left over in a Row or Column."
+        },
+        "alignSelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "Its own alignment, in place of the parent's alignItems."
+        },
+        "justifySelf": {
+          "$ref": "#/$defs/Alignment",
+          "description": "The same for justifyItems, in a Box, ZStack or Grid."
+        },
+        "columnSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many columns it covers in a Grid."
+        },
+        "rowSpan": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many rows it covers in a Grid."
+        },
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The left edge. Only in a canvas."
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate",
+          "default": 0,
+          "description": "The top edge. Only in a canvas."
+        },
+        "width": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, the content and the parent decide."
+        },
+        "height": {
+          "$ref": "#/$defs/CanvasLength",
+          "description": "Without it, the content and the parent decide."
+        },
+        "minWidth": {
+          "$ref": "#/$defs/Length",
+          "description": "Never narrower than this."
+        },
+        "maxWidth": {
+          "$ref": "#/$defs/Length",
+          "description": "Never wider than this."
+        },
+        "minHeight": {
+          "$ref": "#/$defs/Length",
+          "description": "Never shorter than this."
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/Length",
+          "description": "Never taller than this."
+        },
+        "child": {
+          "$ref": "#/$defs/UIElement",
+          "description": "As wide as the view, and as tall as it needs."
+        }
+      },
+      "required": [
+        "type",
+        "child"
+      ],
+      "additionalProperties": false,
+      "description": "Shows a part of its child, and scrolls to the rest, down only."
+    },
     "Sector": {
       "type": "object",
       "properties": {
@@ -3555,6 +3666,9 @@
         },
         {
           "$ref": "#/$defs/Grid"
+        },
+        {
+          "$ref": "#/$defs/ScrollView"
         },
         {
           "$ref": "#/$defs/Text"

@@ -1,0 +1,33 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../nx/behavior.nx"
+
+export component <Example /> = {
+  state {
+    on: boolean = true
+    at: Interaction = <Interaction />
+  }
+
+  <PressArea
+    label="Send me news" role=checkbox checked={on}
+    onTapped=<State.Update on={!on} />
+    onInteractionChanged=<State.Update at={action.interaction} />
+  >
+    <Row gap=8 alignItems=center>
+      <Box
+        width=20 height=20 cornerRadius=5 borderWidth=2
+        border=<Paint.color color={if at.focused || on { #2563eb } else { #9ca3af }} />
+        background=<Paint.color color={if on { #2563eb } else { #ffffff }} />
+      >
+        <Canvas viewBox=<ViewBox width=16 height=16 /> opacity={if on { 1.0 } else { 0.0 }}>
+          <Polyline
+            points={<Point x=3.5 y=8.5 /> <Point x=6.5 y=11.5 /> <Point x=12.5 y=4.5 />}
+            stroke=<Paint.color color=#ffffff /> strokeWidth=2
+          />
+        </Canvas>
+      </Box>
+      <Text>Send me news</Text>
+    </Row>
+  </PressArea>
+}

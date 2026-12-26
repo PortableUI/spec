@@ -1,6 +1,6 @@
 import "../../foundation/nx/foundation.nx"
 import "../../layout/nx/layout.nx"
-import "../nx/behavior.nx"
+import "../../behavior/nx/behavior.nx"
 import "../nx/components.nx"
 
 let sizes: Option+ = {

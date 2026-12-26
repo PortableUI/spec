@@ -1,5 +1,0 @@
-// PortableUI Components, trial: scrolling. This belongs with Layout, because apps use it directly, as they do a Column.
-import "../../foundation/nx/foundation.nx"
-
-/// Shows a part of its child, and scrolls to the rest, down only. It keeps what has the focus in view.
-export external component <ScrollView extends LayoutElement content child: UIElement />

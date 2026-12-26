@@ -1,0 +1,25 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../nx/behavior.nx"
+
+export component <Example /> = {
+  state {
+    count: int = 0
+    at: Interaction = <Interaction />
+  }
+
+  <PressArea
+    label="Add one"
+    onTapped=<State.Update count={count + 1} />
+    onInteractionChanged=<State.Update at={action.interaction} />
+  >
+    <Box
+      padding=16 cornerRadius=10 borderWidth=2
+      border=<Paint.color color={if at.focused { #1d4ed8 } else { #dbeafe }} />
+      background=<Paint.color color={if at.pressed { #bfdbfe } else { if at.hovered { #dbeafe } else { #eff6ff } }} />
+    >
+      <Text>{"Pressed " + count + " times"}</Text>
+    </Box>
+  </PressArea>
+}

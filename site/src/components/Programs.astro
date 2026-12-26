@@ -1,0 +1,43 @@
+---
+/** Examples that can be used on the page, each beside its NX. */
+import modules from 'virtual:nx-programs';
+import { firstHtml, fromBase64 } from '@portableui/components/program.ts';
+import { exampleSource } from '../nx.ts';
+import Nx from './Nx.astro';
+
+interface Props {
+  /** The example file for each caption. */
+  of: Record<string, string>;
+}
+
+const compiled = fromBase64(modules);
+const examples = Object.entries(Astro.props.of).map(([caption, name]) => {
+  const entry = `behavior/examples/${name}.nx`;
+  const prefix = name.replaceAll('-', '');
+  return { caption, name, entry, prefix, html: firstHtml(compiled, entry, { root: 'Example' }, prefix) };
+});
+---
+
+{examples.map(({ caption, name, entry, prefix, html }) => (
+  <div class="example">
+    <figure>
+      <nx-program data-entry={entry} data-prefix={prefix} class="engine-picture layout not-content" set:html={html} />
+      <figcaption>{caption}</figcaption>
+    </figure>
+    <Nx code={exampleSource(name).replace(/^export /m, '')} />
+  </div>
+))}
+
+<script>
+  import modules from 'virtual:nx-programs';
+  import { ComponentHost } from '@portableui/components/host.ts';
+  import { fromBase64 } from '@portableui/components/program.ts';
+
+  const compiled = fromBase64(modules);
+  customElements.define('nx-program', class extends HTMLElement {
+    connectedCallback(): void {
+      const { entry, prefix } = this.dataset;
+      new ComponentHost(this, compiled, entry!, { root: 'Example', prefix });
+    }
+  });
+</script>

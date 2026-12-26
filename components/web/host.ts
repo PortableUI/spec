@@ -1,6 +1,5 @@
-import { linkNxIrProgram, prepareNxIrModule } from '@nx-lang/ir-runtime';
-import { startSession, type NxSession } from '@nx-lang/ir-runtime/session';
-import { HostMirror, type MValue } from '@nx-lang/value-stream';
+import type { NxSession } from '@nx-lang/ir-runtime/session';
+import type { HostMirror } from '@nx-lang/value-stream';
 import { elementHtml } from '@portableui/renderer/html.ts';
 import { contents, isLayout } from '@portableui/renderer/layout.ts';
 import { Track } from '@portableui/renderer/motion.ts';
@@ -9,6 +8,7 @@ import type {
 } from '@portableui/renderer/types.ts';
 import { moveFocus, updateGroups } from './focus.ts';
 import { Popups } from './popups.ts';
+import { start, type Modules, type ProgramOptions } from './program.ts';
 import { toElement } from './values.ts';
 
 interface Interaction {
@@ -19,10 +19,9 @@ interface Interaction {
 type Point = { x: number; y: number };
 const idle: Interaction = { hovered: false, pressed: false, focused: false };
 
-export interface HostOptions {
-  /** The component to show. It is in the entry module. */
-  root: string;
-  arguments?: Record<string, never>;
+export interface HostOptions extends ProgramOptions {
+  /** Starts the names of its nodes, without a hyphen. Two programs on a page need different ones. */
+  prefix?: string;
 }
 
 /**
@@ -34,7 +33,8 @@ export class ComponentHost {
   shown!: UIElement;
   readonly #container: HTMLElement;
   readonly #session: NxSession;
-  readonly #mirror = new HostMirror();
+  readonly #mirror: HostMirror;
+  readonly #prefix: string;
   readonly #interactions = new WeakMap<Element, Interaction>();
   /** Where each element that moves with a transition is drawn, relative to its own place. */
   readonly #tracks = new Map<HTMLElement, Track>();
@@ -46,12 +46,10 @@ export class ComponentHost {
   #drawing = false;
   readonly #popups: Popups;
 
-  constructor(container: HTMLElement, modules: Record<string, Uint8Array>, entry: string, options: HostOptions) {
-    const prepared = new Map(Object.entries(modules).map(([name, bytes]) => [name, prepareNxIrModule(bytes)]));
-    const program = linkNxIrProgram(prepared.get(entry)!, { resolve: (name) => prepared.get(name) });
+  constructor(container: HTMLElement, modules: Modules, entry: string, { prefix = 'e', ...options }: HostOptions) {
     this.#container = container;
-    this.#session = startSession(program, options);
-    this.#mirror.apply(this.#session.firstBatch);
+    this.#prefix = prefix;
+    ({ session: this.#session, mirror: this.#mirror } = start(modules, entry, options));
     this.#popups = new Popups(
       container,
       (node) => this.#elementOf(node) as Popup,
@@ -68,7 +66,7 @@ export class ComponentHost {
     const places = this.#places();
     const active = document.activeElement;
     const next = document.createElement('template');
-    next.innerHTML = elementHtml(this.shown, 'e');
+    next.innerHTML = elementHtml(this.shown, this.#prefix);
     this.#drawing = true;
     patchChildren(this.#container, next.content);
     this.#drawing = false;
@@ -308,6 +306,11 @@ export class ComponentHost {
         this.#send((this.#elementOf(input) as TextInput).onValueChanged, {
           $type: 'TextInput.ValueChanged', value: input.value
         });
+        // Only the app changes the text, so what it didn't take goes away again.
+        const { value } = this.#elementOf(input) as TextInput;
+        if (input.isConnected && input.value !== value) {
+          input.value = value;
+        }
       }
     });
   }

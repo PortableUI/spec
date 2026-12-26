@@ -1,0 +1,60 @@
+---
+title: Popup
+description: Something over the rest of the app.
+element: Popup
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Programs from '../../../components/Programs.astro';
+
+A `Popup` shows what it holds over the rest of the app. It is for lists of options, menus and dialogs.
+
+<Programs of={{ 'Beside its parent': 'popup-below', 'In the middle of the window': 'popup-modal' }} />
+
+## Definition
+
+<Definition of={['Popup']} />
+
+## Open and closed
+
+- **It is open for as long as it is there.** There is no `open` setting: the app adds the popup and takes it away again.
+- **The engine only asks.** It sends `DismissRequested` for Escape, for a press outside, and when the focus goes elsewhere. The app can
+  say no, for example while a form has changes that aren't saved.
+- **The focus goes in when it opens,** to the first thing in it that can have it. It goes back where it was when the popup closes, unless it
+  has moved on.
+- **A press outside also does what it does there,** so choosing something else takes one press. With `modal`, it only asks to close.
+- **A press on its parent counts as inside.** Otherwise the button that opens a list would close it and open it again at once.
+- **Several can be open,** such as a list in a dialog. Escape is for the last one.
+
+## Where it goes
+
+- **`below` and `above` are beside its parent,** lined up with the parent's left edge. If there is too little room there and more on the other
+  side, it changes sides.
+- **`window` is the middle of the window.**
+- **It stays 8 units from the edges of the window.** If it is too tall for that, it gets shorter, so a long list needs a
+  [`ScrollView`](/layout/scroll-view/).
+- **It takes no space in its parent,** and nothing cuts it off, not even a parent with `clipToBounds`.
+
+## In other frameworks
+
+| | The nearest thing |
+| --- | --- |
+| HTML | `popover`, and `dialog` for a modal one |
+| React Native | `Modal` |
+| React Aria | `Popover` and `Modal` |
+| SwiftUI | `popover` and `sheet` |
+| Compose, WPF | `Popup` |
+| Flutter | `OverlayPortal` |
+| Slint | `PopupWindow` |
+
+## Left for later
+
+- **Beside it, left or right,** as submenus need.
+- **Tooltips,** which don't take the focus.
+- **A window of its own,** which could go past the edge of the app's.
+
+## Why this way
+
+<Decision id="popup-in-place" />
+<Decision id="popup-app-closes" />
+<Decision id="popup-one-element" />

@@ -1,0 +1,27 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../nx/behavior.nx"
+
+export component <Example /> = {
+  state {
+    x: float64 = 20 y: float64 = 20
+    startX: float64 = 0 startY: float64 = 0
+  }
+
+  <Canvas
+    viewBox=<ViewBox width=180 height=140 />
+    background=<Paint.color color=#f3f4f6 /> cornerRadius=8 clipToBounds=true
+  >
+    <DragArea
+      label="Card" x={x} y={y}
+      onInteractionChanged={if action.interaction.pressed { <State.Update startX={x} startY={y} /> } else { <State.Update /> }}
+      onDragged=<State.Update x={startX + action.translation.x} y={startY + action.translation.y} />
+      onStepped=<State.Update x={x + action.x * 10} y={y + action.y * 10} />
+    >
+      <Box padding=12 cornerRadius=8 background=<Paint.color color=#2563eb />>
+        <Text fill=<Paint.color color=#ffffff />>Drag me</Text>
+      </Box>
+    </DragArea>
+  </Canvas>
+}

@@ -3,7 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "A trial of PortableUI Components: Button, Switch and Input, live in a browser.",
+  "description": "A trial of PortableUI Components, live in a browser.",
+  "exports": {
+    "./*": "./web/*"
+  },
   "scripts": {
     "build": "node --no-warnings web/build.mjs",
     "check": "tsc",

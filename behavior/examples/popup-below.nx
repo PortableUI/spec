@@ -1,0 +1,37 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../nx/behavior.nx"
+
+export component <Example /> = {
+  state {
+    open: boolean = false
+    at: Interaction = <Interaction />
+  }
+
+  <Box justifyItems=start>
+    <ZStack>
+      <PressArea
+        label="About" expanded={open} onTapped=<State.Update open={!open} />
+        onInteractionChanged=<State.Update at={action.interaction} />
+      >
+        <Box
+          padding=8 cornerRadius=6 borderWidth=2
+          border=<Paint.color color={if at.focused { #1d4ed8 } else { #bfdbfe }} />
+        >
+          <Text>{if open { "Close" } else { "About" }}</Text>
+        </Box>
+      </PressArea>
+      {if open {
+        <Popup label="About" maxWidth=180 onDismissRequested=<State.Update open=false />>
+          <Box
+            padding=12 cornerRadius=8 background=<Paint.color color=#ffffff />
+            border=<Paint.color color=#d1d5db /> shadows=<Shadow color=#00000030 y=4 blur=12 />
+          >
+            <Text>This is over the page, and takes no space in it.</Text>
+          </Box>
+        </Popup>
+      }}
+    </ZStack>
+  </Box>
+}

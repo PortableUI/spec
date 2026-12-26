@@ -1,0 +1,37 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../nx/behavior.nx"
+
+component <Size extends UIElement
+  checked: boolean content name: string
+  emits { Chosen { name: string } }
+/> = {
+  state { at: Interaction = <Interaction /> }
+
+  <PressArea
+    label={name} role=radio checked={checked} grow=1
+    onTapped=<Size.Chosen name={name} />
+    onInteractionChanged=<State.Update at={action.interaction} />
+  >
+    <Box
+      paddingVertical=8 cornerRadius=6 borderWidth=2 justifyItems=center
+      border=<Paint.color color={if at.focused { #1d4ed8 } else { #dbeafe }} />
+      background=<Paint.color color={if checked { #bfdbfe } else { #ffffff }} />
+    >
+      <Text>{name}</Text>
+    </Box>
+  </PressArea>
+}
+
+export component <Example /> = {
+  state { size: string = "M" }
+
+  <FocusGroup label="Size" role=radioGroup tapOnMove=true>
+    <Row gap=6>
+      <Size checked={size == "S"} onChosen=<State.Update size={action.name} />>S</Size>
+      <Size checked={size == "M"} onChosen=<State.Update size={action.name} />>M</Size>
+      <Size checked={size == "L"} onChosen=<State.Update size={action.name} />>L</Size>
+    </Row>
+  </FocusGroup>
+}

@@ -5,10 +5,9 @@
 import "../../foundation/nx/foundation.nx"
 import "../../graphics/nx/graphics.nx"
 import "../../layout/nx/layout.nx"
+import "../../behavior/nx/behavior.nx"
 import "@nx/design" as design
 import "@nx/math" as math
-import "./behavior.nx"
-import "./scroll-view.nx"
 
 let paint(color: Color): Paint = { <Paint.color color={color} /> }
 let clear: Paint = <Paint.color color=#00000000 />

@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
+import { nxPrograms } from '../components/web/programs.mjs';
 import nxGrammar from './src/nx.tmLanguage.json' with { type: 'json' };
 
 /** A type that isn't used by itself, but that others inherit from. */
@@ -25,6 +26,7 @@ export default defineConfig({
     '/layout/layout-element': '/foundation/layout-element/',
     '/layout/containers/container': '/foundation/container/'
   },
+  vite: { plugins: [nxPrograms()] },
   integrations: [
     starlight({
       title: 'PortableUI',
@@ -87,9 +89,16 @@ export default defineConfig({
                 'graphics/canvas'
               ]
             },
-            ...['text', 'size', 'placing', 'look', 'sizing-rules', 'shared-code'].map(
+            ...['text', 'scroll-view', 'size', 'placing', 'look', 'sizing-rules', 'shared-code'].map(
               (page) => `layout/${page}`
             )
+          ]
+        },
+        {
+          label: 'Behavior',
+          items: [
+            { label: 'Overview', link: '/behavior/' },
+            ...['press-area', 'drag-area', 'text-input', 'focus-group', 'popup'].map((page) => `behavior/${page}`)
           ]
         },
         {
