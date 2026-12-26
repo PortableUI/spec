@@ -1,0 +1,398 @@
+// A page to try the components on. Everything on it is NX, the switching of themes and templates included.
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../../behavior/nx/behavior.nx"
+import "@nx/design" as design
+import "@nx/math" as math
+import "../nx/components.nx"
+
+/// shadcn/ui's neutral theme, as values for NX's design tokens.
+let shadcnLight: design.SemanticColors = <design.SemanticColors
+  background=#ffffff surface=#ffffff surfaceMuted=#f5f5f5
+  text=<design.TextColors normal=#0a0a0a muted=#737373 disabled=#a1a1a1 />
+  border=#e5e5e5 focus=#a1a1a1 accent=#171717 onAccent=#fafafa danger=#e7000b onDanger=#ffffff
+  warning=#f59e0b onWarning=#0a0a0a success=#15803d onSuccess=#ffffff
+/>
+let shadcnDark: design.SemanticColors = <design.SemanticColors
+  background=#0a0a0a surface=#171717 surfaceMuted=#262626
+  text=<design.TextColors normal=#fafafa muted=#a1a1a1 disabled=#737373 />
+  border=#404040 focus=#737373 accent=#e5e5e5 onAccent=#171717 danger=#ff6467 onDanger=#0a0a0a
+  warning=#f59e0b onWarning=#0a0a0a success=#22c55e onSuccess=#0a0a0a
+/>
+
+/// A button template with layers, a gradient and a spring. It leaves out what it doesn't use.
+let <GlossyButton label: string enabled: boolean interaction: Interaction />: UIElement =
+  <ZStack
+    opacity={if enabled { 1.0 } else { 0.5 }} transition=<Transition />
+    transform=<Transform.translate y={if interaction.pressed { 2.0 } else { 0.0 }} />
+  >
+    <Box
+      cornerRadius=18 background=<Paint.color color=#7c3aed /> transition=<Transition />
+      border=<Paint.color color={if interaction.focused { #fbbf24 } else { #5b21b6 }} /> borderWidth=2
+      shadows=<Shadow color=#5b21b680 y={if interaction.pressed { 1.0 } else { 4.0 }} blur=8 />
+    />
+    <Box
+      cornerRadius=16 height=18 alignSelf=start transform=<Transform.translate y=2 /> transition=<Transition />
+      background=<Paint.color color=#ffffff /> opacity={if interaction.hovered { 0.35 } else { 0.2 }}
+    />
+    <Row height=36 paddingHorizontal=18 justifyContent=center alignItems=center>
+      <Text fontSize=14 fontWeight=600 lineHeight=1.4 fill=<Paint.color color=#ffffff /> maxLines=1>{label}</Text>
+    </Row>
+  </ZStack>
+
+/// a text field template with a line under it, in place of a frame.
+let <UnderlinedField invalid: boolean focused: boolean content editor: UIElement />: UIElement =
+  <Column>
+    {editor}
+    <Box
+      height=2 transition=<Transition />
+      background=<Paint.color
+        color={if focused { #7c3aed } else { if invalid { env.color.danger } else { env.color.border } }}
+      />
+    />
+  </Column>
+
+/// Radio buttons as outlined cards.
+let <CardRadio label: string checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <Column paddingVertical=4>
+    <Row
+      width=200 height=40 paddingHorizontal=14 alignItems=center cornerRadius=12 transition=<Transition />
+      opacity={if enabled { 1.0 } else { 0.4 }}
+      background=<Paint.color color={if checked { #7c3aed } else { env.color.surface }} />
+      border=<Paint.color
+        color={if interaction.focused { #fbbf24 } else { if checked { #5b21b6 } else { env.color.border } }}
+      /> borderWidth=2
+    >
+      <Text fontSize=14 fontWeight=600 fill=<Paint.color color={if checked { #ffffff } else { env.color.text.normal }} />
+      >{label}</Text>
+    </Row>
+  </Column>
+
+/// A slider without a thumb.
+let <BarSlider fraction: float64 enabled: boolean interaction: Interaction />: UIElement =
+  <Box
+    height=28 cornerRadius=14 clipToBounds=true background=<Paint.color color={env.color.surfaceMuted} />
+    border=<Paint.color color={if interaction.focused { #fbbf24 } else { env.color.border }} /> borderWidth=2
+  >
+    <Row opacity={if enabled { 1.0 } else { 0.4 }}>
+      <Box grow={fraction} background=<Paint.color color=#7c3aed /> />
+      <Box grow={1.0 - fraction} />
+    </Row>
+  </Box>
+
+let <Body content text: string muted: boolean = false />: UIElement =
+  <Text
+    fontSize=14 lineHeight=1.43
+    fill=<Paint.color color={if muted { env.color.text.muted } else { env.color.text.normal }} />
+  >{text}</Text>
+
+let <Caption content text: string fill: Color />: UIElement =
+  <Text fontSize=12 lineHeight=1.4 fill=<Paint.color color={fill} />>{text}</Text>
+
+let <Title content text: string />: UIElement =
+  <Text fontSize=16 fontWeight=600 fill=<Paint.color color={env.color.text.normal} />>{text}</Text>
+
+let <Panel content children: UIElement+ />: UIElement =
+  <Column
+    padding=20 gap=16 cornerRadius=14 background=<Paint.color color={env.color.surface} />
+    border=<Paint.color color={env.color.border} />
+  >{children}</Column>
+
+/// Words at the start, and a control at the end.
+let <Setting label: string content control: UIElement />: UIElement =
+  <Row alignItems=center justifyContent=spaceBetween gap=16>
+    <Body>{label}</Body>
+    {control}
+  </Row>
+
+component <Buttons extends UIElement /> = {
+  state { taps: int = 0 }
+
+  <Panel>
+    <Title>Button</Title>
+    <Row gap=8 wrap=true alignItems=center>
+      <Button onTapped=<State.Update taps={taps + 1} />>Primary</Button>
+      <Button variant=secondary onTapped=<State.Update taps={taps + 1} />>Secondary</Button>
+      <Button variant=outline onTapped=<State.Update taps={taps + 1} />>Outline</Button>
+      <Button variant=ghost onTapped=<State.Update taps={taps + 1} />>Ghost</Button>
+      <Button variant=danger onTapped=<State.Update taps=0 />>Reset</Button>
+    </Row>
+    <Row gap=8 wrap=true alignItems=center>
+      <Button size=small onTapped=<State.Update taps={taps + 1} />>Small</Button>
+      <Button size=large onTapped=<State.Update taps={taps + 1} />>Large</Button>
+      <Button enabled=false>Not enabled</Button>
+    </Row>
+    <Body muted=true>{if taps == 0 { "Nothing tapped yet" } else { if taps == 1 { "Tapped once" } else { "Tapped " + taps + " times" } }}</Body>
+  </Panel>
+}
+
+component <Settings extends UIElement /> = {
+  state { email: boolean = true push: boolean = false }
+
+  <Panel>
+    <Title>Switch</Title>
+    <Setting label="Email me a summary">
+      <Switch label="Email me a summary" checked={email} onCheckedChanged=<State.Update email={action.checked} /> />
+    </Setting>
+    <Setting label="Push alerts">
+      <Switch label="Push alerts" checked={push} onCheckedChanged=<State.Update push={action.checked} /> />
+    </Setting>
+    <Setting label="Not enabled">
+      <Switch label="Not enabled" checked=true enabled=false />
+    </Setting>
+  </Panel>
+}
+
+component <SignUp extends UIElement /> = {
+  state { name: string = "" password: string = "" note: string = "" tried: boolean = false done: boolean = false }
+
+  <Panel>
+    <Title>TextField</Title>
+    <Column gap=6>
+      <Body>Name</Body>
+      <TextField
+        label="Name" value={name} placeholder="Ada Lovelace" invalid={tried && name == ""}
+        onValueChanged=<State.Update name={action.value} done=false />
+        onSubmitted=<State.Update tried=true done={name != "" && password != ""} />
+      />
+      {if tried && name == "" { <Caption fill={env.color.danger}>Enter a name</Caption> }}
+    </Column>
+    <Column gap=6>
+      <Body>Password</Body>
+      <TextField
+        label="Password" value={password} kind=password invalid={tried && password == ""}
+        onValueChanged=<State.Update password={action.value} done=false />
+        onSubmitted=<State.Update tried=true done={name != "" && password != ""} />
+      />
+      {if tried && password == "" { <Caption fill={env.color.danger}>Enter a password</Caption> }}
+    </Column>
+    <Column gap=6>
+      <Body>Note</Body>
+      <TextField
+        label="Note" value={note} multiline=true placeholder="Several lines are fine"
+        onValueChanged=<State.Update note={action.value} />
+      />
+    </Column>
+    <Row gap=12 alignItems=center>
+      <Button onTapped=<State.Update tried=true done={name != "" && password != ""} />>Sign up</Button>
+      <Body muted=true>{if done { "Welcome, " + name } else { "" }}</Body>
+    </Row>
+  </Panel>
+}
+
+let sizes: Option+ = {
+  <Option value="s" label="Small" />
+  <Option value="m" label="Medium" />
+  <Option value="l" label="Large" />
+  <Option value="xl" label="Extra large, sold out" enabled=false />
+}
+let countries: Option+ = {
+  <Option value="ar" label="Argentina" /> <Option value="au" label="Australia" /> <Option value="br" label="Brazil" />
+  <Option value="ca" label="Canada" /> <Option value="cl" label="Chile" /> <Option value="dk" label="Denmark" />
+  <Option value="eg" label="Egypt" /> <Option value="fr" label="France" /> <Option value="de" label="Germany" />
+  <Option value="in" label="India" /> <Option value="jp" label="Japan" /> <Option value="ke" label="Kenya" />
+  <Option value="mx" label="Mexico" /> <Option value="nz" label="New Zealand" /> <Option value="no" label="Norway" />
+  <Option value="za" label="South Africa" /> <Option value="us" label="United States" />
+}
+
+component <Choices extends UIElement /> = {
+  state { size: string = "m" country: string = "" }
+
+  <Panel>
+    <Title>RadioGroup and Select</Title>
+    <RadioGroup label="Size" value={size} options={sizes} onValueChanged=<State.Update size={action.value} /> />
+    <Column gap=6>
+      <Body>Country</Body>
+      <Select
+        label="Country" value={country} options={countries} placeholder="Choose a country"
+        onValueChanged=<State.Update country={action.value} />
+      />
+    </Column>
+  </Panel>
+}
+
+component <Sliders extends UIElement /> = {
+  state { volume: float64 = 40 saved: float64 = 40 rating: float64 = 3 }
+
+  <Panel>
+    <Title>Slider</Title>
+    <Column gap=6>
+      <Setting label="Volume"><Body muted=true>{volume + ", saved " + saved}</Body></Setting>
+      <Slider
+        label="Volume" value={volume} onValueChanged=<State.Update volume={action.value} />
+        onValueCommitted=<State.Update saved={action.value} />
+      />
+    </Column>
+    <Column gap=6>
+      <Setting label="Rating, in halves"><Body muted=true>{rating + " of 5"}</Body></Setting>
+      <Slider
+        label="Rating" value={rating} maximum=5 step=0.5 text={rating + " of 5"}
+        onValueChanged=<State.Update rating={action.value} />
+      />
+    </Column>
+    <Slider label="Not enabled" value=60 enabled=false />
+  </Panel>
+}
+
+/// Something on the board, and where it is.
+type Piece = { id: string label: string color: Color x: float64 y: float64 }
+
+let pieces: Piece+ = {
+  <Piece id="a" label="Red" color=#ef4444 x=30 y=30 /> <Piece id="b" label="Green" color=#22c55e x=150 y=90 />
+  <Piece id="c" label="Blue" color=#3b82f6 x=270 y=40 />
+}
+
+/// A piece that asks to be moved, by dragging or with the arrow keys.
+component <PieceView extends UIElement
+  piece: Piece
+  emits { Moved { id: string x: float64 y: float64 } }
+/> = {
+  state { interaction: Interaction = <Interaction /> startX: float64 = 0 startY: float64 = 0 }
+
+  <DragArea
+    label={piece.label} x={piece.x} y={piece.y} width=80 height=56
+    onDragged=<PieceView.Moved
+      id={piece.id} x={startX + action.translation.x} y={startY + action.translation.y}
+    />
+    onStepped=<PieceView.Moved id={piece.id} x={piece.x + action.x * 10} y={piece.y + action.y * 10} />
+    onInteractionChanged=<State.Update
+      interaction={action.interaction}
+      startX={if interaction.pressed { startX } else { piece.x }}
+      startY={if interaction.pressed { startY } else { piece.y }}
+    />
+  >
+    <Box
+      cornerRadius=10 background=<Paint.color color={piece.color} /> transition=<Transition /> borderWidth=3
+      border=<Paint.color color={if interaction.focused { env.color.text.normal } else { piece.color }} />
+      shadows=<Shadow color=#00000055 y={if interaction.pressed { 6.0 } else { 1.0 }} blur={if interaction.pressed { 12.0 } else { 3.0 }} />
+    >
+      <Row alignItems=center justifyContent=center>
+        <Text fontSize=14 fontWeight=600 fill=<Paint.color color=#ffffff />>{piece.label}</Text>
+      </Row>
+    </Box>
+  </DragArea>
+}
+
+component <Board extends UIElement /> = {
+  state { placed: Piece+ = {pieces} zoom: float64 = 100 }
+
+  <Panel>
+    <Title>DragArea on a canvas</Title>
+    <Canvas
+      viewBox=<ViewBox width={38000 / zoom} height={18000 / zoom} /> clipToBounds=true cornerRadius=10
+      background=<Paint.color color={env.color.surfaceMuted} />
+    >
+      {for piece in placed key piece.id {
+        <PieceView
+          piece={piece}
+          onMoved=<State.Update
+            placed={for old in placed {
+              if old.id == action.id { old with { x={math.clamp(action.x, 0.0, 300.0)} y={math.clamp(action.y, 0.0, 124.0)} } } else { old }
+            }}
+          />
+        />
+      }}
+    </Canvas>
+    <Column gap=6>
+      <Setting label="Zoom"><Body muted=true>{zoom + "%"}</Body></Setting>
+      <Slider
+        label="Zoom" value={zoom} minimum=50 maximum=200 step=10 text={zoom + "%"}
+        onValueChanged=<State.Update zoom={action.value} />
+      />
+    </Column>
+  </Panel>
+}
+
+component <Dialogs extends UIElement /> = {
+  state { open: boolean = false name: string = "" size: string = "m" saved: string = "" }
+
+  <Panel>
+    <Title>Dialog</Title>
+    <Row gap=12 alignItems=center>
+      <Button variant=outline onTapped=<State.Update open=true />>Edit order</Button>
+      <Body muted=true>{saved}</Body>
+    </Row>
+    {if open {
+      <Dialog title="Edit order" onDismissRequested=<State.Update open=false />>
+        <Body muted=true>Nothing behind this can be used until it closes. Escape or a press outside closes it too.</Body>
+        <Column gap=6>
+          <Body>Name on the order</Body>
+          <TextField label="Name on the order" value={name} onValueChanged=<State.Update name={action.value} /> />
+        </Column>
+        <Column gap=6>
+          <Body>Order size</Body>
+          <Select
+            label="Order size" value={size} options={sizes} onValueChanged=<State.Update size={action.value} />
+          />
+        </Column>
+        <Row gap=8 justifyContent=end>
+          <Button variant=ghost onTapped=<State.Update open=false />>Cancel</Button>
+          <Button onTapped=<State.Update open=false saved={"Saved for " + name} />>Save</Button>
+        </Row>
+      </Dialog>
+    }}
+  </Panel>
+}
+
+/// Everything, with the theme and the templates that the switches at the top choose.
+export component <Demo /> = {
+  state { dark: boolean = false shadcn: boolean = true custom: boolean = false }
+
+  <Column
+    grow=1 env.colorMode={if dark { design.ColorMode.dark } else { design.ColorMode.light }}
+  >
+    <Themed dark={dark} shadcn={shadcn} custom={custom}
+      onDarkChanged=<State.Update dark={action.on} />
+      onShadcnChanged=<State.Update shadcn={action.on} />
+      onCustomChanged=<State.Update custom={action.on} />
+    />
+  </Column>
+}
+
+component <Themed extends UIElement
+  dark: boolean shadcn: boolean custom: boolean
+  emits { DarkChanged { on: boolean } ShadcnChanged { on: boolean } CustomChanged { on: boolean } }
+/> = {
+  <Column
+    grow=1 env.color={if shadcn { if dark { shadcnDark } else { shadcnLight } } else { env.color }}
+    env.buttonTemplate={if custom { GlossyButton } else { env.buttonTemplate }}
+    env.textFieldTemplate={if custom { UnderlinedField } else { env.textFieldTemplate }}
+    env.radioTemplate={if custom { CardRadio } else { env.radioTemplate }}
+    env.sliderTemplate={if custom { BarSlider } else { env.sliderTemplate }}
+  >
+    <Page dark={dark} shadcn={shadcn} custom={custom}
+      onDarkChanged=<Themed.DarkChanged on={action.on} />
+      onShadcnChanged=<Themed.ShadcnChanged on={action.on} />
+      onCustomChanged=<Themed.CustomChanged on={action.on} />
+    />
+  </Column>
+}
+
+component <Page extends UIElement
+  dark: boolean shadcn: boolean custom: boolean
+  emits { DarkChanged { on: boolean } ShadcnChanged { on: boolean } CustomChanged { on: boolean } }
+/> = {
+  <Row justifyContent=center background=<Paint.color color={env.color.background} /> grow=1>
+    <Column padding=20 gap=16 grow=1 minWidth=0 maxWidth=600>
+      <Panel>
+        <Setting label="Dark">
+          <Switch label="Dark" checked={dark} onCheckedChanged=<Page.DarkChanged on={action.checked} /> />
+        </Setting>
+        <Setting label="shadcn colors">
+          <Switch label="shadcn colors" checked={shadcn} onCheckedChanged=<Page.ShadcnChanged on={action.checked} /> />
+        </Setting>
+        <Setting label="Custom templates">
+          <Switch label="Custom templates" checked={custom} onCheckedChanged=<Page.CustomChanged on={action.checked} /> />
+        </Setting>
+      </Panel>
+      <Buttons />
+      <Settings />
+      <SignUp />
+      <Choices />
+      <Sliders />
+      <Board />
+      <Dialogs />
+    </Column>
+  </Row>
+}

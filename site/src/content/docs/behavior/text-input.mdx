@@ -1,0 +1,67 @@
+---
+title: TextInput
+description: Text that can be edited.
+element: TextInput
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Programs from '../../../components/Programs.astro';
+
+A `TextInput` is text that can be edited: the letters, the caret, the selection, the clipboard and input methods for
+languages such as Japanese. The frame around it isn't part of it. A `Box` draws that.
+
+<Programs of={{ 'A field with a frame': 'text-input' }} />
+
+## Definition
+
+<Definition of={['TextInput']} />
+
+## Typing
+
+- **Letters show at once.** The engine doesn't wait for the app. It then sends `ValueChanged` with the whole new text.
+- **The app answers with `value`.** Usually that is the same text, and nothing changes on the screen. If it is something
+  else, such as only the digits, that shows instead. If the app leaves `value` as it was, the typing goes away again.
+- **An answer to older text never replaces newer typing.** If someone has typed two letters and the app has only
+  seen the first, the engine ignores its `value`, because the answer to the second is still to come.
+- **An answer also waits while an input method is composing,** for example while someone picks the characters for a
+  Japanese word.
+- **To clear the field,** set `value` to `""`.
+- **`Submitted` is for Enter,** and only on one line. With `multiline`, Enter starts a new line.
+- **`kind` picks the keyboard that a phone shows,** and `password` hides the letters. It doesn't check the text.
+
+## Details
+
+- **Padding is on the `TextInput`, not on the `Box` around it.** A press on the padding then also puts the caret in the
+  text.
+- **It has settings for its letters,** because it draws them. The caret has the color of the text, and the engine picks
+  the color of the selection.
+- **Its size:** on one line, it is as tall as the line and the padding. With `multiline`, it grows with the text up to
+  `maxHeight`, and then scrolls.
+- **`invalid` changes nothing you can see.** The frame can.
+
+## In other frameworks
+
+| | The nearest thing |
+| --- | --- |
+| HTML | `input` and `textarea`, without their frame |
+| React Native, Slint | `TextInput` |
+| Compose | `BasicTextField` |
+| Flutter | `EditableText`, which `TextField` is made with |
+| SwiftUI | `TextField` with a plain style |
+| WPF | `TextBox`, without its template |
+
+## Left for later
+
+- **Keeping a letter out before it shows,** such as a setting for digits only. An app can only take it away afterwards.
+- **A field that keeps its own text,** without a `value`, for an app that only needs what is submitted.
+- **Where the caret goes** when the app shows something else than was typed.
+- **The selection as a value,** which an app needs to put something at the caret.
+- **A longest length,** suggestions, spelling and what the Enter key of a phone says.
+- **Text in several styles.**
+
+## Why this way
+
+<Decision id="text-input-name" />
+<Decision id="typing-shows-first" />
+<Decision id="text-input-draws" />
+<Decision id="text-input-padding" />

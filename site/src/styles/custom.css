@@ -50,23 +50,32 @@
   font-weight: 400;
 }
 
+/* Event tables */
+.sl-markdown-content .events {
+  display: table;
+  width: 100%;
+}
+.events td {
+  vertical-align: top;
+}
+
 @media (max-width: 45rem) {
   /* The description goes below the rest, where there is room for it. */
-  .sl-markdown-content .properties,
-  .properties tbody {
+  .sl-markdown-content :is(.properties, .events),
+  :is(.properties, .events) tbody {
     display: block;
   }
-  .properties thead {
+  :is(.properties, .events) thead {
     display: none;
   }
-  .properties tr {
+  :is(.properties, .events) tr {
     display: flex;
     flex-wrap: wrap;
     gap: 0.15rem 1rem;
     padding-block: 0.6rem;
     border-bottom: 1px solid var(--sl-color-gray-5);
   }
-  .sl-markdown-content .properties :is(td, th) {
+  .sl-markdown-content :is(.properties, .events) :is(td, th) {
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -75,7 +84,8 @@
   .properties td:nth-child(3):not(.required)::before {
     content: 'Default: ';
   }
-  .properties td:nth-child(4) {
+  .properties td:nth-child(4),
+  .events td:nth-child(3) {
     flex-basis: 100%;
   }
 }
@@ -347,6 +357,20 @@ figcaption {
     width: 13rem;
     margin-inline: auto;
   }
+}
+/* Programs. Only behavior takes presses, or a ring drawn over an input would block it. */
+nx-program div {
+  pointer-events: none;
+}
+nx-program :is(button, input, textarea, [data-drag], [data-popup], [data-scroll]) {
+  pointer-events: auto;
+}
+nx-program ::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+nx-program dialog::backdrop {
+  background: var(--backdrop);
 }
 .live {
   display: block;

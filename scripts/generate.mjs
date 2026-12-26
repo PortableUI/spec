@@ -8,7 +8,7 @@ for (const part of parts) {
   const schema = generateSchema(part);
   const outputs = [
     { path: `${part.name}/schema.json`, text: `${JSON.stringify(schema, null, 2)}\n` },
-    ...generateExamples(part, schema)
+    ...(part.programs ? [] : generateExamples(part, schema))
   ];
   for (const { path, text } of outputs) {
     const url = new URL(path, root);

@@ -1,4 +1,4 @@
-const files = import.meta.glob<string>('../../{foundation,graphics,layout}/{nx,examples}/*.nx', {
+const files = import.meta.glob<string>('../../{foundation,graphics,layout,behavior}/{nx,examples}/*.nx', {
   eager: true,
   query: '?raw',
   import: 'default'

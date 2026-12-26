@@ -1,0 +1,38 @@
+---
+title: ScrollView
+description: Shows a part of its child, and scrolls to the rest.
+element: ScrollView
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Examples from '../../../components/Examples.astro';
+
+A `ScrollView` lets its child be taller than the space there is. It acts like `overflow-y: auto` in CSS.
+
+<Examples of={{ 'Scroll it': 'scroll-view' }} />
+
+## Definition
+
+<Definition of={['ScrollView']} />
+
+## Details
+
+- **It only scrolls down.** Its child is as wide as the view.
+- **Its size is that of its child, unless something limits it:** a `height`, a `maxHeight` or its parent. Below a header
+  in a `Column`, it takes no more than the space that is left. Nothing else in a [`Column`](/layout/containers/column/)
+  gets shorter to fit.
+- **What has the focus stays in view.** Moving to it with the keyboard scrolls there.
+- **The engine decides how scrolling feels,** and what the scroll bar looks like.
+- **At the end, the page around it doesn't go on scrolling.**
+
+[The shared layout code](/layout/shared-code/) and the [sizing rules](/layout/sizing-rules/) don't have it yet.
+
+## Left for later
+
+- **Scrolling sideways, or both ways.**
+- **The place it is scrolled to,** as a value that the app can read and set.
+- **Long lists,** where only the items in view exist.
+
+## Why this way
+
+<Decision id="scroll-in-layout" />

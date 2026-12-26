@@ -38,10 +38,19 @@ const own: Record<Element['type'], string[]> = {
   Box: [],
   ZStack: [],
   Grid: [],
-  Text: []
+  Text: [],
+  TextInput: [],
+  PressArea: [],
+  FocusGroup: [],
+  DragArea: [],
+  Popup: [],
+  ScrollView: []
 };
 const stroked = ['strokeWidth', 'strokeMiterLimit', 'strokeDashOffset'];
-const unstroked = ['TextLine', 'Image', 'Group', 'Canvas', 'Row', 'Column', 'Box', 'ZStack', 'Grid', 'Text'];
+const unstroked = [
+  'TextLine', 'Image', 'Group', 'Canvas', 'Row', 'Column', 'Box', 'ZStack', 'Grid', 'Text', 'TextInput',
+  'PressArea', 'FocusGroup', 'DragArea', 'Popup', 'ScrollView'
+];
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 

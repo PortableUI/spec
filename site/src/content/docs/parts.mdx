@@ -4,18 +4,20 @@ description: What each part of PortableUI covers, and what depends on what.
 ---
 import Examples from '../../components/Examples.astro';
 
-PortableUI is one spec with one version, in four parts. Each part builds only on the ones above it.
+PortableUI is one spec with one version, in five parts. Each part builds only on the ones above it.
 
 | Part | What's in it | Builds on |
 | --- | --- | --- |
 | **Foundation** | [`UIElement`](/foundation/ui-element/), which every element is, [`Container`](/foundation/container/), [units](/foundation/units/), [paint](/foundation/paint/), [shadows](/foundation/shadows/), [fonts](/foundation/fonts/), [transforms](/foundation/transforms/), [animation](/foundation/animation/) | Nothing |
 | **Graphics** | [`Canvas`](/graphics/canvas/), [`Group`](/graphics/group/), [shapes](/graphics/shapes/), [`TextLine`](/graphics/text-line/), [`Image`](/graphics/image/) | Foundation |
-| **Layout** | [`Row`](/layout/containers/row/), [`Column`](/layout/containers/column/), [`Box`](/layout/containers/box/), [`ZStack`](/layout/containers/z-stack/), [`Grid`](/layout/containers/grid/), [`Text`](/layout/text/) | Foundation. `Canvas` connects it to Graphics |
+| **Layout** | [`Row`](/layout/containers/row/), [`Column`](/layout/containers/column/), [`Box`](/layout/containers/box/), [`ZStack`](/layout/containers/z-stack/), [`Grid`](/layout/containers/grid/), [`Text`](/layout/text/), [`ScrollView`](/layout/scroll-view/) | Foundation. `Canvas` connects it to Graphics |
+| **Behavior** | [`PressArea`](/behavior/press-area/), [`DragArea`](/behavior/drag-area/), [`TextInput`](/behavior/text-input/), [`FocusGroup`](/behavior/focus-group/), [`Popup`](/behavior/popup/) | Foundation and Layout |
 | **Components** | Buttons, text fields and more, made from the parts above | All of them. Later |
 
 ## What an engine supports
 
-An engine supports **Graphics**, or **Graphics and Layout**. Foundation isn't something to support by itself. It is what
+An engine supports **Graphics**, or **Graphics and Layout**, or both of those and **Behavior**. Components need nothing more from an
+engine, because they are made of the other parts. Foundation isn't something to support by itself. It is what
 the others are described with.
 
 [Engines](/engines/) says how support is tested.
@@ -66,7 +68,7 @@ Both have the same [settings for their letters](/foundation/fonts/).
 
 ## What components will add
 
-- **Behavior and look are separate.** A button knows about pressing, focus and accessibility. A template draws it from the
-  parts above, so it looks the same on every engine and anyone can restyle it.
+- **Behavior and look are separate.** [Behavior](/behavior/) knows about pressing, focus and accessibility. A template draws the
+  button from the parts above, so it looks the same on every engine and anyone can restyle it.
 - **Native controls still have a place.** An app can choose the platform's own button or date picker instead.
 - **A component can travel too.** Written in [NX](https://github.com/nx-lang/nx), one version should work on every engine.

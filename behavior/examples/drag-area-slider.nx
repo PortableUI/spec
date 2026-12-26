@@ -1,0 +1,24 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "@nx/math" as math
+import "../nx/behavior.nx"
+
+export component <Example /> = {
+  state { value: float64 = 40 }
+
+  <Column gap=8>
+    <Text>{"Volume " + value}</Text>
+    <DragArea
+      label="Volume" axis=horizontal
+      range=<RangeValue value={value} minimum=0 maximum=100 />
+      onDragged=<State.Update value={math.round(action.position.x * 100)} />
+      onStepped=<State.Update value={math.clamp(value + action.x - action.y, 0.0, 100.0)} />
+    >
+      <Row height=24 cornerRadius=6 clipToBounds=true background=<Paint.color color=#dbeafe />>
+        <Box grow={value} background=<Paint.color color=#2563eb /> />
+        <Box grow={100 - value} />
+      </Row>
+    </DragArea>
+  </Column>
+}

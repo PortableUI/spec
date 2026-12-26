@@ -3,8 +3,8 @@ import { arrange, gaps, isFlexible } from './grid.ts';
 import { canvasWidth, contents, isLayout, resizes, stretches } from './layout.ts';
 import { withoutPercentages } from './percentages.ts';
 import type {
-  Alignment, Box, Canvas, Column, Container, CornerRadii, Element, Grid, GridLength, LayoutElement, Paint, Row, Text,
-  TextLine, ZStack
+  Alignment, Wrapper, Box, Canvas, Column, Container, CornerRadii, DragArea, Element, FocusGroup, Grid, GridLength,
+  LayoutElement, Paint, Popup, PressArea, Row, ScrollView, Text, TextInput, TextLine, Timing, Transform, ZStack
 } from './types.ts';
 
 type Style = Record<string, string | number | undefined>;
@@ -52,7 +52,9 @@ function placement(e: Element, parent: Parent | undefined): Style {
       'align-self': align(e.alignSelf, 'height')
     };
   }
-  const shrinks = parent === 'Row' && isLayout(e) && e.type !== 'Canvas' && e.width === undefined;
+  // What scrolls can be shorter than its child.
+  const scrolls = parent === 'Column' && e.type === 'ScrollView';
+  const shrinks = scrolls || parent === 'Row' && isLayout(e) && e.type !== 'Canvas' && e.width === undefined;
   return {
     flex: `${resizes(e) ? (e.grow ?? 0) : 0} ${shrinks ? 1 : 0} auto`,
     'align-self': align(e.alignSelf, parent === 'Row' ? 'height' : 'width')
@@ -84,7 +86,11 @@ function textHtml(e: Text | TextLine, around: Style): string {
     return div({ ...around, ...letters(e), 'white-space': 'nowrap' }, escape(e.text));
   }
   const clamp = e.maxLines && { display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': e.maxLines };
-  const style = { 'white-space': 'pre-line', 'overflow-wrap': 'break-word', 'text-align': e.textAlign };
+  const style = {
+    'white-space': 'pre-line', 'overflow-wrap': 'break-word', 'text-align': e.textAlign,
+    // Where containers let presses through, text can still be selected.
+    'pointer-events': 'auto'
+  };
   const text = clamp ? div({ ...clamp, overflow: 'hidden' }, escape(e.text)) : escape(e.text);
   return div({ ...around, ...sizes(e), ...letters(e), ...style }, text);
 }
@@ -197,11 +203,164 @@ function canvasHtml(e: Canvas, around: Style, prefix: string, images: Record<str
   return div({ ...around, ...sizes({ ...e, width }), ...noBaseline, ...look(e) }, space + picture);
 }
 
+/** What a browser gives its own controls, taken off again. */
+const plain: Style = { margin: 0, padding: 0, border: 0, background: 'none', font: 'inherit', color: 'inherit', outline: 'none' };
+
+/** How an element with one child holds it. */
+const holding: Style = { display: 'grid', 'grid-template': 'minmax(0,1fr)/1fr' };
+const held = (e: Wrapper, prefix: string, images: Record<string, string>) => childHtml(e.child, 'Box', `${prefix}-0`, images);
+
+/** `data-node` says which element it is, for code that handles its events. */
+function pressAreaHtml(e: PressArea, around: Style, prefix: string, images: Record<string, string>): string {
+  const inside: Style = {
+    ...plain, ...holding, 'text-align': 'start',
+    cursor: e.enabled === false ? 'default' : 'pointer', 'touch-action': 'manipulation', 'user-select': 'none',
+    '-webkit-tap-highlight-color': 'transparent'
+  };
+  const attributes = {
+    type: 'button',
+    'data-node': prefix,
+    role: e.role === 'button' ? undefined : e.role?.toLowerCase(),
+    'aria-label': e.accessibility?.label ?? e.label,
+    [e.role === 'option' ? 'aria-selected' : 'aria-checked']:
+      e.role === 'button' || e.checked === undefined ? undefined : String(e.checked),
+    'aria-expanded': e.expanded === undefined ? undefined : String(e.expanded),
+    disabled: e.enabled === false ? '' : undefined,
+    style: css({ ...inside, ...around, ...sizes(e) })
+  };
+  return tag('button', attributes, held(e, prefix, images));
+}
+
+function focusGroupHtml(e: FocusGroup, around: Style, prefix: string, images: Record<string, string>): string {
+  const attributes = {
+    'data-node': prefix,
+    'data-group': '',
+    role: (e.role ?? 'toolbar').toLowerCase(),
+    'aria-label': e.accessibility?.label ?? e.label,
+    style: css({ ...holding, ...around, ...sizes(e) })
+  };
+  return tag('div', attributes, held(e, prefix, images));
+}
+
+function dragAreaHtml(e: DragArea, around: Style, prefix: string, images: Record<string, string>): string {
+  const { range, axis = 'both', enabled = true } = e;
+  const attributes = {
+    'data-node': prefix,
+    'data-drag': '',
+    role: range ? 'slider' : 'group',
+    'aria-label': e.accessibility?.label ?? e.label,
+    'aria-valuenow': range?.value,
+    'aria-valuemin': range?.minimum,
+    'aria-valuemax': range?.maximum,
+    'aria-valuetext': range?.text,
+    'aria-disabled': enabled ? undefined : 'true',
+    tabindex: enabled ? 0 : undefined,
+    style: css({
+      ...holding, outline: 'none', cursor: enabled ? 'pointer' : 'default', 'user-select': 'none',
+      '-webkit-tap-highlight-color': 'transparent', 'touch-action': { horizontal: 'pan-y', vertical: 'pan-x', both: 'none' }[axis],
+      ...around, ...sizes(e)
+    })
+  };
+  return tag('div', attributes, held(e, prefix, images));
+}
+
+/** It is over everything only when a script shows it, which also places it: see `components/web/popups.ts`. */
+function popupHtml(e: Popup, around: Style, prefix: string, images: Record<string, string>): string {
+  const attributes = {
+    'data-node': prefix,
+    'data-popup': '',
+    popover: e.modal ? undefined : 'manual',
+    role: e.modal ? undefined : 'group',
+    'aria-label': e.accessibility?.label ?? e.label,
+    tabindex: -1,
+    style: css({
+      ...plain, ...holding, opacity: around.opacity, position: 'fixed', overflow: 'visible', ...sizes(e),
+      ...(e.placement === 'window' ? { inset: 0, margin: 'auto', height: px(e.height) ?? 'fit-content' } : { inset: 'auto' }),
+      'max-width': `min(${px(e.maxWidth) ?? '100vw'},100vw - 16px)`,
+      'max-height': `min(${px(e.maxHeight) ?? '100vh'},100vh - 16px)`,
+      '--backdrop': color(e.backdrop) ?? 'transparent'
+    })
+  };
+  return tag(e.modal ? 'dialog' : 'div', attributes, held(e, prefix, images));
+}
+
+function scrollViewHtml(e: ScrollView, around: Style, prefix: string, images: Record<string, string>): string {
+  const inside: Style = { display: 'grid', 'grid-template': 'auto/minmax(0,1fr)', 'overflow-y': 'auto', 'overscroll-behavior': 'contain' };
+  const style = css({ ...inside, ...around, ...sizes(e), 'min-height': px(e.minHeight ?? 0) });
+  return tag('div', { 'data-scroll': '', style }, held(e, prefix, images));
+}
+
+function textInputHtml(e: TextInput, around: Style, prefix: string): string {
+  const { paddingHorizontal = 0, paddingVertical = 0, multiline } = e;
+  const attributes = {
+    'data-node': prefix,
+    type: multiline ? undefined : e.kind,
+    value: multiline ? undefined : e.value,
+    placeholder: e.placeholder,
+    'aria-label': e.accessibility?.label ?? e.label,
+    'aria-invalid': e.invalid ? 'true' : undefined,
+    disabled: e.enabled === false ? '' : undefined,
+    readonly: e.readOnly ? '' : undefined,
+    style: css({
+      ...plain, ...around, ...sizes(e),
+      'min-width': px(e.minWidth ?? 0),
+      padding: `${px(paddingVertical)} ${px(paddingHorizontal)}`,
+      'font-size': px(e.fontSize ?? 16),
+      'font-weight': e.fontWeight ?? 400,
+      'font-family': e.fontFamily,
+      'line-height': e.lineHeight ?? 1.5,
+      color: color(e.fill) ?? '#000000',
+      // A style can't reach the placeholder, so the page needs `::placeholder { color: var(--placeholder); opacity: 1 }`.
+      '--placeholder': color(e.placeholderFill) ?? '#737373',
+      ...(multiline ? { resize: 'none', 'field-sizing': 'content', 'min-height': px(e.minHeight ?? 72) } : {})
+    })
+  };
+  return multiline ? tag('textarea', attributes, escape(e.value)) : tag('input', attributes).replace('</input>', '');
+}
+
+function cssTransform(t: Transform): string {
+  switch (t.type) {
+    case 'translate':
+      return `translate(${px(t.x ?? 0)},${px(t.y ?? 0)})`;
+    case 'matrix':
+      return `matrix(${[t.a, t.b, t.c, t.d, t.e, t.f].join()})`;
+    default: {
+      const { cx = 0, cy = 0 } = t;
+      const change = t.type === 'rotate' ? `rotate(${t.degrees}deg)` : `scale(${t.x ?? 1},${t.y ?? t.x ?? 1})`;
+      return `translate(${px(cx)},${px(cy)}) ${change} translate(${px(-cx)},${px(-cy)})`;
+    }
+  }
+}
+
+/** How a browser goes from one value of these to the next. It has no springs here, so a spring becomes a curve. */
+function fades(names: string[], timing: Timing = { type: 'tween' }, delay = 0): string | undefined {
+  if (timing.type === 'none') {
+    return undefined;
+  }
+  const { x1, y1, x2, y2 } = (timing.type === 'tween' && timing.easing) || { x1: 0.2, y1: 0, x2: 0, y2: 1 };
+  const how = `${timing.duration ?? (timing.type === 'tween' ? 200 : 400)}ms cubic-bezier(${x1},${y1},${x2},${y2}) ${delay}ms`;
+  return names.map((name) => `${name} ${how}`).join();
+}
+
 function childHtml(
   e: Element, parent: Parent | undefined, prefix: string, images: Record<string, string>, cell: Style = {}
 ): string {
   // The browser draws elements with a position over those without. With one on each, later ones are on top.
-  const around: Style = { ...placement(e, parent), ...cell, position: 'relative', opacity: e.opacity };
+  const around: Style = {
+    ...placement(e, parent), ...cell, position: 'relative', opacity: e.opacity,
+    transform: e.transform?.map(cssTransform).join(' '), 'transform-origin': e.transform && '0 0'
+  };
+  if (e.transition && e.type !== 'Popup') {
+    const { appearance, movement = { type: 'spring' }, delay } = e.transition;
+    const looks = ['opacity', 'background-color', 'border-color', 'color', 'box-shadow'];
+    around.transition = [fades(looks, appearance, delay), fades(['transform'], movement, delay)].filter(Boolean).join();
+    const { transition, ...still } = e;
+    return drawnHtml(still as Element, around, prefix, images).replace('<div ', `<div data-moves="${prefix}" `);
+  }
+  return drawnHtml(e, around, prefix, images);
+}
+
+function drawnHtml(e: Element, around: Style, prefix: string, images: Record<string, string>): string {
   switch (e.type) {
     case 'Text':
     case 'TextLine':
@@ -213,6 +372,18 @@ function childHtml(
       return containerHtml(e, around, prefix, images);
     case 'Grid':
       return gridHtml(e, around, prefix, images);
+    case 'PressArea':
+      return pressAreaHtml(e, around, prefix, images);
+    case 'FocusGroup':
+      return focusGroupHtml(e, around, prefix, images);
+    case 'DragArea':
+      return dragAreaHtml(e, around, prefix, images);
+    case 'Popup':
+      return popupHtml(e, around, prefix, images);
+    case 'ScrollView':
+      return scrollViewHtml(e, around, prefix, images);
+    case 'TextInput':
+      return textInputHtml(e, around, prefix);
     case 'Canvas':
       return canvasHtml(e, around, prefix, images);
     case 'Image': {
@@ -239,7 +410,8 @@ export const elementHtml = (e: Element, prefix: string, images: Record<string, s
 
 /** A layout inside a canvas. Without a width of its own, it is as wide as its content. */
 export function layoutHtml(e: LayoutElement, prefix: string, images: Record<string, string>): string {
-  const { opacity, ...rest } = e;
+  // The canvas draws these around it.
+  const { opacity, transform, ...rest } = e;
   const style = css({ width: e.width === undefined ? 'max-content' : undefined });
   return tag('div', { style }, childHtml(rest, undefined, prefix, images));
 }

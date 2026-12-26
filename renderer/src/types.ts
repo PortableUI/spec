@@ -35,6 +35,7 @@ export type Timing =
 export interface Transition {
   movement?: Timing;
   appearance?: Timing;
+  delay?: number;
 }
 
 export type Transform =
@@ -236,4 +237,77 @@ export type Text = Sized & {
   shadows?: Shadow[];
   text: string;
 };
-export type LayoutElement = Container | Text;
+
+/** The behavior in `components/nx/behavior.nx`, a trial. Each event is the handler that takes it, if there is one. */
+export type Handler = number;
+export type PressArea = Sized & {
+  type: 'PressArea';
+  label: string;
+  role?: 'button' | 'checkbox' | 'switch' | 'radio' | 'comboBox' | 'option';
+  checked?: boolean;
+  expanded?: boolean;
+  enabled?: boolean;
+  child: Element;
+  onTapped?: Handler;
+  onInteractionChanged?: Handler;
+};
+export type TextInput = Sized & {
+  type: 'TextInput';
+  label: string;
+  value: string;
+  placeholder?: string;
+  kind?: 'text' | 'email' | 'number' | 'password' | 'search' | 'tel' | 'url';
+  multiline?: boolean;
+  enabled?: boolean;
+  readOnly?: boolean;
+  invalid?: boolean;
+  paddingHorizontal?: number;
+  paddingVertical?: number;
+  fontSize?: number;
+  fontWeight?: number;
+  fontFamily?: string;
+  lineHeight?: number;
+  fill?: Paint;
+  placeholderFill?: Paint;
+  onValueChanged?: Handler;
+  onSubmitted?: Handler;
+  onFocusChanged?: Handler;
+};
+export type FocusGroup = Sized & {
+  type: 'FocusGroup';
+  label: string;
+  role?: 'radioGroup' | 'listBox' | 'toolbar';
+  tapOnMove?: boolean;
+  loop?: boolean;
+  child: Element;
+};
+export type DragArea = Sized & {
+  type: 'DragArea';
+  label: string;
+  axis?: 'horizontal' | 'vertical' | 'both';
+  range?: { value: number; minimum: number; maximum: number; text?: string };
+  enabled?: boolean;
+  paddingHorizontal?: number;
+  paddingVertical?: number;
+  child: Element;
+  onDragged?: Handler;
+  onStepped?: Handler;
+  onInteractionChanged?: Handler;
+};
+export type Popup = Sized & {
+  type: 'Popup';
+  label: string;
+  placement?: 'below' | 'above' | 'window';
+  gap?: number;
+  matchWidth?: boolean;
+  modal?: boolean;
+  backdrop?: Paint;
+  /** Only a popup has this so far. */
+  enter?: { opacity?: number; x?: number; y?: number; scale?: number };
+  child: Element;
+  onDismissRequested?: Handler;
+};
+export type ScrollView = Sized & { type: 'ScrollView'; child: Element };
+/** What holds one child and adds behavior to it. */
+export type Wrapper = PressArea | FocusGroup | DragArea | Popup | ScrollView;
+export type LayoutElement = Container | Text | TextInput | Wrapper;

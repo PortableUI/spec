@@ -3,13 +3,14 @@
   "private": true,
   "type": "module",
   "workspaces": [
+    "components",
     "renderer",
     "site"
   ],
   "scripts": {
     "generate": "node --no-warnings scripts/generate.mjs",
     "generate:check": "npm run generate -- --check",
-    "test": "node --test scripts/*.test.mjs && npm test --workspace renderer",
+    "test": "node --test scripts/*.test.mjs && npm test --workspace renderer --workspace components",
     "check": "npm run check --workspaces",
     "dev": "npm run dev --workspace site",
     "build": "npm run build --workspace site"
