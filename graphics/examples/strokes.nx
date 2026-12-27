@@ -11,7 +11,7 @@ import "../nx/graphics.nx"
     y1=30
     x2=95
     y2=30
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=14
     strokeLineCap=butt
   />
@@ -21,7 +21,7 @@ import "../nx/graphics.nx"
     y1=30
     x2=205
     y2=30
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=14
     strokeLineCap=round
   />
@@ -31,28 +31,28 @@ import "../nx/graphics.nx"
     y1=30
     x2=315
     y2=30
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=14
     strokeLineCap=square
   />
   // miter
   <Polyline
     points={<Point x=25 y=125 /> <Point x=60 y=90 /> <Point x=95 y=125 />}
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=14
     strokeLineJoin=miter
   />
   // round-join
   <Polyline
     points={<Point x=135 y=125 /> <Point x=170 y=90 /> <Point x=205 y=125 />}
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=14
     strokeLineJoin=round
   />
   // bevel
   <Polyline
     points={<Point x=245 y=125 /> <Point x=280 y=90 /> <Point x=315 y=125 />}
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=14
     strokeLineJoin=bevel
   />
@@ -62,7 +62,7 @@ import "../nx/graphics.nx"
     y1=30
     x2=460
     y2=30
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=4
     strokeDashArray={12 8}
   />
@@ -72,33 +72,33 @@ import "../nx/graphics.nx"
     y1=110
     x2=460
     y2=110
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=6
     strokeLineCap=round
     strokeDashArray={0 12}
   />
-  <TextLine x=60 y=56 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=60 y=56 textAnchor=middle fontSize=11 fill=#4b5563>
     butt
   </TextLine>
-  <TextLine x=170 y=56 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=170 y=56 textAnchor=middle fontSize=11 fill=#4b5563>
     round
   </TextLine>
-  <TextLine x=280 y=56 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=280 y=56 textAnchor=middle fontSize=11 fill=#4b5563>
     square
   </TextLine>
-  <TextLine x=60 y=155 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=60 y=155 textAnchor=middle fontSize=11 fill=#4b5563>
     miter
   </TextLine>
-  <TextLine x=170 y=155 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=170 y=155 textAnchor=middle fontSize=11 fill=#4b5563>
     round
   </TextLine>
-  <TextLine x=280 y=155 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=280 y=155 textAnchor=middle fontSize=11 fill=#4b5563>
     bevel
   </TextLine>
-  <TextLine x=410 y=56 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=410 y=56 textAnchor=middle fontSize=11 fill=#4b5563>
     dashes
   </TextLine>
-  <TextLine x=410 y=140 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=410 y=140 textAnchor=middle fontSize=11 fill=#4b5563>
     round dots
   </TextLine>
 </Canvas>

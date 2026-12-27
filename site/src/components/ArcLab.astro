@@ -73,7 +73,7 @@ const presets = [
     const attributes = Object.entries(settings).map(([name, value]) => ` ${name}=${value}`).join('');
     const lines = [
       ...Object.entries(rest).map(([name, value]) => `${name}=${value}`),
-      `stroke=<Paint.color color=${stroke} />`,
+      `stroke=${stroke}`,
       'transition=<Transition',
       `  movement=<Timing.${timing}${attributes} />`,
       '/>'

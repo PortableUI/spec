@@ -390,7 +390,7 @@ export class ComponentHost {
     if (starts || drag !== this.#lastDrag) {
       this.#lastDrag = drag;
       this.#send(token, {
-        $type: 'DragArea.Dragged', position: { $type: 'Point', ...position }, translation: { $type: 'Point', ...translation }
+        $type: 'DragArea.Dragged', position: { $type: 'Offset', ...position }, translation: { $type: 'Offset', ...translation }
       });
     }
   }

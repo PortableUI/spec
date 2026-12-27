@@ -11,7 +11,7 @@ import "../nx/graphics.nx"
     width=120
     height=70
     cornerRadius=12
-    fill=<Paint.color color=#ffffff />
+    fill=#ffffff
     shadows={
       <Shadow color=#0000001f y=1 blur=3 />
       <Shadow color=#00000029 y=10 blur=24 />

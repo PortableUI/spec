@@ -10,7 +10,7 @@ import "../nx/graphics.nx"
     y1=20
     x2=80
     y2=100
-    stroke=<Paint.color color=#f87171 />
+    stroke=#f87171
   />
   <TextLine
     x=80

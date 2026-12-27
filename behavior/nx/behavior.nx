@@ -21,12 +21,12 @@ export type PressRole = button | checkbox | switch | radio | comboBox | option
 
 /// Something to press, with a mouse, a finger or the keyboard.
 export external component <PressArea extends LayoutElement
-  label: string              /// The name a screen reader says.
-  role: PressRole = button   /// What it is.
-  checked?: boolean          /// Whether a checkbox, switch, radio button or option is on.
-  expanded?: boolean         /// Whether the list that a combo box opens is showing.
-  enabled: boolean = true    /// False ignores presses, and leaves it out of the tab order.
-  content child: UIElement   /// What it looks like. It fills the area.
+  label: string             /// The name a screen reader says.
+  role: PressRole = button  /// What it is.
+  checked?: boolean         /// Whether a checkbox, switch, radio button or option is on.
+  expanded?: boolean        /// Whether the list that a combo box opens is showing.
+  enabled: boolean = true   /// False ignores presses, and leaves it out of the tab order.
+  content child: UIElement  /// What it looks like. It fills the area.
   emits {
     Tapped { }                                       /// It was pressed and let go, or Space or Enter was.
     InteractionChanged { interaction: Interaction }  /// It was hovered, pressed or focused, or no longer is.
@@ -48,6 +48,12 @@ export type RangeValue = {
   text?: string     /// What to say in place of the number, such as "20 dollars".
 }
 
+/// How far across and down.
+export type Offset = {
+  x: Coordinate  /// To the right.
+  y: Coordinate  /// Down.
+}
+
 /// Something to drag, or to press at one place. It doesn't move by itself.
 export external component <DragArea extends LayoutElement
   label: string                  /// The name a screen reader says.
@@ -60,7 +66,7 @@ export external component <DragArea extends LayoutElement
   emits {
     /// It was pressed, or the pointer moved since. position is where in the area, from 0 to 1 across and down.
     /// translation is how far that is from where it was pressed, in the coordinates of the parent.
-    Dragged { position: Point translation: Point }
+    Dragged { position: Offset translation: Offset }
     Stepped { x: int y: int }                        /// An arrow key. 1 is right or down, and Page Down is 10 down.
     InteractionChanged { interaction: Interaction }  /// As for a PressArea, but it stays pressed for the whole drag.
   }
@@ -75,23 +81,23 @@ export type InputKind = text | email | number | decimal | password | search | te
 
 /// Text that can be edited: the letters, caret, selection, clipboard and input methods.
 export external component <TextInput extends LayoutElement
-  label: string                                          /// The name a screen reader says.
-  value: string                                          /// The text. Typing shows at once, and asks the app to change this.
-  placeholder?: string                                   /// Shown while there is no text.
-  kind: InputKind = text                                 /// What is typed.
-  maxLength?: int where >= 1                             /// The most that can be typed. An emoji counts as 2 or more.
-  multiline: boolean = false                             /// True wraps, and Enter starts a new line. A password ignores it.
-  enabled: boolean = true                                /// False can't be focused.
-  readOnly: boolean = false                              /// True can be focused and copied, but not changed.
-  invalid: boolean = false                               /// True tells a screen reader that something is wrong with it.
-  paddingHorizontal: Length = 0                          /// Space at the left and right. A press there moves the caret.
-  paddingVertical: Length = 0                            /// The same at the top and bottom.
-  fontSize: Length = 16                                  /// In logical units.
-  fontWeight: int where in 1..=1000 = 400                /// 400 is regular, and 700 is bold.
-  fontFamily?: string                                    /// Without it, the app's usual font.
-  lineHeight: float64 where finite && > 0.0 = 1.5        /// The height of a line, in font sizes.
-  fill: Paint = <Paint.color color=#000000 />            /// What the text is painted with.
-  placeholderFill: Paint = <Paint.color color=#737373 /> /// What the placeholder is painted with.
+  label: string                                    /// The name a screen reader says.
+  value: string                                    /// The text. Typing shows at once, and asks the app to change this.
+  placeholder?: string                             /// Shown while there is no text.
+  kind: InputKind = text                           /// What is typed.
+  maxLength?: int where >= 1                       /// The most that can be typed. An emoji counts as 2 or more.
+  multiline: boolean = false                       /// True wraps, and Enter starts a new line. A password ignores it.
+  enabled: boolean = true                          /// False can't be focused.
+  readOnly: boolean = false                        /// True can be focused and copied, but not changed.
+  invalid: boolean = false                         /// True tells a screen reader that something is wrong with it.
+  paddingHorizontal: Length = 0                    /// Space at the left and right. A press there moves the caret.
+  paddingVertical: Length = 0                      /// The same at the top and bottom.
+  fontSize: Length = 16                            /// In logical units.
+  fontWeight: int where in 1..=1000 = 400          /// 400 is regular, and 700 is bold.
+  fontFamily?: string                              /// Without it, the app's usual font.
+  lineHeight: float64 where finite && > 0.0 = 1.5  /// The height of a line, in font sizes.
+  fill: Paint = #000000                            /// What the text is painted with.
+  placeholderFill: Paint = #737373                 /// What the placeholder is painted with.
   emits {
     ValueChanged { value: string }     /// Something was typed, pasted or deleted. This is the whole new text.
     Submitted { value: string }        /// Enter was pressed, when it isn't multiline.

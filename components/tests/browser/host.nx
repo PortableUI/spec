@@ -14,7 +14,7 @@ export component <Host /> = {
   <Column padding=20 gap=20>
     <ZStack>
       <PressArea label="Covered" onTapped=<State.Update taps={taps + 1} />>
-        <Box height=60 background=<Paint.color color=#dbeafe /> />
+        <Box height=60 background=#dbeafe />
       </PressArea>
       <Text justifySelf=center alignSelf=center>Over it</Text>
     </ZStack>
@@ -25,14 +25,14 @@ export component <Host /> = {
         label="Zoomed" x=10 y=5 width=100 height=20 paddingHorizontal=10
         onDragged=<State.Update zoomed={percent(action.position.x)} />
       >
-        <Box background=<Paint.color color=#dbeafe /> />
+        <Box background=#dbeafe />
       </DragArea>
       <DragArea
         label="Turned" x=150 y=5 width=40 height=20 paddingHorizontal=10
         transform=<Transform.rotate degrees=90 cx=170 cy=25 />
         onDragged=<State.Update turned={percent(action.position.x) + " " + percent(action.position.y)} />
       >
-        <Box background=<Paint.color color=#dbeafe /> />
+        <Box background=#dbeafe />
       </DragArea>
     </Canvas>
     <Text>{"Zoomed " + zoomed}</Text>
@@ -47,9 +47,9 @@ export component <Host /> = {
       </Row>
     </FocusGroup>
 
-    <Row justifyContent={if end { JustifyContent.end } else { JustifyContent.start }}>
+    <Row justifyContent={if end { JustifyContent.end } else { start }}>
       <PressArea label="Moves" transition=<Transition /> onTapped=<State.Update end={!end} />>
-        <Box width=80 height=30 background=<Paint.color color=#dbeafe /> />
+        <Box width=80 height=30 background=#dbeafe />
       </PressArea>
     </Row>
 
@@ -59,9 +59,9 @@ export component <Host /> = {
       <DragArea
         label="Swipe" axis=horizontal height=30
         onInteractionChanged=<State.Update presses={presses + (if action.interaction.pressed { 1 } else { 0 })} />
-        onDragged={if action.translation.x > 50 { <State.Update swiped=true /> } else { <State.Update /> }}
+        onDragged={if action.translation.x > 50 { <State.Update swiped=true /> }}
       >
-        <Box background=<Paint.color color=#dbeafe /> />
+        <Box background=#dbeafe />
       </DragArea>
     }}
 
@@ -75,13 +75,13 @@ let percent(part: float64): string = { math.round(part * 100) + "%" }
 
 /// Something to press that doesn't listen to how someone interacts with it.
 component <Plain extends UIElement content label: string /> = {
-  <PressArea label={label}><Box padding=8><Text>{label}</Text></Box></PressArea>
+  <PressArea ...props label={label}><Box padding=8><Text>{label}</Text></Box></PressArea>
 }
 
 component <Volume extends UIElement /> = {
   state { value: float64 = 0 committed: int = 0 part: float64 = 0 }
 
-  <Column gap=8>
+  <Column ...props gap=8>
     <Slider
       label="Volume" value={value} onValueChanged=<State.Update value={action.value} />
       onValueCommitted=<State.Update committed={committed + 1} />

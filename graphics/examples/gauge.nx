@@ -13,7 +13,7 @@ export component <Gauge value: float64 where in 0.0..=1.0 label: string delay: D
       r=80
       startAngle=135
       sweepAngle=270
-      stroke=<Paint.color color=#e5e7eb />
+      stroke=#e5e7eb
       strokeWidth=16
       strokeLineCap=round
     />
@@ -23,7 +23,7 @@ export component <Gauge value: float64 where in 0.0..=1.0 label: string delay: D
       r=80
       startAngle=135
       sweepAngle={value * 270.0}
-      stroke=<Paint.color color={if value > 0.8 { #dc2626 } else { #2563eb }} />
+      stroke={if value > 0.8 { #dc2626 } else { #2563eb }}
       strokeWidth=16
       strokeLineCap=round
       transition=<Transition movement=<Timing.spring duration=500 bounce=0.15 /> delay={delay} />
@@ -34,7 +34,7 @@ export component <Gauge value: float64 where in 0.0..=1.0 label: string delay: D
       textAnchor=middle
       fontSize=36
       fontWeight=600
-      fill=<Paint.color color=#111827 />
+      fill=#111827
     >
       {label}
     </TextLine>

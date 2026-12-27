@@ -7,7 +7,7 @@ export component <Example /> = {
   state { code: string = "" }
 
   <Column gap=8>
-    <Box cornerRadius=8 borderWidth=2 background=<Paint.color color=#ffffff /> border=<Paint.color color=#d1d5db />>
+    <Box cornerRadius=8 borderWidth=2 background=#ffffff border=#d1d5db>
       <TextInput
         label="Code" placeholder="Six digits" value={code} kind=number maxLength=6
         paddingHorizontal=10 paddingVertical=6

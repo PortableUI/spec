@@ -56,7 +56,7 @@ export const decisions: Decision[] = [
     page: '/compare/svg/',
     choice: 'A plain color is a paint by itself',
     status: 'Leaning',
-    why: 'It is the most common paint by far, so it should be the shortest. The JSON has `"fill": "#2563eb"`. NX still needs `<Paint.color color=#2563eb />`, and a small change to NX could allow `fill=#2563eb`.',
+    why: 'It is the most common paint by far, so it should be the shortest. The JSON has `"fill": "#2563eb"`, and NX has `fill=#2563eb`.',
     against: 'In JSON, a paint is then a string or an object, which typed languages have to handle as a special case.'
   },
   {

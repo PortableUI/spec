@@ -28,7 +28,7 @@ let <GlossyButton label: string enabled: boolean interaction: Interaction />: UI
     />
     <Box
       cornerRadius=6 height=20 alignSelf=start transform=<Transform.translate y=2 /> transition=<Transition />
-      background=<Paint.color color=#ffffff /> opacity={if interaction.hovered { 0.3 } else { 0.15 }}
+      background=#ffffff opacity={if interaction.hovered { 0.3 } else { 0.15 }}
     />
     <Row height=44 paddingHorizontal=18 justifyContent=center alignItems=center>
       <LabelText weight=700 color={env.color.onAccent}>{label}</LabelText>
@@ -42,7 +42,7 @@ let <UnderlinedField invalid: boolean focused: boolean content editor: UIElement
     <Box
       height=2 transition=<Transition />
       background={paint(
-        if invalid { env.color.danger } else { if focused { env.color.focus } else { env.control.outline } }
+        if { invalid => env.color.danger focused => env.color.focus else => env.control.outline }
       )}
     />
   </Column>
@@ -55,7 +55,7 @@ let <CardRadio label: string checked: boolean enabled: boolean interaction: Inte
       opacity={if enabled { 1.0 } else { 0.45 }} borderWidth=2
       background={paint(if checked { env.color.accent } else { env.color.surface })}
       border={paint(
-        if interaction.focused { #fbbf24 } else { if checked { env.color.accent } else { env.control.outline } }
+        if { interaction.focused => #fbbf24 checked => env.color.accent else => env.control.outline }
       )}
     >
       <LabelText weight=600 color={if checked { env.color.onAccent } else { env.color.text.normal }}>{label}</LabelText>
@@ -89,11 +89,12 @@ let <Body content text: string muted: boolean = false />: UIElement =
 let <Caption content text: string fill: Color />: UIElement =
   <Text fontSize={env.text.caption.size} lineHeight=1.4 fill={paint(fill)}>{text}</Text>
 
-let <Panel content children: UIElement+ />: UIElement =
-  <Column
+component <Panel extends UIElement content children: UIElement+ /> = {
+  <Column ...props
     padding=20 gap=16 cornerRadius={env.radius.xl} background={paint(env.color.surface)}
     border={paint(env.color.border)}
   >{children}</Column>
+}
 
 /// Words at the start, and a control at the end.
 let <Setting label: string content control: UIElement />: UIElement =
@@ -105,7 +106,7 @@ let <Setting label: string content control: UIElement />: UIElement =
 component <Buttons extends UIElement /> = {
   state { taps: int = 0 }
 
-  <Panel>
+  <Panel ...props>
     <TitleText>Button</TitleText>
     <Row gap=8 wrap=true alignItems=center>
       <Button onTapped=<State.Update taps={taps + 1} />>Primary</Button>
@@ -119,14 +120,16 @@ component <Buttons extends UIElement /> = {
       <Button size=large onTapped=<State.Update taps={taps + 1} />>Large</Button>
       <Button enabled=false>Not enabled</Button>
     </Row>
-    <Body muted=true>{if taps == 0 { "Nothing tapped yet" } else { if taps == 1 { "Tapped once" } else { "Tapped " + taps + " times" } }}</Body>
+    <Body muted=true>
+      {if { taps == 0 => "Nothing tapped yet" taps == 1 => "Tapped once" else => "Tapped " + taps + " times" }}
+    </Body>
   </Panel>
 }
 
 component <Settings extends UIElement /> = {
   state { email: boolean = true push: boolean = false }
 
-  <Panel>
+  <Panel ...props>
     <TitleText>Switch</TitleText>
     <Setting label="Email me a summary">
       <Switch label="Email me a summary" checked={email} onCheckedChanged=<State.Update email={action.checked} /> />
@@ -143,7 +146,7 @@ component <Settings extends UIElement /> = {
 component <SignUp extends UIElement /> = {
   state { name: string = "" password: string = "" note: string = "" tried: boolean = false done: boolean = false }
 
-  <Panel>
+  <Panel ...props>
     <TitleText>TextField</TitleText>
     <Column gap=6>
       <Body>Name</Body>
@@ -195,7 +198,7 @@ let countries: Option+ = {
 component <Choices extends UIElement /> = {
   state { size: string = "m" country: string = "" }
 
-  <Panel>
+  <Panel ...props>
     <TitleText>RadioGroup and Select</TitleText>
     <RadioGroup label="Size" value={size} options={sizes} onValueChanged=<State.Update size={action.value} /> />
     <Column gap=6>
@@ -211,7 +214,7 @@ component <Choices extends UIElement /> = {
 component <Sliders extends UIElement /> = {
   state { volume: float64 = 40 saved: float64 = 40 rating: float64 = 3 }
 
-  <Panel>
+  <Panel ...props>
     <TitleText>Slider</TitleText>
     <Column gap=6>
       <Setting label="Volume"><Body muted=true>{volume + ", saved " + saved}</Body></Setting>
@@ -246,7 +249,7 @@ component <PieceView extends UIElement
 /> = {
   state { interaction: Interaction = <Interaction /> startX: float64 = 0 startY: float64 = 0 }
 
-  <DragArea
+  <DragArea ...props
     label={piece.label} x={piece.x} y={piece.y} width=80 height=56
     onDragged=<PieceView.Moved
       id={piece.id} x={startX + action.translation.x} y={startY + action.translation.y}
@@ -259,12 +262,12 @@ component <PieceView extends UIElement
     />
   >
     <Box
-      cornerRadius=10 background=<Paint.color color={piece.color} /> transition=<Transition /> borderWidth=3
-      border=<Paint.color color={if interaction.focused { env.color.text.normal } else { piece.color }} />
+      cornerRadius=10 background={piece.color} transition=<Transition /> borderWidth=3
+      border={if interaction.focused { env.color.text.normal } else { piece.color }}
       shadows=<Shadow color=#00000055 y={if interaction.pressed { 6.0 } else { 1.0 }} blur={if interaction.pressed { 12.0 } else { 3.0 }} />
     >
       <Row alignItems=center justifyContent=center>
-        <Text fontSize=14 fontWeight=600 fill=<Paint.color color=#ffffff />>{piece.label}</Text>
+        <Text fontSize=14 fontWeight=600 fill=#ffffff>{piece.label}</Text>
       </Row>
     </Box>
   </DragArea>
@@ -273,7 +276,7 @@ component <PieceView extends UIElement
 component <Board extends UIElement /> = {
   state { placed: Piece+ = {pieces} zoom: float64 = 100 }
 
-  <Panel>
+  <Panel ...props>
     <TitleText>DragArea on a canvas</TitleText>
     <Canvas
       viewBox=<ViewBox width={38000 / zoom} height={18000 / zoom} /> clipToBounds=true cornerRadius=10
@@ -303,7 +306,7 @@ component <Board extends UIElement /> = {
 component <Dialogs extends UIElement /> = {
   state { open: boolean = false name: string = "" size: string = "m" saved: string = "" }
 
-  <Panel>
+  <Panel ...props>
     <TitleText>Dialog</TitleText>
     <Row gap=12 alignItems=center>
       <Button variant=outline onTapped=<State.Update open=true />>Edit order</Button>
@@ -359,7 +362,7 @@ component <Swatch extends UIElement
 /> = {
   state { interaction: Interaction = <Interaction /> }
 
-  <PressArea
+  <PressArea ...props
     label={choice.label} role=radio checked={checked} onTapped=<Swatch.Chosen choice={choice} />
     onInteractionChanged=<State.Update interaction={action.interaction} />
   >
@@ -383,7 +386,7 @@ export component <Demo /> = {
   state { theme: string = "portable" brand: BrandChoice = <BrandChoice label="The theme's own" /> dark: boolean = false }
 
   <Column
-    grow=1 env.colorMode={if dark { design.ColorMode.dark } else { design.ColorMode.light }}
+    grow=1 env.colorMode={if dark { design.ColorMode.dark } else { light }}
     env.brand={brand.color}
   >
     <Themed theme={theme} brand={brand} dark={dark}
@@ -398,7 +401,7 @@ component <Themed extends UIElement
   theme: string brand: BrandChoice dark: boolean
   emits { ThemeChanged { value: string } BrandChanged { choice: BrandChoice } DarkChanged { on: boolean } }
 /> = {
-  <Column grow=1>
+  <Column ...props grow=1>
     provide env with themeOf(theme) with looksOf(theme) {
       <Page theme={theme} brand={brand} dark={dark}
         onThemeChanged=<Themed.ThemeChanged value={action.value} />
@@ -413,7 +416,7 @@ component <Page extends UIElement
   theme: string brand: BrandChoice dark: boolean
   emits { ThemeChanged { value: string } BrandChanged { choice: BrandChoice } DarkChanged { on: boolean } }
 /> = {
-  <Row justifyContent=center background={paint(env.color.background)} grow=1>
+  <Row ...props justifyContent=center background={paint(env.color.background)} grow=1>
     <Column padding=20 gap=16 grow=1 minWidth=0 maxWidth=600>
       <Panel>
         <Column gap=6>

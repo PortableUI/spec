@@ -4,31 +4,31 @@ import "../nx/layout.nx"
 
 /// A small chart as wide as you like.
 component <Trend extends UIElement width: Length /> = {
-  <Canvas
+  <Canvas ...props
     width={width}
     height=48
     accessibility=<Accessibility label="Visits, up 12%" />
   >
     <Line
       x1=0
-      y1={percent(100)}
-      x2={percent(100)}
-      y2={percent(100)}
-      stroke=<Paint.color color=#9ca3af />
+      y1=100%
+      x2=100%
+      y2=100%
+      stroke=#9ca3af
     />
     <Polyline
       points={
-        <Point x=0 y={percent(80)} />
-        <Point x={percent(25)} y={percent(45)} />
-        <Point x={percent(50)} y={percent(60)} />
-        <Point x={percent(75)} y={percent(35)} />
-        <Point x={percent(100)} y={percent(40)} />
+        <Point x=0 y=80% />
+        <Point x=25% y=45% />
+        <Point x=50% y=60% />
+        <Point x=75% y=35% />
+        <Point x=100% y=40% />
       }
-      stroke=<Paint.color color=#2563eb />
+      stroke=#2563eb
       strokeWidth=3
       strokeLineJoin=round
     />
-    <TextLine x={percent(100)} y=10 textAnchor=end fontSize=12>+12%</TextLine>
+    <TextLine x=100% y=10 textAnchor=end fontSize=12>+12%</TextLine>
   </Canvas>
 }
 

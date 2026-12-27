@@ -12,7 +12,7 @@ import "../nx/graphics.nx"
     r=36
     startAngle=0
     sweepAngle=90
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=10
     strokeLineCap=butt
   />
@@ -23,7 +23,7 @@ import "../nx/graphics.nx"
     r=36
     startAngle=0
     sweepAngle=-90
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=10
     strokeLineCap=round
   />
@@ -34,7 +34,7 @@ import "../nx/graphics.nx"
     r=36
     startAngle=135
     sweepAngle=270
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=10
     strokeLineCap=square
   />
@@ -45,7 +45,7 @@ import "../nx/graphics.nx"
     r=36
     startAngle=0
     sweepAngle=360
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=10
     strokeLineCap=butt
   />
@@ -56,7 +56,7 @@ import "../nx/graphics.nx"
     r=36
     startAngle=135
     sweepAngle=0
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=10
     strokeLineCap=round
   />

@@ -40,12 +40,11 @@ let readable(under: design.Color, contrast: float64): design.Color = {
 let search(
   brand: colors.OklchChannels, under: design.Color, contrast: float64, low: float64, enough: float64, times: int
 ): design.Color = {
-  if times == 0 { toneOf(brand, enough) } else {
-    if colors.contrastRatio(toneOf(brand, (low + enough) / 2), under) >= contrast {
+  if {
+    times == 0 => toneOf(brand, enough)
+    colors.contrastRatio(toneOf(brand, (low + enough) / 2), under) >= contrast =>
       search(brand, under, contrast, low, (low + enough) / 2, times - 1)
-    } else {
-      search(brand, under, contrast, (low + enough) / 2, enough, times - 1)
-    }
+    else => search(brand, under, contrast, (low + enough) / 2, enough, times - 1)
   }
 }
 
@@ -182,7 +181,7 @@ export let <PortableSwitch checked: boolean enabled: boolean interaction: Intera
           <Tint interaction={interaction} cornerRadius=14 />
           <Row
             paddingHorizontal=4 alignItems=center
-            justifyContent={if checked { JustifyContent.end } else { JustifyContent.start }}
+            justifyContent={if checked { end } else { start }}
           >
             <Box
               width=20 height=20 cornerRadius=10 background={paint(env.color.surface)}
@@ -239,7 +238,7 @@ export let <PortableSlider fraction: float64 enabled: boolean interaction: Inter
       <Box
         width={env.control.thumb} height={env.control.thumb}
         transition=<Transition
-          movement={if interaction.pressed { <Timing.none /> } else { <Timing.spring duration=250 /> }}
+          movement={if interaction.pressed { none } else { <Timing.spring duration=250 /> }}
         />
       >
         <Ring visible={interaction.focused} cornerRadius={env.radius.full}>

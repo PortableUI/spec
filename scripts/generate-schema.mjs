@@ -147,6 +147,13 @@ export function generateSchema(part) {
 
   const caseSchema = ({ name, properties, doc }) => ({ ...objectSchema(properties, name), ...described(doc) });
 
+  /** A length without a unit, which JSON writes as just the number. */
+  function plainLength(cases) {
+    const [value] = cases.find(({ name }) => name === 'length').properties;
+    const { type, bounds } = declarations.get(value.type);
+    return typeSchema(type, bounds);
+  }
+
   function declarationSchema(declaration) {
     const { name, kind, type, bounds, properties, cases } = declaration;
     if (name === 'Color') {
@@ -154,11 +161,11 @@ export function generateSchema(part) {
     }
     if (name === 'CanvasCoordinate' || name === 'CanvasLength') {
       const pattern = name === 'CanvasLength' ? '^\\d+(\\.\\d+)?%$' : '^-?\\d+(\\.\\d+)?%$';
-      return { oneOf: [typeSchema(type, bounds), { type: 'string', pattern }], ...described(declaration.doc) };
+      return { oneOf: [plainLength(cases), { type: 'string', pattern }], ...described(declaration.doc) };
     }
     if (name === 'GridLength') {
       const written = [{ const: 'auto' }, { type: 'string', pattern: '^\\d+(\\.\\d+)?(fr|%)$' }];
-      return { oneOf: [typeSchema(type, bounds), ...written], ...described(declaration.doc) };
+      return { oneOf: [plainLength(cases), ...written], ...described(declaration.doc) };
     }
     switch (kind) {
       case 'alias': {

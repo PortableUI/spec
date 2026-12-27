@@ -3,6 +3,6 @@ import "../../graphics/nx/graphics.nx"
 import "../nx/layout.nx"
 
 <Row gap=8 alignItems=center>
-  <Circle r=5 fill=<Paint.color color=#16a34a /> />
+  <Circle r=5 fill=#16a34a />
   <Text>Online</Text>
 </Row>

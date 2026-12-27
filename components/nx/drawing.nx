@@ -7,12 +7,12 @@ import "@nx/color" as colors
 import "@nx/design" as design
 
 /// A color to paint with. Tokens can be outside sRGB, and #rrggbb can't.
-export let paint(color: design.Color): Paint = { <Paint.color color={colors.toGamut(color)} /> }
+export let paint(color: design.Color): Paint = { colors.toGamut(color) }
 
 /// The same color, but see-through. 0 can't be seen.
 export let faded(color: design.Color, alpha: float64): Paint = { paint(colors.withAlpha(color, alpha)) }
 
-export let clear: Paint = <Paint.color color=#00000000 />
+export let clear: Paint = #00000000
 
 /// A look with a ring over its edge while it is focused. The ring takes no space, so nothing moves.
 export let <FocusRing
@@ -34,7 +34,7 @@ export let <Tint
 />: UIElement =
   <Box
     background={paint(color)} cornerRadius={cornerRadius} transition=<Transition />
-    opacity={if interaction.pressed { 0.16 } else { if interaction.hovered { 0.08 } else { 0.0 } }}
+    opacity={if { interaction.pressed => 0.16 interaction.hovered => 0.08 else => 0.0 }}
   />
 
 /// One line of text in the size of a control's label.

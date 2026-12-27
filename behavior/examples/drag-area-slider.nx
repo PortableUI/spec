@@ -17,10 +17,10 @@ export component <Example /> = {
       onInteractionChanged=<State.Update focused={action.interaction.focused} />
     >
       <Row
-        height=24 cornerRadius=6 borderWidth=2 clipToBounds=true background=<Paint.color color=#dbeafe />
-        border=<Paint.color color={if focused { #111827 } else { #dbeafe }} />
+        height=24 cornerRadius=6 borderWidth=2 clipToBounds=true background=#dbeafe
+        border={if focused { #111827 } else { #dbeafe }}
       >
-        <Box grow={value} background=<Paint.color color=#2563eb /> />
+        <Box grow={value} background=#2563eb />
         <Box grow={100 - value} />
       </Row>
     </DragArea>

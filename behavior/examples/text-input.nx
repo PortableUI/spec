@@ -11,8 +11,8 @@ export component <Example /> = {
 
   <Column gap=8>
     <Box
-      cornerRadius=8 borderWidth=2 background=<Paint.color color=#ffffff />
-      border=<Paint.color color={if focused { #2563eb } else { #d1d5db }} />
+      cornerRadius=8 borderWidth=2 background=#ffffff
+      border={if focused { #2563eb } else { #d1d5db }}
     >
       <TextInput
         label="Name" placeholder="Type, then Enter" value={name}

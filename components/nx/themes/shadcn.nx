@@ -68,7 +68,7 @@ let faintShadow: Shadow = <Shadow color=#0000000d y=1 blur=2 />
 let field(hovered: boolean = false): Paint = {
   if env.colorMode is {
     light => clear
-    dark => if hovered { <Paint.color color=#ffffff13 /> } else { <Paint.color color=#ffffff0b /> }
+    dark => if hovered { #ffffff13 } else { #ffffff0b }
   }
 }
 
@@ -135,7 +135,7 @@ export let <ShadcnSwitch checked: boolean enabled: boolean interaction: Interact
         />
         <Row
           paddingHorizontal=1 alignItems=center
-          justifyContent={if checked { JustifyContent.end } else { JustifyContent.start }}
+          justifyContent={if checked { end } else { start }}
         >
           <Box
             width=16 height=16 cornerRadius=8 transition=<Transition />
@@ -190,12 +190,12 @@ export let <ShadcnSlider fraction: float64 enabled: boolean interaction: Interac
       <Box
         width={env.control.thumb} height={env.control.thumb}
         transition=<Transition
-          movement={if interaction.pressed { <Timing.none /> } else { <Timing.spring duration=250 /> }}
+          movement={if interaction.pressed { none } else { <Timing.spring duration=250 /> }}
         />
       >
         <Ring visible={interaction.focused} cornerRadius={env.radius.full}>
           <Box
-            cornerRadius={env.radius.full} background=<Paint.color color=#ffffff /> border={paint(env.control.selected)}
+            cornerRadius={env.radius.full} background=#ffffff border={paint(env.control.selected)}
             shadows=<Shadow color=#0000001a y=1 blur=3 />
           />
         </Ring>

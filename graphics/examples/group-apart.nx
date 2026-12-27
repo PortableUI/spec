@@ -9,14 +9,14 @@ import "../nx/graphics.nx"
     cx=60
     cy=60
     r=36
-    fill=<Paint.color color=#2563eb />
+    fill=#2563eb
     opacity=0.5
   />
   <Circle
     cx=100
     cy=60
     r=36
-    fill=<Paint.color color=#f59e0b />
+    fill=#f59e0b
     opacity=0.5
   />
 </Canvas>

@@ -17,15 +17,14 @@ export type Angle = float64 where finite
 export type Length = float64 where finite && >= 0.0
 
 /// A coordinate that can also be a percentage of the canvas, written "50%" in JSON. 0% is its left or top edge.
-export type CanvasCoordinate = float64 where finite
+export type CanvasCoordinate =
+  | implicit length { value: Coordinate }
+  | percent { value: Coordinate } units { % }
 
 /// A length that can also be a percentage of the canvas's width or height, written "50%" in JSON.
-export type CanvasLength = float64 where finite && >= 0.0
-
-/// A percentage of the canvas. NX can't yet write 50% where a number is expected, so this stands for it with a number
-/// far too large to be a real place, which becomes "50%" in the JSON. It has four decimals. Do sums inside the brackets,
-/// as in percent(40 + 10): a number added to the result is lost, without an error.
-export let percent(value: float64): float64 = { 1.0e300 + value * 1.0e290 }
+export type CanvasLength =
+  | implicit length { value: Length }
+  | percent { value: Length } units { % }
 
 /// A color at a place along a gradient.
 export type GradientStop = {
@@ -39,7 +38,7 @@ export type GradientUnits = box | local
 
 /// A color or a gradient. As JSON, a plain color is just its string.
 export type Paint =
-  | color { color: Color }
+  | implicit color { color: Color }
   /// Changes along the line from (x1, y1) to (x2, y2).
   | linearGradient {
       x1: Coordinate = 0          /// The start, across.

@@ -106,10 +106,10 @@ import "../nx/graphics.nx"
       />
     />
   </Group>
-  <TextLine x=113 y=120 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=113 y=120 textAnchor=middle fontSize=11 fill=#4b5563>
     units: box
   </TextLine>
-  <TextLine x=363 y=120 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=363 y=120 textAnchor=middle fontSize=11 fill=#4b5563>
     units: local
   </TextLine>
 </Canvas>

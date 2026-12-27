@@ -1052,10 +1052,10 @@
           "type": "object",
           "properties": {
             "position": {
-              "$ref": "#/$defs/Point"
+              "$ref": "#/$defs/Offset"
             },
             "translation": {
-              "$ref": "#/$defs/Point"
+              "$ref": "#/$defs/Offset"
             }
           },
           "description": "It was pressed, or the pointer moved since. position is where in the area, from 0 to 1 across and down. translation is how far that is from where it was pressed, in the coordinates of the parent."
@@ -2210,6 +2210,25 @@
       "type": "number",
       "minimum": 1,
       "description": "Counted in stroke widths."
+    },
+    "Offset": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/Coordinate",
+          "description": "To the right."
+        },
+        "y": {
+          "$ref": "#/$defs/Coordinate",
+          "description": "Down."
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "description": "How far across and down."
     },
     "Offstage": {
       "type": "object",

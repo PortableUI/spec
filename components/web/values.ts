@@ -2,16 +2,16 @@ import { Occurrence, type HostMirror, type MValue } from '@nx-lang/value-stream'
 
 type Fields = Record<string, unknown>;
 
-/** What `percent`, `fr` and `auto` in the NX files make of 0%, 0fr and auto. Each percent more adds 1e290, and each share 1e190. */
-const percent = 1e300;
-const share = 1e200;
-const auto = 1e100;
+/** What an element has after the number of a percentage, and after that of a share of a grid. */
+const units: Record<string, string> = { percent: '%', share: 'fr' };
+/** The names of the cases of a length, a coordinate or a grid's size. */
+const sizeCase = /(^|\.)(CanvasCoordinate|CanvasLength|GridLength)\./;
 
 /** What an NX session shows, as the element that the spec's JSON describes. A handler is the number that names it. */
 export function toElement(mirror: HostMirror): unknown {
   const last = (name: string) => name.split('.').at(-1)!;
   const record = (type: number, fields: Iterable<readonly [number, MValue]>): unknown => {
-    const { name, kind, fields: declared } = mirror.types[type];
+    const { name, fields: declared } = mirror.types[type];
     const values: Fields = {};
     for (const [index, field] of fields) {
       const value = read(field);
@@ -25,6 +25,9 @@ export function toElement(mirror: HostMirror): unknown {
     if (/(^|\.)(srgb|displayP3|oklab|oklch)$/.test(name) && 'alpha' in values) {
       return cssColor(last(name), values as Record<string, number>);
     }
+    if (sizeCase.test(name)) {
+      return last(name) === 'length' ? values.value : `${values.value}${units[last(name)]}`;
+    }
     return /(^|\.)color$/.test(name) && 'color' in values ? values.color : { type: last(name), ...values };
   };
   const read = (value: MValue): unknown => {
@@ -34,13 +37,14 @@ export function toElement(mirror: HostMirror): unknown {
       case 'int':
         return Number(value.v);
       case 'float':
-        return size(value.v);
+        return value.v;
       case 'case': {
-        // `Timing.none` is an object, because the other cases of `Timing` are. A case of a plain list of names is a string.
+        // `Timing.none` is an object, because the other cases of `Timing` are. A case of a plain list of names is a string,
+        // and so is `GridLength.auto`.
         const { name, cases } = mirror.types[value.type];
         const others = cases.map((other) => `${name}.${other}`);
         const isObject = mirror.types.some((type) => others.includes(type.name));
-        return isObject ? { type: cases[value.index] } : cases[value.index];
+        return isObject && !sizeCase.test(`${name}.`) ? { type: cases[value.index] } : cases[value.index];
       }
       case 'node': {
         const node = mirror.node(value.key)!;
@@ -60,21 +64,6 @@ export function toElement(mirror: HostMirror): unknown {
     }
   };
   return read(mirror.root!);
-}
-
-export function size(value: number): number | string {
-  if (value === auto) {
-    return 'auto';
-  }
-  if (Math.abs(value) < auto / 1e10) {
-    return value;
-  }
-  const [zero, unit] = value > percent / 2 ? [percent, '%'] : [share, 'fr'];
-  const count = Number(((value - zero) / (zero / 1e10)).toFixed(4));
-  if (Math.abs(count) > 1e6) {
-    throw new Error('A percentage, a share or auto was used in a sum. Do the sum first, as in percent(40 + 10)');
-  }
-  return `${count}${unit}`;
 }
 
 function cssColor(space: string, { alpha, ...c }: Record<string, number>): string {

@@ -12,8 +12,8 @@ import "../nx/graphics.nx"
     innerRadius=27
     startAngle=-90
     sweepAngle=250
-    fill=<Paint.color color=#bfdbfe />
-    stroke=<Paint.color color=#2563eb />
+    fill=#bfdbfe
+    stroke=#2563eb
     strokeWidth=3
   />
 </Canvas>

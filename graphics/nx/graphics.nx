@@ -123,18 +123,18 @@ export external component <Path extends FilledShape
 
 /// One line of text in one style, placed at a point.
 export external component <TextLine extends GraphicsElement
-  x: CanvasCoordinate = 0                      /// Where the text is placed, across.
-  y: CanvasCoordinate = 0                      /// Where the text is placed, down.
-  textAnchor: TextAnchor = start               /// Which part is at x.
-  verticalAnchor: VerticalAnchor = baseline    /// Which part is at y.
-  fontSize: Length = 16                        /// In logical units.
-  fontWeight: int where in 1..=1000 = 400      /// 400 is regular, and 700 is bold.
-  fontFamily?: string                          /// Without it, the app's usual font.
-  fontStyle: FontStyle = normal                /// Upright or slanted.
-  letterSpacing: float64 where finite = 0      /// Extra space after each letter.
-  fill: Paint = <Paint.color color=#000000 />  /// What the letters are painted with.
-  shadows?: Shadow+                            /// The first is on top.
-  content text: string                         /// Every space counts. A line break is one.
+  x: CanvasCoordinate = 0                    /// Where the text is placed, across.
+  y: CanvasCoordinate = 0                    /// Where the text is placed, down.
+  textAnchor: TextAnchor = start             /// Which part is at x.
+  verticalAnchor: VerticalAnchor = baseline  /// Which part is at y.
+  fontSize: Length = 16                      /// In logical units.
+  fontWeight: int where in 1..=1000 = 400    /// 400 is regular, and 700 is bold.
+  fontFamily?: string                        /// Without it, the app's usual font.
+  fontStyle: FontStyle = normal              /// Upright or slanted.
+  letterSpacing: float64 where finite = 0    /// Extra space after each letter.
+  fill: Paint = #000000                      /// What the letters are painted with.
+  shadows?: Shadow+                          /// The first is on top.
+  content text: string                       /// Every space counts. A line break is one.
 />
 
 /// A picture, scaled to fit a box. It is centered, and cut off at the edges.

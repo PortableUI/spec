@@ -12,7 +12,7 @@ export component <Example /> = {
 
   <Canvas
     viewBox=<ViewBox width=180 height=140 />
-    background=<Paint.color color=#f3f4f6 /> cornerRadius=8 clipToBounds=true
+    background=#f3f4f6 cornerRadius=8 clipToBounds=true
   >
     <DragArea
       label="Card" x={x} y={y}
@@ -25,10 +25,10 @@ export component <Example /> = {
       onStepped=<State.Update x={x + action.x * 10} y={y + action.y * 10} />
     >
       <Box
-        padding=10 cornerRadius=8 borderWidth=2 background=<Paint.color color=#2563eb />
-        border=<Paint.color color={if focused { #111827 } else { #2563eb }} />
+        padding=10 cornerRadius=8 borderWidth=2 background=#2563eb
+        border={if focused { #111827 } else { #2563eb }}
       >
-        <Text fill=<Paint.color color=#ffffff />>Drag me</Text>
+        <Text fill=#ffffff>Drag me</Text>
       </Box>
     </DragArea>
   </Canvas>
