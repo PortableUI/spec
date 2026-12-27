@@ -14,9 +14,11 @@ These are the known limits of what it draws:
 
 - **`enter` and `exit`** aren't there yet, and what is in a layout moves only in [the trial of components](../components).
 - **A gradient on a `Path` or a `TextLine`** uses the box that the browser finds. There, a linear one is slanted in a wide box, and
-  a level line isn't drawn.
-- **A `Path`** can't be placed in a layout.
-- **The `transform` of a `GridRow`** isn't drawn.
+  a level line isn't drawn. A conic one uses the whole canvas.
+- **A `Path`** can't be placed in a layout, and neither can a `Group` with a `Path` or text in it.
+- **In a layout,** the `clip` of an `Image` or a `TextLine` isn't drawn, and neither are the `shadows` of a `Text` or a `TextLine`. A
+  gradient on text or on a container is an error.
+- **A `GridRow`** has no `transform`, and a screen reader doesn't get its label.
 - **Right to left** isn't tested.
 
 ```sh

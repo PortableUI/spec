@@ -1,0 +1,17 @@
+{
+  "description": "A Canvas gets its width from its height after the limits",
+  "width": 200,
+  "element": {"type": "Column", "alignItems": "start", "gap": 5, "children": [
+    {"type": "Canvas", "viewBox": {"width": 100, "height": 50}, "height": 80, "maxHeight": 40},
+    {"type": "Canvas", "viewBox": {"width": 100, "height": 50}, "height": 20, "minHeight": 40},
+    {"type": "Canvas", "viewBox": {"width": 100, "height": 50}, "height": 10, "padding": 10},
+    {"type": "Canvas", "viewBox": {"width": 100, "height": 50}, "height": 40, "padding": 5}
+  ]},
+  "places": {
+    "": [0, 0, 200, 155],
+    "/children/0": [0, 0, 80, 40],
+    "/children/1": [0, 45, 80, 40],
+    "/children/2": [0, 90, 20, 20],
+    "/children/3": [0, 115, 70, 40]
+  }
+}

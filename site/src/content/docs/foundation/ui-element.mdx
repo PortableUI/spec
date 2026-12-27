@@ -19,7 +19,7 @@ Every element is a `UIElement`, from a `Circle` to a `Row`, and has these proper
   the two. It has to be unique among siblings, not in the whole tree.
 - **An element is the same one as before** if it has the same type, the same parent and the same `key`. Without a key, its
   position among all its siblings has to be the same instead. Any other element is new, and one that has no match is removed.
-  If two siblings have the same key, only the first one's counts.
+  If two siblings of the same type have the same key, only the first one's counts.
 - **`transform`** is described in [Transforms](/foundation/transforms/).
 - **`transition`, `enter` and `exit`** are described in [Animation](/foundation/animation/).
 - **`grow`, `alignSelf` and `justifySelf`** are for the [container that the element is in](/layout/placing/).

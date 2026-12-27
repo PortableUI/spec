@@ -22,8 +22,7 @@ A number may differ by 0.001, and each color channel by 1 out of 255.
 
 To run them, an engine needs a clock that the test can move, and a way to read a value as it is shown. While something
 moves, it shouldn't draw an extra frame right after an update, because an app doesn't either.
- An engine that
-can't run a test should report it as skipped, not passed.
+An engine that can't run a test should report it as skipped, not passed.
 
 | Runs them | How |
 | --- | --- |

@@ -173,11 +173,14 @@ impl Items {
             let place = tree.place(id);
             match item.kind {
                 ItemKind::Fill => item.control.measure(Size::new(place.width, place.height)),
-                ItemKind::Text(_) => item.control.measure(Size::new(place.width, f64::INFINITY)),
+                ItemKind::Text(_) => {
+                    let width = item.natural.filter(|&natural| fits(natural, place.width)).map_or(place.width, |natural| natural.width.max(place.width));
+                    item.control.measure(Size::new(width, f64::INFINITY));
+                }
                 ItemKind::Control => {
                     // FerroUI cuts off a size at the space that it was measured in, and so doesn't tell when a control
                     // wants more later. One that fits is measured without a limit for that reason.
-                    let fits = item.natural.is_some_and(|natural| natural.width <= place.width);
+                    let fits = item.natural.is_some_and(|natural| fits(natural, place.width));
                     let width = if fits { f64::INFINITY } else { place.width };
                     item.control.measure(Size::new(width, f64::INFINITY));
                     if item.control.desired_size().height > place.height {
@@ -214,12 +217,17 @@ impl Items {
     }
 }
 
+/// Whether a text or a control fits. The layout's sums are rounded, so it may be a hair too wide.
+fn fits(size: Size, width: f64) -> bool {
+    size.width <= width + 1e-6
+}
+
 impl Measure for Items {
     fn measure(&mut self, id: Id, width: f64) -> LayoutSize {
         let mut size = self.natural(id);
         if let Some(Some((_, item))) = self.0.get(id.index()) {
             // A text that fits is as high in a wider space.
-            if width.is_finite() && !(matches!(item.kind, ItemKind::Text(_)) && width >= size.width) {
+            if width.is_finite() && !(matches!(item.kind, ItemKind::Text(_)) && fits(size, width)) {
                 item.control.measure(Size::new(width, f64::INFINITY));
                 size = item.control.desired_size();
             }

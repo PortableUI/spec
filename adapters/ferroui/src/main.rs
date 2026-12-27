@@ -75,8 +75,8 @@ impl Track {
         }
     }
     /// Without a time, it starts with the next frame. Only a value at rest waits, and a new target doesn't make the
-    /// wait longer.
-    fn retarget(&mut self, t: Vec<f64>, tm: Value, now: Option<f64>, delay: f64) {
+    /// wait longer. Without a delay, there is no transition, and a wait is over.
+    fn retarget(&mut self, t: Vec<f64>, tm: Value, now: Option<f64>, delay: Option<f64>) {
         if t == self.target {
             return;
         }
@@ -84,9 +84,9 @@ impl Track {
         self.v0 = self.speed.clone();
         self.target = t;
         self.timing = tm;
-        if !self.waiting {
-            self.waiting = !self.active && delay > 0.;
-            self.delay = if self.waiting { delay } else { 0. };
+        if !self.waiting || delay.is_none() {
+            self.waiting = !self.active && delay > Some(0.);
+            self.delay = delay.filter(|_| self.waiting).unwrap_or(0.);
             self.start = now.map(|now| now + self.delay);
         }
         self.active = true
@@ -269,7 +269,8 @@ impl View {
                         _ => PenLineCap::Flat,
                     });
                     a.set_start_angle(n(o, "startAngle", 0.));
-                    let (now, delay) = (self.now.get(), n(&o["transition"], "delay", 0.));
+                    let transition = o.get("transition").filter(|it| !it.is_null());
+                    let (now, delay) = (self.now.get(), transition.map(|it| n(it, "delay", 0.)));
                     sweep.retarget(vec![n(o, "sweepAngle", 0.)], timing(o, "movement", "spring"), now, delay);
                     col.retarget(color, timing(o, "appearance", "tween"), now, delay);
                 }

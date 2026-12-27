@@ -85,7 +85,6 @@ function isException(root, places, browser) {
       (e.minColumnWidth !== undefined && (spans(e) || has(e, 'minWidth', 'maxWidth'))) ||
       (e.type === 'Row' && children.some(({ child }) => has(child, 'maxWidth'))) ||
       (isLayered && children.some(({ child }) => has(child, 'minWidth'))) ||
-      cells.some((child) => has(child, 'minWidth')) ||
       new Set(cells.filter(({ rowSpan }) => rowSpan > 1).map((child) => resizes(child) && !has(child, 'height'))).size > 1 ||
       [...rows.map(({ height }) => height), ...(e.columns ?? [])].includes('0fr') ||
       // Only for a container does it matter where its own baseline comes from.

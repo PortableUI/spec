@@ -23,7 +23,22 @@ const handedOn = ['key', 'grow', 'alignSelf', 'justifySelf', 'columnSpan', 'rowS
 const percent = 1e300;
 const share = 1e200;
 const auto = 1e100;
-const count = (value, zero) => Number(((value - zero) / (zero / 1e10)).toFixed(4));
+
+/** A length, a coordinate or a grid's size in the form JSON gives it. */
+export function size(value) {
+  if (value === auto) {
+    return 'auto';
+  }
+  if (Math.abs(value) < auto / 1e10) {
+    return value;
+  }
+  const [zero, unit] = value > percent / 2 ? [percent, '%'] : [share, 'fr'];
+  const count = Number(((value - zero) / (zero / 1e10)).toFixed(4));
+  if (Math.abs(count) > 1e6) {
+    throw new Error('A percentage, a share or auto was used in a sum. Do the sum first, as in percent(40 + 10)');
+  }
+  return `${count}${unit}`;
+}
 
 const typeName = ({ $type }) => $type.split('.').at(-1);
 
@@ -63,14 +78,8 @@ function json(value, schema, defs) {
   if (Array.isArray(value)) {
     return value.map((item) => json(item, schema.items, defs));
   }
-  if (typeof value === 'number' && value > percent / 2) {
-    return `${count(value, percent)}%`;
-  }
-  if (typeof value === 'number' && value > share / 2) {
-    return `${count(value, share)}fr`;
-  }
-  if (value === auto) {
-    return 'auto';
+  if (typeof value === 'number') {
+    return size(value);
   }
   if (typeof value !== 'object') {
     return value;

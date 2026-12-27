@@ -26,6 +26,7 @@ Items can follow each other in, if each has a longer `delay` than the one before
 
 - **Each value waits by itself,** and only if it is at rest. One that is already moving turns to its new target at once.
 - **A new target during the wait** replaces the old one, and doesn't make the wait longer.
+- **Without a `transition`,** the new version of an element ends the wait, and its values change at once.
 - **It also counts for `none`,** for `enter` and `exit`, and with reduced motion.
 
 ## Arrival and removal
@@ -37,9 +38,11 @@ Items can follow each other in, if each has a longer `delay` than the one before
 - **They use the element's own `transition`.** `opacity` belongs to appearance, and the rest to movement. An element without
   one comes and goes at once.
 - **The elements of the first canvas** are there from the start, without entering.
-- **They come on top of the element's own look.** Its `opacity` is multiplied with this one, and it is moved and scaled after its
-  own `transform`.
-- **The scale is about the center** of the box around it, [the one that gradients use](/foundation/paint/#units).
+- **They come on top of the element's own look.** Its `opacity` is multiplied with this one. Its own `transform` comes first, then
+  the scale, and then `x` and `y`, which aren't scaled.
+- **The scale is about the center of the element,** wherever its own `transform` puts that. For a shape, it is the center of
+  [the box that gradients use](/foundation/paint/#units). For an `Image`, a `Canvas` or a container, it is that of the whole
+  element. For a `Group`, it is that of the box around its children, with their transforms.
 - **An element that appears inside another new one** enters too, by its own `enter`. One that is removed with its parent is a
   part of the parent's exit, and has none of its own.
 - **During its exit,** an element is still in front of the sibling that was before it, and behind the one that was after it. It
@@ -48,8 +51,9 @@ Items can follow each other in, if each has a longer `delay` than the one before
 ## Rules
 
 - **Together:** all changes in one update start on the same frame.
-- **Time starts with the update,** not with the frame after it. A program may send a new target on every frame, and the value
-  still has to move.
+- **Time starts with the update.** An engine may count from a frame next to it instead: the last one if something is moving, and
+  otherwise the next one. With the next one each time, a value would never move for a program that sends a new target on every
+  frame.
 - **Interruption:** a new target starts from the value on screen. A spring keeps its current speed, and a tween starts
   over. A spring that takes over from a tween starts without speed.
 - **Same target again:** nothing restarts, even with another `transition`.

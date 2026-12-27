@@ -1,13 +1,14 @@
 {
-  "description": "Text that gets the width it asks for has no extra line, whatever the rounding",
-  "width": 1000,
+  "description": "A line of text that is too long only by a rounding error still fits",
+  "width": 500,
   "element": {"type": "Column", "alignItems": "start", "children": [
     {"type": "Box", "padding": 12, "child": {"type": "Text", "text": "Send now", "fontSize": 10.701266666666664}},
     {"type": "Row", "padding": 7.7, "gap": 0.1, "children": [{"type": "Text", "text": "xx xxx", "fontSize": 11.1}, {"type": "Text", "text": "xxx x", "fontSize": 12.3}, {"type": "Text", "text": "x xx", "fontSize": 13.7}]},
-    {"type": "Grid", "columns": ["auto", "auto"], "children": [{"type": "Text", "text": "xx xxx", "fontSize": 11.1}, {"type": "Text", "text": "xxx x", "fontSize": 12.3}]}
+    {"type": "Grid", "columns": ["auto", "auto"], "children": [{"type": "Text", "text": "xx xxx", "fontSize": 11.1}, {"type": "Text", "text": "xxx x", "fontSize": 12.3}]},
+    {"type": "Box", "padding": 10.3, "width": 65.51345999991216, "child": {"type": "Text", "text": "xx xxxxx", "fontSize": 11.22836499997804}}
   ]},
   "places": {
-    "": [0, 0, 1000, 94.4519],
+    "": [0, 0, 500, 131.8944],
     "/children/0": [0, 0, 66.8051, 40.0519],
     "/children/0/child": [12, 12, 42.8051, 16.0519],
     "/children/1": [0, 40.0519, 107.05, 35.95],
@@ -16,6 +17,8 @@
     "/children/1/children/2": [71.95, 47.7519, 27.4, 20.55],
     "/children/2": [0, 76.0019, 64.05, 18.45],
     "/children/2/children/0": [0, 76.0019, 33.3, 18.45],
-    "/children/2/children/1": [33.3, 76.0019, 30.75, 18.45]
+    "/children/2/children/1": [33.3, 76.0019, 30.75, 18.45],
+    "/children/3": [0, 94.4519, 65.5135, 37.4425],
+    "/children/3/child": [10.3, 104.7519, 44.9135, 16.8425]
   }
 }

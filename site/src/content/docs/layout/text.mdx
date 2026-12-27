@@ -21,8 +21,10 @@ Both have the same [settings for their letters](/foundation/fonts/).
 - **Lines break between words,** by the rules of [Unicode](https://www.unicode.org/reports/tr14/), and where the text has a line
   break.
 - **A word that is too long for a whole line is broken inside.** That is for text whose width is given: by its own `width`, or by
-  a parent that stretches it. Otherwise, a text is at least as wide as its longest word, and may run past the edge.
-- **Every space counts,** also several in a row.
+  a parent that stretches it. Otherwise, a text is at least as wide as its longest word, unless its `maxWidth`
+  or `minWidth` lets it be narrower, and may run past the edge.
+- **Every space counts,** also several in a row. Those at the end of a line need no room, so they never start a new one.
+- **There is always a line,** also without any text. A line break at the end starts one more.
 - **The height of a line is `fontSize` times `lineHeight`,** whatever the font. The letters sit in the middle of it, as in
   CSS.
 - **Engines may break lines in different places,** because they measure letters a little differently. Leave some room

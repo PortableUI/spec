@@ -23,6 +23,7 @@ export interface MeasuredText {
   /** From the top to the baseline of the first line. */
   baseline: number;
 }
+/** How big a text is in lines of some width. One that is up to 0.000001 too long still fits, because sums are rounded. */
 export type Measure = (text: Text | TextLine, width: number) => MeasuredText;
 
 type Side = 'width' | 'height';
@@ -66,7 +67,11 @@ export function edges(e: Container): { across: number; down: number } {
 export function canvasWidth(e: Canvas): number {
   const { across, down } = edges(e);
   const { width, height } = e.viewBox ?? { width: 0, height: 1 };
-  return e.width ?? across * 2 + (e.height === undefined ? width : (Math.max(0, e.height - down * 2) * width) / height);
+  if (e.width !== undefined || e.height === undefined) {
+    return e.width ?? across * 2 + width;
+  }
+  const tall = Math.max(e.minHeight ?? 0, Math.min(e.maxHeight ?? Infinity, e.height));
+  return across * 2 + (Math.max(0, tall - down * 2) * width) / height;
 }
 export function canvasHeight(e: Canvas, width: number): number {
   const { across, down } = edges(e);
@@ -162,21 +167,20 @@ class Node {
     return [along(naturals) + gaps + this.across * 2, alongLeast(leasts) + leastGaps + this.across * 2];
   }
 
-  /** The narrowest that a row makes it. A canvas keeps its size, like the shapes in it. */
+  /** The narrowest that a row makes it, or a column of a grid. */
   get floor(): number {
-    return isLayout(this.e) && this.e.type !== 'Canvas' && this.e.width === undefined
+    return isLayout(this.e) && this.e.width === undefined
       ? Math.max(this.e.minWidth ?? this.least, this.across * 2)
       : this.natural;
   }
 
   /** [2] Widths, from the outermost element in. */
   setWidth(width: number): void {
-    // Rounding can leave a text a hair less than it asked for, and it would then need another line.
-    this.width = [this.natural, this.least].find((asked) => Math.abs(width - asked) < 1e-6) ?? width;
+    this.width = width;
     this.#needed = undefined;
     this.#isPlaced = false;
     const { e, children } = this;
-    const inner = this.width - this.across * 2;
+    const inner = width - this.across * 2;
     if (e.type === 'Row') {
       for (const line of this.#lines(e)) {
         spread(line, inner - (e.gap ?? 0) * (line.length - 1));
@@ -456,10 +460,13 @@ function grown(line: Node[], sizes: number[], side: Side, free: number): number[
   return result;
 }
 
+/** Whether a full row makes a child narrower. A canvas keeps its size, like the shapes in it. */
+const givesWay = ({ e, natural, floor }: Node) => isLayout(e) && e.type !== 'Canvas' && natural > floor;
+
 /** Widths in a row that doesn't fit, once text and containers have given way as far as they can. */
 function narrowed(line: Node[], widths: number[], missing: number): number[] {
   const result = [...widths];
-  let open = line.map((_, i) => i).filter((i) => isLayout(line[i].e) && line[i].natural > line[i].floor);
+  let open = line.map((_, i) => i).filter((i) => givesWay(line[i]));
   let left = missing;
   while (open.length > 0) {
     // As in CSS, each gives way in proportion to the width inside its padding and border.

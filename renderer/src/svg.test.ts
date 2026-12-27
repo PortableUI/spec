@@ -72,6 +72,12 @@ test('a see-through conic gradient has its transparency in a mask, so that no sl
   assert.match(drawn, /<g mask="url\(#test-0\)"><rect [^>]*fill="#ff0000">/);
 });
 
+test('a conic gradient reaches the whole shape, also far outside the canvas', () => {
+  const fill = { type: 'conicGradient', stops: [{ offset: 0, color: '#ff0000' }, { offset: 1, color: '#0000ff' }] };
+  const [, x, width] = svg({ type: 'Rectangle', x: 1000, width: 4000, height: 50, fill } as any).match(/<pattern [^>]*?x="([^"]+)"[^>]*? width="([^"]+)"/)!;
+  assert.ok(+x < 1000 && +x + +width > 5000);
+});
+
 test('the area of a shadow holds the whole shape, also far outside the canvas', () => {
   const drawn = svg({ type: 'Rectangle', x: 1000, width: 400, height: 50, shadows: [{ color: '#000000', y: 4, blur: 8 }] });
   assert.match(drawn, /<filter id="test-0" x="979" y="-21" width="442" height="92"/);

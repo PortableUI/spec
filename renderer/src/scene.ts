@@ -158,8 +158,9 @@ function parts(e: Element): Part[] {
     };
     out.push({ name: `transform ${steps.map(({ type }) => type).join(' ')}`, group: 'movement', values, put });
   }
-  if ('fill' in e && e.fill) {
-    out.push(paintPart('fill', e.fill, (paint) => void (e.fill = paint)));
+  const fill = e.type === 'TextLine' ? (e.fill ?? '#000000') : 'fill' in e ? e.fill : undefined;
+  if (fill) {
+    out.push(paintPart('fill', fill, (paint) => void ((e as { fill?: Paint }).fill = paint)));
   }
   if ('stroke' in e && e.stroke) {
     out.push(paintPart('stroke', e.stroke, (paint) => void (e.stroke = paint)));
@@ -211,9 +212,8 @@ export class Scene {
         if (old) {
           const standard: Timing = group === 'movement' ? { type: 'spring' } : { type: 'tween' };
           const timing = e.transition ? (e.transition[group] ?? standard) : none;
-          track.aim(
-            values, this.reducedMotion && group === 'movement' ? none : timing, this.#now, e.transition?.delay
-          );
+          const delay = e.transition && (e.transition.delay ?? 0);
+          track.aim(values, this.reducedMotion && group === 'movement' ? none : timing, this.#now, delay);
         }
         put(track.shown);
         next.set(id, { track, put });

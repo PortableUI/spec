@@ -25,7 +25,7 @@ A container or [`Text`](/layout/text/) needs no size. It fits its content, unles
 
 | Element | Without a `width` or `height` |
 | --- | --- |
-| [`Canvas`](/graphics/canvas/) with a `viewBox` | The size of the view box, plus its border and padding. If one side is set, the other keeps the proportions. The height also follows from a stretched width, but not the width from a stretched height, because [widths come first](/layout/sizing-rules/#order) |
+| [`Canvas`](/graphics/canvas/) with a `viewBox` | The size of the view box, plus its border and padding. If one side is set, the other keeps the proportions. A `height` counts here after its limits. The height also follows from a stretched width, but not the width from a stretched height, because [widths come first](/layout/sizing-rules/#order) |
 | `Canvas` without a `viewBox` | Its border and padding, unless it is stretched or grows |
 | [`Image`](/graphics/image/) | Nothing, unless it is stretched or grows |
 | [`TextLine`](/graphics/text-line/) | One line of `Text` |

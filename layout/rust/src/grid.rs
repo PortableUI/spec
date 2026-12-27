@@ -1,6 +1,5 @@
 use crate::tree::{Id, Node};
 use crate::{GridLength, Kind};
-use std::collections::HashSet;
 
 /// A child of a grid in its cell, or in several. Rows and columns count from 0.
 #[derive(Clone, Copy)]
@@ -25,7 +24,8 @@ pub(crate) struct Cells {
     pub rows: Vec<GridLength>,
     /// Which of the rows each `GridRow` is.
     pub grid_rows: Vec<(Id, usize)>,
-    taken: HashSet<(usize, usize)>,
+    /// For each column, the first row in which it is free again. The rows are filled in order, so one number is enough.
+    free_from: Vec<usize>,
 }
 
 /// Whether the space decides how many columns there are.
@@ -46,6 +46,13 @@ impl Cells {
             },
             ..Default::default()
         };
+        // There are as many as each row needs, so that a heading before it can cover them all.
+        for &child in &nodes[grid.0].children {
+            if nodes[child.0].element.kind == Kind::GridRow {
+                let spans = nodes[child.0].children.iter().map(|id| nodes[id.0].element.column_span.clamp(1, LIMIT));
+                reach(&mut cells.columns, spans.sum());
+            }
+        }
 
         // The next cell for a child outside a row, and the first row that no child or row has started.
         let (mut row, mut column, mut next) = (0, 0, 0);
@@ -54,7 +61,7 @@ impl Cells {
             if e.kind == Kind::GridRow {
                 row = next;
                 column = 0;
-                cells.reach(row);
+                reach(&mut cells.rows, row + 1);
                 cells.rows[row] = e.row_height;
                 cells.grid_rows.push((child, row));
                 for &id in &nodes[child.0].children {
@@ -66,10 +73,8 @@ impl Cells {
                     cells.put(Cell { id, parent: Some(child), row, column, row_span, column_span });
                     column += column_span;
                 }
-                // A row that has more children than there are columns adds some.
-                while cells.columns.len() < column {
-                    cells.columns.push(GridLength::Auto);
-                }
+                // It needs more if children from rows above are in its way.
+                reach(&mut cells.columns, column);
                 next = row + 1;
                 (row, column) = (next, 0);
                 continue;
@@ -90,24 +95,21 @@ impl Cells {
     }
 
     fn is_free(&self, row: usize, column: usize, span: usize) -> bool {
-        (column..column + span).all(|column| !self.taken.contains(&(row, column)))
+        (column..column + span).all(|column| self.free_from.get(column).is_none_or(|&free| free <= row))
     }
 
     fn put(&mut self, cell: Cell) {
         self.all.push(cell);
-        self.reach(cell.row + cell.row_span - 1);
-        for row in cell.row..cell.row + cell.row_span {
-            for column in cell.column..cell.column + cell.column_span {
-                self.taken.insert((row, column));
-            }
-        }
+        let (end, right) = (cell.row + cell.row_span, cell.column + cell.column_span);
+        reach(&mut self.rows, end);
+        self.free_from.resize(self.free_from.len().max(right), 0);
+        self.free_from[cell.column..right].fill(end);
     }
+}
 
-    fn reach(&mut self, row: usize) {
-        if self.rows.len() <= row {
-            self.rows.resize(row + 1, GridLength::Auto);
-        }
-    }
+/// Adds columns or rows until there are at least this many.
+fn reach(tracks: &mut Vec<GridLength>, count: usize) {
+    tracks.resize(tracks.len().max(count), GridLength::Auto);
 }
 
 /// What a child needs of the columns or rows it covers.

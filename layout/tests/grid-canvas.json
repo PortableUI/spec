@@ -1,0 +1,13 @@
+{
+  "description": "A column can get narrower than the Canvas in it, down to its minWidth",
+  "width": 100,
+  "element": {"type": "Grid", "columns": ["auto", "auto"], "children": [
+    {"type": "Canvas", "viewBox": {"width": 80, "height": 40}, "minWidth": 20},
+    {"type": "Rectangle", "width": 60, "height": 20}
+  ]},
+  "places": {
+    "": [0, 0, 100, 20],
+    "/children/0": [0, 0, 40, 20],
+    "/children/1": [40, 0, 60, 20]
+  }
+}

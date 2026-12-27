@@ -42,18 +42,28 @@ const spanOf = (span = 1) => Math.min(limit, span);
 /** The cells of each child, where `count` is how many columns fit if the space decides that. */
 export function arrange(e: Grid, count = 1): Cells {
   const columns: GridLength[] = isFlexible(e) ? Array(count).fill('1fr') : [...(e.columns ?? ['auto'])];
+  const reach = (count: number) => {
+    while (columns.length < count) {
+      columns.push('auto');
+    }
+  };
+  // There are as many as each `GridRow` needs, so that a heading before it can cover them all.
+  for (const child of (e.children ?? []).filter(isRow)) {
+    reach((child.children ?? []).reduce((total, { columnSpan }) => total + spanOf(columnSpan), 0));
+  }
   const rows: Cells['rows'] = [];
   const cells: Cell[] = [];
-  const taken = new Set<string>();
+  /** For each column, the first row in which it is free again. The rows are filled in order, so one number is enough. */
+  const freeFrom: number[] = [];
   const isFree = (row: number, column: number, span: number) =>
-    Array.from({ length: span }).every((_, i) => !taken.has(`${row} ${column + i}`));
+    Array.from({ length: span }).every((_, i) => (freeFrom[column + i] ?? 0) <= row);
   const put = (cell: Cell) => {
     cells.push(cell);
     for (let row = cell.row; row < cell.row + cell.rowSpan; row++) {
       rows[row] ??= { height: 'auto' };
-      for (let column = cell.column; column < cell.column + cell.columnSpan; column++) {
-        taken.add(`${row} ${column}`);
-      }
+    }
+    for (let column = cell.column; column < cell.column + cell.columnSpan; column++) {
+      freeFrom[column] = cell.row + cell.rowSpan;
     }
   };
 
@@ -72,10 +82,8 @@ export function arrange(e: Grid, count = 1): Cells {
         put({ child: inner, parent: child, path: [i, j], row, column, rowSpan, columnSpan });
         column += columnSpan;
       });
-      // A row that has more children than there are columns adds some.
-      while (columns.length < column) {
-        columns.push('auto');
-      }
+      // It needs more if children from rows above are in its way.
+      reach(column);
       next = row + 1;
       [row, column] = [next, 0];
       return;

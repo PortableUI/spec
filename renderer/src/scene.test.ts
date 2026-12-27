@@ -118,6 +118,26 @@ test('a value at rest waits for the delay, and a new target during it does not m
   assert.equal(scene.tick(251), false);
 });
 
+test('an element that loses its transition stops waiting', () => {
+  const scene = new Scene(canvas({ type: 'Circle', r: 10 }));
+  scene.update(canvas({ type: 'Circle', r: 20, transition: { ...transition, delay: 100 } }));
+  scene.tick(0);
+  scene.update(canvas({ type: 'Circle', r: 30 }));
+  assert.equal(scene.tick(10), false);
+  assert.equal(radius(scene), 30);
+});
+
+test('a line of text without a fill fades from black', () => {
+  const at = (fill?: string) => canvas({ type: 'TextLine', text: 'a', fill, transition });
+  const scene = new Scene(at());
+  scene.update(at('#ffffff'));
+  scene.tick(0);
+  scene.tick(100);
+  assert.notEqual((scene.shown.children![0] as any).fill, '#ffffff');
+  scene.tick(5000);
+  assert.equal((scene.shown.children![0] as any).fill, '#ffffff');
+});
+
 test('a duration of 0 changes at once', () => {
   for (const type of ['spring', 'tween'] as const) {
     const at = (r: number) => canvas({ type: 'Circle', r, transition: { movement: { type, duration: 0 } } });

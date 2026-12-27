@@ -43,8 +43,9 @@ several shapes can share one gradient:
   the outside of the border, and `local` coordinates count from its top left corner.
 - **In a box that isn't square,** a radial gradient becomes an ellipse. A linear one keeps its bands square to its line, and
   a conic one its angles, as in CSS.
-- **A box with no width or height** still works for a linear gradient, such as along a horizontal `Line`. A radial one there is
-  only its last color, and so is a linear one that starts and ends at the same point.
+- **A box with no width or height** still works for a linear gradient, such as along a horizontal `Line`, and a conic one still
+  turns around its center. A radial one there is only its last color, and so is a linear one that starts and ends at the same
+  point.
 
 ## Why this way
 

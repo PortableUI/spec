@@ -5,8 +5,9 @@ import { startSession } from '@nx-lang/ir-runtime/session';
 import { HostMirror } from '@nx-lang/value-stream';
 import { elementHtml } from '@portableui/renderer/html.ts';
 import { host } from '../../scripts/nx.mjs';
+import { size as sizeInJson } from '../../scripts/generate-examples.mjs';
 import { compile } from '../web/compile.mjs';
-import { toElement } from '../web/values.ts';
+import { size, toElement } from '../web/values.ts';
 
 const entry = 'components/examples/basic.nx';
 const modules = new Map(Object.entries(compile(entry)).map(([name, bytes]) => [name, prepareNxIrModule(bytes)]));
@@ -265,5 +266,16 @@ test('a theme changes how a component looks, and not how it works', () => {
     const slider = labelled('Volume');
     assert.ok(inside(slider).some((e) => e.width === slider.paddingHorizontal * 2));
     assert.ok(labelled('Sure?') && labelled('Medium'));
+  }
+});
+
+test('a percentage, a share and auto stand for themselves, and a sum with one is an error', () => {
+  const [percent, fr, auto] = [(n) => 1e300 + n * 1e290, (n) => 1e200 + n * 1e190, 1e100];
+  for (const read of [size, sizeInJson]) {
+    assert.deepEqual([percent(0), percent(33.3333), percent(-20), fr(1), fr(0.5), auto, 12.5, -3].map(read),
+      ['0%', '33.3333%', '-20%', '1fr', '0.5fr', 'auto', 12.5, -3]);
+    for (const sum of [percent(50) + percent(10), percent(50) / 2, percent(50) / 3, -percent(50), fr(1) + fr(1), fr(1) / 3, auto * 2, auto / 2]) {
+      assert.throws(() => read(sum), /sum/);
+    }
   }
 });

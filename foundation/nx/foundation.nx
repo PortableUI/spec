@@ -23,7 +23,8 @@ export type CanvasCoordinate = float64 where finite
 export type CanvasLength = float64 where finite && >= 0.0
 
 /// A percentage of the canvas. NX can't yet write 50% where a number is expected, so this stands for it with a number
-/// far too large to be a real place, which becomes "50%" in the JSON. It has four decimals.
+/// far too large to be a real place, which becomes "50%" in the JSON. It has four decimals. Do sums inside the brackets: percent(40 + 10), and not
+/// percent(40) + 10, which is an error.
 export let percent(value: float64): float64 = { 1.0e300 + value * 1.0e290 }
 
 /// A color at a place along a gradient.

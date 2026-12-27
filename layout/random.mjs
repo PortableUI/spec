@@ -44,7 +44,7 @@ const look = () => ({
   borderWidth: maybe(0.3, () => integer(1, 4))
 });
 const word = () => 'x'.repeat(random() < 0.95 ? integer(1, 9) : integer(10, 30));
-const words = () => some(1, 9, word).join(' ');
+const words = () => some(1, 9, word).join(random() < 0.95 ? ' ' : '  ') + (random() < 0.95 ? '' : ' ');
 const fontSize = () => maybe(0.6, () => (random() < 0.8 ? pick(10, 16, 20) : 10 + random() * 10));
 
 const containers = {
@@ -96,7 +96,7 @@ const others = {
   }),
   Text: () => ({
     ...limits(),
-    text: random() < 0.9 ? words() : `${words()}\n${words()}`,
+    text: random() < 0.02 ? '' : random() < 0.9 ? words() : `${words()}\n${words()}`,
     fontSize: fontSize(),
     maxLines: maybe(0.1, () => integer(1, 3)),
     lineHeight: maybe(0.3, () => pick(1, 1.25, 2))

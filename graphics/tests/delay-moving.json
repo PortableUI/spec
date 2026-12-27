@@ -1,0 +1,12 @@
+{
+  "description": "A value that is already moving turns to its new target at once, without the delay.",
+  "canvas": "../examples/gauge-90.json",
+  "steps": [
+    { "at": 0, "update": "../examples/gauge.json" },
+    { "at": 100, "shows": { "/children/1/sweepAngle": 174.888 } },
+    { "at": 100, "update": "../examples/gauge-delayed.json" },
+    { "at": 150, "shows": { "/children/1/sweepAngle": 158.852 } },
+    { "at": 250, "shows": { "/children/1/sweepAngle": 194.417 } },
+    { "at": 1700, "shows": { "/children/1/sweepAngle": 243 } }
+  ]
+}

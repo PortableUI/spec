@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace PortableUI.Layout;
 
 /// <summary>A child of a grid in its cell, or in several. Rows and columns count from 0.</summary>
@@ -14,7 +16,10 @@ internal sealed class Cells
     public readonly List<Cell> All = [];
     public readonly List<GridLength> Columns = [];
     public readonly List<GridLength> Rows = [];
-    private readonly HashSet<(int Row, int Column)> _taken = [];
+    /// <summary>
+    /// For each column, the first row in which it is free again. The rows are filled in order, so one number is enough.
+    /// </summary>
+    private readonly List<int> _freeFrom = [];
 
     /// <summary><paramref name="count"/> is how many columns fit, if the space decides that.</summary>
     public Cells(LayoutNode grid, int count)
@@ -31,6 +36,14 @@ internal sealed class Cells
         {
             Columns.Add(GridLength.Auto);
         }
+        // There are as many as each row needs, so that a heading before it can cover them all.
+        foreach (LayoutNode child in grid.Children)
+        {
+            if (child.Kind == Kind.GridRow)
+            {
+                Reach(Columns, child.Children.Sum(inner => SpanOf(inner.ColumnSpan)));
+            }
+        }
 
         // The next cell for a child outside a row, and the first row that no child or row has started.
         int row = 0, column = 0, next = 0;
@@ -40,7 +53,7 @@ internal sealed class Cells
             {
                 row = next;
                 column = 0;
-                Reach(row);
+                Reach(Rows, row + 1);
                 Rows[row] = child.RowHeight;
                 foreach (LayoutNode inner in child.Children)
                 {
@@ -52,11 +65,8 @@ internal sealed class Cells
                     Put(new Cell(inner, child, row, column, SpanOf(inner.RowSpan), covered));
                     column += covered;
                 }
-                // A row that has more children than there are columns adds some.
-                while (Columns.Count < column)
-                {
-                    Columns.Add(GridLength.Auto);
-                }
+                // It needs more if children from rows above are in its way.
+                Reach(Columns, column);
                 next = row + 1;
                 (row, column) = (next, 0);
                 child.Row = next - 1;
@@ -83,7 +93,7 @@ internal sealed class Cells
     {
         for (int i = 0; i < span; i++)
         {
-            if (_taken.Contains((row, column + i)))
+            if (column + i < _freeFrom.Count && _freeFrom[column + i] > row)
             {
                 return false;
             }
@@ -94,21 +104,20 @@ internal sealed class Cells
     private void Put(Cell cell)
     {
         All.Add(cell);
-        Reach(cell.Row + cell.RowSpan - 1);
-        for (int row = cell.Row; row < cell.Row + cell.RowSpan; row++)
+        int end = cell.Row + cell.RowSpan;
+        Reach(Rows, end);
+        while (_freeFrom.Count < cell.Column + cell.ColumnSpan)
         {
-            for (int column = cell.Column; column < cell.Column + cell.ColumnSpan; column++)
-            {
-                _taken.Add((row, column));
-            }
+            _freeFrom.Add(0);
         }
+        CollectionsMarshal.AsSpan(_freeFrom).Slice(cell.Column, cell.ColumnSpan).Fill(end);
     }
 
-    private void Reach(int row)
+    private static void Reach(List<GridLength> tracks, int count)
     {
-        while (Rows.Count <= row)
+        while (tracks.Count < count)
         {
-            Rows.Add(GridLength.Auto);
+            tracks.Add(GridLength.Auto);
         }
     }
 }

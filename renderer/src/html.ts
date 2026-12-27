@@ -1,4 +1,4 @@
-import { aspect, canvasSvg, escape, shapeBox, tag } from './svg.ts';
+import { aspect, canvasSvg, escape, said, saysMore, shapeBox, tag } from './svg.ts';
 import { arrange, gaps, isFlexible } from './grid.ts';
 import { canvasWidth, contents, isLayout, resizes, stretches } from './layout.ts';
 import { innerSpace, withoutPercentages } from './percentages.ts';
@@ -16,14 +16,8 @@ const css = (style: Style) =>
     .filter(([, value]) => value !== undefined)
     .map(([name, value]) => `${name}:${value}`)
     .join(';');
-const div = (style: Style, content = '', said: Record<string, string | undefined> = {}) =>
-  tag('div', { ...said, style: css(style) }, content);
-
-/** What a screen reader says about an element: its label as a `role`, or nothing at all if it is hidden. */
-function said({ accessibility: { label, description, hidden } = {} }: Element, role: 'group' | 'img'): Record<string, string | undefined> {
-  const words = [label, description].filter(Boolean).join(': ');
-  return hidden ? { 'aria-hidden': 'true' } : words ? { role, 'aria-label': words } : {};
-}
+const div = (style: Style, content = '', attributes: Record<string, string | number | undefined> = {}) =>
+  tag('div', { ...attributes, style: css(style) }, content);
 
 const alignments: Record<Alignment, string> = {
   stretch: 'stretch', start: 'start', center: 'center', end: 'end', baseline: 'baseline'
@@ -88,14 +82,18 @@ const letters = (e: Text | TextLine): Style => ({
   color: color(e.fill) ?? '#000000'
 });
 
+/** A space without a width. A browser gives a line with nothing in it no height. */
+const lineOfNothing = '\u200b';
+
 function textHtml(e: Text | TextLine, around: Style): string {
   if (e.type === 'TextLine') {
-    return div({ ...around, ...letters(e), 'white-space': 'pre' }, escape(e.text.replaceAll('\n', ' ')), said(e, 'img'));
+    return div({ ...around, ...letters(e), 'white-space': 'pre' }, escape(e.text.replaceAll('\n', ' ') || lineOfNothing), said(e));
   }
   const clamp = e.maxLines && { display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': e.maxLines };
   const style = { 'white-space': 'pre-wrap', 'overflow-wrap': 'break-word', 'text-align': e.textAlign };
-  const text = clamp ? div({ ...clamp, overflow: 'hidden' }, escape(e.text)) : escape(e.text);
-  return div({ ...around, ...sizes(e), ...letters(e), ...style }, text, said(e, 'img'));
+  const words = escape(/(^|\n)$/.test(e.text) ? e.text + lineOfNothing : e.text);
+  const text = clamp ? div({ ...clamp, overflow: 'hidden' }, words) : words;
+  return div({ ...around, ...sizes(e), ...letters(e), ...style }, text, said(e));
 }
 
 /** What every container can have: padding, and a look. */
@@ -140,6 +138,7 @@ function gridHtml(e: Grid, around: Style, prefix: string, images: Record<string,
       ...child,
       alignSelf: child.alignSelf ?? parent?.alignItems ?? e.alignItems,
       justifySelf: child.justifySelf ?? e.justifyItems,
+      accessibility: parent?.accessibility?.hidden ? { hidden: true } : child.accessibility,
       opacity: parent?.opacity === undefined ? child.opacity : parent.opacity * (child.opacity ?? 1)
     };
     const [inRow, inColumn] = [[row, rowSpan], [column, columnSpan]].map(
@@ -147,7 +146,7 @@ function gridHtml(e: Grid, around: Style, prefix: string, images: Record<string,
     );
     return childHtml(placed, 'Grid', `${prefix}-${path.join('-')}`, images, { 'grid-row': inRow, 'grid-column': inColumn });
   });
-  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, [...backgrounds, ...children].join(''), said(e, 'group'));
+  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, [...backgrounds, ...children].join(''), said(e));
 }
 
 function containerHtml(
@@ -177,7 +176,7 @@ function containerHtml(
     }
     return childHtml(placed, e.type, `${prefix}-${i}`, images);
   });
-  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, children.join(''), said(e, 'group'));
+  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, children.join(''), said(e));
 }
 
 /** Fills the element it is in, whatever size that turns out to be. */
@@ -205,7 +204,7 @@ function canvasHtml(e: Canvas, around: Style, prefix: string, images: Record<str
   const width = viewBox && e.height !== undefined ? canvasWidth(e) : e.width;
   // As an element without text, it sits on the baseline with its bottom edge.
   const noBaseline = { contain: 'layout' };
-  return div({ ...around, ...sizes({ ...e, width }), ...noBaseline, ...look(e) }, space + picture, isEmpty ? said(e, 'img') : {});
+  return div({ ...around, ...sizes({ ...e, width }), ...noBaseline, ...look(e) }, space + picture, isEmpty ? said(e) : {});
 }
 
 /** What a browser gives its own controls, taken off again. */
@@ -292,7 +291,7 @@ function popupHtml(e: Popup, around: Style, prefix: string, images: Record<strin
 function scrollViewHtml(e: ScrollView, around: Style, prefix: string, images: Record<string, string>): string {
   const inside: Style = { display: 'grid', 'grid-template': 'auto/minmax(0,1fr)', 'overflow-y': 'auto', 'overscroll-behavior': 'contain' };
   const style = css({ ...inside, ...around, ...sizes(e), 'min-height': px(e.minHeight ?? 0) });
-  return tag('div', { 'data-scroll': '', ...said(e, 'group'), style }, held(e, prefix, images));
+  return tag('div', { 'data-scroll': '', ...said(e), style }, held(e, prefix, images));
 }
 
 function textInputHtml(e: TextInput, around: Style, prefix: string): string {
@@ -400,7 +399,7 @@ function drawnHtml(e: Element, around: Style, prefix: string, images: Record<str
     case 'Image': {
       const href = images[e.source] ?? e.source;
       const picture = { width: '100%', height: '100%', href, preserveAspectRatio: aspect[e.fit ?? 'contain'] };
-      const words = said(e, 'img');
+      const words = said(e);
       const svg = tag('svg', { ...(words.role ? words : { 'aria-hidden': 'true' }), style: css(filling) }, tag('image', picture));
       return div({ ...around, width: px(e.width), height: px(e.height) }, svg);
     }
@@ -416,7 +415,7 @@ function drawnHtml(e: Element, around: Style, prefix: string, images: Record<str
       const picture = canvasSvg(
         {
           type: 'Canvas', viewBox: { x, y, width, height }, children: [rest as Element],
-          accessibility: hidden || !(label || description) ? { hidden: true } : accessibility
+          accessibility: hidden || !(label || description || saysMore(e)) ? { hidden: true } : accessibility
         },
         prefix, images
       );

@@ -42,6 +42,31 @@ test('a password is on one line, because only that hides it', () => {
   assert.match(html, /^<input [^>]*type="password"/);
 });
 
+test('a screen reader gets the labels and the text in a group and in a canvas', () => {
+  const label = { accessibility: { label: 'Online' } };
+  const dot: any = { type: 'Circle', r: 4 };
+  const group = (...children: any[]) => elementHtml({ type: 'Row', children: [{ type: 'Group', children }] }, 'test');
+  assert.match(group(dot), /<svg[^>]*aria-hidden="true"/);
+  assert.match(group({ ...dot, ...label }), /<svg[^>]*role="group"[^>]*>.*<g role="img" aria-label="Online"><circle/);
+  assert.match(group({ ...dot, accessibility: { label: 'Online', hidden: true } }), /<svg[^>]*aria-hidden="true"/);
+  const canvas = (e: any) => elementHtml({ type: 'Canvas', viewBox: { width: 9, height: 9 }, ...e }, 'test');
+  assert.match(canvas({ ...label, children: [{ type: 'TextLine', text: '12' }] }), /<svg[^>]*role="img" aria-label="Online"/);
+  assert.match(canvas({ children: [{ type: 'TextLine', text: '12' }] }), /<svg[^>]*role="group"/);
+  assert.match(canvas({ children: [{ type: 'Group', children: [{ ...dot, ...label }] }] }), /<svg[^>]*role="group"/);
+});
+
+test('what a hidden row of a grid has is hidden too', () => {
+  const row = { type: 'GridRow', accessibility: { hidden: true }, children: [{ type: 'Text', text: 'a' }] };
+  assert.match(elementHtml({ type: 'Grid', children: [row] } as any, 'test'), /<div aria-hidden="true"[^>]*>a</);
+});
+
+test('text always has a line', () => {
+  const html = (text: string) => elementHtml({ type: 'Text', text }, 'test');
+  assert.match(html(''), />\u200b</);
+  assert.match(html('a\n'), />a\n\u200b</);
+  assert.match(html('a'), />a</);
+});
+
 test('a screen reader gets the label of any element, and skips what is hidden or a picture without one', () => {
   const dot: any = { type: 'Circle', r: 4 };
   const html = elementHtml(

@@ -61,8 +61,9 @@ export class Track {
    * Aims at a new target from the value on screen. The same target again changes nothing. `now` is the time of this
    * change, in ms. Without it, the next tick is time zero, which is only right for something at rest: a program can send
    * a new target on every frame, and time would then never pass. Only a value at rest waits for `delay`.
+   * Without one, there is no transition, and a wait is over.
    */
-  aim(target: number[], timing: Timing, now?: number, delay = 0): void {
+  aim(target: number[], timing: Timing, now?: number, delay?: number): void {
     if (target.every((v, i) => v === this.target[i])) {
       return;
     }
@@ -70,9 +71,9 @@ export class Track {
     this.#from = this.shown.map((v, i) => v - target[i]);
     this.#fromSpeed = this.#speed;
     // A new target during the wait doesn't make it longer.
-    if (!this.#waiting) {
-      this.#waiting = !this.active && delay > 0;
-      this.#delay = this.#waiting ? delay : 0;
+    if (!this.#waiting || delay === undefined) {
+      this.#waiting = !this.active && !!delay;
+      this.#delay = this.#waiting ? delay! : 0;
       this.#start = now === undefined ? undefined : now + this.#delay;
     }
     this.#timing = timing;

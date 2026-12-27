@@ -125,25 +125,29 @@ internal sealed class TestText(JsonElement e) : IMeasure
 
     public Size Measure(double width)
     {
+        // Sums are rounded, so a line may be a hair too long.
+        double space = width + 1e-6;
         int most = 0, lines = 0;
         foreach (string paragraph in Paragraphs)
         {
             int used = -1;
             foreach (string word in paragraph.Split(' '))
             {
-                if (used >= 0 && Fits(used + 1 + word.Length))
+                used++;
+                // Only a word starts a line. The spaces before it stay on the last one, whether they fit or not.
+                if (word == "" || (used > 0 && Fits(used + word.Length)))
                 {
-                    used += 1 + word.Length;
+                    used += word.Length;
                     continue;
                 }
-                if (used >= 0)
+                if (used > 0)
                 {
                     EndLine(used);
                 }
                 // A word that is too long for a whole line is broken inside, but no line is empty.
                 for (used = word.Length; used > 1 && !Fits(used);)
                 {
-                    int fitting = Math.Max(1, (int)Math.Floor(width / Letter));
+                    int fitting = Math.Max(1, (int)Math.Floor(space / Letter));
                     EndLine(fitting);
                     used -= fitting;
                 }
@@ -152,7 +156,7 @@ internal sealed class TestText(JsonElement e) : IMeasure
         }
         return new Size(most * Letter, Math.Min(lines, _maxLines) * _fontSize * _lineHeight);
 
-        bool Fits(int letters) => !_wraps || letters * Letter <= width;
+        bool Fits(int letters) => !_wraps || letters * Letter <= space;
         void EndLine(int letters)
         {
             most = Math.Max(most, letters);

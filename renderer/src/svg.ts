@@ -80,7 +80,7 @@ class Writer {
   }
 
   /** What is inside a canvas, with what it refers to in front. `attributes` come before its own. */
-  canvas({ fit = 'contain', clipToBounds, accessibility, children = [] }: Canvas, attributes: Attributes) {
+  canvas({ fit = 'contain', clipToBounds, children = [] }: Canvas, attributes: Attributes) {
     const { x, y, width, height } = this.#space;
     const content = children.map((child) => this.element(child)).join('');
     const definitions = this.#definitions.length > 0 ? tag('defs', {}, this.#definitions.join('')) : '';
@@ -88,9 +88,7 @@ class Writer {
     const own: Attributes = {
       viewBox: [x, y, width, height].join(' '),
       preserveAspectRatio: aspect[fit],
-      style: [style, clipToBounds ? 'overflow:hidden' : 'overflow:visible'].filter(Boolean).join(';'),
-      'aria-hidden': accessibility?.hidden ? 'true' : undefined,
-      'aria-label': [accessibility?.label, accessibility?.description].filter(Boolean).join(': ') || undefined
+      style: [style, clipToBounds ? 'overflow:hidden' : 'overflow:visible'].filter(Boolean).join(';')
     };
     return tag('svg', { ...others, ...own }, definitions + content);
   }
@@ -141,12 +139,16 @@ class Writer {
     const space = this.#space;
     const [bx, by, width, height] = box ?? [space.x, space.y, space.width, space.height];
     const [x, y] = units === 'local' ? [cx, cy] : [bx + cx * width, by + cy * height];
-    const radius = 2 * Math.hypot(space.width, space.height);
+    // Far enough to reach every corner of the canvas and of the shape, with its stroke.
+    const corners = [[space.x, space.y, space.width, space.height], [bx, by, width, height]].flatMap(([left, top, w, h]) =>
+      [left, left + w].flatMap((cornerX) => [top, top + h].map((cornerY) => Math.hypot(cornerX - x, cornerY - y)))
+    );
+    const radius = 2 * Math.max(...corners);
     const count = 180;
     const colors = Array.from({ length: count }, (_, i) => colorAt(stops, (i + 0.5) / count));
     const wedge = (from: number, sweep: number, fill: string) => {
-      const corners = [from, from + sweep].map((a) => pointAt(x, y, radius, a));
-      return tag('path', { d: `M${x} ${y}L${corners.join('L')}Z`, fill });
+      const ends = [from, from + sweep].map((a) => pointAt(x, y, radius, a));
+      return tag('path', { d: `M${x} ${y}L${ends.join('L')}Z`, fill });
     };
     const area = { x: x - radius, y: y - radius, width: radius * 2, height: radius * 2 };
     // Each slice reaches under the next one, and the last color under the first slice, so that no gap shows between them.
@@ -260,7 +262,7 @@ class Writer {
         return '';
       }
       const writer = new Writer(innerSpace({ ...e, width, height })!, `${this.#prefix}-${this.#inner++}`, this.#images);
-      drawn = writer.canvas(e, { x, y, width, height });
+      drawn = writer.canvas(e, { x, y, width, height, ...said(e) });
     } else if (isLayout(e)) {
       const { x = 0, y = 0 } = e;
       const html = layoutHtml(e, `${this.#prefix}-${this.#inner++}`, this.#images);
@@ -290,6 +292,8 @@ class Writer {
       drawn = tag(name, { ...attributes, ...paint, filter }, content);
     }
     const around: Attributes = {
+      // The other elements have these on their own tags.
+      ...(e.type === 'Canvas' || isLayout(e) ? {} : said(e)),
       transform: e.transform?.map(svgTransform).join(' '),
       opacity: e.opacity === 1 ? undefined : e.opacity,
       'clip-path': 'clip' in e && e.clip ? this.#clip(e.clip) : undefined
@@ -356,10 +360,30 @@ function premultiplied(stops: GradientStop[]): GradientStop[] {
   });
 }
 
-/** Whether there is something to use in an element, and not only to look at. */
-const isActive = (e: Element): boolean =>
-  e.type === 'TextInput' || isWrapper(e) || ('children' in e && (e.children ?? []).some((child) => isActive(child as Element))) ||
-  (e.type === 'Box' && !!e.child && isActive(e.child));
+const words = ({ accessibility: { label, description } = {} }: Element) => [label, description].filter(Boolean).join(': ');
+const inside = (e: Element) =>
+  [...('children' in e ? (e.children ?? []) : []), ...('child' in e && e.child ? [e.child] : [])] as Element[];
+
+/**
+ * Whether a screen reader has something to say or to use inside an element, as far as it isn't hidden. The text in one with a
+ * label doesn't count, because the label is there in its place.
+ */
+export function saysMore(e: Element, texts = words(e) === ''): boolean {
+  const speaks = (child: Element) =>
+    child.type === 'TextInput' || isWrapper(child) || words(child) !== '' ||
+    (texts && (child.type === 'Text' || child.type === 'TextLine')) || saysMore(child, texts);
+  return inside(e).some((child) => !child.accessibility?.hidden && speaks(child));
+}
+
+/** What a screen reader says about an element: its label, or nothing at all if it is hidden. */
+export function said(e: Element): Attributes {
+  if (e.accessibility?.hidden) {
+    return { role: undefined, 'aria-hidden': 'true' };
+  }
+  // It takes a picture as one thing, and would miss what is in it.
+  const isGroup = saysMore(e) || (isLayout(e) && e.type !== 'Text' && e.type !== 'Canvas');
+  return words(e) ? { role: isGroup ? 'group' : 'img', 'aria-label': words(e) } : {};
+}
 
 /**
  * A canvas as SVG text, without its background, border and padding. `prefix` has to differ between canvases on one page,
@@ -372,13 +396,11 @@ export function canvasSvg(canvas: Canvas, prefix: string, images: Record<string,
   if (!space) {
     throw new Error('Only canvases with a view box or a size can be drawn as SVG so far');
   }
-  // A screen reader takes a picture as one thing, and would miss what can be used in it.
-  const role = e.accessibility?.hidden ? undefined : (e.children ?? []).some(isActive) ? 'group' : 'img';
   const around = [
     e.opacity !== undefined && e.opacity < 1 && `opacity:${e.opacity}`,
     e.transform && `transform:${e.transform.map(cssTransform).join(' ')};transform-origin:0 0`,
     style
   ];
-  const attributes = { xmlns: 'http://www.w3.org/2000/svg', role, style: around.filter(Boolean).join(';') || undefined };
+  const attributes = { xmlns: 'http://www.w3.org/2000/svg', role: saysMore(e) ? 'group' : 'img', ...said(e), style: around.filter(Boolean).join(';') || undefined };
   return new Writer(space, prefix, images).canvas(e, attributes);
 }

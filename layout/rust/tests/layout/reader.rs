@@ -166,23 +166,27 @@ impl TestText {
     }
 
     fn measure(&self, width: f64) -> Size {
-        let fits = |letters: usize| !self.wraps || letters as f64 * self.letter() <= width;
+        // Sums are rounded, so a line may be a hair too long.
+        let space = width + 1e-6;
+        let fits = |letters: usize| !self.wraps || letters as f64 * self.letter() <= space;
         // How many letters each line has.
         let mut lines = Vec::new();
         for words in self.paragraphs() {
             let mut used = 0;
             for (i, word) in words.into_iter().enumerate() {
-                if i > 0 && fits(used + 1 + word) {
-                    used += 1 + word;
+                used += if i > 0 { 1 } else { 0 };
+                // Only a word starts a line. The spaces before it stay on the last one, whether they fit or not.
+                if word == 0 || used > 0 && fits(used + word) {
+                    used += word;
                     continue;
                 }
-                if i > 0 {
+                if used > 0 {
                     lines.push(used);
                 }
                 // A word that is too long for a whole line is broken inside, but no line is empty.
                 used = word;
                 while used > 1 && !fits(used) {
-                    let most = ((width / self.letter()).floor() as usize).max(1);
+                    let most = ((space / self.letter()).floor() as usize).max(1);
                     lines.push(most);
                     used -= most;
                 }

@@ -8,21 +8,25 @@ export const measure: Measure = (text, width) => {
   const lineHeight = fontSize * (wraps ? (text.lineHeight ?? 1.5) : 1.5);
   /** How many letters each line has. */
   const lines: number[] = [];
-  const fits = (letters: number) => !wraps || letters * letter <= width;
+  // Sums are rounded, so a line may be a hair too long.
+  const space = width + 1e-6;
+  const fits = (letters: number) => !wraps || letters * letter <= space;
   const paragraphs = wraps ? text.text.split('\n') : [text.text.replaceAll('\n', ' ')];
   for (const paragraph of paragraphs) {
     let used = 0;
     paragraph.split(' ').forEach((word, i) => {
-      if (i > 0 && fits(used + 1 + word.length)) {
-        used += 1 + word.length;
+      used += i > 0 ? 1 : 0;
+      // Only a word starts a line. The spaces before it stay on the last one, whether they fit or not.
+      if (word === '' || (used > 0 && fits(used + word.length))) {
+        used += word.length;
         return;
       }
-      if (i > 0) {
+      if (used > 0) {
         lines.push(used);
       }
       // A word that is too long for a whole line is broken inside, but no line is empty.
       for (used = word.length; used > 1 && !fits(used); ) {
-        const most = Math.max(1, Math.floor(width / letter));
+        const most = Math.max(1, Math.floor(space / letter));
         lines.push(most);
         used -= most;
       }

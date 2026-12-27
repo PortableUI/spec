@@ -14,8 +14,8 @@ pub use tree::{Id, LayoutTree, Place};
 
 /// What only an engine knows: how big some text is, or one of the engine's own controls.
 pub trait Measure {
-    /// The size in a space of this width, which is infinite when it asks for the natural width. Where an element gets the
-    /// width it asked for, that is the same number again, without a rounding error, so a text can compare it exactly.
+    /// The size in a space of this width, which is infinite when it asks for the natural width. A line that is up to 0.000001
+    /// too long still fits, here and when the engine draws it, because sums are rounded.
     fn measure(&mut self, id: Id, width: f64) -> Size;
 
     /// The narrowest it can get: the longest word of a text. It is only asked for when space is short.

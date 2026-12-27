@@ -28,8 +28,8 @@ A child can cover several cells with `columnSpan` and `rowSpan`:
 
 - **The other children go around it.** A child that doesn't fit in the rest of a row starts the next one, and nothing goes back
   to fill the gap.
-- **A child never covers more columns than there are.** One in a `GridRow` can, and the grid then gets more columns, which are
-  `auto`.
+- **A grid has at least as many columns as each `GridRow` needs.** Those that `columns` doesn't list are `auto`.
+- **A child never covers more columns than there are.** A heading above the rows can so cover all of them.
 
 ## Column widths
 

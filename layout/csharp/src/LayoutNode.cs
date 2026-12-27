@@ -206,7 +206,7 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
     {
         if (Kind == Kind.Canvas)
         {
-            double inside = Height is { } height ? Math.Max(0, height - Down * 2) * (ViewBox?.Width ?? 0) / (ViewBox?.Height ?? 1)
+            double inside = Height is { } height ? Math.Max(0, LimitHeight(height) - Down * 2) * (ViewBox?.Width ?? 0) / (ViewBox?.Height ?? 1)
                 : ViewBox?.Width ?? 0;
             return Width ?? Across * 2 + inside;
         }
@@ -237,15 +237,16 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
         return (along ? sum : most) + (Kind == Kind.Row && along ? Gap * Math.Max(0, _children.Count - 1) : 0) + Across * 2;
     }
 
-    /// <summary>The narrowest that a row makes it. A canvas keeps its size, like the shapes in it.</summary>
-    private double Floor =>
-        IsLayout && Kind != Kind.Canvas && Width is null ? Math.Max(MinWidth ?? LeastWidth, Across * 2) : NaturalWidth;
+    /// <summary>The narrowest that a row makes it, or a column of a grid.</summary>
+    private double Floor => IsLayout && Width is null ? Math.Max(MinWidth ?? LeastWidth, Across * 2) : NaturalWidth;
+
+    /// <summary>Whether a full row makes it narrower. A canvas keeps its size, like the shapes in it.</summary>
+    private bool GivesWay => IsLayout && Kind != Kind.Canvas && NaturalWidth > Floor;
 
     // ---- [2] Widths, from the outermost element in
 
     private void SetWidth(double width)
     {
-        width = Exactly(_natural, Exactly(_least, width));
         if (_spread && width == ActualWidth)
         {
             return;
@@ -285,12 +286,6 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
             }
         }
     }
-
-    /// <summary>
-    /// What an element asked for, if the width is that but for a rounding error. A text that gets a hair less would need another
-    /// line.
-    /// </summary>
-    private static double Exactly(double? asked, double width) => asked is { } size && Math.Abs(width - size) < 1e-6 ? size : width;
 
     /// <summary>Sets the width within a space that holds nothing else.</summary>
     private void SetWidthIn(double space, Alignment alignment)
@@ -385,7 +380,7 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
         double total = 0;
         foreach (LayoutNode child in line)
         {
-            child._open = child.IsLayout && child.NaturalWidth > child.Floor;
+            child._open = child.GivesWay;
             total += child._open ? child.NaturalWidth - child.Across * 2 : 0;
         }
         while (total > 0)

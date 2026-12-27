@@ -6,7 +6,6 @@ type Fields = Record<string, unknown>;
 const percent = 1e300;
 const share = 1e200;
 const auto = 1e100;
-const count = (value: number, zero: number) => Number(((value - zero) / (zero / 1e10)).toFixed(4));
 
 /** What an NX session shows, as the element that the spec's JSON describes. A handler is the number that names it. */
 export function toElement(mirror: HostMirror): unknown {
@@ -63,11 +62,19 @@ export function toElement(mirror: HostMirror): unknown {
   return read(mirror.root!);
 }
 
-function size(value: number): number | string {
-  if (value > percent / 2) {
-    return `${count(value, percent)}%`;
+export function size(value: number): number | string {
+  if (value === auto) {
+    return 'auto';
   }
-  return value > share / 2 ? `${count(value, share)}fr` : value === auto ? 'auto' : value;
+  if (Math.abs(value) < auto / 1e10) {
+    return value;
+  }
+  const [zero, unit] = value > percent / 2 ? [percent, '%'] : [share, 'fr'];
+  const count = Number(((value - zero) / (zero / 1e10)).toFixed(4));
+  if (Math.abs(count) > 1e6) {
+    throw new Error('A percentage, a share or auto was used in a sum. Do the sum first, as in percent(40 + 10)');
+  }
+  return `${count}${unit}`;
 }
 
 function cssColor(space: string, { alpha, ...c }: Record<string, number>): string {

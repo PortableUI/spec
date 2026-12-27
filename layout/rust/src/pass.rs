@@ -120,7 +120,9 @@ impl Pass<'_> {
                 + match (e.view_box, e.height) {
                     (None, _) => 0.0,
                     (Some(view), None) => view.width,
-                    (Some(view), Some(height)) => (height - e.down() * 2.0).max(0.0) * view.width / view.height,
+                    (Some(view), Some(height)) => {
+                        (e.limit_height(height) - e.down() * 2.0).max(0.0) * view.width / view.height
+                    }
                 };
         }
         match kind {
@@ -145,10 +147,10 @@ impl Pass<'_> {
         across * 2.0 + if along { sum + gap * count.saturating_sub(1) as f64 } else { most }
     }
 
-    /// The narrowest that a row makes it. A canvas keeps its size, like the shapes in it.
+    /// The narrowest that a row makes it, or a column of a grid.
     fn floor(&mut self, id: Id) -> f64 {
         let e = self.e(id);
-        if !e.is_layout() || e.kind == Kind::Canvas || e.width.is_some() {
+        if !e.is_layout() || e.width.is_some() {
             return self.natural_width(id);
         }
         let across = e.across();
@@ -158,11 +160,16 @@ impl Pass<'_> {
         }
     }
 
+    /// Whether a full row makes it narrower. A canvas keeps its size, like the shapes in it.
+    fn gives_way(&mut self, id: Id) -> bool {
+        let e = self.e(id);
+        e.is_layout() && e.kind != Kind::Canvas && self.natural_width(id) > self.floor(id)
+    }
+
     // ---- [2] Widths, from the outermost element in
 
     fn set_width(&mut self, id: Id, width: f64) {
         let node = self.node(id);
-        let width = exactly(node.natural, exactly(node.least, width));
         if node.spread && width == node.place.width {
             return;
         }
@@ -292,7 +299,7 @@ impl Pass<'_> {
         let mut total = 0.0;
         for i in line.clone() {
             let child = self.child(row, i);
-            let open = self.e(child).is_layout() && self.natural_width(child) > self.floor(child);
+            let open = self.gives_way(child);
             let node = self.node(child);
             node.open = open;
             total += if open { inside(node) } else { 0.0 };
@@ -662,12 +669,6 @@ impl Pass<'_> {
         let node = self.node(id);
         (node.cells, node.widths) = (Some(cells), widths);
     }
-}
-
-/// What an element asked for, if the width is that but for a rounding error. A text that gets a hair less would need
-/// another line.
-fn exactly(asked: Option<f64>, width: f64) -> f64 {
-    asked.filter(|asked| (width - asked).abs() < 1e-6).unwrap_or(width)
 }
 
 fn offset(alignment: Alignment, free: f64) -> f64 {

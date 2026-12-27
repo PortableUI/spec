@@ -271,7 +271,7 @@ class DrawingView : SkiaLayout
         }
     }
 
-    void Set((int, string) k, double[] target, JsonNode? timing, Action<double[]> put, bool first, double delay)
+    void Set((int, string) k, double[] target, JsonNode? timing, Action<double[]> put, bool first, double? delay)
     {
         if (first)
         {
@@ -321,16 +321,17 @@ class Track(double[] v, Action<double[]> put)
     JsonObject? _tm;
 
     // Without a time, it starts with the next frame. Only a value at rest waits, and a new target doesn't make the wait longer.
-    public void Retarget(double[] target, JsonObject? tm, long? now, double delay)
+    // Without a delay, there is no transition, and a wait is over.
+    public void Retarget(double[] target, JsonObject? tm, long? now, double? delay)
     {
         Target = target;
         _tm = tm;
         _y0 = _shown.Zip(target, (a, b) => a - b).ToArray();
         _v0 = (double[])_speed.Clone();
-        if (!_waiting)
+        if (!_waiting || delay is null)
         {
             _waiting = !_active && delay > 0;
-            _delay = _waiting ? (long)(delay * 1e6) : 0;
+            _delay = _waiting ? (long)(delay!.Value * 1e6) : 0;
             _start = now + _delay;
         }
         _active = true;
