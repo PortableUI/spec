@@ -39,8 +39,12 @@ several shapes can share one gradient:
 
 - **The box ignores the stroke.** For an `Arc` or `Sector` it is the box of the whole circle, so the colors stay still
   while the angle animates.
-- **In a box that isn't square,** a radial gradient becomes an ellipse. A linear one keeps its bands square to its line.
-- **A box with no width or height** still works for a linear gradient, such as along a horizontal `Line`.
+- **For a `TextLine`,** the box is as wide as the text, and as high as its font's ascent and descent. For a container, it goes to
+  the outside of the border, and `local` coordinates count from its top left corner.
+- **In a box that isn't square,** a radial gradient becomes an ellipse. A linear one keeps its bands square to its line, and
+  a conic one its angles, as in CSS.
+- **A box with no width or height** still works for a linear gradient, such as along a horizontal `Line`. A radial one there is
+  only its last color, and so is a linear one that starts and ends at the same point.
 
 ## Why this way
 

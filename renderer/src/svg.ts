@@ -1,4 +1,4 @@
-import { layoutHtml } from './html.ts';
+import { cssTransform, layoutHtml } from './html.ts';
 import { canvasHeight, canvasWidth, isLayout, isWrapper } from './layout.ts';
 import { innerSpace, type Space, withoutPercentages } from './percentages.ts';
 import { arcPath, pointAt, rectanglePath, sectorPath } from './shapes.ts';
@@ -112,7 +112,16 @@ class Writer {
     const box = shapeBox(e, this.#space);
     if (paint.type === 'radialGradient') {
       const { cx = 0.5, cy = 0.5, r = 0.5, units } = paint;
-      return this.#define('radialGradient', { cx, cy, r, gradientUnits: svgUnits(units) }, stops);
+      if (!box || units === 'local') {
+        return this.#define('radialGradient', { cx, cy, r, gradientUnits: svgUnits(units) }, stops);
+      }
+      // SVG's own box is that of what is drawn, which for an arc or a sector isn't the whole circle.
+      const [x, y, width, height] = box;
+      if (width === 0 || height === 0) {
+        return paint.stops.at(-1)!.color;
+      }
+      const gradientTransform = `matrix(${width} 0 0 ${height} ${x} ${y})`;
+      return this.#define('radialGradient', { cx, cy, r, gradientUnits: 'userSpaceOnUse', gradientTransform }, stops);
     }
     if (paint.type === 'conicGradient') {
       return this.#conic(paint, box);
@@ -134,19 +143,29 @@ class Writer {
     const [x, y] = units === 'local' ? [cx, cy] : [bx + cx * width, by + cy * height];
     const radius = 2 * Math.hypot(space.width, space.height);
     const count = 180;
-    const slices = Array.from({ length: count }, (_, i) => {
-      const from = startAngle + (i * 360) / count;
-      // Each slice reaches under the next one, so that no gap shows between them.
-      const corners = [from, from + (i === count - 1 ? 360 / count : 720 / count)].map((a) => pointAt(x, y, radius, a));
-      return tag('path', { d: `M${x} ${y}L${corners.join('L')}Z`, fill: colorAt(stops, (i + 0.5) / count) });
-    });
+    const colors = Array.from({ length: count }, (_, i) => colorAt(stops, (i + 0.5) / count));
+    const wedge = (from: number, sweep: number, fill: string) => {
+      const corners = [from, from + sweep].map((a) => pointAt(x, y, radius, a));
+      return tag('path', { d: `M${x} ${y}L${corners.join('L')}Z`, fill });
+    };
     const area = { x: x - radius, y: y - radius, width: radius * 2, height: radius * 2 };
+    // Each slice reaches under the next one, and the last color under the first slice, so that no gap shows between them.
+    // At the center all are too thin to cover it, so there is one color under them.
+    const slices = (fill: (color: string) => string) =>
+      tag('rect', { ...area, fill: fill(colors[count / 2]) }) +
+      wedge(startAngle - 1, 2, fill(colors.at(-1)!)) +
+      colors.map((color, i) => wedge(startAngle + (i * 360) / count, (i === count - 1 ? 360 : 720) / count, fill(color))).join('');
     const viewBox = Object.values(area).join(' ');
-    return this.#define('pattern', { ...area, viewBox, patternUnits: 'userSpaceOnUse' }, slices.join(''));
+    let content = slices((color) => color.slice(0, 7));
+    if (colors.some((color) => channels(color)[3] < 1)) {
+      // Where slices overlap, a see-through color would be there twice. A mask of grays has the transparency instead.
+      const mask = slices((color) => `#${(color.slice(7) || 'ff').repeat(3)}`);
+      content = tag('g', { mask: this.#define('mask', { ...area, maskUnits: 'userSpaceOnUse' }, mask) }, content);
+    }
+    return this.#define('pattern', { ...area, viewBox, patternUnits: 'userSpaceOnUse' }, content);
   }
 
-  #shadows(shadows: Shadow[]): string {
-    const { x, y, width, height } = this.#space;
+  #shadows(shadows: Shadow[], e: Element): string {
     const steps = shadows.map(
       ({ color, x: dx = 0, y: dy = 0, blur = 0 }, i) =>
         tag('feGaussianBlur', { in: 'SourceAlpha', stdDeviation: blur / 2 }) +
@@ -156,7 +175,13 @@ class Writer {
     );
     const order = [...shadows.map((_, i) => `s${i}`).reverse(), 'SourceGraphic'];
     const merge = tag('feMerge', {}, order.map((layer) => tag('feMergeNode', { in: layer })).join(''));
-    const area = { x: x - width, y: y - height, width: width * 3, height: height * 3 };
+    // The filter draws the shape too, and nothing outside its area. So the area holds the shape, its stroke with the
+    // longest corner, and every shadow. Where the shape's box isn't known, it is far larger than the canvas.
+    const [x, y, width, height] = shapeBox(e, this.#space) ?? [-1e5, -1e5, 2e5, 2e5];
+    const stroke = 'stroke' in e && e.stroke ? (e.strokeWidth ?? 1) * Math.max(1, (e.strokeMiterLimit ?? 4) / 2) : 0;
+    const spread = shadows.map(({ x = 0, y = 0, blur = 0 }) => Math.max(Math.abs(x), Math.abs(y)) + blur * 2);
+    const edge = stroke + Math.max(...spread) + 1;
+    const area = { x: x - edge, y: y - edge, width: width + edge * 2, height: height + edge * 2 };
     return this.#define(
       'filter',
       { ...area, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' },
@@ -186,6 +211,9 @@ class Writer {
         return ['line', { x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2 }];
       case 'Polyline':
       case 'Polygon': {
+        if (e.points.length < (e.type === 'Polygon' ? 3 : 2)) {
+          return undefined;
+        }
         const points = e.points.map(({ x, y }) => `${x},${y}`).join(' ');
         return [e.type.toLowerCase(), { points, 'fill-rule': e.fillRule, 'clip-rule': e.fillRule }];
       }
@@ -208,9 +236,10 @@ class Writer {
           'font-weight': e.fontWeight ?? 400,
           'font-family': e.fontFamily,
           'font-style': e.fontStyle,
-          'letter-spacing': e.letterSpacing
+          'letter-spacing': e.letterSpacing,
+          style: 'white-space:pre'
         };
-        return ['text', attributes, escape(e.text)];
+        return ['text', attributes, escape(e.text.replace(/\r\n|\r|\n/g, ' '))];
       }
       case 'Image': {
         const [x, y, width, height] = shapeBox(e, this.#space)!;
@@ -257,7 +286,7 @@ class Writer {
           paint['stroke-dashoffset'] = e.strokeDashOffset;
         }
       }
-      const filter = 'shadows' in e && e.shadows ? this.#shadows(e.shadows) : undefined;
+      const filter = 'shadows' in e && e.shadows ? this.#shadows(e.shadows, e) : undefined;
       drawn = tag(name, { ...attributes, ...paint, filter }, content);
     }
     const around: Attributes = {
@@ -345,5 +374,11 @@ export function canvasSvg(canvas: Canvas, prefix: string, images: Record<string,
   }
   // A screen reader takes a picture as one thing, and would miss what can be used in it.
   const role = e.accessibility?.hidden ? undefined : (e.children ?? []).some(isActive) ? 'group' : 'img';
-  return new Writer(space, prefix, images).canvas(e, { xmlns: 'http://www.w3.org/2000/svg', role, style });
+  const around = [
+    e.opacity !== undefined && e.opacity < 1 && `opacity:${e.opacity}`,
+    e.transform && `transform:${e.transform.map(cssTransform).join(' ')};transform-origin:0 0`,
+    style
+  ];
+  const attributes = { xmlns: 'http://www.w3.org/2000/svg', role, style: around.filter(Boolean).join(';') || undefined };
+  return new Writer(space, prefix, images).canvas(e, attributes);
 }

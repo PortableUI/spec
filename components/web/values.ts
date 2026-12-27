@@ -2,10 +2,11 @@ import { Occurrence, type HostMirror, type MValue } from '@nx-lang/value-stream'
 
 type Fields = Record<string, unknown>;
 
-/** What `percent`, `fr` and `auto` in the NX files make of 1%, 1fr and auto. */
+/** What `percent`, `fr` and `auto` in the NX files make of 0%, 0fr and auto. Each percent more adds 1e290, and each share 1e190. */
 const percent = 1e300;
 const share = 1e200;
 const auto = 1e100;
+const count = (value: number, zero: number) => Number(((value - zero) / (zero / 1e10)).toFixed(4));
 
 /** What an NX session shows, as the element that the spec's JSON describes. A handler is the number that names it. */
 export function toElement(mirror: HostMirror): unknown {
@@ -63,10 +64,10 @@ export function toElement(mirror: HostMirror): unknown {
 }
 
 function size(value: number): number | string {
-  if (Math.abs(value) >= percent) {
-    return `${Number((value / percent).toPrecision(12))}%`;
+  if (value > percent / 2) {
+    return `${count(value, percent)}%`;
   }
-  return value >= share ? `${Number((value / share).toPrecision(12))}fr` : value === auto ? 'auto' : value;
+  return value > share / 2 ? `${count(value, share)}fr` : value === auto ? 'auto' : value;
 }
 
 function cssColor(space: string, { alpha, ...c }: Record<string, number>): string {

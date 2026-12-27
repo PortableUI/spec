@@ -99,7 +99,7 @@ function look(e: Container): Style {
     background: color(e.background),
     border: e.border && `${px(borderWidth)} solid ${color(e.border)}`,
     'border-radius': e.cornerRadii ? corners(e.cornerRadii) : px(e.cornerRadius),
-    'box-shadow': e.shadows?.map(({ color, x = 0, y = 0, blur = 0 }) => `${px(x)} ${px(y)} ${px(blur)} ${color}`).join(),
+    'box-shadow': !e.background && !e.border ? undefined : e.shadows?.map(({ color, x = 0, y = 0, blur = 0 }) => `${px(x)} ${px(y)} ${px(blur)} ${color}`).join(),
     overflow: e.clipToBounds ? 'hidden' : undefined
   };
 }
@@ -186,7 +186,8 @@ function canvasHtml(e: Canvas, around: Style, prefix: string, images: Record<str
     height: `calc(100% - ${px(paddingVertical * 2)})`
   };
   // The canvas clips, not the picture in it, so that what is over the padding still shows.
-  const picture = canvasSvg({ ...e, clipToBounds: false }, prefix, images, css(inside));
+  const { opacity, transform, ...rest } = e;
+  const picture = canvasSvg({ ...rest, clipToBounds: false }, prefix, images, css(inside));
   // The first part gives the canvas its natural width, and the second the height that goes with its width.
   const space = viewBox
     ? div({ width: px(viewBox.width), height: 0 }) +
@@ -320,7 +321,7 @@ function textInputHtml(e: TextInput, around: Style, prefix: string): string {
   return multiline ? tag('textarea', attributes, escape(e.value)) : tag('input', attributes).replace('</input>', '');
 }
 
-function cssTransform(t: Transform): string {
+export function cssTransform(t: Transform): string {
   switch (t.type) {
     case 'translate':
       return `translate(${px(t.x ?? 0)},${px(t.y ?? 0)})`;
@@ -400,7 +401,12 @@ function drawnHtml(e: Element, around: Style, prefix: string, images: Record<str
         throw new Error(`A ${e.type} can't be placed in a layout here yet`);
       }
       const [x, y, width, height] = box;
-      const picture = canvasSvg({ type: 'Canvas', viewBox: { x, y, width, height }, children: [e] }, prefix, images);
+      // The element around the picture has these. They count from where the shape's own numbers do, not from its box.
+      const { opacity, transform, ...rest } = e;
+      const picture = canvasSvg(
+        { type: 'Canvas', viewBox: { x, y, width, height }, children: [rest as Element] }, prefix, images
+      );
+      around['transform-origin'] &&= `${px(-x)} ${px(-y)}`;
       return div({ ...around, width: px(width), height: px(height), 'line-height': 0 }, picture);
     }
   }

@@ -1,0 +1,23 @@
+{
+  "description": "A value goes on moving while new targets keep coming, faster than it can reach any.",
+  "canvas": "../examples/gauge.json",
+  "steps": [
+    { "at": 0, "update": "../examples/gauge-90.json" },
+    { "at": 20, "update": "../examples/gauge.json" },
+    { "at": 40, "update": "../examples/gauge-90.json" },
+    { "at": 60, "update": "../examples/gauge.json" },
+    { "at": 80, "update": "../examples/gauge-90.json" },
+    { "at": 90, "shows": { "/children/1/sweepAngle": 100.923 } },
+    { "at": 100, "update": "../examples/gauge.json" },
+    { "at": 110, "shows": { "/children/1/sweepAngle": 110.921 } },
+    { "at": 120, "update": "../examples/gauge-90.json" },
+    { "at": 140, "update": "../examples/gauge.json" },
+    { "at": 160, "update": "../examples/gauge-90.json" },
+    { "at": 180, "update": "../examples/gauge.json" },
+    { "at": 190, "shows": { "/children/1/sweepAngle": 137.297 } },
+    { "at": 200, "update": "../examples/gauge-90.json" },
+    { "at": 210, "shows": { "/children/1/sweepAngle": 140.292 } },
+    { "at": 300, "shows": { "/children/1/sweepAngle": 181.82 } },
+    { "at": 1500, "shows": { "/children/1/sweepAngle": 243 } }
+  ]
+}

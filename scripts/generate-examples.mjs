@@ -16,11 +16,14 @@ export function generateExamples(part, { $defs }) {
 /** What a parent reads from a component is passed to the outermost element the component draws. */
 const handedOn = ['key', 'grow', 'alignSelf', 'justifySelf', 'columnSpan', 'rowSpan'];
 
-/** What the `percent` function in foundation.nx makes of 1%. No real coordinate is this large. */
+/**
+ * What `percent` in foundation.nx, and `fr` and `auto` in layout.nx, make of 0%, 0fr and auto. Each percent more adds
+ * 1e290, and each share 1e190. No real coordinate is this large.
+ */
 const percent = 1e300;
-/** The same for `fr` and `auto` in layout.nx. */
 const share = 1e200;
 const auto = 1e100;
+const count = (value, zero) => Number(((value - zero) / (zero / 1e10)).toFixed(4));
 
 const typeName = ({ $type }) => $type.split('.').at(-1);
 
@@ -60,11 +63,11 @@ function json(value, schema, defs) {
   if (Array.isArray(value)) {
     return value.map((item) => json(item, schema.items, defs));
   }
-  if (typeof value === 'number' && Math.abs(value) >= percent) {
-    return `${Number((value / percent).toPrecision(12))}%`;
+  if (typeof value === 'number' && value > percent / 2) {
+    return `${count(value, percent)}%`;
   }
-  if (typeof value === 'number' && value >= share) {
-    return `${Number((value / share).toPrecision(12))}fr`;
+  if (typeof value === 'number' && value > share / 2) {
+    return `${count(value, share)}fr`;
   }
   if (value === auto) {
     return 'auto';
@@ -75,7 +78,7 @@ function json(value, schema, defs) {
   if (value.$type === 'Paint.color') {
     return hex(value.color);
   }
-  if (value.$type === 'Color.srgb') {
+  if (value.$type.startsWith('Color.')) {
     return hex(value);
   }
   const type = typeName(value);
@@ -97,7 +100,10 @@ function objectSchema(schema, type, defs) {
   return target.oneOf.map((choice) => objectSchema(choice, type, defs)).find((found) => found?.properties?.type);
 }
 
-function hex({ r, g, b, alpha }) {
+function hex({ $type, r, g, b, alpha }) {
+  if ($type !== 'Color.srgb') {
+    throw new Error(`Colors are sRGB, so ${$type} can't be used`);
+  }
   const channels = [r, g, b, ...(alpha < 1 ? [alpha] : [])];
   return `#${channels.map((value) => Math.round(value * 255).toString(16).padStart(2, '0')).join('')}`;
 }

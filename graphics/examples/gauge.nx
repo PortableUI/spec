@@ -2,7 +2,7 @@ import "../../foundation/nx/foundation.nx"
 import "../nx/graphics.nx"
 
 /// How full a tank is, from 0 to 1.
-export component <Gauge value: float64 where in 0.0..=1.0 label: string /> = {
+export component <Gauge value: float64 where in 0.0..=1.0 label: string delay: Duration = 0 /> = {
   <Canvas
     viewBox=<ViewBox width=200 height=200 />
     accessibility=<Accessibility label="Tank level" description={label} />
@@ -26,7 +26,7 @@ export component <Gauge value: float64 where in 0.0..=1.0 label: string /> = {
       stroke=<Paint.color color={if value > 0.8 { #dc2626 } else { #2563eb }} />
       strokeWidth=16
       strokeLineCap=round
-      transition=<Transition movement=<Timing.spring duration=500 bounce=0.15 /> />
+      transition=<Transition movement=<Timing.spring duration=500 bounce=0.15 /> delay={delay} />
     />
     <TextLine
       x=100

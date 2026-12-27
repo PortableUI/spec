@@ -16,7 +16,7 @@ drawing calls much as on [an HTML canvas](/compare/html-canvas/).
 ## Names
 
 `Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon` and `Path` are the same in both. So are `Fill`, `Stroke`,
-`StrokeLineCap`, `StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `Points`, `Data` and
+`StrokeLineCap`, `StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `X1` to `Y2`, `Points`, `Data` and
 `FillRule`, apart from the first capital.
 
 | PortableUI | .NET MAUI |
@@ -40,7 +40,7 @@ drawing calls much as on [an HTML canvas](/compare/html-canvas/).
 
 | | .NET MAUI | PortableUI | Why |
 | --- | --- | --- | --- |
-| Placing a shape in an `AbsoluteLayout` | `LayoutBounds`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Placing a rectangle or an ellipse in an `AbsoluteLayout` | `LayoutBounds`, for the box around it | Its own numbers, such as `x` or `cx` | <Why id="points" /> |
 | A place given as a part of the size | Of the space that the child leaves free | Of the whole canvas | <Why id="percent-place" /> |
 | Arc | End point, size, a large-arc flag and a direction | Center, start and sweep | <Why id="arc-animates" /> |
 | Fill rule by default | `EvenOdd` | `nonzero` | <Why id="fill-rule" /> |
@@ -99,7 +99,6 @@ Images fit inside their box by default in both.
 ## What .NET MAUI has that PortableUI doesn't
 
 - **Turning in depth,** with `RotationX` and `RotationY`.
-- **Gradients as shadows.** A `Shadow` takes a brush.
 - **Gestures and controls.** They are left to components.
 
 ## Where this comes from

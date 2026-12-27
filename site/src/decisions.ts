@@ -98,8 +98,8 @@ export const decisions: Decision[] = [
     page: '/graphics/canvas/',
     choice: 'A radius is a percentage of the shorter side',
     status: 'Open',
-    why: 'A circle of 50% then just fits, whatever the shape of the canvas. ECharts does the same.',
-    against: 'SVG uses the diagonal, divided by √2. Artwork converted from there would change size if the canvas isn’t square.'
+    why: 'A circle of 50% then just fits, whatever the shape of the canvas. A `width` of 50% is also half of the canvas.',
+    against: 'ECharts counts from half the shorter side, so there a circle of 100% just fits. SVG uses the diagonal, divided by √2. Artwork converted from there would change size if the canvas isn’t square.'
   },
   {
     id: 'clip-to-bounds',
@@ -304,7 +304,7 @@ export const decisions: Decision[] = [
     page: '/foundation/paint/',
     choice: 'Gradients mix in sRGB, unlike animated colors',
     status: 'Open',
-    why: 'It is what browsers and Skia do unless told otherwise, and what designers see in their tools.',
+    why: 'It is what browsers do unless told otherwise, and what designers see in their tools. Skia also mixes in sRGB, but an engine has to ask it for premultiplied alpha.',
     against: 'Animated colors here mix in OKLab, which avoids a gray middle. Using it for gradients too would be more consistent and often look better.'
   },
   {
@@ -323,6 +323,14 @@ export const decisions: Decision[] = [
     status: 'Leaning',
     why: 'Designers can copy the number across. It is twice the blur’s standard deviation.',
     against: 'SVG and DrawnUI use the standard deviation itself, so the same number looks twice as soft there.'
+  },
+  {
+    id: 'shadow-see-through',
+    page: '/foundation/shadows/',
+    choice: 'A see-through shape and a see-through container cast different shadows',
+    status: 'Open',
+    why: 'Each does what engines already have for it: `drop-shadow()` for what is drawn, and `box-shadow` for boxes. A see-through card with a gray shadow inside it looks dirty.',
+    against: 'One rule is easier to learn. With that of shapes, a `Rectangle` and a `Box` with the same look would be the same picture.'
   },
   {
     id: 'wide-color',
@@ -865,6 +873,14 @@ export const decisions: Decision[] = [
     status: 'Leaning',
     why: 'A program that says nothing gets no surprises, and drawings that never change cost nothing.',
     against: 'Animating by default looks livelier with less work.'
+  },
+  {
+    id: 'first-enter',
+    page: '/foundation/animation/',
+    choice: 'What is there at the start doesn’t enter',
+    status: 'Open',
+    why: 'A screen that opens shows its content at once, and only later additions move in. Compose does this for what is visible at the start, and React’s transition library does it by default.',
+    against: 'In Motion, for React, the first elements enter too unless told not to. An opening animation then needs no second update.'
   },
   {
     id: 'exit-return',

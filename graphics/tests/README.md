@@ -15,12 +15,14 @@ Each file starts with a canvas and goes through its steps in order:
 | `canvas` | The canvas to start with, already at rest. Paths are relative to the test file |
 | `reducedMotion` | True when the system asks for reduced motion |
 | `at` | The time on a test clock, in milliseconds |
-| `update` | Send this canvas. Its changes start at this time |
+| `update` | Send this canvas. Its changes start at this time, after what is moving has moved to it |
 | `shows` | What is on screen at this time. Each name is a [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) into the canvas |
 
 A number may differ by 0.001, and each color channel by 1 out of 255.
 
-To run them, an engine needs a clock that the test can move, and a way to read a value as it is shown. An engine that
+To run them, an engine needs a clock that the test can move, and a way to read a value as it is shown. While something
+moves, it shouldn't draw an extra frame right after an update, because an app doesn't either.
+ An engine that
 can't run a test should report it as skipped, not passed.
 
 | Runs them | How |

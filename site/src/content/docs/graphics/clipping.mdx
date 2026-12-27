@@ -18,8 +18,10 @@ Every [`GraphicsElement`](/graphics/graphics-element/) has this property:
 
 ## Details
 
-- **It uses the element's own coordinates,** so a transform moves both.
-- **Only its outline counts.** Its own fill, stroke and opacity are ignored.
+- **It uses [the element's own coordinates](/foundation/transforms/#details),** so a transform moves both.
+- **Only its outline counts,** with its own `transform` and `clip` if it has them. Its fill, stroke, shadows and opacity are
+  ignored.
+- **A clip with nothing inside,** such as a circle with a radius of 0, hides the whole element.
 - **Its numbers can animate,** if the clip itself has a `transition`.
 
 ## Why this way

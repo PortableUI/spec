@@ -110,8 +110,11 @@ List<string>? RunTest(string file)
         now = at;
         if (step["update"] is { } update)
         {
+            var wasMoving = view.IsMoving;
             view.Apply(Sibling(update), 200, 200);
-            host.RenderFrame(0.0001);
+            // What was at rest starts with the next frame.
+            if (!wasMoving)
+                host.RenderFrame(0.0001);
         }
         foreach (var (pointer, expected) in step["shows"]?.AsObject() ?? [])
         {
@@ -143,16 +146,21 @@ class DrawingView : SkiaLayout
     readonly Dictionary<(int, string), Track> _tracks = new();
     Ticker? _ticker;
 
+    // The time of the last frame, while something moves.
+    long? _now;
+
+    public bool IsMoving => _now is not null;
+
     public DrawingView()
     {
         Type = LayoutType.Absolute;
     }
 
-    // The value the shape has now, for a JSON Pointer into the drawing. Null if the adapter can't read it.
     /// <summary>A transition's timing for one group. A transition that leaves it out gets the default one.</summary>
     static JsonNode? Timing(JsonObject? transition, string group, string fallback) =>
         transition is null ? null : transition[group] ?? new JsonObject { ["type"] = fallback };
 
+    /// <summary>The value the shape has now, for a JSON Pointer into the drawing. Null if the adapter can't read it.</summary>
     public object? Shown(string pointer)
     {
         var parts = pointer.Split('/', 4);
@@ -219,14 +227,16 @@ class DrawingView : SkiaLayout
                         new[] { N(o, "sweepAngle") },
                         Timing(tr, "movement", "spring"),
                         v => x.Value2 = v[0],
-                        first
+                        first,
+                        N(tr ?? [], "delay")
                     );
                     Set(
                         (idx, "color"),
                         Lab.From(C(o["stroke"]!.GetValue<string>())),
                         Timing(tr, "appearance", "tween"),
                         v => x.StrokeColor = Lab.To(v),
-                        first
+                        first,
+                        N(tr ?? [], "delay")
                     );
                     break;
                 }
@@ -261,7 +271,7 @@ class DrawingView : SkiaLayout
         }
     }
 
-    void Set((int, string) k, double[] target, JsonNode? timing, Action<double[]> put, bool first)
+    void Set((int, string) k, double[] target, JsonNode? timing, Action<double[]> put, bool first, double delay)
     {
         if (first)
         {
@@ -272,12 +282,13 @@ class DrawingView : SkiaLayout
         var t = _tracks[k];
         if (t.Target.SequenceEqual(target))
             return;
-        t.Retarget(target, timing as JsonObject);
+        t.Retarget(target, timing as JsonObject, _now, delay);
         _ticker ??= new Ticker(this, ns =>
         {
             var busy = false;
             foreach (var q in _tracks.Values)
                 busy |= q.Tick(ns);
+            _now = busy ? ns : null;
             Repaint();
             return !busy;
         });
@@ -303,17 +314,25 @@ class Track(double[] v, Action<double[]> put)
         _speed = new double[v.Length],
         _y0 = v,
         _v0 = v;
-    long _start = -1;
-    bool _active;
+    long? _start;
+    long _delay;
+    bool _active,
+        _waiting;
     JsonObject? _tm;
 
-    public void Retarget(double[] target, JsonObject? tm)
+    // Without a time, it starts with the next frame. Only a value at rest waits, and a new target doesn't make the wait longer.
+    public void Retarget(double[] target, JsonObject? tm, long? now, double delay)
     {
         Target = target;
         _tm = tm;
         _y0 = _shown.Zip(target, (a, b) => a - b).ToArray();
         _v0 = (double[])_speed.Clone();
-        _start = -1;
+        if (!_waiting)
+        {
+            _waiting = !_active && delay > 0;
+            _delay = _waiting ? (long)(delay * 1e6) : 0;
+            _start = now + _delay;
+        }
         _active = true;
     }
 
@@ -321,12 +340,15 @@ class Track(double[] v, Action<double[]> put)
     {
         if (!_active)
             return false;
-        if (_start < 0)
-            _start = ns;
-        var t = (ns - _start) / 1e6;
+        _start ??= ns + _delay;
+        if (_waiting && ns < _start)
+            return true;
+        _waiting = false;
+        var t = (ns - _start.Value) / 1e6;
         var kind = _tm?["type"]?.GetValue<string>() ?? "none";
-        var done = kind == "none";
-        if (kind == "spring")
+        // With a duration of 0, a spring or a tween changes at once.
+        var done = kind == "none" || _tm!["duration"]?.GetValue<double>() == 0;
+        if (!done && kind == "spring")
         {
             var d = _tm!["duration"]?.GetValue<double>() ?? 400;
             var b = _tm["bounce"]?.GetValue<double>() ?? 0;
@@ -340,7 +362,7 @@ class Track(double[] v, Action<double[]> put)
                 done &= Math.Abs(y) < .001 && Math.Abs(v) / w < .001;
             }
         }
-        else if (kind == "tween")
+        else if (!done && kind == "tween")
         {
             var d = _tm!["duration"]?.GetValue<double>() ?? 200;
             var e = _tm["easing"];

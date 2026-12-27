@@ -26,6 +26,9 @@ Every [`Shape`](/graphics/shapes/shape/) has them.
 - **`stroke` takes [a color or a gradient](/foundation/paint/).** Without one, no outline is drawn.
 - **A width of 0** draws nothing.
 - **An odd number of dash lengths** repeats, so `{4}` is the same as `{4 4}`.
+- **Dashes start** where the outline does. For an [`Arc`](/graphics/shapes/arc/) or a [`Sector`](/graphics/shapes/sector/), that
+  is on its outer edge at `startAngle`, and they go the way of the sweep. The other shapes do as in SVG.
+- **If all lengths are 0,** the line is solid.
 - **Dashes of 0 with round caps** make dots:
 
 <Examples of={{ Dots: 'stroke-dots' }} />

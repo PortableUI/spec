@@ -4,7 +4,10 @@ import "../nx/layout.nx"
 
 <Column gap=4>
   <Text fontSize=14>Visitors this week</Text>
-  <Canvas viewBox=<ViewBox width=200 height=80 />>
+  <Canvas
+    viewBox=<ViewBox width=200 height=80 />
+    accessibility=<Accessibility label="A line that rises" />
+  >
     <Polyline
       points={
         <Point x=4 y=70 />

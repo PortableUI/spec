@@ -9,7 +9,7 @@ const none: Timing = { type: 'none' };
 const measures: Record<string, number> = {
   x: 0, y: 0, width: NaN, height: NaN, cornerRadius: 0, cx: 0, cy: 0, r: 0, rx: 0, ry: 0, x1: 0, y1: 0, x2: 0, y2: 0,
   startAngle: 0, sweepAngle: 0, innerRadius: 0, outerRadius: 0, strokeWidth: 1, strokeMiterLimit: 4,
-  strokeDashOffset: 0, fontSize: 16, letterSpacing: 0
+  strokeDashOffset: 0, fontSize: 16, fontWeight: 400, letterSpacing: 0
 };
 /** The measures that may not go below zero, or below one for a miter limit. */
 const lowest: Record<string, number> = {
@@ -27,7 +27,7 @@ const own: Record<Element['type'], string[]> = {
   Path: [],
   Arc: ['cx', 'cy', 'r', 'startAngle', 'sweepAngle'],
   Sector: ['cx', 'cy', 'outerRadius', 'innerRadius', 'startAngle', 'sweepAngle'],
-  TextLine: ['x', 'y', 'fontSize', 'letterSpacing'],
+  TextLine: ['x', 'y', 'fontSize', 'fontWeight', 'letterSpacing'],
   Image: ['x', 'y', 'width', 'height'],
   Group: [],
   // Not its padding or look yet.
@@ -110,7 +110,10 @@ function parts(e: Element): Part[] {
       continue; // An image or a canvas can be without a width or height of its own.
     }
     const put = ([shown]: number[]) => {
-      target[name] = name === 'sweepAngle' ? clamp(shown, -360, 360) : Math.max(lowest[name] ?? -Infinity, shown);
+      target[name] =
+        name === 'sweepAngle' ? clamp(shown, -360, 360)
+        : name === 'fontWeight' ? Math.round(clamp(shown, 1, 1000))
+        : Math.max(lowest[name] ?? -Infinity, shown);
     };
     out.push({ name, group: 'movement', values: [value], put });
   }
@@ -126,6 +129,13 @@ function parts(e: Element): Part[] {
       e.cornerRadii = { topLeft, topRight, bottomRight, bottomLeft };
     };
     out.push({ name: 'cornerRadii', group: 'movement', values: [topLeft, topRight, bottomRight, bottomLeft], put });
+  }
+  if (e.type === 'Canvas' && e.viewBox) {
+    const { x = 0, y = 0, width, height } = e.viewBox;
+    // A view box can't be empty, so a bounce stops just before that.
+    const put = ([x, y, width, height]: number[]) =>
+      void (e.viewBox = { x, y, width: Math.max(1e-6, width), height: Math.max(1e-6, height) });
+    out.push({ name: 'viewBox', group: 'movement', values: [x, y, width, height], put });
   }
   if ('strokeDashArray' in e && e.strokeDashArray) {
     const values = e.strokeDashArray;
@@ -180,6 +190,8 @@ export class Scene {
   shown: Canvas;
   reducedMotion = false;
   #tracks: Tracks = new Map();
+  /** The time of the last tick, while something moves. */
+  #now: number | undefined;
 
   constructor(canvas: Canvas) {
     this.shown = canvas;
@@ -199,7 +211,9 @@ export class Scene {
         if (old) {
           const standard: Timing = group === 'movement' ? { type: 'spring' } : { type: 'tween' };
           const timing = e.transition ? (e.transition[group] ?? standard) : none;
-          track.aim(values, this.reducedMotion && group === 'movement' ? none : timing);
+          track.aim(
+            values, this.reducedMotion && group === 'movement' ? none : timing, this.#now, e.transition?.delay
+          );
         }
         put(track.shown);
         next.set(id, { track, put });
@@ -212,9 +226,17 @@ export class Scene {
       }
       return copy;
     };
-    const visitAll = (children: Element[] | undefined, path: string) =>
-      children?.map((child, i) => visit(child, `${path}/${child.type}:${child.key ?? i}`));
-    this.shown = { ...canvas, children: visitAll(canvas.children, '') };
+    const visitAll = (children: Element[] | undefined, path: string) => {
+      const keys = new Set<string>();
+      return children?.map((child, i) => {
+        const name = `${child.type}=${child.key}`;
+        // Only the first with a key counts, and the others are matched by their positions.
+        const isKeyed = child.key !== undefined && !keys.has(name);
+        keys.add(name);
+        return visit(child, `${path}/${isKeyed ? name : `${child.type}#${i}`}`);
+      });
+    };
+    this.shown = visit(canvas, '') as Canvas;
     this.#tracks = next;
   }
 
@@ -228,6 +250,7 @@ export class Scene {
         active ||= track.active;
       }
     }
+    this.#now = active ? now : undefined;
     return active;
   }
 }

@@ -2239,7 +2239,7 @@
         },
         "text": {
           "type": "string",
-          "description": "Line breaks count as spaces."
+          "description": "Every space counts. A line break is one."
         }
       },
       "required": [
@@ -2471,7 +2471,7 @@
         "delay": {
           "$ref": "#/$defs/Duration",
           "default": 0,
-          "description": "Wait before starting from rest."
+          "description": "How long a value at rest waits first."
         }
       },
       "additionalProperties": false,

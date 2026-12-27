@@ -1,6 +1,6 @@
 import type { CornerRadii } from './types.ts';
 
-const round = (n: number) => +n.toFixed(4);
+const round = (n: number) => +n.toFixed(6);
 
 export function pointAt(cx: number, cy: number, radius: number, degrees: number): [number, number] {
   const a = (degrees * Math.PI) / 180;
@@ -13,15 +13,11 @@ export function arcPath(cx: number, cy: number, radius: number, start: number, s
   if (radius <= 0 || Math.abs(sweep) < 0.0001) {
     return '';
   }
-  const flag = sweep > 0 ? 1 : 0;
-  const [x0, y0] = pointAt(cx, cy, radius, start);
-  if (Math.abs(sweep) === 360) {
-    // One SVG arc can't return to its own start, so a full circle takes two halves.
-    const [x1, y1] = pointAt(cx, cy, radius, start + 180);
-    return `M${x0} ${y0}A${radius} ${radius} 0 1 ${flag} ${x1} ${y1}A${radius} ${radius} 0 1 ${flag} ${x0} ${y0}Z`;
-  }
-  const [x1, y1] = pointAt(cx, cy, radius, start + sweep);
-  return `M${x0} ${y0}A${radius} ${radius} 0 ${Math.abs(sweep) > 180 ? 1 : 0} ${flag} ${x1} ${y1}`;
+  const to = (degrees: number) => `A${radius} ${radius} 0 0 ${sweep > 0 ? 1 : 0} ${pointAt(cx, cy, radius, degrees).join(' ')}`;
+  // One SVG arc can't return to its own start, nor close to it, so more than half a circle takes two.
+  const half = Math.abs(sweep) > 180 ? to(start + sweep / 2) : '';
+  const end = Math.abs(sweep) === 360 ? `${to(start)}Z` : to(start + sweep);
+  return `M${pointAt(cx, cy, radius, start).join(' ')}${half}${end}`;
 }
 
 /** SVG path data for a slice of a circle or ring, or an empty string when there is nothing to draw. */

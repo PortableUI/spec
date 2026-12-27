@@ -10,6 +10,13 @@ doesn't use it, because only a browser can measure its text. It is there to test
 bug. It runs the same tests as an engine, for [graphics](../graphics/tests) and [layout](../layout/tests), to keep it
 honest.
 
+These are the known limits of what it draws:
+
+- **`enter` and `exit`** aren't there yet, and what is in a layout moves only in [the trial of components](../components).
+- **A gradient on a `Path` or a `TextLine`** uses the box that the browser finds. There, a linear one is slanted in a wide box, and
+  a level line isn't drawn.
+- **A `Path`** can't be placed in a layout.
+
 ```sh
 npm install   # once, at the top of the repository
 npm test
