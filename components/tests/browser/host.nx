@@ -9,7 +9,7 @@ import "../../nx/themes/portable.nx"
 import "@nx/math" as math
 
 export component <Host /> = {
-  state { taps: int = 0 turned: string = "" zoomed: string = "" field: string = "text" end: boolean = false swiped: boolean = false }
+  state { taps: int = 0 turned: string = "" zoomed: string = "" field: string = "text" end: boolean = false swiped: boolean = false presses: int = 0 }
 
   <Column padding=20 gap=20>
     <ZStack>
@@ -53,9 +53,12 @@ export component <Host /> = {
       </PressArea>
     </Row>
 
+    <Text>{"Presses " + presses}</Text>
+    <PressArea label="Bring back" onTapped=<State.Update swiped=false />><Box><Text>Bring back</Text></Box></PressArea>
     {if swiped { <Text>Swiped away</Text> } else {
       <DragArea
         label="Swipe" axis=horizontal height=30
+        onInteractionChanged=<State.Update presses={presses + (if action.interaction.pressed { 1 } else { 0 })} />
         onDragged={if action.translation.x > 50 { <State.Update swiped=true /> } else { <State.Update /> }}
       >
         <Box background=<Paint.color color=#dbeafe /> />

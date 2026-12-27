@@ -71,9 +71,12 @@ export class ComponentHost {
     const active = document.activeElement;
     const next = document.createElement('template');
     next.innerHTML = elementHtml(this.shown, this.#prefix);
+    const pressables = this.#container.querySelectorAll<HTMLElement>('button[data-node],[data-drag]');
     this.#drawing = true;
     patchChildren(this.#container, next.content);
     this.#drawing = false;
+    // What comes back in the same node later starts anew.
+    [...pressables].filter((node) => !isPressable(node)).forEach((node) => this.#interactions.delete(node));
     updateGroups(this.#container);
     this.#move(places);
     for (const editor of this.#container.querySelectorAll<HTMLInputElement>('input,textarea')) {

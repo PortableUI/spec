@@ -76,6 +76,13 @@ inHost('a drag that takes its area away leaves the others working', async (page)
   await touch('touchStart', [{ id: 1, x: slider.x, y: slider.y }]);
   await touch('touchEnd', [{ id: 1, x: slider.x, y: slider.y }]);
   await says(page, 'Volume 50, committed 1');
+
+  // When it comes back, it isn't still pressed.
+  await says(page, 'Presses 1');
+  await button(page, 'Bring back').click();
+  await touch('touchStart', [{ id: 1, x: 100, y: swipe.y }]);
+  await says(page, 'Presses 2');
+  await touch('touchEnd', [{ id: 1, x: 100, y: swipe.y }]);
 }, { hasTouch: true });
 
 inHost('a text input in a group keeps its keys', async (page) => {

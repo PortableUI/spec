@@ -224,9 +224,10 @@ let snapped(value: float64, minimum: float64, maximum: float64, step: float64): 
   math.min(math.max(tidy(minimum + math.round((value - minimum) / step) * step, step), minimum), maximum)
 }
 
-/// Three steps of 0.1 are 0.30000000000000004, which a screen reader would read out. This makes it 0.3.
+/// Three steps of 0.1 are 0.30000000000000004, which a screen reader would read out. This makes it 0.3. It
+/// leaves very small steps and very large numbers as they are, because it would lose some of their digits.
 let tidy(value: float64, step: float64): float64 = {
-  if step == math.round(step) { value } else { math.round(value * 1000000000) / 1000000000 }
+  if step < 0.000001 || math.abs(value) > 1000000 { value } else { math.round(value * 1000000000) / 1000000000 }
 }
 
 /// The value at a place from 0 to 1 along the slider.
