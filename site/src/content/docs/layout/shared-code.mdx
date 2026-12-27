@@ -9,9 +9,9 @@ back a place for each. A new kind of layout then only needs a new version of thi
 
 | Language | Where | For |
 | --- | --- | --- |
-| C# | [`layout/csharp`](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/layout/csharp) | Engines. It remembers sizes, so a change only redoes what it affects |
-| Rust | [`layout/rust`](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/layout/rust) | Engines, in the same way |
-| TypeScript | [`renderer/src/layout.ts`](https://github.com/PortableUI/spec/blob/claude/project-thread-ufx5r6/renderer/src/layout.ts) | Checking the rules. It starts over each time |
+| C# | [`layout/csharp`](https://github.com/PortableUI/spec/tree/main/layout/csharp) | Engines. It remembers sizes, so a change only redoes what it affects |
+| Rust | [`layout/rust`](https://github.com/PortableUI/spec/tree/main/layout/rust) | Engines, in the same way |
+| TypeScript | [`renderer/src/layout.ts`](https://github.com/PortableUI/spec/blob/main/renderer/src/layout.ts) | Checking the rules. It starts over each time |
 
 **An engine can also use a layout of its own,** if it [passes the tests](/engines/#what-support-means). A browser can use CSS, for example.
 
@@ -69,7 +69,7 @@ switch that sat a pixel lower in FerroUI, because of rounding. These are the tim
 - FerroUI cuts off a control's size at the space it was measured in, so it doesn't tell when a button later needs more. The
   adapter measures the controls that fit without a limit.
 
-[The adapters](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/adapters#layout) have the code for this, and say how to run it.
+[The adapters](https://github.com/PortableUI/spec/tree/main/adapters#layout) have the code for this, and say how to run it.
 
 ## Why this way
 
