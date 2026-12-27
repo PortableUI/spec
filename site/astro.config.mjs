@@ -31,9 +31,8 @@ export default defineConfig({
     starlight({
       title: 'PortableUI',
       description: 'The PortableUI spec: what each type means, and why it is defined that way.',
-      // The draft's branch until it is merged, because main doesn't have the spec yet. Links in the pages do the same.
       social: [
-        { icon: 'github', label: 'GitHub', href: 'https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6' }
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/PortableUI/spec' }
       ],
       components: { PageTitle: './src/components/PageTitle.astro' },
       customCss: ['./src/styles/custom.css'],

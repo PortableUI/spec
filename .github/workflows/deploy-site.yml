@@ -8,8 +8,6 @@ on:
   push:
     branches:
       - main
-      # The draft is published from its branch until it is merged. Remove this line then.
-      - claude/project-thread-ufx5r6
     paths:
       - site/**
       # The site's tables, examples and live drawings are built from these.
