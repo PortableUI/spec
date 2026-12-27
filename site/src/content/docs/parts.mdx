@@ -12,7 +12,7 @@ PortableUI is one spec with one version, in five parts. Each part builds only on
 | **Graphics** | [`Canvas`](/graphics/canvas/), [`Group`](/graphics/group/), [shapes](/graphics/shapes/), [`TextLine`](/graphics/text-line/), [`Image`](/graphics/image/) | Foundation |
 | **Layout** | [`Row`](/layout/containers/row/), [`Column`](/layout/containers/column/), [`Box`](/layout/containers/box/), [`ZStack`](/layout/containers/z-stack/), [`Grid`](/layout/containers/grid/), [`Text`](/layout/text/), [`ScrollView`](/layout/scroll-view/) | Foundation. `Canvas` connects it to Graphics |
 | **Behavior** | [`PressArea`](/behavior/press-area/), [`DragArea`](/behavior/drag-area/), [`TextInput`](/behavior/text-input/), [`FocusGroup`](/behavior/focus-group/), [`Popup`](/behavior/popup/) | Foundation and Layout |
-| **Components** | Buttons, text fields and more, made from the parts above | All of them. Later |
+| **Components** | Buttons, text fields and more, made from the parts above | All of them. Still [a trial](/components/brand-color/) |
 
 ## What an engine supports
 
@@ -70,5 +70,6 @@ Both have the same [settings for their letters](/foundation/fonts/).
 
 - **Behavior and look are separate.** [Behavior](/behavior/) knows about pressing, focus and accessibility. A template draws the
   button from the parts above, so it looks the same on every engine and anyone can restyle it.
+- **A theme needs one color.** It works out the others from the app's [brand color](/components/brand-color/).
 - **Native controls still have a place.** An app can choose the platform's own button or date picker instead.
 - **A component can travel too.** Written in [NX](https://github.com/nx-lang/nx), one version should work on every engine.

@@ -53,8 +53,9 @@ A theme is values for tokens, and a template for each component. There are two, 
 </Column>
 ```
 
-- **`env.brand`** is the app's color. `portableTheme` makes it darker or lighter where text couldn't be read on it otherwise,
-  and tints the grays with it. The tests check the contrast for eleven colors. `shadcnTheme` uses it in place of black, just
+- **`env.brand`** is the app's color. `portableTheme` uses it exactly where there is text on it, and makes it darker or lighter
+  where it has to stand out by itself, such as in a switch. [A page of the spec](../site/src/content/docs/components/brand-color.mdx)
+  says how, and shows it for any color. The tests check the contrast for eleven. `shadcnTheme` uses it in place of black, just
   as it is, and picks black or white text for it.
 - **`env.colorMode`** picks light or dark in both.
 - **Tokens** are those of NX's `@nx/design`, and the few more in [`nx/tokens.nx`](nx/tokens.nx), such as how high controls are.

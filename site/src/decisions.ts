@@ -832,6 +832,23 @@ export const decisions: Decision[] = [
     why: 'Apps use it directly, as they do a `Column`, and it decides how much space its child gets.',
     against: 'It takes input and moves the focus, so it needs more from an engine than the rest of Layout. An engine that only shows screens, such as one that makes pictures, has to leave it out.'
   },
+  // Components
+  {
+    id: 'exact-brand-color',
+    page: '/components/brand-color/',
+    choice: 'The brand color is exact under text, and adjusted only where it has to stand out by itself',
+    status: 'Open',
+    why: 'Black or white text can be read on any color, so buttons can keep the real one. A switch or a slider has no text, and a yellow one would be hard to see on white. Most brand colors are only changed a little, for small text.',
+    against: 'A light color shows up in two versions on one page, and a dark yellow doesn’t look much like yellow. A dark outline around the exact color would be truer to the brand, but busier.'
+  },
+  {
+    id: 'one-brand-color',
+    page: '/components/brand-color/',
+    choice: 'An app gives one color, and the theme works out the rest',
+    status: 'Open',
+    why: 'One color is easy to give, and the result can be read in light and dark without a designer. An app can still set any of the others.',
+    against: 'A designer would often pick a better dark version by eye. shadcn/ui has the app set each color, so nothing is a surprise.'
+  },
   // Animation
   {
     id: 'timing-groups',

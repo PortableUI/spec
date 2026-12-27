@@ -127,7 +127,7 @@ export let <ShadcnSwitch checked: boolean enabled: boolean interaction: Interact
     <Ring visible={interaction.focused} cornerRadius=9>
       <ZStack>
         <Box
-          cornerRadius=9 background={paint(if checked { env.color.accent } else { env.control.track })}
+          cornerRadius=9 background={paint(if checked { env.control.selected } else { env.control.track })}
           transition=<Transition />
         />
         <Row
@@ -165,8 +165,8 @@ export let <ShadcnRadio label: string checked: boolean enabled: boolean interact
       <Ring visible={interaction.focused} cornerRadius=8>
         <ZStack>
           <Box
-            cornerRadius=8 background={if checked { paint(env.color.accent) } else { field() }}
-            border={paint(if checked { env.color.accent } else { env.control.outline })}
+            cornerRadius=8 background={if checked { paint(env.control.selected) } else { field() }}
+            border={paint(if checked { env.control.selected } else { env.control.outline })}
           />
           <Box
             width=8 height=8 cornerRadius=4 justifySelf=center alignSelf=center
@@ -183,7 +183,7 @@ export let <ShadcnSlider fraction: float64 enabled: boolean interaction: Interac
   <ZStack height={env.control.thumb} opacity={if enabled { 1.0 } else { 0.5 }}>
     <Box height=6 cornerRadius=3 alignSelf=center background={paint(env.color.surfaceMuted)} />
     <Row alignItems=center>
-      <Box grow={fraction} height=6 cornerRadius=3 background={paint(env.color.accent)} />
+      <Box grow={fraction} height=6 cornerRadius=3 background={paint(env.control.selected)} />
       <Box
         width={env.control.thumb} height={env.control.thumb}
         transition=<Transition
@@ -192,7 +192,7 @@ export let <ShadcnSlider fraction: float64 enabled: boolean interaction: Interac
       >
         <Ring visible={interaction.focused} cornerRadius={env.radius.full}>
           <Box
-            cornerRadius={env.radius.full} background=<Paint.color color=#ffffff /> border={paint(env.color.accent)}
+            cornerRadius={env.radius.full} background=<Paint.color color=#ffffff /> border={paint(env.control.selected)}
             shadows=<Shadow color=#0000001a y=1 blur=3 />
           />
         </Ring>

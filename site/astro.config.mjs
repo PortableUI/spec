@@ -102,6 +102,10 @@ export default defineConfig({
           ]
         },
         {
+          label: 'Components',
+          items: ['components/brand-color']
+        },
+        {
           label: 'Compared with',
           items: [
             { label: 'All frameworks', link: '/compare/' },

@@ -66,6 +66,7 @@ let <ColorNames />: UIElement =
     <Text fill={paint(env.color.danger)}>danger</Text>
     <Text fill={paint(env.color.onDanger)}>onDanger</Text>
     <Text fill={paint(env.color.focus)}>focus</Text>
+    <Text fill={paint(env.control.selected)}>selected</Text>
     <Text fill={paint(env.control.outline)}>outline</Text>
     <Text fill={paint(env.control.soft)}>soft</Text>
     <Text fill={paint(env.control.onSoft)}>onSoft</Text>

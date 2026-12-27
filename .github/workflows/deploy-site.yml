@@ -17,8 +17,8 @@ on:
       - graphics/**
       - layout/**
       - behavior/**
-      # The host that runs the examples of behavior.
-      - components/web/**
+      # The host that runs the examples, and the components and themes.
+      - components/**
       - renderer/**
       - package-lock.json
       - .github/workflows/deploy-site.yml

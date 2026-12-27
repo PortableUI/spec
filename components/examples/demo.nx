@@ -42,7 +42,7 @@ let <UnderlinedField invalid: boolean focused: boolean content editor: UIElement
     <Box
       height=2 transition=<Transition />
       background={paint(
-        if invalid { env.color.danger } else { if focused { env.color.accent } else { env.control.outline } }
+        if invalid { env.color.danger } else { if focused { env.color.focus } else { env.control.outline } }
       )}
     />
   </Column>
@@ -69,7 +69,7 @@ let <BarSlider fraction: float64 enabled: boolean interaction: Interaction />: U
     border={paint(if interaction.focused { #fbbf24 } else { env.control.outline })}
   >
     <Row opacity={if enabled { 1.0 } else { 0.45 }}>
-      <Box grow={fraction} background={paint(env.color.accent)} />
+      <Box grow={fraction} background={paint(env.control.selected)} />
       <Box grow={1.0 - fraction} />
     </Row>
   </Box>

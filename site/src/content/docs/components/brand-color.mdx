@@ -1,0 +1,77 @@
+---
+title: Brand color
+description: How PortableUI's own theme uses an app's brand color, and when it adjusts it.
+---
+import BrandColor from '../../../components/BrandColor.astro';
+import Decision from '../../../components/Decision.astro';
+
+**This is a first proposal, and every choice in it is Open.** Components are still [a
+trial](https://github.com/PortableUI/spec/tree/claude/project-thread-ufx5r6/components).
+
+An app gives PortableUI's own theme one color, its brand color, and the theme works out the others from it. A bright yellow
+can hardly be seen on a white page, and a dark blue can hardly be seen on a dark one. So there is one rule:
+
+**What has text on it is in the exact brand color. The color is only adjusted where it has to stand out by itself.**
+
+## Try it
+
+Pick a color, or type one, and see what the theme does with it. “Exact” means that the color is as it was given.
+
+<BrandColor />
+
+## The rule
+
+| Where | Its color | Why |
+| --- | --- | --- |
+| A button with a background | Exact, with black or white text, whichever is easier to read | The text says what it is. One of the two always has a contrast of at least 4.5 to 1 |
+| A switch that is on, a chosen radio button, the reached part of a slider, a focus ring | Adjusted until its contrast is 3 to 1 | Only the color shows it |
+| Text of the other buttons | Adjusted until its contrast is 4.5 to 1 | It is small, and has to be read |
+
+- **It is adjusted only if it has to be, and no more than that.** In light mode, most blues, greens, reds and purples are
+  exact in switches and sliders too. Text needs more contrast, so there some of them get a little darker.
+- **Only the lightness changes,** as far as a screen can show it. The color gets darker in light mode and lighter in dark
+  mode, and its hue stays the same.
+- **Contrast is measured where it is the lowest:** on the tinted page in light mode, and on a card in dark mode. The numbers
+  are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/#non-text-contrast), which makes an exception for logos but not for other
+  brand colors. The theme aims a little higher, because colors get rounded, and hovering puts a tint behind the text.
+- **A button that can't be told from its card gets a thin line,** such as a white one on white.
+- **Grays have a little of the brand color in them.** Red for danger doesn't depend on it.
+
+## Changing it
+
+The app has the last word. A theme is a set of values, and an app can put its own over any of them:
+
+```nx
+provide env with portableTheme with { control.selected=#b45309 } {
+  <Settings />
+}
+```
+
+| Value | Used for |
+| --- | --- |
+| `env.brand` | The brand color |
+| `env.color.accent`, `env.color.onAccent` | Buttons with a background, and the text on them |
+| `env.control.selected` | What is on, chosen or reached |
+| `env.color.focus` | Focus rings |
+| `env.control.soft`, `env.control.onSoft` | Quieter buttons, and the text of those and of buttons without a background |
+
+The theme that looks like shadcn/ui doesn't adjust anything. A brand color takes the place of its black, as it is.
+
+## Elsewhere
+
+| | What happens to a brand color |
+| --- | --- |
+| Material 3 | In most schemes, each use has a fixed lightness, whatever the color is |
+| Apple | An app supplies its own versions for light, dark and higher contrast |
+| shadcn/ui | An app sets each color itself, for light and for dark |
+| Spotify | [Went back from a darker green to its own](https://medium.com/spotify-design/better-in-black-rethinking-our-most-important-buttons-fec71d48a190), with black text on it in place of white |
+
+## Left for later
+
+- **A warning while an app is being made,** when a color it set itself is hard to see.
+- **More contrast for people who ask for it** in their system's settings.
+
+## Why this way
+
+<Decision id="exact-brand-color" />
+<Decision id="one-brand-color" />

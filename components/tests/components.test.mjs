@@ -217,13 +217,30 @@ test("PortableUI's theme can be read with any brand color", () => {
       for (const [over, under, least] of [
         ['text', 'surface', 7], ['text', 'surfaceMuted', 7], ['muted', 'surface', 4.5], ['muted', 'surfaceMuted', 4.5],
         ['onAccent', 'accent', 4.5], ['onSoft', 'soft', 4.5], ['onSoft', 'surface', 4.5], ['onDanger', 'danger', 4.5],
-        ['danger', 'surface', 4.5], ['accent', 'surface', 3], ['outline', 'surface', 3], ['focus', 'surface', 3]
+        ['danger', 'surface', 4.5], ['selected', 'surface', 3], ['selected', 'surfaceMuted', 3], ['outline', 'surface', 3], ['focus', 'surface', 3]
       ]) {
         const found = contrast(token(over), token(under));
         assert.ok(found >= least, `${over} on ${under} is ${found.toFixed(2)} for ${brand}, ${dark ? 'dark' : 'light'}`);
       }
     }
   }
+});
+
+test('a brand color is only adjusted where it has to stand out by itself', () => {
+  const tokens = (hex, dark) => {
+    start('InTheme', { shadcn: false, dark, brand: color(hex) });
+    return ['accent', 'onAccent', 'selected', 'onSoft'].map((name) => shown().find((e) => e.text === name).fill);
+  };
+  // Green is easy to see on white, so all are as they were given.
+  assert.deepEqual(tokens('#15803d', false).toSpliced(3), ['#15803d', '#ffffff', '#15803d']);
+  // Yellow isn't, so only what has text on it stays yellow.
+  const [accent, onAccent, selected, text] = tokens('#facc15', false);
+  assert.deepEqual([accent, onAccent], ['#facc15', '#000000']);
+  assert.ok(contrast(selected, '#ffffff') >= 3 && contrast(selected, '#ffffff') < 4, selected);
+  assert.ok(contrast(text, '#ffffff') >= 4.5, text);
+  // On a dark page, it's the other way around.
+  assert.deepEqual(tokens('#facc15', true), ['#facc15', '#000000', '#facc15', '#facc15']);
+  assert.notEqual(tokens('#1e3a8a', true)[2], '#1e3a8a');
 });
 
 test('the brand color is optional in the shadcn-like theme, and used as it is', () => {
