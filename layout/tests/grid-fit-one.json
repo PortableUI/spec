@@ -1,0 +1,13 @@
+{
+  "description": "There is always one column, which runs past the edge if it has to",
+  "width": 150,
+  "element": {"type": "Grid", "minColumnWidth": 200, "children": [
+    {"type": "Box", "height": 40},
+    {"type": "Box", "height": 40}
+  ]},
+  "places": {
+    "": [0, 0, 150, 80],
+    "/children/0": [0, 0, 200, 40],
+    "/children/1": [0, 40, 200, 40]
+  }
+}

@@ -1,0 +1,306 @@
+// PortableUI's own theme: one brand color, controls that fit a finger, round buttons, and cards on a tinted page.
+import "../../../foundation/nx/foundation.nx"
+import "../../../graphics/nx/graphics.nx"
+import "../../../layout/nx/layout.nx"
+import "../../../behavior/nx/behavior.nx"
+import "../components.nx"
+import "../drawing.nx"
+import "../tokens.nx"
+import "@nx/color" as colors
+import "@nx/design" as design
+import "@nx/math" as math
+
+/// The brand color, for an app that has none of its own.
+export let portableBlue: design.Color = #1a56ba
+
+/// The app's brand color, or this theme's own. It is solid, because its contrast depends on that.
+let brand(): design.Color = { colors.toGamut(colors.withAlpha(env.brand ?? portableBlue, 1)) }
+
+let brandChannels(): colors.OklchChannels = { colors.toOklch(brand()) }
+
+/// The brand color at another lightness, and with no more than this much color. Its hue stays the same.
+let tone(lightness: float64, most: float64 = 1): design.Color = { toneOf(brandChannels(), lightness, most) }
+
+let toneOf(brand: colors.OklchChannels, lightness: float64, most: float64 = 1): design.Color = {
+  colors.toGamut(colors.oklch(lightness, math.min(brand.c, most), brand.h))
+}
+
+/// A gray with a little of the brand color in it. A gray brand color gives plain grays.
+let gray(lightness: float64): design.Color = { tone(lightness, math.min(brandChannels().c * 0.1, 0.014)) }
+
+/// The brand color as it is, if its contrast with `under` is enough. Otherwise the nearest lightness where it is: darker in
+/// light mode, and lighter in dark mode.
+let readable(under: design.Color, contrast: float64): design.Color = {
+  if colors.contrastRatio(brand(), under) >= contrast { brand() } else {
+    search(brandChannels(), under, contrast, brandChannels().l, if env.colorMode is { light => 0.0 dark => 1.0 }, 7)
+  }
+}
+
+/// Halves the way between a lightness with too little contrast and one with enough, this many times.
+let search(
+  brand: colors.OklchChannels, under: design.Color, contrast: float64, low: float64, enough: float64, times: int
+): design.Color = {
+  if times == 0 { toneOf(brand, enough) } else {
+    if colors.contrastRatio(toneOf(brand, (low + enough) / 2), under) >= contrast {
+      search(brand, under, contrast, low, (low + enough) / 2, times - 1)
+    } else {
+      search(brand, under, contrast, (low + enough) / 2, enough, times - 1)
+    }
+  }
+}
+
+/// The ground that the brand color stands out from the least: the page in light mode, and a card in dark mode.
+let ground(): design.Color = { if env.colorMode is { light => gray(0.965) dark => gray(0.25) } }
+
+let softColor(): design.Color = { if env.colorMode is { light => tone(0.93, 0.035) dark => tone(0.36, 0.06) } }
+
+/// WCAG asks for 3 where a color shows what something is or does. This is a little more, because colors get rounded.
+let selectedColor(): design.Color = { readable(ground(), 3.1) }
+
+/// WCAG asks for 4.5 for text. This is a little more, because hovering puts a tint behind it.
+let textColor(): design.Color = { readable(softColor(), 5.2) }
+
+/// What has text on it is in the exact brand color, and the text is black or white. The brand color is only adjusted where
+/// it has to stand out by itself.
+export let portableTheme: env.Update = <env.Update
+  color={
+    if env.colorMode is {
+      light => <design.SemanticColors.Update
+        background={gray(0.965)} surface=#ffffff surfaceMuted={gray(0.965)}
+        text=<design.TextColors normal={gray(0.25)} muted={gray(0.5)} disabled={gray(0.66)} />
+        border={gray(0.91)} focus={selectedColor()} accent={brand()} onAccent={colors.bestTextColor(brand())}
+        danger=#c02b2b onDanger=#ffffff
+      />
+      dark => <design.SemanticColors.Update
+        background={gray(0.19)} surface={gray(0.25)} surfaceMuted={gray(0.19)}
+        text=<design.TextColors normal={gray(0.94)} muted={gray(0.75)} disabled={gray(0.55)} />
+        border={gray(0.33)} focus={selectedColor()} accent={brand()} onAccent={colors.bestTextColor(brand())}
+        danger=#ff8a80 onDanger=#3b0906
+      />
+    }
+  }
+  control={
+    if env.colorMode is {
+      light => <ControlTokens.Update
+        small=<ControlSize height=36 paddingHorizontal=16 /> medium=<ControlSize height=44 paddingHorizontal=14 />
+        large=<ControlSize height=52 paddingHorizontal=26 /> thumb=24
+        outline={gray(0.62)} track={gray(0.82)} selected={selectedColor()} soft={softColor()} onSoft={textColor()}
+        backdrop=#0b121c73
+      />
+      dark => <ControlTokens.Update
+        small=<ControlSize height=36 paddingHorizontal=16 /> medium=<ControlSize height=44 paddingHorizontal=14 />
+        large=<ControlSize height=52 paddingHorizontal=26 /> thumb=24
+        outline={gray(0.6)} track={gray(0.45)} selected={selectedColor()} soft={softColor()} onSoft={textColor()}
+        backdrop=#000000a6
+      />
+    }
+  }
+  radius.sm=6 radius.md=10 radius.lg=14 radius.xl=18
+  text.label.size=16 text.label.lineHeight=1.5 text.caption.size=13
+  text.title.size=20 text.title.weight=600 text.title.lineHeight=1.3
+  buttonTemplate={PortableButton}
+  switchTemplate={PortableSwitch}
+  textFieldTemplate={PortableTextField}
+  radioTemplate={PortableRadio}
+  sliderTemplate={PortableSlider}
+  selectTemplate={PortableSelect}
+  panelTemplate={PortablePanel}
+  optionTemplate={PortableOption}
+  dialogTemplate={PortableDialog}
+/>
+
+let buttonBackground(variant: ButtonVariant): Paint = {
+  if variant is {
+    primary => paint(env.color.accent)
+    secondary => paint(env.control.soft)
+    danger => paint(env.color.danger)
+    else => clear
+  }
+}
+
+let buttonText(variant: ButtonVariant): design.Color = {
+  if variant is {
+    primary => env.color.onAccent
+    danger => env.color.onDanger
+    else => env.control.onSoft
+  }
+}
+
+/// A line around a button that would otherwise look like the card it is on, such as a white one on white.
+let buttonBorder(variant: ButtonVariant): Paint = {
+  if variant is {
+    outline => paint(env.control.outline)
+    primary => if colors.contrastRatio(env.color.accent, env.color.surface) < 1.25 { paint(env.control.outline) } else { clear }
+    else => clear
+  }
+}
+
+/// What goes over a button while it is hovered. It takes the button closer to the color of its text, or away from it if
+/// that would make the text hard to read.
+let buttonTint(variant: ButtonVariant): design.Color = {
+  if variant is {
+    primary => if colors.contrastRatio(env.color.accent, env.color.onAccent) >= 6 { env.color.onAccent } else {
+      colors.invert(env.color.onAccent)
+    }
+    else => buttonText(variant)
+  }
+}
+
+/// A ring with a gap inside it, so that it also shows on something that has the brand color.
+let <Ring visible: boolean cornerRadius: Length content child: UIElement />: UIElement =
+  <FocusRing visible={visible} cornerRadius={cornerRadius}>
+    <FocusRing visible={visible} cornerRadius={cornerRadius} color={paint(env.color.surface)} width=4>{child}</FocusRing>
+  </FocusRing>
+
+/// A pill. Its text starts where the round ends stop.
+export let <PortableButton
+  label: string variant: ButtonVariant size: ButtonSize enabled: boolean interaction: Interaction
+/>: UIElement =
+  <Ring visible={interaction.focused} cornerRadius={env.radius.full}>
+    <ZStack height={controlSize(size).height} opacity={if enabled { 1.0 } else { 0.45 }} transition=<Transition />>
+      <Box
+        cornerRadius={env.radius.full} background={buttonBackground(variant)} transition=<Transition />
+        border={buttonBorder(variant)}
+      />
+      <Tint interaction={interaction} cornerRadius={env.radius.full} color={buttonTint(variant)} />
+      <Row paddingHorizontal={controlSize(size).height / 2} justifyContent=center alignItems=center>
+        <LabelText weight=600 color={buttonText(variant)}>{label}</LabelText>
+      </Row>
+    </ZStack>
+  </Ring>
+
+/// A wide switch in a taller area to press.
+export let <PortableSwitch checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <Column paddingVertical=8 opacity={if enabled { 1.0 } else { 0.45 }} transition=<Transition />>
+    <ZStack width=48 height=28>
+      <Ring visible={interaction.focused} cornerRadius=14>
+        <ZStack>
+          <Box
+            cornerRadius=14 background={paint(if checked { env.control.selected } else { env.control.outline })}
+            transition=<Transition />
+          />
+          <Tint interaction={interaction} cornerRadius=14 />
+          <Row
+            paddingHorizontal=4 alignItems=center
+            justifyContent={if checked { JustifyContent.end } else { JustifyContent.start }}
+          >
+            <Box
+              width=20 height=20 cornerRadius=10 background={paint(env.color.surface)}
+              transition=<Transition movement=<Timing.spring duration=350 bounce=0.25 /> />
+            />
+          </Row>
+        </ZStack>
+      </Ring>
+    </ZStack>
+  </Column>
+
+/// A tinted field with a line that is easy to see.
+export let <PortableTextField
+  enabled: boolean invalid: boolean focused: boolean content editor: UIElement
+/>: UIElement =
+  <FocusRing
+    visible={focused} cornerRadius={env.radius.md}
+    color={paint(if invalid { env.color.danger } else { env.color.focus })}
+  >
+    <Box
+      cornerRadius={env.radius.md} background={paint(env.color.surfaceMuted)} transition=<Transition />
+      border={paint(if invalid { env.color.danger } else { env.control.outline })}
+      opacity={if enabled { 1.0 } else { 0.45 }}
+    >{editor}</Box>
+  </FocusRing>
+
+/// A large radio button, in a row that fits a finger.
+export let <PortableRadio label: string checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <Row gap=12 alignItems=center height={env.control.medium.height} opacity={if enabled { 1.0 } else { 0.45 }}>
+    <ZStack width=24 height=24>
+      <Ring visible={interaction.focused} cornerRadius=12>
+        <ZStack>
+          <Box
+            cornerRadius=12 background={paint(env.color.surfaceMuted)} borderWidth=2 transition=<Transition />
+            border={paint(if checked { env.control.selected } else { env.control.outline })}
+          />
+          <Tint interaction={interaction} cornerRadius=12 />
+          <Box
+            width=12 height=12 cornerRadius=6 justifySelf=center alignSelf=center
+            background={paint(env.control.selected)} opacity={if checked { 1.0 } else { 0.0 }} transition=<Transition />
+          />
+        </ZStack>
+      </Ring>
+    </ZStack>
+    <LabelText>{label}</LabelText>
+  </Row>
+
+/// A thick track with a solid thumb.
+export let <PortableSlider fraction: float64 enabled: boolean interaction: Interaction />: UIElement =
+  <ZStack height={env.control.medium.height} opacity={if enabled { 1.0 } else { 0.45 }}>
+    <Box height=8 cornerRadius=4 alignSelf=center background={paint(env.control.track)} />
+    <Row alignItems=center>
+      <Box grow={fraction} height=8 cornerRadius=4 background={paint(env.control.selected)} />
+      <Box
+        width={env.control.thumb} height={env.control.thumb}
+        transition=<Transition
+          movement={if interaction.pressed { <Timing.none /> } else { <Timing.spring duration=250 /> }}
+        />
+      >
+        <Ring visible={interaction.focused} cornerRadius={env.radius.full}>
+          <ZStack>
+            <Box cornerRadius={env.radius.full} background={paint(env.control.selected)} />
+            <Tint interaction={interaction} cornerRadius={env.radius.full} />
+          </ZStack>
+        </Ring>
+      </Box>
+      <Box grow={1.0 - fraction} />
+    </Row>
+  </ZStack>
+
+/// Looks like a text field, with an arrow.
+export let <PortableSelect
+  chosen?: string+ placeholder: string open: boolean enabled: boolean interaction: Interaction
+/>: UIElement =
+  <FocusRing visible={interaction.focused || open} cornerRadius={env.radius.md}>
+    <ZStack height={env.control.medium.height} opacity={if enabled { 1.0 } else { 0.45 }}>
+      <Box
+        cornerRadius={env.radius.md} background={paint(env.color.surfaceMuted)} border={paint(env.control.outline)}
+      />
+      <Tint interaction={interaction} cornerRadius={env.radius.md} />
+      <Row
+        paddingHorizontal={env.control.medium.paddingHorizontal} gap=8 alignItems=center justifyContent=spaceBetween
+      >
+        {for text in chosen ?? placeholder {
+          <LabelText color={if chosen? { env.color.text.normal } else { env.color.text.muted }}>{text}</LabelText>
+        }}
+        <Chevron size=20 />
+      </Row>
+    </ZStack>
+  </FocusRing>
+
+/// A raised panel without a line.
+export let <PortablePanel content child: UIElement />: UIElement =
+  <Box
+    padding=6 cornerRadius={env.radius.lg} background={paint(env.color.surface)} border={paint(env.color.border)}
+    shadows=<Shadow color={if env.colorMode is { light => #0b121c33 dark => #00000099 }} y=10 blur=30 />
+  >{child}</Box>
+
+/// The chosen option is tinted, and has a check mark.
+export let <PortableOption label: string checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <ZStack height={env.control.medium.height} opacity={if enabled { 1.0 } else { 0.45 }}>
+    <Box cornerRadius={env.radius.md} background={if checked { paint(env.control.soft) } else { clear }} />
+    <Box
+      cornerRadius={env.radius.md} background={paint(env.color.text.normal)}
+      opacity={if interaction.focused || interaction.hovered { 0.08 } else { 0.0 }}
+    />
+    <Row paddingHorizontal=10 gap=8 alignItems=center justifyContent=spaceBetween>
+      <LabelText color={if checked { env.control.onSoft } else { env.color.text.normal }}>{label}</LabelText>
+      <CheckMark visible={checked} size=20 color={env.control.onSoft} />
+    </Row>
+  </ZStack>
+
+/// A raised card with a larger title.
+export let <PortableDialog title: string content children: UIElement+ />: UIElement =
+  <Column
+    padding=24 gap=20 cornerRadius=24 background={paint(env.color.surface)}
+    shadows=<Shadow color={if env.colorMode is { light => #0b121c40 dark => #000000b3 }} y=16 blur=48 />
+  >
+    <TitleText>{title}</TitleText>
+    {children}
+  </Column>

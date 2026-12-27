@@ -1,0 +1,19 @@
+{
+  "type": "Row",
+  "gap": 8,
+  "children": [
+    {
+      "type": "Box",
+      "grow": 1,
+      "height": 36,
+      "background": "#93c5fd",
+      "cornerRadius": 6
+    },
+    {
+      "type": "Box",
+      "grow": 2,
+      "background": "#2563eb",
+      "cornerRadius": 6
+    }
+  ]
+}

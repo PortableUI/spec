@@ -1,0 +1,14 @@
+{
+  "description": "Leftover space is added to natural sizes, in proportion to grow",
+  "width": 280,
+  "element": {"type": "Row", "gap": 10, "children": [
+    {"type": "Rectangle", "width": 40, "height": 20},
+    {"type": "Box", "width": 20, "height": 20, "grow": 1},
+    {"type": "Box", "height": 20, "grow": 3}
+  ]},
+  "places": {
+    "/children/0": [0, 0, 40, 20],
+    "/children/1": [50, 0, 70, 20],
+    "/children/2": [130, 0, 150, 20]
+  }
+}

@@ -1,0 +1,13 @@
+---
+/** A reason that PortableUI differs, for a cell in a comparison table. */
+import { reasons, type Reason } from '../reasons.ts';
+import { withCode } from '../text.ts';
+
+interface Props {
+  id: keyof typeof reasons;
+}
+
+const { text, link }: Reason = reasons[Astro.props.id];
+---
+
+{link ? <a href={link} set:html={withCode(text)} /> : <Fragment set:html={withCode(text)} />}

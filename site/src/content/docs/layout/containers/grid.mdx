@@ -1,0 +1,91 @@
+---
+title: Grid
+description: Children in columns and rows that line up.
+element: Grid
+---
+import Decision from '../../../../components/Decision.astro';
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
+
+A `Grid` acts like a CSS grid. `columns` says how wide each column is, and the children fill the cells.
+
+<Examples of={{ 'A form': 'grid-form' }} />
+
+## Definition
+
+<Definition of={['Grid']} />
+
+## Filling the cells
+
+- **A child fills the next free cell,** along the first row and then the next, as in CSS.
+- **A [`GridRow`](/layout/containers/grid-row/) starts a new row,** and its children fill that row. It makes the rows easy to
+  see in the code, and can have a height and a background. A grid can have both kinds of children.
+- **To leave a cell empty,** put an empty `Box` in it. **To put two things in one cell,** use a `ZStack`.
+
+A child can cover several cells with `columnSpan` and `rowSpan`:
+
+<Examples of={{ 'Spans': 'grid-spans' }} />
+
+- **The other children go around it.** A child that doesn't fit in the rest of a row starts the next one, and nothing goes back
+  to fill the gap.
+- **A child never covers more columns than there are.** One in a `GridRow` can, and the grid then gets more columns, which are
+  `auto`.
+
+## Column widths
+
+<Examples of={{ 'A number, auto and shares': 'grid-columns', 'A percentage and a share': 'grid-percentages' }} />
+
+| JSON | NX | Width |
+| --- | --- | --- |
+| `30` | `30` | That many units |
+| `"auto"` | `auto` | As much as its widest child needs |
+| `"30%"` | `percent(30)` | That part of the space inside the grid |
+| `"1fr"` | `fr(1)` | A share of what the other columns and the gaps leave. `2fr` is twice as wide as `1fr` |
+
+- **`fr` is CSS's unit,** and works like `*` in XAML.
+- **Use shares for columns that fill the grid.** `50%` and `50%` with a gap between them are too wide together, as in CSS, while
+  `1fr` and `1fr` always fit. `30fr` and `70fr` split the space 30 to 70. A percentage suits one part of a known size, such
+  as a sidebar.
+- **Where the grid's own size follows from its content,** a percentage counts as `auto` until that size is known.
+- **Shares have nothing to do with the content.** Two `1fr` columns are always the same width, even if a long word then runs past
+  the edge. In CSS, that takes `minmax(0, 1fr)`.
+- **When space is short,** `auto` columns get narrower and their text wraps.
+  [The sizing page](/layout/sizing-rules/#columns-of-a-grid) has the steps.
+- **A share isn't the same as [`grow`](/layout/placing/#growing),** which adds to a child's own size.
+- **Shares that add up to less than 1** leave part of the space free.
+
+## As many columns as fit
+
+With `minColumnWidth`, the space decides how many columns there are. This is the usual layout for a gallery.
+
+<Examples of={{ 'Three columns fit': 'grid-fit', 'Two columns fit': 'grid-fit-narrow' }} />
+
+- **The columns are equal, and fill the space.** With `minColumnWidth=200` and a gap of 10, a space of 650 has three columns
+  of 210, and a space of 450 has two of 220.
+- **What doesn't fit goes to the next row.** The columns stay the same in every row, unlike in a
+  [`Row` that wraps](/layout/containers/row/#wrapping).
+- **There is always one column.** If the space is narrower than `minColumnWidth`, the column runs past the edge.
+- **It has no effect in a grid with a `GridRow`,** which already says what is in each row.
+- **In CSS,** it is `repeat(auto-fill, minmax(200px, 1fr))`.
+
+## Placing children in their cells
+
+A cell is like a small [`ZStack`](/layout/containers/z-stack/): `justifyItems` and `alignItems` say where the children sit, and
+`justifySelf` and `alignSelf` change it for one child. `baseline` works here too, and lines up the text in a row, as in the form
+above.
+
+## Left for later
+
+- **Columns as the parents:** a `GridColumn` beside `GridRow`, for cards whose parts line up.
+- **Filling by column,** as with CSS's `grid-auto-flow: column`.
+- **Placing a child by number,** with a `gridRow` and `gridColumn`.
+- **Minimum and maximum sizes** for columns and rows.
+- **Tables that scroll or sort.** They belong with components.
+
+## Why this way
+
+<Decision id="grid-rows" />
+<Decision id="grid-numbers" />
+<Decision id="grid-lengths" />
+<Decision id="grid-equal" />
+<Decision id="grid-fit" />

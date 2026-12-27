@@ -1,0 +1,14 @@
+{
+  "description": "A spring follows the formula, and passes its target before it settles.",
+  "canvas": "../examples/gauge.json",
+  "steps": [
+    { "at": 0, "update": "../examples/gauge-90.json" },
+    { "at": 0, "shows": { "/children/1/sweepAngle": 67.5 } },
+    { "at": 50, "shows": { "/children/1/sweepAngle": 91.756 } },
+    { "at": 100, "shows": { "/children/1/sweepAngle": 135.612 } },
+    { "at": 200, "shows": { "/children/1/sweepAngle": 205.508 } },
+    { "at": 300, "shows": { "/children/1/sweepAngle": 235.356 } },
+    { "at": 500, "shows": { "/children/1/sweepAngle": 244.057 } },
+    { "at": 1500, "shows": { "/children/1/sweepAngle": 243 } }
+  ]
+}

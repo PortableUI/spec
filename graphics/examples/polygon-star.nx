@@ -1,0 +1,22 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A five-pointed star with an empty middle" />
+>
+  <Polygon
+    points={
+      <Point x=80 y=14 />
+      <Point x=109.4 y=104.5 />
+      <Point x=32.4 y=48.5 />
+      <Point x=127.6 y=48.5 />
+      <Point x=50.6 y=104.5 />
+    }
+    fillRule=evenodd
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+    strokeLineJoin=round
+  />
+</Canvas>

@@ -1,0 +1,26 @@
+{
+  "type": "ZStack",
+  "width": 64,
+  "height": 64,
+  "children": [
+    {
+      "type": "Circle",
+      "fill": "#c7d2fe",
+      "r": 32
+    },
+    {
+      "type": "TextLine",
+      "alignSelf": "center",
+      "justifySelf": "center",
+      "fontSize": 24,
+      "text": "AL"
+    },
+    {
+      "type": "Circle",
+      "alignSelf": "end",
+      "justifySelf": "end",
+      "fill": "#16a34a",
+      "r": 8
+    }
+  ]
+}

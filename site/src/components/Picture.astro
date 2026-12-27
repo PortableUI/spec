@@ -1,0 +1,23 @@
+---
+/** A picture of an example. */
+import { elementHtml } from '@portableui/renderer/html.ts';
+import { canvasSvg, hasLook } from '@portableui/renderer/svg.ts';
+import type { Canvas } from '@portableui/renderer/types.ts';
+import { example, images } from '../drawings.ts';
+
+interface Props {
+  name: string;
+  /** Tells copies of the same picture on a page apart. */
+  copy?: string;
+}
+
+const { name, copy = '' } = Astro.props;
+const element = example(name);
+/** A canvas without a look is only a picture, which can be scaled. */
+const isPicture = element.type === 'Canvas' && !hasLook(element);
+const picture = (isPicture ? canvasSvg : elementHtml)(element as Canvas, name + copy, images);
+/** A container that draws nothing itself gets a dashed line, so that its size shows. */
+const plain = ['Row', 'Column', 'Box', 'ZStack', 'Grid'].includes(element.type) && !('background' in element) && !('border' in element);
+---
+
+<div class:list={['engine-picture', 'not-content', { layout: !isPicture, plain }]} set:html={picture} />

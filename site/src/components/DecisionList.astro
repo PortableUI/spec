@@ -1,0 +1,35 @@
+---
+/** Decisions as a table, each linked to where it is explained. */
+import { decisions } from '../decisions.ts';
+import { withCode } from '../text.ts';
+
+interface Props {
+  /** Only those on these pages. */
+  pages?: string[];
+  /** Only the ones to settle first. */
+  first?: boolean;
+}
+
+const { pages = [], first } = Astro.props;
+const shown = decisions.filter((decision) => (first ? decision.first : pages.includes(decision.page)));
+if (shown.length === 0) {
+  throw new Error(`No decisions belong on ${pages}`);
+}
+---
+
+<div class="scroll-table">
+  <table class="decisions">
+    <thead>
+      <tr><th>Proposal</th><th>Status</th><th>The case against</th></tr>
+    </thead>
+    <tbody>
+      {shown.map(({ id, page, choice, status, against }) => (
+        <tr>
+          <td><a href={`${page}#${id}`} set:html={withCode(choice)} /></td>
+          <td><span class:list={['status', status.toLowerCase()]}>{status}</span></td>
+          <td set:html={withCode(against)} />
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

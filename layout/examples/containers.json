@@ -1,0 +1,227 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "One of each container"
+  },
+  "viewBox": {
+    "width": 720,
+    "height": 100
+  },
+  "children": [
+    {
+      "type": "Row",
+      "x": 18,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "gap": 8,
+      "children": [
+        {
+          "type": "Box",
+          "width": 16,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "width": 16,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "width": 16,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        }
+      ]
+    },
+    {
+      "type": "Column",
+      "x": 138,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "gap": 7,
+      "children": [
+        {
+          "type": "Box",
+          "height": 10,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "height": 10,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "height": 10,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        }
+      ]
+    },
+    {
+      "type": "Box",
+      "x": 258,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "child": {
+        "type": "Box",
+        "alignSelf": "center",
+        "justifySelf": "center",
+        "width": 36,
+        "height": 24,
+        "background": "#60a5fa",
+        "cornerRadius": 3
+      }
+    },
+    {
+      "type": "ZStack",
+      "x": 378,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "children": [
+        {
+          "type": "Box",
+          "alignSelf": "start",
+          "justifySelf": "start",
+          "width": 42,
+          "height": 28,
+          "background": "#93c5fd",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "alignSelf": "end",
+          "justifySelf": "end",
+          "width": 42,
+          "height": 28,
+          "background": "#2563eb",
+          "cornerRadius": 3
+        }
+      ]
+    },
+    {
+      "type": "Grid",
+      "x": 498,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "columns": [
+        18,
+        "1fr"
+      ],
+      "gap": 6,
+      "children": [
+        {
+          "type": "Box",
+          "height": 11,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "height": 11,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "height": 10,
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        },
+        {
+          "type": "Box",
+          "background": "#60a5fa",
+          "cornerRadius": 3
+        }
+      ]
+    },
+    {
+      "type": "Canvas",
+      "x": 618,
+      "y": 18,
+      "width": 84,
+      "height": 64,
+      "padding": 8,
+      "background": "#eff6ff",
+      "border": "#2563eb",
+      "borderWidth": 2,
+      "cornerRadius": 8,
+      "children": [
+        {
+          "type": "Line",
+          "stroke": "#93c5fd",
+          "strokeWidth": 3,
+          "x1": 8,
+          "y1": 36,
+          "x2": 56,
+          "y2": 10
+        },
+        {
+          "type": "Circle",
+          "fill": "#60a5fa",
+          "cx": 8,
+          "cy": 36,
+          "r": 8
+        },
+        {
+          "type": "Circle",
+          "fill": "#2563eb",
+          "cx": 34,
+          "cy": 22,
+          "r": 5
+        },
+        {
+          "type": "Circle",
+          "fill": "#60a5fa",
+          "cx": 56,
+          "cy": 10,
+          "r": 8
+        }
+      ]
+    }
+  ]
+}

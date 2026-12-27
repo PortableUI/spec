@@ -1,0 +1,20 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="Three joined lines, filled straight across from the end to the start" />
+>
+  <Polyline
+    points={
+      <Point x=20 y=95 />
+      <Point x=55 y=40 />
+      <Point x=90 y=75 />
+      <Point x=140 y=30 />
+    }
+    fill=<Paint.color color=#bfdbfe />
+    stroke=<Paint.color color=#2563eb />
+    strokeWidth=3
+    strokeLineJoin=round
+  />
+</Canvas>

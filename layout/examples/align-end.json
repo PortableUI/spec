@@ -1,0 +1,25 @@
+{
+  "type": "Row",
+  "height": 64,
+  "gap": 8,
+  "alignItems": "end",
+  "children": [
+    {
+      "type": "Box",
+      "width": 36,
+      "background": "#93c5fd"
+    },
+    {
+      "type": "Box",
+      "width": 36,
+      "height": 40,
+      "background": "#2563eb"
+    },
+    {
+      "type": "Box",
+      "width": 36,
+      "height": 20,
+      "background": "#1e3a8a"
+    }
+  ]
+}

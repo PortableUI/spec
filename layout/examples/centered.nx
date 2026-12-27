@@ -1,0 +1,13 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Box
+  height=96
+  justifyItems=center
+  alignItems=center
+  background=<Paint.color color=#eff6ff />
+  cornerRadius=8
+>
+  <Text>Nothing here yet</Text>
+</Box>

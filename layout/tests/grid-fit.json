@@ -1,0 +1,17 @@
+{
+  "description": "As many equal columns as fit at 200 wide, which then share the space",
+  "width": 650,
+  "element": {"type": "Grid", "gap": 10, "minColumnWidth": 200, "children": [
+    {"type": "Box", "height": 40},
+    {"type": "Box", "height": 60},
+    {"type": "Box"},
+    {"type": "Box", "height": 40, "columnSpan": 5}
+  ]},
+  "places": {
+    "": [0, 0, 650, 110],
+    "/children/0": [0, 0, 210, 40],
+    "/children/1": [220, 0, 210, 60],
+    "/children/2": [440, 0, 210, 60],
+    "/children/3": [0, 70, 650, 40]
+  }
+}

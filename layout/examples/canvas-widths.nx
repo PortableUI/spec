@@ -1,0 +1,34 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+/// A small chart as wide as you like.
+component <Trend extends UIElement width: Length /> = {
+  <Canvas width={width} height=48>
+    <Line
+      x1=0
+      y1={percent(100)}
+      x2={percent(100)}
+      y2={percent(100)}
+      stroke=<Paint.color color=#9ca3af />
+    />
+    <Polyline
+      points={
+        <Point x=0 y={percent(80)} />
+        <Point x={percent(25)} y={percent(45)} />
+        <Point x={percent(50)} y={percent(60)} />
+        <Point x={percent(75)} y={percent(35)} />
+        <Point x={percent(100)} y={percent(40)} />
+      }
+      stroke=<Paint.color color=#2563eb />
+      strokeWidth=3
+      strokeLineJoin=round
+    />
+    <TextLine x={percent(100)} y=10 textAnchor=end fontSize=12>+12%</TextLine>
+  </Canvas>
+}
+
+<Column gap=16 padding=6 alignItems=start>
+  <Trend width=90 />
+  <Trend width=170 />
+</Column>

@@ -1,0 +1,33 @@
+{
+  "type": "Grid",
+  "width": 120,
+  "minColumnWidth": 50,
+  "gap": 8,
+  "children": [
+    {
+      "type": "Box",
+      "height": 30,
+      "background": "#93c5fd"
+    },
+    {
+      "type": "Box",
+      "height": 30,
+      "background": "#93c5fd"
+    },
+    {
+      "type": "Box",
+      "height": 30,
+      "background": "#93c5fd"
+    },
+    {
+      "type": "Box",
+      "height": 30,
+      "background": "#93c5fd"
+    },
+    {
+      "type": "Box",
+      "height": 30,
+      "background": "#93c5fd"
+    }
+  ]
+}

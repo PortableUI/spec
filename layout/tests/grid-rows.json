@@ -1,0 +1,27 @@
+{
+  "description": "A GridRow starts a new row, skips a cell that is taken, and adds a column if it needs one",
+  "width": 200,
+  "element": {"type": "Grid", "gap": 10, "columns": [50, 50], "children": [
+    {"type": "Rectangle", "width": 20, "height": 20},
+    {"type": "GridRow", "children": [
+      {"type": "Rectangle", "width": 20, "height": 70, "rowSpan": 2},
+      {"type": "Rectangle", "width": 20, "height": 20}
+    ]},
+    {"type": "GridRow", "children": [
+      {"type": "Rectangle", "width": 20, "height": 20},
+      {"type": "Rectangle", "width": 30, "height": 20}
+    ]},
+    {"type": "Rectangle", "width": 20, "height": 20}
+  ]},
+  "places": {
+    "": [0, 0, 200, 130],
+    "/children/0": [0, 0, 20, 20],
+    "/children/1": [0, 30, 150, 30],
+    "/children/1/children/0": [0, 30, 20, 70],
+    "/children/1/children/1": [60, 30, 20, 20],
+    "/children/2": [0, 70, 150, 30],
+    "/children/2/children/0": [60, 70, 20, 20],
+    "/children/2/children/1": [120, 70, 30, 20],
+    "/children/3": [0, 110, 20, 20]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Each child of a ZStack is placed by itself",
+  "width": 200,
+  "element": {"type": "ZStack", "justifyItems": "center", "children": [
+    {"type": "Rectangle", "width": 100, "height": 60},
+    {"type": "Rectangle", "width": 20, "height": 20, "justifySelf": "end", "alignSelf": "end"},
+    {"type": "Box", "height": 10, "justifySelf": "stretch", "alignSelf": "center"}
+  ]},
+  "places": {
+    "": [0, 0, 200, 60],
+    "/children/0": [50, 0, 100, 60],
+    "/children/1": [180, 40, 20, 20],
+    "/children/2": [0, 25, 200, 10]
+  }
+}

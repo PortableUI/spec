@@ -1,0 +1,33 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A triangle"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Polygon",
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "strokeLineJoin": "round",
+      "fill": "#bfdbfe",
+      "points": [
+        {
+          "x": 80,
+          "y": 18
+        },
+        {
+          "x": 132,
+          "y": 104
+        },
+        {
+          "x": 28,
+          "y": 104
+        }
+      ]
+    }
+  ]
+}

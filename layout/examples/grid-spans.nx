@@ -1,0 +1,12 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Grid columns={fr(1) fr(1) fr(1)} gap=8>
+  <Box height=30 columnSpan=2 background=<Paint.color color=#93c5fd /> />
+  <Box height=30 background=<Paint.color color=#93c5fd /> />
+  <Box rowSpan=2 background=<Paint.color color=#2563eb /> />
+  <Box height=30 background=<Paint.color color=#93c5fd /> />
+  <Box height=30 background=<Paint.color color=#93c5fd /> />
+  <Box height=30 columnSpan=2 background=<Paint.color color=#93c5fd /> />
+</Grid>

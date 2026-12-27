@@ -1,0 +1,10 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Column cornerRadius=12 clipToBounds=true border=<Paint.color color=#d1d5db />>
+  <Image source="lake" height=80 fit=cover />
+  <Box padding=10>
+    <Text fontSize=14>A lake at dawn</Text>
+  </Box>
+</Column>

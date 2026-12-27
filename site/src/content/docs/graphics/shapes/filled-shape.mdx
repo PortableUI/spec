@@ -1,0 +1,22 @@
+---
+title: FilledShape
+description: A shape with an inside.
+element: FilledShape
+---
+import Definition from '../../../../components/Definition.astro';
+import Hierarchy from '../../../../components/Hierarchy.astro';
+
+A `FilledShape` also has an inside, which can take a [color or gradient](/foundation/paint/). `Line` and `Arc` have none, so they
+are only a [`Shape`](/graphics/shapes/shape/).
+
+## Definition
+
+<Definition of={['FilledShape']} />
+
+## Where else it is used
+
+[`clip`](/graphics/clipping/) takes any `FilledShape`, because clipping needs an inside.
+
+## What inherits from it
+
+<Hierarchy of="FilledShape" />

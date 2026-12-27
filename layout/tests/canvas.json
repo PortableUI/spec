@@ -1,0 +1,17 @@
+{
+  "description": "A canvas keeps the proportions of its view box, inside its border and padding",
+  "width": 200,
+  "element": {"type": "Column", "alignItems": "start", "children": [
+    {"type": "Canvas", "viewBox": {"width": 40, "height": 20}},
+    {"type": "Canvas", "viewBox": {"width": 40, "height": 20}, "height": 60},
+    {"type": "Canvas", "viewBox": {"width": 40, "height": 20}, "alignSelf": "stretch"},
+    {"type": "Canvas", "viewBox": {"width": 40, "height": 20}, "padding": 10, "border": "#000000", "borderWidth": 2}
+  ]},
+  "places": {
+    "": [0, 0, 200, 224],
+    "/children/0": [0, 0, 40, 20],
+    "/children/1": [0, 20, 120, 60],
+    "/children/2": [0, 80, 200, 100],
+    "/children/3": [0, 180, 64, 44]
+  }
+}

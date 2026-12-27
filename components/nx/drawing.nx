@@ -1,0 +1,72 @@
+// What the templates of more than one theme draw with.
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../../behavior/nx/behavior.nx"
+import "@nx/color" as colors
+import "@nx/design" as design
+
+/// A color to paint with. Tokens can be outside sRGB, and #rrggbb can't.
+export let paint(color: design.Color): Paint = { <Paint.color color={colors.toGamut(color)} /> }
+
+/// The same color, but see-through. 0 can't be seen.
+export let faded(color: design.Color, alpha: float64): Paint = { paint(colors.withAlpha(color, alpha)) }
+
+export let clear: Paint = <Paint.color color=#00000000 />
+
+/// A look with a ring over its edge while it is focused. The ring takes no space, so nothing moves.
+export let <FocusRing
+  visible: boolean cornerRadius: Length = 0
+  color: Paint = {paint(env.color.focus)} width: Length = {env.borderWidth.thick}
+  content child: UIElement
+/>: UIElement =
+  <ZStack>
+    {child}
+    <Box
+      border={color} borderWidth={width} cornerRadius={cornerRadius}
+      opacity={if visible { 1.0 } else { 0.0 }} transition=<Transition />
+    />
+  </ZStack>
+
+/// Lightens or darkens what is under it, so that one rule gives everything its hovered and pressed look.
+export let <Tint
+  interaction: Interaction cornerRadius: Length = 0 color: design.Color = {env.color.text.normal}
+/>: UIElement =
+  <Box
+    background={paint(color)} cornerRadius={cornerRadius} transition=<Transition />
+    opacity={if interaction.pressed { 0.16 } else { if interaction.hovered { 0.08 } else { 0.0 } }}
+  />
+
+/// One line of text in the size of a control's label.
+export let <LabelText
+  content text: string color: design.Color = {env.color.text.normal} weight: int = 400
+/>: UIElement =
+  <Text
+    fontSize={env.text.label.size} lineHeight={env.text.label.lineHeight} fontWeight={weight} fill={paint(color)}
+    maxLines=1
+  >{text}</Text>
+
+/// A title, such as a dialog's.
+export let <TitleText content text: string />: UIElement =
+  <Text
+    fontSize={env.text.title.size} lineHeight={env.text.title.lineHeight} fontWeight={env.text.title.weight}
+    fill={paint(env.color.text.normal)}
+  >{text}</Text>
+
+/// An arrow that points down.
+export let <Chevron size: Length = 16 color: design.Color = {env.color.text.muted} />: UIElement =
+  <Canvas width={size} height={size} viewBox=<ViewBox width=16 height=16 />>
+    <Polyline
+      points={<Point x=4 y=6 /> <Point x=8 y=10 /> <Point x=12 y=6 />}
+      stroke={paint(color)} strokeWidth=1.5 strokeLineCap=round strokeLineJoin=round
+    />
+  </Canvas>
+
+/// A check mark, which can be hidden without anything moving.
+export let <CheckMark visible: boolean size: Length = 16 color: design.Color = {env.color.text.normal} />: UIElement =
+  <Canvas width={size} height={size} viewBox=<ViewBox width=24 height=24 /> opacity={if visible { 1.0 } else { 0.0 }}>
+    <Polyline
+      points={<Point x=20 y=6 /> <Point x=9 y=17 /> <Point x=4 y=12 />}
+      stroke={paint(color)} strokeWidth=2 strokeLineCap=round strokeLineJoin=round
+    />
+  </Canvas>

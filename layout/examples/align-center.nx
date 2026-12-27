@@ -1,0 +1,9 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Row height=64 gap=8 alignItems=center>
+  <Box width=36 background=<Paint.color color=#93c5fd /> />
+  <Box width=36 height=40 background=<Paint.color color=#2563eb /> />
+  <Box width=36 height=20 background=<Paint.color color=#1e3a8a /> />
+</Row>

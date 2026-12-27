@@ -1,0 +1,13 @@
+{
+  "description": "A child without a width also counts as the first on its line",
+  "width": 50,
+  "element": {"type": "Row", "wrap": true, "children": [
+    {"type": "Box"},
+    {"type": "Rectangle", "width": 60, "height": 20}
+  ]},
+  "places": {
+    "": [0, 0, 50, 20],
+    "/children/0": [0, 0, 0, 0],
+    "/children/1": [0, 0, 60, 20]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "Row",
+  "gap": 6,
+  "alignItems": "baseline",
+  "children": [
+    {
+      "type": "Text",
+      "fontSize": 36,
+      "fontWeight": 600,
+      "text": "82"
+    },
+    {
+      "type": "Text",
+      "fontSize": 14,
+      "text": "percent"
+    }
+  ]
+}

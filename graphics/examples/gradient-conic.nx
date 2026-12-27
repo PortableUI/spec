@@ -1,0 +1,23 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A gradient around a ring" />
+>
+  <Arc
+    cx=80
+    cy=60
+    r=42
+    startAngle=-90
+    sweepAngle=300
+    stroke=<Paint.conicGradient
+      startAngle=-90
+      stops={
+        <GradientStop offset=0 color=#2563eb />
+        <GradientStop offset=1 color=#f472b6 />
+      }
+    />
+    strokeWidth=16
+  />
+</Canvas>

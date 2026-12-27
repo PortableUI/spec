@@ -1,0 +1,4 @@
+{
+  "type": "Text",
+  "text": "Text wraps to the width it is given, and gets taller to fit."
+}

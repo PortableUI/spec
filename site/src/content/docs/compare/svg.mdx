@@ -1,0 +1,62 @@
+---
+title: Compared with SVG
+description: What PortableUI takes from SVG, and where it differs.
+sidebar:
+  label: SVG
+---
+import Decision from '../../../components/Decision.astro';
+
+**If you know SVG, you know most of PortableUI Graphics.** Geometry, strokes, path syntax, fill rules and transforms all
+follow it. This page lists what differs, so that converting a drawing holds no surprises.
+
+## Names
+
+Anything SVG already has keeps its name, with three adjustments:
+
+- **Element types are full words:** `rect` is `Rectangle`, `g` is `Group` and `svg` is `Canvas`. The rest only gain a capital, as in
+  `Circle` and `Path`.
+- **Hyphenated names are joined, with a capital for each word:** `stroke-width` is `strokeWidth`, and
+  `stroke-linejoin` is `strokeLineJoin`. React and the browser write that last one as `strokeLinejoin`.
+- **The `d` of a path is `data`.** Other short names stay, such as `x`, `r` and `cx`.
+
+## What differs
+
+| | SVG | PortableUI | Why |
+| --- | --- | --- | --- |
+| Shape without a fill | Black | Not filled | [Black is rarely wanted](/graphics/shapes/#no-default-fill) |
+| `viewBox`, `points`, `transform` | Text to parse | Objects and lists | [An engine can animate the numbers](#lists) |
+| Gradients, clips | Named elsewhere and referred to by id | Written where they are used | No ids to keep unique |
+| Diagonal gradient in a wide box | Slanted bands | Bands square to its line | [As in CSS, Flutter and Skia](/foundation/paint/#gradient-angle) |
+| Rounded corners | `rx` and `ry` | One radius, or one for each corner | [Tabs and sheets need it](/graphics/shapes/rectangle/#corner-radius) |
+| `50%` as a radius | Of the diagonal, divided by √2 | Of the shorter side | [A circle then just fits](/graphics/canvas/#percent-radius) |
+| `0%` as a place | 0, wherever the view box starts | The left or top edge | 0% to 100% always covers the canvas |
+| Points | Numbers | Numbers or percentages | [A line chart fits any width](/graphics/canvas/#canvas-percentages) |
+| Centering text vertically | `dominant-baseline`, by the height of a small x | `verticalAnchor`, by the height of a capital | [Labels look centered](/graphics/text-line/#text-middle) |
+| Fitting the view box | `preserveAspectRatio="xMidYMid meet"` | `fit` of `contain`, `cover` or `fill` | The words CSS uses for images |
+| Image address | `href` | `source` | [The app decides what it leads to](/graphics/image/#image-source) |
+| Shadow | A filter, blurred by standard deviation | `shadows`, blurred as in CSS | [Numbers copy across from design tools](/foundation/shadows/#shadow-blur) |
+
+## What it adds
+
+- **[Layout](/layout/),** including text that wraps. SVG 2 describes wrapping text, but browsers don't support it.
+- **[Animation](/foundation/animation/)** is part of the definition, so it works the same without CSS or scripts.
+- **[`Arc`](/graphics/shapes/arc/) and [`Sector`](/graphics/shapes/sector/)** have angles, which a path can't animate.
+- **A background, a border and padding** on the [`Canvas`](/graphics/canvas/) itself.
+- **[Conic gradients](/foundation/paint/#gradients)** go around a point.
+- **Scaling about a point** takes one step, not three.
+
+## What it leaves out
+
+- **Reuse, with `defs`, `use` and `symbol`.** The program that makes the drawing can repeat things itself.
+- **Filters, masks, patterns, markers and text along a path.** Some may [come later](/decisions/#left-for-later).
+- **Units other than logical units and percentages,** such as `em`.
+
+## Why this way
+
+These choices shape the whole definition, not only how it relates to SVG.
+
+<Decision id="svg-names" />
+<Decision id="word-capitals" />
+<Decision id="flat-stroke" />
+<Decision id="color-string" />
+<Decision id="lists" />

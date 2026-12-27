@@ -1,0 +1,9 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Row gap=8 alignItems=center>
+  <Box width=36 height=36 cornerRadius=6 background=<Paint.color color=#93c5fd /> />
+  <Text>Only the text gives way</Text>
+  <Box width=36 height=36 cornerRadius=6 background=<Paint.color color=#2563eb /> />
+</Row>

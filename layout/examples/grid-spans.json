@@ -1,0 +1,43 @@
+{
+  "type": "Grid",
+  "columns": [
+    "1fr",
+    "1fr",
+    "1fr"
+  ],
+  "gap": 8,
+  "children": [
+    {
+      "type": "Box",
+      "columnSpan": 2,
+      "height": 30,
+      "background": "#93c5fd"
+    },
+    {
+      "type": "Box",
+      "height": 30,
+      "background": "#93c5fd"
+    },
+    {
+      "type": "Box",
+      "rowSpan": 2,
+      "background": "#2563eb"
+    },
+    {
+      "type": "Box",
+      "height": 30,
+      "background": "#93c5fd"
+    },
+    {
+      "type": "Box",
+      "height": 30,
+      "background": "#93c5fd"
+    },
+    {
+      "type": "Box",
+      "columnSpan": 2,
+      "height": 30,
+      "background": "#93c5fd"
+    }
+  ]
+}

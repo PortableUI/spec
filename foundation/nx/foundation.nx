@@ -1,0 +1,201 @@
+// PortableUI Foundation, draft: what the other parts share.
+import "@nx/color" as colors
+import "@nx/design" as design
+
+export type Color = colors.Color
+export type Opacity = design.Opacity
+export type Duration = design.Duration
+
+/// A position in logical units. x goes right and y goes down.
+export type Coordinate = float64 where finite
+
+/// Clockwise degrees. Where it is a direction, 0 is 3 o'clock.
+export type Angle = float64 where finite
+
+/// A length in logical units: 1 unit is 1 pixel on a standard-density display.
+export type Length = float64 where finite && >= 0.0
+
+/// A coordinate that can also be a percentage of the canvas, written "50%" in JSON. 0% is its left or top edge.
+export type CanvasCoordinate = float64 where finite
+
+/// A length that can also be a percentage of the canvas's width or height, written "50%" in JSON.
+export type CanvasLength = float64 where finite && >= 0.0
+
+/// A percentage of the canvas. NX can't yet write 50% where a number is expected, so this stands for it with a number
+/// far too large to be a real place, which becomes "50%" in the JSON.
+export let percent(value: float64): float64 = { value * 1.0e300 }
+
+/// A color at a place along a gradient.
+export type GradientStop = {
+  offset: float64 where in 0.0..=1.0  /// From 0 to 1. Never less than the stop before.
+  color: Color                        /// The color there.
+}
+
+/// With box, 0 to 1 spans the box around the shape. With local, they are the shape's
+/// own coordinates.
+export type GradientUnits = box | local
+
+/// A color or a gradient. As JSON, a plain color is just its string.
+export type Paint =
+  | color { color: Color }
+  /// Changes along the line from (x1, y1) to (x2, y2).
+  | linearGradient {
+      x1: Coordinate = 0          /// The start, across.
+      y1: Coordinate = 0          /// The start, down.
+      x2: Coordinate = 1          /// The end, across.
+      y2: Coordinate = 0          /// The end, down.
+      stops: GradientStop+        /// The colors along the way.
+      units: GradientUnits = box  /// What the coordinates count in.
+    }
+  /// Changes outward from (cx, cy).
+  | radialGradient {
+      cx: Coordinate = 0.5                    /// The center, across.
+      cy: Coordinate = 0.5                    /// The center, down.
+      r: float64 where finite && > 0.0 = 0.5  /// How far out the last color is.
+      stops: GradientStop+                    /// The colors along the way.
+      units: GradientUnits = box              /// What the coordinates count in.
+    }
+  /// Changes clockwise around (cx, cy), through one full turn.
+  | conicGradient {
+      cx: Coordinate = 0.5        /// The center, across.
+      cy: Coordinate = 0.5        /// The center, down.
+      startAngle: Angle = 0       /// Where the first color begins.
+      stops: GradientStop+        /// The colors along the way.
+      units: GradientUnits = box  /// What the coordinates count in.
+    }
+
+/// A soft copy of the shape, drawn behind it. The blur is twice its standard
+/// deviation.
+export type Shadow = {
+  color: Color       /// Usually partly transparent.
+  x: Coordinate = 0  /// How far it moves right.
+  y: Coordinate = 0  /// How far it moves down.
+  blur: Length = 0   /// How far the edge spreads, as in CSS and Figma.
+}
+
+/// Radii for each corner of a rectangle.
+export type CornerRadii = {
+  topLeft: Length = 0
+  topRight: Length = 0
+  bottomRight: Length = 0
+  bottomLeft: Length = 0
+}
+
+export type FontStyle = normal | italic
+
+/// What a screen reader says about an element beyond what its type and text already
+/// tell it.
+export type Accessibility = {
+  label?: string           /// The name to read instead of the visible text.
+  description?: string     /// Extra detail, read after the name.
+  hidden: boolean = false  /// True for purely decorative elements.
+}
+
+/// How a value travels to its new target.
+export type Timing =
+  /// Changes at once.
+  | none
+  /// Moves like a spring, and keeps its speed when the target changes.
+  | spring {
+      duration: Duration = 400                   /// Roughly how long it takes.
+      bounce: float64 where >= 0.0 && < 1.0 = 0  /// How far it overshoots.
+    }
+  /// Follows a curve for a set time.
+  | tween {
+      duration: Duration = 200                                         /// How long it takes.
+      easing: design.Easing = <design.Easing x1=0.2 y1=0 x2=0 y2=1 />  /// The curve it follows.
+    }
+
+/// How changes to an element are shown.
+export type Transition = {
+  movement: Timing = <Timing.spring />   /// Position, size, shape and transforms.
+  appearance: Timing = <Timing.tween />  /// Opacity, colors and paint.
+  delay: Duration = 0                    /// Wait before starting from rest.
+}
+
+/// Where an element comes from when it appears, or goes when it is removed.
+export type Offstage = {
+  opacity: Opacity = 1                       /// How visible it is there.
+  x: Coordinate = 0                          /// How far to the right.
+  y: Coordinate = 0                          /// How far down.
+  scale: float64 where finite && >= 0.0 = 1  /// Its size there, about its center.
+}
+
+/// A change to how an element is drawn. It never affects layout. In a list, the
+/// last step acts on the shape first, as in SVG. Scaling and rotation are about the
+/// point (cx, cy) in the element's own coordinates.
+export type Transform =
+  /// Moves it.
+  | translate {
+      x: Coordinate = 0  /// How far right.
+      y: Coordinate = 0  /// How far down.
+    }
+  /// Makes it larger or smaller.
+  | scale {
+      x: float64 where finite = 1  /// How many times as wide.
+      y?: float64 where finite     /// How many times as tall. The same as x if left out.
+      cx: Coordinate = 0           /// The point that stays in place, across.
+      cy: Coordinate = 0           /// The point that stays in place, down.
+    }
+  /// Turns it clockwise.
+  | rotate {
+      degrees: Angle      /// How far to turn.
+      cx: Coordinate = 0  /// The point that stays in place, across.
+      cy: Coordinate = 0  /// The point that stays in place, down.
+    }
+  /// Moves the point (x, y) to (a*x + c*y + e, b*x + d*y + f).
+  | matrix {
+      a: float64 where finite  /// How much x adds across.
+      b: float64 where finite  /// How much x adds down.
+      c: float64 where finite  /// How much y adds across.
+      d: float64 where finite  /// How much y adds down.
+      e: float64 where finite  /// How far right.
+      f: float64 where finite  /// How far down.
+    }
+
+// Where a child sits in the space its parent has for it. Baseline lines up the text
+// in a Row or in a row of a Grid, and is the same as start elsewhere.
+export type Alignment = stretch | start | center | end | baseline
+
+/// What every element has. A container that arranges its children reads the last five from
+/// them, and other parents ignore them.
+export abstract external component <UIElement
+  key?: string                              /// Tells it apart from its siblings.
+  opacity: Opacity = 1                      /// Applied to it and its children as one.
+  transform?: Transform+                    /// Steps that move, scale or turn it.
+  accessibility?: Accessibility             /// What a screen reader says.
+  transition?: Transition                   /// How its changes animate.
+  enter?: Offstage                          /// Where it comes from when it appears.
+  exit?: Offstage                           /// Where it goes when it is removed.
+  grow: float64 where finite && >= 0.0 = 0  /// Its share of the space left over in a Row or Column.
+  alignSelf?: Alignment                     /// Its own alignment, in place of the parent's alignItems.
+  justifySelf?: Alignment                   /// The same for justifyItems, in a Box, ZStack or Grid.
+  columnSpan: int where >= 1 = 1            /// How many columns it covers in a Grid.
+  rowSpan: int where >= 1 = 1               /// How many rows it covers in a Grid.
+/>
+
+/// An element whose size can follow from what is in it.
+export abstract external component <LayoutElement extends UIElement
+  x: CanvasCoordinate = 0  /// The left edge. Only in a canvas.
+  y: CanvasCoordinate = 0  /// The top edge. Only in a canvas.
+  width?: CanvasLength     /// Without it, the content and the parent decide.
+  height?: CanvasLength    /// Without it, the content and the parent decide.
+  minWidth?: Length        /// Never narrower than this.
+  maxWidth?: Length        /// Never wider than this.
+  minHeight?: Length       /// Never shorter than this.
+  maxHeight?: Length       /// Never taller than this.
+/>
+
+/// An element that places its children, and can have a look of its own.
+export abstract external component <Container extends LayoutElement
+  padding: Length = 0            /// Space inside every edge.
+  paddingHorizontal?: Length     /// For the left and right, instead.
+  paddingVertical?: Length       /// For the top and bottom, instead.
+  background?: Paint             /// Paint behind the content.
+  border?: Paint                 /// Paint along the inside of the edge.
+  borderWidth: Length = 1        /// The border takes up this much space, if there is one.
+  cornerRadius: Length = 0       /// Never more than half the shorter side.
+  cornerRadii?: CornerRadii      /// One for each corner, instead.
+  shadows?: Shadow+              /// The first is on top.
+  clipToBounds: boolean = false  /// True cuts off content at the inside of the border.
+/>

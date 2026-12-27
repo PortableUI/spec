@@ -1,0 +1,27 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A picture cut to a circle"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Image",
+      "clip": {
+        "type": "Circle",
+        "cx": 80,
+        "cy": 60,
+        "r": 50
+      },
+      "x": 10,
+      "y": 10,
+      "width": 140,
+      "height": 100,
+      "source": "lake",
+      "fit": "cover"
+    }
+  ]
+}

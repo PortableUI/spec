@@ -1,0 +1,92 @@
+// What the tests of the browser host use: cases that the examples on the site don't have.
+import "../../../foundation/nx/foundation.nx"
+import "../../../graphics/nx/graphics.nx"
+import "../../../layout/nx/layout.nx"
+import "../../../behavior/nx/behavior.nx"
+import "../../nx/components.nx"
+import "../../nx/tokens.nx"
+import "../../nx/themes/portable.nx"
+import "@nx/math" as math
+
+export component <Host /> = {
+  state { taps: int = 0 turned: string = "" zoomed: string = "" field: string = "text" end: boolean = false swiped: boolean = false presses: int = 0 }
+
+  <Column padding=20 gap=20>
+    <ZStack>
+      <PressArea label="Covered" onTapped=<State.Update taps={taps + 1} />>
+        <Box height=60 background=<Paint.color color=#dbeafe /> />
+      </PressArea>
+      <Text justifySelf=center alignSelf=center>Over it</Text>
+    </ZStack>
+    <Text>{"Taps " + taps}</Text>
+
+    <Canvas width=600 height=150 viewBox=<ViewBox width=200 height=50 />>
+      <DragArea
+        label="Zoomed" x=10 y=5 width=100 height=20 paddingHorizontal=10
+        onDragged=<State.Update zoomed={percent(action.position.x)} />
+      >
+        <Box background=<Paint.color color=#dbeafe /> />
+      </DragArea>
+      <DragArea
+        label="Turned" x=150 y=5 width=40 height=20 paddingHorizontal=10
+        transform=<Transform.rotate degrees=90 cx=170 cy=25 />
+        onDragged=<State.Update turned={percent(action.position.x) + " " + percent(action.position.y)} />
+      >
+        <Box background=<Paint.color color=#dbeafe /> />
+      </DragArea>
+    </Canvas>
+    <Text>{"Zoomed " + zoomed}</Text>
+    <Text>{"Turned " + turned}</Text>
+
+    <FocusGroup label="Tools">
+      <Row gap=8>
+        <Plain>One</Plain>
+        <Plain>Two</Plain>
+        <TextInput label="In the group" value={field} width=100 onValueChanged=<State.Update field={action.value} /> />
+        <Plain>Three</Plain>
+      </Row>
+    </FocusGroup>
+
+    <Row justifyContent={if end { JustifyContent.end } else { JustifyContent.start }}>
+      <PressArea label="Moves" transition=<Transition /> onTapped=<State.Update end={!end} />>
+        <Box width=80 height=30 background=<Paint.color color=#dbeafe /> />
+      </PressArea>
+    </Row>
+
+    <Text>{"Presses " + presses}</Text>
+    <PressArea label="Bring back" onTapped=<State.Update swiped=false />><Box><Text>Bring back</Text></Box></PressArea>
+    {if swiped { <Text>Swiped away</Text> } else {
+      <DragArea
+        label="Swipe" axis=horizontal height=30
+        onInteractionChanged=<State.Update presses={presses + (if action.interaction.pressed { 1 } else { 0 })} />
+        onDragged={if action.translation.x > 50 { <State.Update swiped=true /> } else { <State.Update /> }}
+      >
+        <Box background=<Paint.color color=#dbeafe /> />
+      </DragArea>
+    }}
+
+    <Column width=300 env.brand=#facc1580>
+      provide env with portableTheme { <Volume /> }
+    </Column>
+  </Column>
+}
+
+let percent(part: float64): string = { math.round(part * 100) + "%" }
+
+/// Something to press that doesn't listen to how someone interacts with it.
+component <Plain extends UIElement content label: string /> = {
+  <PressArea label={label}><Box padding=8><Text>{label}</Text></Box></PressArea>
+}
+
+component <Volume extends UIElement /> = {
+  state { value: float64 = 0 committed: int = 0 part: float64 = 0 }
+
+  <Column gap=8>
+    <Slider
+      label="Volume" value={value} onValueChanged=<State.Update value={action.value} />
+      onValueCommitted=<State.Update committed={committed + 1} />
+    />
+    <Slider label="Part" value={part} maximum=1 step=0.1 onValueChanged=<State.Update part={action.value} /> />
+    <Text>{"Volume " + value + ", committed " + committed}</Text>
+  </Column>
+}

@@ -1,0 +1,42 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A five-pointed star with an empty middle"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Polygon",
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "strokeLineJoin": "round",
+      "fill": "#bfdbfe",
+      "points": [
+        {
+          "x": 80,
+          "y": 14
+        },
+        {
+          "x": 109.4,
+          "y": 104.5
+        },
+        {
+          "x": 32.4,
+          "y": 48.5
+        },
+        {
+          "x": 127.6,
+          "y": 48.5
+        },
+        {
+          "x": 50.6,
+          "y": 104.5
+        }
+      ],
+      "fillRule": "evenodd"
+    }
+  ]
+}

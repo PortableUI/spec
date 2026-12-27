@@ -1,0 +1,21 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A wide picture squeezed into a square box"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Image",
+      "x": 30,
+      "y": 10,
+      "width": 100,
+      "height": 100,
+      "source": "lake",
+      "fit": "fill"
+    }
+  ]
+}

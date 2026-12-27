@@ -1,0 +1,27 @@
+---
+/** The element types that inherit from one, or all of them, as a tree. */
+import { elementPages } from '../elements.ts';
+import { extending, isAbstract } from '../nx.ts';
+
+interface Props {
+  /** Without it, the tree has every element. */
+  of?: string;
+}
+
+const pages = await elementPages();
+const types = extending(Astro.props.of);
+for (const type of types) {
+  if (!pages[type]) {
+    throw new Error(`${type} has no page`);
+  }
+}
+---
+
+<ul class="hierarchy">
+  {types.map((type) => (
+    <li>
+      <a href={pages[type]} class:list={[{ base: isAbstract(type) }]}><code>{type}</code></a>
+      {extending(type).length > 0 && <Astro.self of={type} />}
+    </li>
+  ))}
+</ul>

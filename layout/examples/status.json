@@ -1,0 +1,16 @@
+{
+  "type": "Row",
+  "gap": 8,
+  "alignItems": "center",
+  "children": [
+    {
+      "type": "Circle",
+      "fill": "#16a34a",
+      "r": 5
+    },
+    {
+      "type": "Text",
+      "text": "Online"
+    }
+  ]
+}

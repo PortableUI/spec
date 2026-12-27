@@ -1,0 +1,18 @@
+{
+  "type": "Canvas",
+  "width": 160,
+  "height": 100,
+  "padding": 10,
+  "background": "#e2e8f0",
+  "children": [
+    {
+      "type": "Rectangle",
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "fill": "#bfdbfe",
+      "width": "100%",
+      "height": "100%",
+      "cornerRadius": 16
+    }
+  ]
+}

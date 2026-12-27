@@ -1,0 +1,13 @@
+{
+  "description": "Where auto columns don't fit, they start at their longest words and get equal parts of the rest",
+  "width": 120,
+  "element": {"type": "Grid", "columns": ["auto", "auto"], "children": [
+    {"type": "Text", "text": "xxxx xxxx xxxx"},
+    {"type": "Text", "text": "xx xxxx"}
+  ]},
+  "places": {
+    "": [0, 0, 120, 72],
+    "/children/0": [0, 0, 64, 72],
+    "/children/1": [64, 0, 56, 72]
+  }
+}

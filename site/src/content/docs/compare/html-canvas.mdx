@@ -1,0 +1,62 @@
+---
+title: Compared with HTML Canvas
+description: How PortableUI Graphics differs from the browser's 2D canvas, and why.
+sidebar:
+  label: HTML Canvas
+---
+import Why from '../../../components/Why.astro';
+
+**The web's canvas is told how to draw, one call at a time. PortableUI's `Canvas` says what is there.** The first keeps only
+pixels, so a program has to draw everything again to change one thing. Many setting names match, and so does the way
+shadows blur.
+
+## Names
+
+| PortableUI | HTML Canvas |
+| --- | --- |
+| `fill`, `stroke` | `fillStyle`, `strokeStyle` |
+| `strokeWidth` | `lineWidth` |
+| `strokeLineCap`, `strokeLineJoin`, `strokeMiterLimit` | `lineCap`, `lineJoin`, `miterLimit` |
+| `strokeDashArray`, `strokeDashOffset` | `setLineDash()`, `lineDashOffset` |
+| `Rectangle` with a `cornerRadius` | `roundRect()` |
+| `Circle`, `Arc` | `arc()` |
+| `Path` | `new Path2D(data)` |
+| `TextLine`, `textAnchor`, `verticalAnchor` | `fillText()`, `textAlign`, `textBaseline` |
+| `opacity` | `globalAlpha` |
+| `clip` | `clip()` |
+
+## What differs
+
+| | HTML Canvas | PortableUI | Why |
+| --- | --- | --- | --- |
+| What you write | Drawing calls | Objects that stay | <Why id="kept" /> |
+| Fitting a drawing to its space | Code reads the size | Percentages, or a `viewBox` | <Why id="percentages" /> |
+| Settings | Carry over to later calls | Belong to one element | <Why id="group-paint" /> |
+| Fill by default | Black | None | <Why id="no-fill" /> |
+| Arc | Start, end and a direction flag | Start and sweep | <Why id="arc-sweep" /> |
+| Angles | Radians | Degrees | <Why id="degrees" /> |
+| Miter limit by default | 10 | 4 | <Why id="miter" /> |
+| Gradient coordinates | The canvas's own | Fractions of the shape's box | <Why id="gradient-units" /> |
+| Shadows | One | A list | <Why id="shadows" /> |
+| Opacity | Applies to each call | Applies to an element or group as one | <Why id="opacity" /> |
+| Text `middle` | Middle of the font's box | Middle of a capital letter | <Why id="middle" /> |
+| Past the edge | Cut off | Shown, unless `clipToBounds` is set | <Why id="bounds" /> |
+| Animation | The program draws each frame | The engine does it | <Why id="transition" /> |
+
+## What PortableUI adds
+
+- **[Layout](/layout/),** including text that wraps. A canvas program measures and breaks lines itself.
+- **Descriptions for screen readers.** A canvas needs separate HTML for that.
+- **[Animation](/foundation/animation/)** that carries on smoothly when the target changes.
+- **[`Sector`](/graphics/shapes/sector/),** for pies and donuts.
+
+## What HTML Canvas has that PortableUI doesn't
+
+- **Reading and writing pixels.**
+- **Blend modes, filters and patterns.** Most are [left for later](/decisions/#left-for-later).
+- **`isPointInPath()`,** to find what was clicked. Here, [the engine could answer that](/graphics/canvas/#pointer).
+- **Speed with many thousands of marks,** since nothing is kept for each one.
+
+## Where this comes from
+
+The [HTML Standard's canvas section](https://html.spec.whatwg.org/multipage/canvas.html). Corrections are welcome.

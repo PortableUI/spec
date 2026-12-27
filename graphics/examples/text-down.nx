@@ -1,0 +1,23 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A word whose capital letter is centered on a level line" />
+>
+  <Line
+    x1=10
+    y1=60
+    x2=150
+    y2=60
+    stroke=<Paint.color color=#f87171 />
+  />
+  <TextLine
+    x=36
+    y=60
+    verticalAnchor=middle
+    fontSize=24
+  >
+    Center
+  </TextLine>
+</Canvas>

@@ -1,0 +1,21 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+<Column
+  padding=16
+  gap=12
+  background=<Paint.color color=#ffffff />
+  border=<Paint.color color=#e5e7eb />
+  cornerRadius=12
+  shadows=<Shadow color=#0000001f y=2 blur=8 />
+>
+  <Row justifyContent=spaceBetween alignItems=baseline>
+    <Text fontWeight=600>Storage</Text>
+    <Text fontSize=14 fill=<Paint.color color=#6b7280 />>82% full</Text>
+  </Row>
+  <Row height=8 cornerRadius=4 background=<Paint.color color=#e5e7eb />>
+    <Box grow=82 cornerRadius=4 background=<Paint.color color=#2563eb /> />
+    <Box grow=18 />
+  </Row>
+</Column>

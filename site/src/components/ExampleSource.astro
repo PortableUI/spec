@@ -1,0 +1,11 @@
+---
+/** The NX source of a whole example, without its imports. */
+import { exampleSource } from '../nx.ts';
+import Nx from './Nx.astro';
+
+interface Props {
+  name: string;
+}
+---
+
+<Nx code={exampleSource(Astro.props.name)} />

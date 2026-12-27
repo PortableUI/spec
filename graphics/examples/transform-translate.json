@@ -1,0 +1,36 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A square moved right and down"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Rectangle",
+      "fill": "#e5e7eb",
+      "x": 50,
+      "y": 30,
+      "width": 60,
+      "height": 60
+    },
+    {
+      "type": "Rectangle",
+      "transform": [
+        {
+          "type": "translate",
+          "x": 30,
+          "y": 20
+        }
+      ],
+      "stroke": "#2563eb",
+      "strokeWidth": 3,
+      "x": 50,
+      "y": 30,
+      "width": 60,
+      "height": 60
+    }
+  ]
+}

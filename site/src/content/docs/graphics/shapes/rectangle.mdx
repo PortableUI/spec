@@ -1,0 +1,33 @@
+---
+title: Rectangle
+description: A box, with square or rounded corners.
+element: Rectangle
+---
+import Decision from '../../../../components/Decision.astro';
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
+
+`Rectangle` works like SVG's `rect`, but each corner can have its own radius.
+
+<Examples of={{ 'One radius': 'rectangle-rounded', 'A radius for each corner': 'rectangle-corners' }} />
+
+## Definition
+
+<Definition of={['Rectangle', 'CornerRadii']} />
+
+## Details
+
+- **A radius that is too large** becomes half the shorter side. A large number therefore always gives a pill.
+- **With both `cornerRadius` and `cornerRadii`,** only `cornerRadii` counts. A corner it leaves out is square.
+
+## Rectangle or Box?
+
+**Use a [`Box`](/layout/containers/box/) for a background, a border, a card, a pill or a dividing line.** It fits its
+content or stretches to its space. A `Rectangle` is a mark in a picture, such as a bar in a chart. It is always the size it
+says, which can be [a percentage of the canvas](/graphics/canvas/#percentages).
+
+[How the parts fit together](/parts/#shape-or-box) says more.
+
+## Why this way
+
+<Decision id="corner-radius" />

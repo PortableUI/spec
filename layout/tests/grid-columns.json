@@ -1,0 +1,19 @@
+{
+  "description": "A fixed column, one as wide as its content, and two shares of what is left",
+  "width": 330,
+  "element": {"type": "Grid", "gap": 10, "columns": [50, "auto", "1fr", "2fr"], "children": [
+    {"type": "Box"},
+    {"type": "Rectangle", "width": 60, "height": 20},
+    {"type": "Box"},
+    {"type": "Box"},
+    {"type": "Rectangle", "width": 20, "height": 30}
+  ]},
+  "places": {
+    "": [0, 0, 330, 60],
+    "/children/0": [0, 0, 50, 20],
+    "/children/1": [60, 0, 60, 20],
+    "/children/2": [130, 0, 63.3333, 20],
+    "/children/3": [203.3333, 0, 126.6667, 20],
+    "/children/4": [0, 30, 20, 30]
+  }
+}

@@ -1,0 +1,17 @@
+---
+title: Line
+description: A straight line between two points.
+element: Line
+---
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
+
+`Line` is the same as SVG's `line`. It has no inside, so it takes a [stroke](/graphics/stroke/) but no fill.
+
+<Examples of={{ 'Thick, with round ends': 'line-thick', Dashed: 'line-dashed' }} />
+
+## Definition
+
+<Definition of={['Line']} />
+
+For a line through more than two points, use [`Polyline`](/graphics/shapes/polyline/).

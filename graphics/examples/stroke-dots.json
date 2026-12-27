@@ -1,0 +1,26 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "A dotted line"
+  },
+  "viewBox": {
+    "width": 160,
+    "height": 120
+  },
+  "children": [
+    {
+      "type": "Line",
+      "stroke": "#2563eb",
+      "strokeWidth": 8,
+      "strokeLineCap": "round",
+      "strokeDashArray": [
+        0,
+        15
+      ],
+      "x1": 20,
+      "y1": 60,
+      "x2": 140,
+      "y2": 60
+    }
+  ]
+}

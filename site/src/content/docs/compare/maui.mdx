@@ -1,0 +1,108 @@
+---
+title: Compared with .NET MAUI
+description: How PortableUI differs from .NET MAUI's shapes, and why.
+sidebar:
+  label: .NET MAUI
+---
+import Why from '../../../components/Why.astro';
+
+**.NET MAUI's shapes follow [WPF](/compare/wpf/), with some of the same simplifications as PortableUI.** It has one
+setting for line caps, and a radius for each corner. The main differences are that shapes are views placed by layout,
+that dashes are counted in stroke widths, and that there is no simple arc.
+
+This page is about the shapes in `Microsoft.Maui.Controls.Shapes`. MAUI also has a `GraphicsView`, where code makes
+drawing calls much as on [an HTML canvas](/compare/html-canvas/).
+
+## Names
+
+`Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon` and `Path` are the same in both. So are `Fill`, `Stroke`,
+`StrokeLineCap`, `StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `Points`, `Data` and
+`FillRule`, apart from the first capital.
+
+| PortableUI | .NET MAUI |
+| --- | --- |
+| `Canvas` | `AbsoluteLayout` |
+| Percentages | Numbers from 0 to 1, with `AbsoluteLayout.LayoutFlags` |
+| `Circle` | `Ellipse` |
+| `Rectangle` with `cornerRadii` | `RoundRectangle`, with a `CornerRadius` |
+| `Arc`, `Sector` | A `Path` with an `ArcSegment` |
+| `strokeWidth` | `StrokeThickness` |
+| Cap `butt` | `Flat` |
+| `linearGradient`, `radialGradient` | `LinearGradientBrush`, `RadialGradientBrush` |
+| `shadows` | `Shadow` |
+| `transform` | `TranslationX`, `Rotation`, `Scale` and others |
+| `TextLine` | `Label` |
+| `fit` | `Aspect` |
+
+## What differs
+
+### Shapes and strokes
+
+| | .NET MAUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Placing a shape in an `AbsoluteLayout` | `LayoutBounds`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| A place given as a part of the size | Of the space that the child leaves free | Of the whole canvas | <Why id="percent-place" /> |
+| Arc | End point, size, a large-arc flag and a direction | Center, start and sweep | <Why id="arc-animates" /> |
+| Fill rule by default | `EvenOdd` | `nonzero` | <Why id="fill-rule" /> |
+| Dash lengths | Multiples of the stroke width | Logical units | <Why id="dashes" /> |
+| Miter limit by default | 10 | 4 | <Why id="miter" /> |
+
+A stroke is 1 wide with flat ends by default in both.
+
+### Paint, text and motion
+
+| | .NET MAUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| See-through color | `#AARRGGBB` | `#RRGGBBAA` | <Why id="color" /> |
+| Linear gradient by default | Corner to corner | Left to right | <Why id="gradient-direction" /> |
+| Conic gradient | None | `conicGradient` | <Why id="conic" /> |
+| Shadows | One for each view | A list | <Why id="shadows" /> |
+| Shadow by default | Blur 10, no offset | No offset or blur | <Why id="shadow-start" /> |
+| Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
+| Clip | A geometry | A shape | <Why id="clip" /> |
+| Animation | Started by a call, such as `FadeToAsync` | Follows from a changed value | <Why id="transition" /> |
+| Text | Wraps, and can mix styles | `TextLine` is one line, one style | <Why id="text" /> |
+
+Images fit inside their box by default in both.
+
+### Layout
+
+| PortableUI | .NET MAUI |
+| --- | --- |
+| `Row`, `Column` | `FlexLayout`, or `HorizontalStackLayout` and `VerticalStackLayout` |
+| `Box` | `Border` |
+| `ZStack` | `Grid` with one cell |
+| `Grid`, with `columns` | `Grid`, with `ColumnDefinitions` |
+| `"auto"`, `"1fr"` | `Auto`, `*` |
+| `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
+| `Text` | `Label` |
+| `gap` | `Spacing`, on the stack layouts |
+| `grow`, `alignSelf` | `FlexLayout.Grow`, `FlexLayout.AlignSelf` |
+| `justifyContent`, `alignItems`, `wrap` | The same, on `FlexLayout` |
+
+| | .NET MAUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Space between children in a flexbox | `Margin` on each child | `gap` on the parent | <Why id="margin" /> |
+| Border and corners | On a separate `Border` | On every container | <Why id="look" /> |
+| Settings a parent reads | Attached properties | Plain settings on the child | <Why id="placement" /> |
+| A flexbox that is too full | Every child narrows | Only text and containers do | <Why id="narrows" /> |
+| A child's cell in a `Grid` | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |
+| Column widths in a `Grid` | Numbers, `Auto` or `*` | Percentages too | [They suit a sidebar](/layout/containers/grid/#column-widths) |
+| Row heights in a `Grid` | In `RowDefinitions` | On each `GridRow` | <Why id="row-heights" /> |
+| A shape | Can stretch to its space | Keeps its size | <Why id="shape-stretch" /> |
+
+## What PortableUI adds
+
+- **[`Arc`](/graphics/shapes/arc/) and [`Sector`](/graphics/shapes/sector/),** with angles that animate.
+- **Springs,** which carry on smoothly when the target changes.
+
+## What .NET MAUI has that PortableUI doesn't
+
+- **Turning in depth,** with `RotationX` and `RotationY`.
+- **Gradients as shadows.** A `Shadow` takes a brush.
+- **Gestures and controls.** They are left to components.
+
+## Where this comes from
+
+The documentation for [shapes](https://learn.microsoft.com/en-us/dotnet/maui/user-interface/controls/shapes), and
+[.NET MAUI's source](https://github.com/dotnet/maui/tree/main/src/Controls/src/Core/Shapes). Corrections are welcome.

@@ -1,0 +1,127 @@
+---
+title: Compared with DrawnUI
+description: How PortableUI differs from DrawnUI, why, and what an adapter has to do.
+sidebar:
+  label: DrawnUI
+---
+import Why from '../../../components/Why.astro';
+
+**The two share a model: a tree of objects that the engine keeps and draws.** Arcs already use the same angles, and
+strokes, gradients and shadows have close matches. The main differences are that DrawnUI's shapes are controls placed by
+layout, and that one `SkiaShape` type covers them all.
+
+## Names
+
+| PortableUI | DrawnUI |
+| --- | --- |
+| `Canvas`, `Group` | `SkiaLayer` |
+| `Rectangle`, `Circle`, `Ellipse`, `Polygon`, `Path`, `Arc` | `SkiaShape`, with `Type` set to the same name |
+| `Line`, `Polyline` | `SkiaShape` of type `Line`, with `Points` |
+| `Sector` | None found |
+| `TextLine`, `Image` | `SkiaLabel`, `SkiaImage` |
+| `fill` | `BackgroundColor`, `FillGradient` |
+| `stroke` | `StrokeColor`, `StrokeGradient` |
+| `strokeLineCap`, `strokeDashArray` | `StrokeCap`, `StrokePath` |
+| `startAngle`, `sweepAngle` | `Value1`, `Value2` |
+| `conicGradient` | A gradient of type `Sweep` |
+| `cornerRadius`, `cornerRadii` | `CornerRadius` |
+| `data`, on a `Path` | `PathData` |
+| `clip`, `shadows` | `ClipWith`, `Shadows` |
+| `fit`, on an `Image` | `Aspect` |
+
+**DrawnUI's own `Canvas` is something else:** the view that holds everything DrawnUI draws in an app.
+
+## What differs
+
+### Shapes
+
+| | DrawnUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Shape types | One type with a `Type` property | A type for each shape | <Why id="types" /> |
+| Placing a shape | Layout and margins | Coordinates in a `Canvas`, layout anywhere else | <Why id="coordinates" /> |
+| `Points` | Fractions of the control's size | Coordinates or percentages | <Why id="points" /> |
+| Path | Scaled to fill the control | Drawn at its own size | <Why id="path-size" /> |
+| Arc | Drawn inside a box | Center and radius | <Why id="arc-box" /> |
+| Crossing outlines | No fill rule found | `nonzero` or `evenodd` | <Why id="fill-rule" /> |
+
+### Strokes
+
+| | DrawnUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Width by default | 0 | 1 | <Why id="stroke-width" /> |
+| Position | Inside the control's box | Centered on the edge | <Why id="centered" /> |
+| Line cap by default | `Round` | `butt` | <Why id="cap" /> |
+| Corners | Follow the cap: round, bevel or miter | Set by `strokeLineJoin` | <Why id="cap-join" /> |
+
+### Paint and shadows
+
+| | DrawnUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Color and gradient | Two properties | One `Paint` | <Why id="one-paint" /> |
+| See-through color | `#AARRGGBB` | `#RRGGBBAA` | <Why id="color" /> |
+| Gradient stops | A list of colors and a list of positions | One list of stops | <Why id="stops" /> |
+| Linear gradient by default | Top to bottom | Left to right | <Why id="gradient-direction" /> |
+| Shadow blur | The standard deviation | Twice that | <Why id="blur" /> |
+| Shadow by default | 2 right, 2 down, blur 5 | No offset or blur | <Why id="shadow-start" /> |
+
+### Text, images and motion
+
+| | DrawnUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Text | Wraps, and can mix styles | `TextLine` is one line, one style | <Why id="text" /> |
+| `CharacterSpacing` | 1 means no change | `letterSpacing` of 0 means no change | <Why id="letter-spacing" /> |
+| Image by default | Covers its box | Fits inside its box | <Why id="contain" /> |
+| Turning and scaling | About the center | About 0,0 unless given a point | <Why id="pivot" /> |
+| Animation | Started by a call, such as `FadeToAsync` | Follows from a changed value | <Why id="transition" /> |
+| Taps | Events on each control | Not in the definition yet | <Why id="pointer" /> |
+
+### Layout
+
+| PortableUI | DrawnUI |
+| --- | --- |
+| `Row`, `Column` | `SkiaRow`, `SkiaStack`, or `SkiaWrap` where it wraps |
+| `Box` | `SkiaShape` around its content |
+| `ZStack` | `SkiaLayer` |
+| `Grid`, with `columns` | `SkiaGrid`, with `ColumnDefinitions` |
+| `"auto"`, `"1fr"` | `Auto`, `*` |
+| `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
+| `Text` | `SkiaLabel` |
+| `gap` | `Spacing` |
+| `alignSelf`, `justifySelf` | `HorizontalOptions`, `VerticalOptions` |
+
+| | DrawnUI | PortableUI | Why |
+| --- | --- | --- | --- |
+| Border, corners and shadows | On a `SkiaShape` around the content | On every container | <Why id="look" /> |
+| Content past rounded corners | Always cut off | Only with `clipToBounds` | <Why id="bounds" /> |
+| `gap` by default | 8 | 0 | <Why id="no-gap" /> |
+| Alignment by default | Start, on most controls | `stretch` | <Why id="stretch" /> |
+| Margins | On every control | None | <Why id="margin" /> |
+| A child's cell in a grid | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |
+| Column widths in a grid | Numbers, `Auto` or `*` | Percentages too | [They suit a sidebar](/layout/containers/grid/#column-widths) |
+| Row heights in a grid | In `RowDefinitions` | On each `GridRow` | <Why id="row-heights" /> |
+| A shape | Can fill its space | Keeps its size | <Why id="shape-stretch" /> |
+
+## What DrawnUI has that PortableUI doesn't
+
+- **`SmoothPoints`,** which rounds a line or polygon. Whether to add this is [still open](/graphics/shapes/polyline/#smooth-lines).
+- **Blend modes, skew and perspective.** Blending is [left for later](/decisions/#left-for-later).
+- **More ways to fit an image,** including tiling.
+- **Gestures, Lottie and SVG controls.** They are left to components.
+
+## What an adapter has to do
+
+DrawnUI already draws most of the definition. These are the gaps we found:
+
+- **Coordinates:** scale the view box, turn percentages into numbers whenever the size changes, and turn centers and radii into boxes that allow for the stroke.
+- **[`Sector`](/graphics/shapes/sector/):** draw it as a path, and build the path again whenever an angle changes.
+- **Strokes:** `strokeLineJoin`, `strokeMiterLimit` and `strokeDashOffset` have no setting of their own.
+- **Fill rule:** none found for `Path`, `Polygon` or `Polyline`.
+- **[Layout](/layout/):** use [the shared code](/layout/shared-code/), which we tried, or match its results with DrawnUI's own layouts.
+- **Animation:** start it when a value changes, as [the trial adapter](/engines/#first-trial) does.
+- **Reduced motion:** we found no support for the system setting.
+
+## Where this comes from
+
+[DrawnUI for .NET at 26ba96e](https://github.com/DrawnUi/DrawnUi.Net/tree/26ba96e), mainly
+[`SkiaShape.cs`](https://github.com/DrawnUi/DrawnUi.Net/blob/26ba96e/src/Shared/DrawnUi/Draw/SkiaShape.cs), and the
+[trial](/engines/#first-trial). "None found" means just that. Corrections from the maintainers are welcome.

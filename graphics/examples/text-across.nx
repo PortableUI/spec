@@ -1,0 +1,23 @@
+import "../../foundation/nx/foundation.nx"
+import "../nx/graphics.nx"
+
+<Canvas
+  viewBox=<ViewBox width=160 height=120 />
+  accessibility=<Accessibility label="A word centered on an upright line" />
+>
+  <Line
+    x1=80
+    y1=20
+    x2=80
+    y2=100
+    stroke=<Paint.color color=#f87171 />
+  />
+  <TextLine
+    x=80
+    y=68
+    textAnchor=middle
+    fontSize=24
+  >
+    Center
+  </TextLine>
+</Canvas>

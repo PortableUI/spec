@@ -1,0 +1,199 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "Three line caps, three line joins, and two dashed lines"
+  },
+  "viewBox": {
+    "width": 480,
+    "height": 165
+  },
+  "children": [
+    {
+      "type": "Line",
+      "stroke": "#2563eb",
+      "strokeWidth": 14,
+      "x1": 25,
+      "y1": 30,
+      "x2": 95,
+      "y2": 30
+    },
+    {
+      "type": "Line",
+      "stroke": "#2563eb",
+      "strokeWidth": 14,
+      "strokeLineCap": "round",
+      "x1": 135,
+      "y1": 30,
+      "x2": 205,
+      "y2": 30
+    },
+    {
+      "type": "Line",
+      "stroke": "#2563eb",
+      "strokeWidth": 14,
+      "strokeLineCap": "square",
+      "x1": 245,
+      "y1": 30,
+      "x2": 315,
+      "y2": 30
+    },
+    {
+      "type": "Polyline",
+      "stroke": "#2563eb",
+      "strokeWidth": 14,
+      "points": [
+        {
+          "x": 25,
+          "y": 125
+        },
+        {
+          "x": 60,
+          "y": 90
+        },
+        {
+          "x": 95,
+          "y": 125
+        }
+      ]
+    },
+    {
+      "type": "Polyline",
+      "stroke": "#2563eb",
+      "strokeWidth": 14,
+      "strokeLineJoin": "round",
+      "points": [
+        {
+          "x": 135,
+          "y": 125
+        },
+        {
+          "x": 170,
+          "y": 90
+        },
+        {
+          "x": 205,
+          "y": 125
+        }
+      ]
+    },
+    {
+      "type": "Polyline",
+      "stroke": "#2563eb",
+      "strokeWidth": 14,
+      "strokeLineJoin": "bevel",
+      "points": [
+        {
+          "x": 245,
+          "y": 125
+        },
+        {
+          "x": 280,
+          "y": 90
+        },
+        {
+          "x": 315,
+          "y": 125
+        }
+      ]
+    },
+    {
+      "type": "Line",
+      "stroke": "#2563eb",
+      "strokeWidth": 4,
+      "strokeDashArray": [
+        12,
+        8
+      ],
+      "x1": 360,
+      "y1": 30,
+      "x2": 460,
+      "y2": 30
+    },
+    {
+      "type": "Line",
+      "stroke": "#2563eb",
+      "strokeWidth": 6,
+      "strokeLineCap": "round",
+      "strokeDashArray": [
+        0,
+        12
+      ],
+      "x1": 362,
+      "y1": 110,
+      "x2": 460,
+      "y2": 110
+    },
+    {
+      "type": "TextLine",
+      "x": 60,
+      "y": 56,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "butt"
+    },
+    {
+      "type": "TextLine",
+      "x": 170,
+      "y": 56,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "round"
+    },
+    {
+      "type": "TextLine",
+      "x": 280,
+      "y": 56,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "square"
+    },
+    {
+      "type": "TextLine",
+      "x": 60,
+      "y": 155,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "miter"
+    },
+    {
+      "type": "TextLine",
+      "x": 170,
+      "y": 155,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "round"
+    },
+    {
+      "type": "TextLine",
+      "x": 280,
+      "y": 155,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "bevel"
+    },
+    {
+      "type": "TextLine",
+      "x": 410,
+      "y": 56,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "dashes"
+    },
+    {
+      "type": "TextLine",
+      "x": 410,
+      "y": 140,
+      "textAnchor": "middle",
+      "fontSize": 11,
+      "fill": "#4b5563",
+      "text": "round dots"
+    }
+  ]
+}

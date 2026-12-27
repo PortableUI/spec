@@ -1,0 +1,83 @@
+---
+title: Compared with other frameworks
+description: How PortableUI relates to eleven other ways to describe UI, side by side.
+---
+
+Each framework has a page that lists its matching names, every difference we know of, and the reason for each one.
+
+- **First engines:** [DrawnUI](/compare/drawnui/) and [FerroUI](/compare/ferroui/), the two in the
+  [trial](/engines/#first-trial). Their pages also say what an adapter has to do.
+- **Web:** [SVG](/compare/svg/), which most of the Graphics names come from,
+  [CSS](/compare/css/), which most of the Layout names come from, and [HTML Canvas](/compare/html-canvas/).
+- **Mobile:** [SwiftUI](/compare/swiftui/) and [Flutter](/compare/flutter/), which both also run on desktops.
+- **XAML:** [WPF](/compare/wpf/), [Avalonia](/compare/avalonia/), [.NET MAUI](/compare/maui/) and
+  [Uno](/compare/uno/), which are all .NET frameworks and share many names and habits.
+
+## Graphics at a glance
+
+These choices affect converting a drawing the most. Where a shape is placed by coordinates in a `Canvas`, other parents
+place it by layout.
+
+| | A shape is placed by | Turns about | Dashes count in | Fill rule by default |
+| --- | --- | --- | --- | --- |
+| **PortableUI** | Coordinates, in a `Canvas` | 0,0 | Logical units | Nonzero |
+| [DrawnUI](/compare/drawnui/) | Layout | Its center | Logical units | None found |
+| [FerroUI](/compare/ferroui/) | Coordinates, in a `Canvas` | Its center | Stroke widths | Even-odd |
+| [SVG](/compare/svg/) | Coordinates | 0,0 | Logical units | Nonzero |
+| [HTML Canvas](/compare/html-canvas/) | Coordinates | 0,0 | Pixels | Nonzero |
+| [SwiftUI](/compare/swiftui/) | Layout | Its center | Points | Nonzero |
+| [Flutter](/compare/flutter/) canvas | Coordinates | 0,0 | No dashes | Nonzero |
+| [WPF](/compare/wpf/) | Coordinates, in a `Canvas` | Its top left | Stroke widths | Even-odd |
+| [Avalonia](/compare/avalonia/) | Coordinates, in a `Canvas` | Its center | Stroke widths | Even-odd |
+| [.NET MAUI](/compare/maui/) | Coordinates, in an `AbsoluteLayout` | Its center | Stroke widths | Even-odd |
+| [Uno](/compare/uno/) | Coordinates, in a `Canvas` | Its top left | Stroke widths | Even-odd |
+
+## Layout at a glance
+
+This is how a row works in each. A space is what separates two children.
+
+| | A row | Children across it, by default | Growing to fill | Space |
+| --- | --- | --- | --- | --- |
+| **PortableUI** | `Row` | Stretch | `grow` | `gap` |
+| [DrawnUI](/compare/drawnui/) | `SkiaRow` | Start | `SkiaGrid` | `Spacing` |
+| [FerroUI](/compare/ferroui/) | `FlexPanel` | Stretch | `Flex.Grow` | `ColumnSpacing` |
+| [CSS](/compare/css/) | `display: flex` | Stretch | `flex-grow` | `gap` |
+| [SwiftUI](/compare/swiftui/) | `HStack` | Center | `Spacer` | `spacing` |
+| [Flutter](/compare/flutter/) | `Row` | Center | `Expanded` | `spacing` |
+| [WPF](/compare/wpf/) | `StackPanel` | Stretch | `Grid` | `Margin` |
+| [Avalonia](/compare/avalonia/) | `StackPanel` | Stretch | `Grid` | `Spacing` |
+| [.NET MAUI](/compare/maui/) | `FlexLayout` | Stretch | `FlexLayout.Grow` | `Margin` |
+| [Uno](/compare/uno/) | `StackPanel` | Stretch | `Grid` | `Spacing` |
+
+In a grid, frameworks differ most in how a child gets its cell:
+
+| | A grid | A child's cell | A share of what is left |
+| --- | --- | --- | --- |
+| **PortableUI** | `Grid` | In order, or by `GridRow` | `1fr` |
+| [CSS](/compare/css/) | `display: grid` | In order, by number or by name | `1fr` |
+| [SwiftUI](/compare/swiftui/) | `Grid` | By `GridRow` | None |
+| | `LazyVGrid` | In order | `.flexible()` |
+| [Flutter](/compare/flutter/) | `Table` | By `TableRow` | `FlexColumnWidth` |
+| | `GridView` | In order | All columns are equal |
+| [DrawnUI](/compare/drawnui/) | `SkiaGrid` | By number | `*` |
+| [FerroUI](/compare/ferroui/), [WPF](/compare/wpf/), [Avalonia](/compare/avalonia/), [.NET MAUI](/compare/maui/), [Uno](/compare/uno/) | `Grid` | By number | `*` |
+
+CSS and Flutter's `Table` also have columns that are a percentage of the whole grid, as PortableUI does.
+
+SVG and HTML Canvas have no layout.
+
+## Arcs
+
+Arcs differ more than any other shape. Every framework here that gives an arc angles puts 0 at 3 o'clock.
+
+| | Placed by | Extent given by | Unit |
+| --- | --- | --- | --- |
+| **PortableUI** | Center and radius | Start and sweep | Degrees |
+| [DrawnUI](/compare/drawnui/), [FerroUI](/compare/ferroui/), [Avalonia](/compare/avalonia/) | A box | Start and sweep | Degrees |
+| [Flutter](/compare/flutter/) | A box | Start and sweep | Radians |
+| [SwiftUI](/compare/swiftui/) | Center and radius | Start, end and a direction flag | Either |
+| [HTML Canvas](/compare/html-canvas/) | Center and radius | Start, end and a direction flag | Radians |
+| [SVG](/compare/svg/), [WPF](/compare/wpf/), [.NET MAUI](/compare/maui/), [Uno](/compare/uno/) | Start and end points | Radii and two flags | No angles |
+
+**The last group can't draw a full circle with one arc.** The start and end points would be the same, which leaves the
+circle undefined.

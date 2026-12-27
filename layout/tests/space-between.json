@@ -1,0 +1,15 @@
+{
+  "description": "Space left over goes between the children",
+  "width": 300,
+  "element": {"type": "Row", "justifyContent": "spaceBetween", "padding": 10, "children": [
+    {"type": "Rectangle", "width": 40, "height": 20},
+    {"type": "Rectangle", "width": 40, "height": 30},
+    {"type": "Rectangle", "width": 40, "height": 20}
+  ]},
+  "places": {
+    "": [0, 0, 300, 50],
+    "/children/0": [10, 10, 40, 20],
+    "/children/1": [130, 10, 40, 30],
+    "/children/2": [250, 10, 40, 20]
+  }
+}

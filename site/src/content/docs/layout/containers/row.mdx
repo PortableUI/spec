@@ -1,0 +1,72 @@
+---
+title: Row
+description: Children side by side.
+element: Row
+---
+import Decision from '../../../../components/Decision.astro';
+import Definition from '../../../../components/Definition.astro';
+import Examples from '../../../../components/Examples.astro';
+
+`Row` acts like a CSS flexbox. Its children go from the start to the end: left to right, or right to left where the app's
+language reads that way.
+
+<Examples of={{ 'A status': 'status' }} />
+
+## Definition
+
+<Definition of={['Row']} />
+
+## Spreading the children out
+
+`justifyContent` says what happens to the space that is left over. A dashed line in these pictures shows the edge of a
+container that draws nothing itself.
+
+<Examples
+  of={{
+    start: 'justify-start',
+    center: 'justify-center',
+    end: 'justify-end',
+    spaceBetween: 'justify-space-between',
+    spaceAround: 'justify-space-around',
+    spaceEvenly: 'justify-space-evenly'
+  }}
+/>
+
+- **If a child [grows](/layout/placing/),** no space is left over, so this has no effect.
+- **If the children don't fit,** they start at the start and run past the end.
+
+## Lining the children up
+
+`alignItems` says where each child sits between the top and the bottom.
+
+<Examples
+  of={{
+    stretch: 'align-stretch',
+    start: 'align-start',
+    center: 'align-center',
+    end: 'align-end',
+    baseline: 'align-baseline'
+  }}
+/>
+
+- **`stretch`** only affects a child without a `height`. In the pictures, that is the first one, and it has no height at all
+  without it.
+- **`baseline`** lines up the first line of text in each child. A child without text sits on the line. Outside a `Row`
+  or a [`Grid`](/layout/containers/grid/), it is the same as `start`.
+
+## Wrapping
+
+With `wrap`, a child that doesn't fit starts a new line. `gap` also applies between the lines.
+
+<Examples of={{ Tags: 'tags' }} />
+
+- **Each line is as tall as its tallest child,** and children are aligned within their line.
+- **The lines start at the top,** even in a row with more height than they need.
+- **Children of the same width make even columns.** With `grow`, they fill each line, so a last line with fewer children
+  gets wider ones. In a [`Grid`](/layout/containers/grid/#as-many-columns-as-fit), every row has the same columns.
+
+## Why this way
+
+<Decision id="row-column-names" />
+<Decision id="justify-names" />
+<Decision id="wrap" />
