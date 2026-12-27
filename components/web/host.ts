@@ -26,7 +26,8 @@ export interface HostOptions extends ProgramOptions {
 
 /**
  * Runs an NX component in a browser: a trial of what an engine has to do for PortableUI Components. The NX session keeps
- * the state, and this draws its elements. Pressing and typing are the browser's own `button` and `input`.
+ * the state, and this draws its elements. Pressing and typing are the browser's own `button` and `input`. The page also needs
+ * `host.css`.
  */
 export class ComponentHost {
   /** The elements being shown. */
@@ -50,6 +51,7 @@ export class ComponentHost {
 
   constructor(container: HTMLElement, modules: Modules, entry: string, { prefix = 'e', ...options }: HostOptions) {
     this.#container = container;
+    container.classList.add('nx-host');
     this.#prefix = prefix;
     ({ session: this.#session, mirror: this.#mirror } = start(modules, entry, options));
     this.#popups = new Popups(
@@ -200,25 +202,33 @@ export class ComponentHost {
     on('pointerover', (event) => event.pointerType === 'mouse' && this.#hover(pressable(event.target) ?? area(event.target)));
     on('pointerleave', () => this.#hover(undefined));
 
+    // Until the pointer that pressed something lets go, others are ignored, such as a second finger.
+    const isFree = (node: HTMLElement | undefined, by: PointerEvent, event: PointerEvent) =>
+      !node?.isConnected || by.pointerId === event.pointerId;
+
     // Sliding off lets go of it, and sliding back on presses it again, as with a browser's own button.
     let held: HTMLElement | undefined;
+    let press: PointerEvent;
     on('pointerdown', (event) => {
-      held = event.button === 0 ? pressable(event.target) : undefined;
-      if (held) {
-        this.#interact(held, { pressed: true });
+      if (isFree(held, press, event)) {
+        held = event.button === 0 ? pressable(event.target) : undefined;
+        press = event;
+        if (held) {
+          this.#interact(held, { pressed: true });
+        }
       }
     });
     document.addEventListener('pointermove', (event) => {
-      if (held) {
+      if (held && event.pointerId === press.pointerId) {
         this.#interact(held, { pressed: held.contains(document.elementFromPoint(event.clientX, event.clientY)) });
       }
     });
     for (const type of ['pointerup', 'pointercancel'] as const) {
-      document.addEventListener(type, () => {
-        if (held) {
+      document.addEventListener(type, (event) => {
+        if (held && event.pointerId === press.pointerId) {
           this.#interact(held, { pressed: false });
+          held = undefined;
         }
-        held = undefined;
       });
     }
 
@@ -227,12 +237,16 @@ export class ComponentHost {
     let dragged: HTMLElement | undefined;
     let start: PointerEvent;
     let waits = false;
+    const isDragging = (event: PointerEvent) => event.pointerId === start?.pointerId;
     on('pointerdown', (event) => {
+      if (!isFree(dragged, start, event)) {
+        return;
+      }
       dragged = event.button === 0 ? area(event.target) : undefined;
       if (dragged) {
         dragged.setPointerCapture(event.pointerId);
-        this.#interact(dragged, { pressed: true });
         start = event;
+        this.#interact(dragged, { pressed: true });
         waits = event.pointerType === 'touch' && (this.#elementOf(dragged) as DragArea).axis !== 'both';
         if (!waits) {
           this.#drag(dragged, event, start);
@@ -240,7 +254,7 @@ export class ComponentHost {
       }
     });
     on('pointermove', (event) => {
-      if (!dragged) {
+      if (!dragged || !isDragging(event)) {
         return;
       }
       if (waits) {
@@ -253,15 +267,15 @@ export class ComponentHost {
       this.#drag(dragged, event, start);
     });
     on('pointerup', (event) => {
-      if (dragged && !(waits && this.#moved(dragged, event, start).across > 10)) {
+      if (dragged && isDragging(event) && !(waits && this.#moved(dragged, event, start).across > 10)) {
         this.#drag(dragged, event, start);
       }
     });
-    on('lostpointercapture', () => {
-      if (dragged) {
+    on('lostpointercapture', (event) => {
+      if (dragged && isDragging(event)) {
         this.#interact(dragged, { pressed: false });
+        dragged = undefined;
       }
-      dragged = undefined;
     });
 
     // The browser turns a tap, Space, Enter and a screen reader's press into a click.
@@ -338,15 +352,22 @@ export class ComponentHost {
   #drag(node: HTMLElement, event: PointerEvent, start: PointerEvent): void {
     const e = this.#elementOf(node) as DragArea;
     const { axis = 'both', paddingHorizontal = 0, paddingVertical = 0 } = e;
-    const box = node.getBoundingClientRect();
-    const part = (at: number, size: number) => (size > 0 ? Math.min(1, Math.max(0, at / size)) : 0);
-    const moved = parentSpace(node, e).inverse()
+    const part = (at: number, size: number, padding: number) =>
+      size > padding * 2 ? Math.min(1, Math.max(0, (at - padding) / (size - padding * 2))) : 0;
+    const moved = space(node.parentElement!, node, e).inverse()
       .transformPoint({ x: event.clientX - start.clientX, y: event.clientY - start.clientY });
+    // Where the pointer is in the area's own units, counted from its middle, which is the one point that turning and scaling
+    // leave in the middle of its box on the screen.
+    const box = node.getBoundingClientRect();
+    const [width, height] = [getComputedStyle(node).width, getComputedStyle(node).height].map(parseFloat);
+    const at = space(node, node, e).inverse().transformPoint({
+      x: event.clientX - (box.left + box.right) / 2, y: event.clientY - (box.top + box.bottom) / 2
+    });
     this.#dragTo(
       e.onDragged,
       {
-        x: part(event.clientX - box.left - paddingHorizontal, box.width - paddingHorizontal * 2),
-        y: part(event.clientY - box.top - paddingVertical, box.height - paddingVertical * 2)
+        x: part(at.x + width / 2, width, paddingHorizontal),
+        y: part(at.y + height / 2, height, paddingVertical)
       },
       { x: axis === 'vertical' ? 0 : moved.x, y: axis === 'horizontal' ? 0 : moved.y },
       event.type === 'pointerdown'
@@ -386,6 +407,9 @@ export class ComponentHost {
     if (this.#drawing) {
       return;
     }
+    if (focused) {
+      updateGroups(this.#container);
+    }
     if (node.matches('button[data-node],[data-drag]')) {
       this.#interact(node, focused ? { focused: node.matches(':focus-visible') } : { focused, pressed: false });
     } else if (node.matches('input,textarea')) {
@@ -398,13 +422,17 @@ export class ComponentHost {
 const drawnApart = (children: UIElement[] = []): UIElement[] =>
   children.flatMap((e) => (e.type === 'Group' ? drawnApart(e.children) : e.type === 'Canvas' || isLayout(e) ? [e] : []));
 
-/** How the coordinates of an element's parent are turned and scaled on the screen. */
-function parentSpace(node: Element, e: UIElement): DOMMatrix {
+/**
+ * How coordinates are turned and scaled on the screen: those of `node` itself, which shows `e`, if `from` is `node`, and
+ * those of its parent if `from` is around it.
+ */
+function space(from: Element, node: Element, e: UIElement): DOMMatrix {
   let space = new DOMMatrix();
-  for (let outer = node.parentElement; outer && !outer.matches('[data-popup]'); outer = outer.parentElement) {
+  const holder: Element | null | undefined = node.parentElement?.parentElement;
+  for (let outer: Element | null = from; outer && !outer.matches('[data-popup]'); outer = outer.parentElement) {
     if (outer instanceof SVGForeignObjectElement) {
-      // The element's own transform is on a group around it, which isn't the parent.
-      const isOwn = node.parentElement!.parentElement === outer && (!!e.transform || (e.opacity ?? 1) !== 1);
+      // In a canvas, the element's own transform is on a group around it, which isn't the parent.
+      const isOwn = from !== node && holder === outer && (!!e.transform || (e.opacity ?? 1) !== 1);
       const parent = (isOwn ? outer.parentElement!.parentElement : outer) as unknown as SVGGraphicsElement;
       space = DOMMatrix.fromMatrix(parent.getScreenCTM()!).multiply(space);
       break;

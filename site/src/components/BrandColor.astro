@@ -1,6 +1,7 @@
 ---
 /** The components in any brand color, with what the theme changed. It is an NX program that uses PortableUI's theme. */
 import modules from 'virtual:nx-brand-color';
+import '@portableui/components/host.css';
 import { firstHtml, fromBase64 } from '@portableui/components/program.ts';
 
 const html = firstHtml(fromBase64(modules), 'components/examples/brand-color.nx', { root: 'Example' }, 'brandcolor');

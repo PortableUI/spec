@@ -27,13 +27,16 @@ Pick a color, or type one, and see what the theme does with it. “Exact” mean
 | A switch that is on, a chosen radio button, the reached part of a slider, a focus ring | Adjusted until its contrast is 3 to 1 | Only the color shows it |
 | Text of the other buttons | Adjusted until its contrast is 4.5 to 1 | It is small, and has to be read |
 
-- **It is adjusted only if it has to be, and no more than that.** In light mode, most blues, greens, reds and purples are
-  exact in switches and sliders too. Text needs more contrast, so there some of them get a little darker.
+- **It is adjusted only if it has to be, and no more than that.** In light mode, most blues, reds, purples and darker greens
+  are exact in switches and sliders too. Text needs more contrast, so there some of them get a little darker.
 - **Only the lightness changes,** as far as a screen can show it. The color gets darker in light mode and lighter in dark
   mode, and its hue stays the same.
-- **Contrast is measured where it is the lowest:** on the tinted page in light mode, and on a card in dark mode. The numbers
-  are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/#non-text-contrast), which makes an exception for logos but not for other
-  brand colors. The theme aims a little higher, because colors get rounded, and hovering puts a tint behind the text.
+- **Contrast is measured where it is the lowest.** For what has no text, that is the tinted page in light mode, and a card
+  in dark mode. For text, it is the background of a quieter button. The text of buttons without a background has the same
+  color, so it has a little more contrast than it needs.
+- **The numbers are from [WCAG 2.2](https://www.w3.org/TR/WCAG22/#non-text-contrast),** which makes an
+  exception for logos but not for other brand colors. The theme aims a little higher, because colors get rounded, and
+  hovering puts a tint behind the text.
 - **A button that can't be told from its card gets a thin line,** such as a white one on white.
 - **Grays have a little of the brand color in them.** Red for danger doesn't depend on it.
 
@@ -49,7 +52,7 @@ provide env with portableTheme with { control.selected=#b45309 } {
 
 | Value | Used for |
 | --- | --- |
-| `env.brand` | The brand color |
+| `env.brand` | The brand color. It counts as solid, also when it isn’t |
 | `env.color.accent`, `env.color.onAccent` | Buttons with a background, and the text on them |
 | `env.control.selected` | What is on, chosen or reached |
 | `env.color.focus` | Focus rings |

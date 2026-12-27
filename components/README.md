@@ -7,7 +7,10 @@ out what components need from the spec.
 npm install                            # once, at the top of the repository
 npm run build --workspace components   # writes components/web/dist/index.html, which opens without a server
 npm test --workspace components
+npm run build && npm run test:browser  # at the top, tests the host and the site's examples in Chrome
 ```
+
+`CHROME_PATH` names another Chrome or Chromium than the one that is installed.
 
 ## How it is split
 
@@ -70,7 +73,8 @@ behind a dialog isn't blurred. Its thin outlines have as little contrast as shad
 
 Choices for the spec:
 
-- **Presses go through what has no behavior.** The focus ring is drawn over an input, and would block it otherwise.
+- **Presses go through what has no behavior.** The focus ring is drawn over an input, and would block it otherwise. Text lets
+  them through too, so it can't be selected.
 - **Padding belongs to `TextInput`,** not to the frame around it, or a press near the edge wouldn't put the caret in it.
 - **Places are relative to the parent.** An element with a `transition` doesn't move by itself when its parent moves.
 - **Only the app closes a popup.** It is open while it is in the tree. Escape, a press outside, or the focus leaving asks the

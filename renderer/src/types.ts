@@ -238,7 +238,7 @@ export type Text = Sized & {
   text: string;
 };
 
-/** The behavior in `components/nx/behavior.nx`, a trial. Each event is the handler that takes it, if there is one. */
+/** The behavior in `behavior/nx/behavior.nx`, a trial. Each event is the handler that takes it, if there is one. */
 export type Handler = number;
 export type PressArea = Sized & {
   type: 'PressArea';

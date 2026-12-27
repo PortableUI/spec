@@ -11,6 +11,9 @@ import "../tokens.nx"
 import "@nx/color" as colors
 import "@nx/design" as design
 
+/// The app's brand color, or this one. It is solid, because its contrast depends on that.
+let brandOr(own: design.Color): design.Color = { colors.withAlpha(env.brand ?? own, 1) }
+
 /// A brand color takes the place of black, as it is. Everything else stays gray.
 export let shadcnTheme: env.Update = <env.Update
   color={
@@ -19,13 +22,13 @@ export let shadcnTheme: env.Update = <env.Update
         background=#ffffff surface=#ffffff surfaceMuted=#f5f5f5
         text=<design.TextColors normal=#0a0a0a muted=#737373 disabled=#a1a1a1 />
         border=#e5e5e5 focus=#a1a1a1 danger=#e7000b onDanger=#ffffff
-        accent={env.brand ?? #171717} onAccent={colors.bestTextColor(env.brand ?? #171717, #fafafa, #171717)}
+        accent={brandOr(#171717)} onAccent={colors.bestTextColor(brandOr(#171717), #fafafa, #171717)}
       />
       dark => <design.SemanticColors.Update
         background=#0a0a0a surface=#171717 surfaceMuted=#262626
         text=<design.TextColors normal=#fafafa muted=#a1a1a1 disabled=#737373 />
         border=#ffffff1a focus=#737373 danger=#ff6467 onDanger=#0a0a0a
-        accent={env.brand ?? #e5e5e5} onAccent={colors.bestTextColor(env.brand ?? #e5e5e5, #fafafa, #171717)}
+        accent={brandOr(#e5e5e5)} onAccent={colors.bestTextColor(brandOr(#e5e5e5), #fafafa, #171717)}
       />
     }
   }

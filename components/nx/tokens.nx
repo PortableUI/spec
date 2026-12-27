@@ -4,6 +4,7 @@ import "../../foundation/nx/foundation.nx"
 import "@nx/design" as design
 
 /// The app's own color. A theme works out its accent from it. Without one, a theme uses its own.
+/// It counts as solid, also when it isn't.
 export environment brand: design.Color? = {}
 
 /// How large a control is.

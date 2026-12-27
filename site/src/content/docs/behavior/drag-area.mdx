@@ -47,8 +47,8 @@ Each `Dragged` has both:
 
 ## Details
 
-- **The arrow keys send `Stepped`,** in either direction whatever the `axis`. The app decides how far a step is, and
-  that Up means more on a slider.
+- **The arrow keys send `Stepped`,** in either direction whatever the `axis`. Page Up and Page Down send 10 at once. The
+  app decides how far a step is, and that Up means more on a slider.
 - **With a `range`,** a screen reader reads it as a slider. Home and End send a `Dragged` with a `position` of 0 or 1.
 - **Padding is for a thumb.** With a thumb 20 wide that stays inside the slider, its center goes from 10 to 10 before
   the end. With `paddingHorizontal=10`, those are 0 and 1.
@@ -69,6 +69,8 @@ Each `Dragged` has both:
 
 ## Left for later
 
+- **Home and End on a vertical slider.** They go to the top and the bottom. If the maximum is at the top, people expect
+  Home to go to the bottom.
 - **Drag and drop,** where something is dropped on another element or app. That needs a source, a target and the data
   that goes with it.
 - **Two fingers,** for zooming and turning.

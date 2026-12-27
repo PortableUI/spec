@@ -12,7 +12,7 @@ function stopOf(group: Element): HTMLElement | undefined {
   );
 }
 
-/** Makes each group on the page one stop for the Tab key. Call this after the page has changed. */
+/** Makes each group on the page one stop for the Tab key. Call this after the page has changed, or the focus has moved. */
 export function updateGroups(page: Element): void {
   for (const group of page.querySelectorAll('[data-group]')) {
     const stop = stopOf(group);
@@ -35,7 +35,8 @@ export function moveFocus(event: KeyboardEvent, group: Element, { role, loop = t
   const at = all.indexOf(document.activeElement as HTMLElement);
   const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
   let next: HTMLElement | undefined;
-  if (event.ctrlKey || event.metaKey || event.altKey) {
+  // Something else in the group, such as a text input in a toolbar, has its own use for these keys.
+  if (event.ctrlKey || event.metaKey || event.altKey || (event.target as Element).matches('input,textarea,[data-drag]')) {
     return;
   }
   if (step) {

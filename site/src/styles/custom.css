@@ -358,20 +358,6 @@ figcaption {
     margin-inline: auto;
   }
 }
-/* Programs. Only behavior takes presses, or a ring drawn over an input would block it. */
-nx-program div {
-  pointer-events: none;
-}
-nx-program :is(button, input, textarea, [data-drag], [data-popup], [data-scroll]) {
-  pointer-events: auto;
-}
-nx-program ::placeholder {
-  color: var(--placeholder);
-  opacity: 1;
-}
-nx-program dialog::backdrop {
-  background: var(--backdrop);
-}
 .live {
   display: block;
   max-width: 26rem;

@@ -5,17 +5,21 @@ import "@nx/math" as math
 import "../nx/behavior.nx"
 
 export component <Example /> = {
-  state { value: float64 = 40 }
+  state { value: float64 = 40 focused: boolean = false }
 
   <Column gap=8>
     <Text>{"Volume " + value}</Text>
     <DragArea
-      label="Volume" axis=horizontal
+      label="Volume" axis=horizontal paddingHorizontal=2
       range=<RangeValue value={value} minimum=0 maximum=100 />
       onDragged=<State.Update value={math.round(action.position.x * 100)} />
       onStepped=<State.Update value={math.clamp(value + action.x - action.y, 0.0, 100.0)} />
+      onInteractionChanged=<State.Update focused={action.interaction.focused} />
     >
-      <Row height=24 cornerRadius=6 clipToBounds=true background=<Paint.color color=#dbeafe />>
+      <Row
+        height=24 cornerRadius=6 borderWidth=2 clipToBounds=true background=<Paint.color color=#dbeafe />
+        border=<Paint.color color={if focused { #111827 } else { #dbeafe }} />
+      >
         <Box grow={value} background=<Paint.color color=#2563eb /> />
         <Box grow={100 - value} />
       </Row>

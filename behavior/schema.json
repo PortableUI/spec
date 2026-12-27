@@ -4068,7 +4068,7 @@
         "multiline": {
           "type": "boolean",
           "default": false,
-          "description": "True wraps, and Enter starts a new line."
+          "description": "True wraps, and Enter starts a new line. A password ignores it."
         },
         "enabled": {
           "type": "boolean",

@@ -80,7 +80,7 @@ export external component <TextInput extends LayoutElement
   placeholder?: string                                   /// Shown while there is no text.
   kind: InputKind = text                                 /// What is typed.
   maxLength?: int where >= 1                             /// The most that can be typed. An emoji counts as 2 or more.
-  multiline: boolean = false                             /// True wraps, and Enter starts a new line.
+  multiline: boolean = false                             /// True wraps, and Enter starts a new line. A password ignores it.
   enabled: boolean = true                                /// False can't be focused.
   readOnly: boolean = false                              /// True can be focused and copied, but not changed.
   invalid: boolean = false                               /// True tells a screen reader that something is wrong with it.

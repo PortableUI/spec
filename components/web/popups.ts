@@ -140,10 +140,13 @@ export class Popups {
 
     // Pressing the parent moves the focus there too, and the parent closes it by itself.
     on('focusin', (event) => this.#leave(event.target as Node, this.#byKey));
-    // A phone's back gesture.
+    // A phone's back gesture. The page can have dialogs of its own.
     on('cancel', (event) => {
-      event.preventDefault();
-      this.#dismiss(event.target as HTMLElement);
+      const asked = this.#open.find(({ node }) => node === event.target);
+      if (asked) {
+        event.preventDefault();
+        this.#dismiss(asked.node);
+      }
     });
     on('scroll', (event) => {
       if (!this.#open.some(({ node }) => node.contains(event.target as Node))) {

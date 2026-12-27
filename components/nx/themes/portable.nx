@@ -13,14 +13,16 @@ import "@nx/math" as math
 /// The brand color, for an app that has none of its own.
 export let portableBlue: design.Color = #1a56ba
 
-/// The app's brand color, or this theme's own.
-let brand(): design.Color = { colors.toGamut(env.brand ?? portableBlue) }
+/// The app's brand color, or this theme's own. It is solid, because its contrast depends on that.
+let brand(): design.Color = { colors.toGamut(colors.withAlpha(env.brand ?? portableBlue, 1)) }
 
 let brandChannels(): colors.OklchChannels = { colors.toOklch(brand()) }
 
 /// The brand color at another lightness, and with no more than this much color. Its hue stays the same.
-let tone(lightness: float64, most: float64 = 1): design.Color = {
-  colors.toGamut(colors.oklch(lightness, math.min(brandChannels().c, most), brandChannels().h))
+let tone(lightness: float64, most: float64 = 1): design.Color = { toneOf(brandChannels(), lightness, most) }
+
+let toneOf(brand: colors.OklchChannels, lightness: float64, most: float64 = 1): design.Color = {
+  colors.toGamut(colors.oklch(lightness, math.min(brand.c, most), brand.h))
 }
 
 /// A gray with a little of the brand color in it. A gray brand color gives plain grays.
@@ -29,14 +31,21 @@ let gray(lightness: float64): design.Color = { tone(lightness, math.min(brandCha
 /// The brand color as it is, if its contrast with `under` is enough. Otherwise the nearest lightness where it is: darker in
 /// light mode, and lighter in dark mode.
 let readable(under: design.Color, contrast: float64): design.Color = {
-  if colors.contrastRatio(brand(), under) >= contrast { brand() } else { search(under, contrast, brandChannels().l) }
+  if colors.contrastRatio(brand(), under) >= contrast { brand() } else {
+    search(brandChannels(), under, contrast, brandChannels().l, if env.colorMode is { light => 0.0 dark => 1.0 }, 7)
+  }
 }
 
-let search(under: design.Color, contrast: float64, lightness: float64): design.Color = {
-  if colors.contrastRatio(tone(lightness), under) >= contrast || lightness < 0 || lightness > 1 {
-    tone(lightness)
-  } else {
-    search(under, contrast, lightness + (if env.colorMode is { light => -0.01 dark => 0.01 }))
+/// Halves the way between a lightness with too little contrast and one with enough, this many times.
+let search(
+  brand: colors.OklchChannels, under: design.Color, contrast: float64, low: float64, enough: float64, times: int
+): design.Color = {
+  if times == 0 { toneOf(brand, enough) } else {
+    if colors.contrastRatio(toneOf(brand, (low + enough) / 2), under) >= contrast {
+      search(brand, under, contrast, low, (low + enough) / 2, times - 1)
+    } else {
+      search(brand, under, contrast, (low + enough) / 2, enough, times - 1)
+    }
   }
 }
 

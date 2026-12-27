@@ -29,6 +29,8 @@ go through every button to get past them.
 
 - **The order is that of the elements,** however deep they are and wherever they are drawn.
 - **One that isn't `enabled`** is left out.
+- **Only `PressArea`s take part.** Something else in the group, such as a `TextInput` in a toolbar, keeps its own keys and
+  its own place in the tab order.
 - **With `tapOnMove`,** moving to one also taps it. That is what people expect of radio buttons. In a list that does
   something at once, such as a menu, it would do too much.
 
@@ -36,7 +38,7 @@ go through every button to get past them.
 
 | | The nearest thing |
 | --- | --- |
-| HTML | `focusgroup`, an attribute that is still a proposal |
+| HTML | `focusgroup`, a new attribute. Chrome has it since version 150, but it isn’t in the standard yet |
 | React Aria | Part of `RadioGroup`, `ListBox`, `Toolbar` and others |
 | WPF | `KeyboardNavigation.TabNavigation="Once"` on any container |
 | Compose | `Modifier.focusGroup`, and `selectableGroup` for a screen reader |
@@ -46,7 +48,7 @@ go through every button to get past them.
 
 - **Groups in two directions,** such as the days of a calendar, where Down goes to the next week.
 - **Menus and tabs** as roles.
-- **Remembering the last one** that had the focus. HTML's proposal does that.
+- **Remembering the last one** that had the focus. HTML's `focusgroup` does that.
 
 ## Why this way
 

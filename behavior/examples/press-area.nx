@@ -10,7 +10,7 @@ export component <Example /> = {
   }
 
   <PressArea
-    label="Add one"
+    label={"Pressed " + count + " times"}
     onTapped=<State.Update count={count + 1} />
     onInteractionChanged=<State.Update at={action.interaction} />
   >

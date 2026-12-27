@@ -20,6 +20,9 @@ on:
       # The host that runs the examples, and the components and themes.
       - components/**
       - renderer/**
+      # What compiles the NX.
+      - scripts/**
+      - package.json
       - package-lock.json
       - .github/workflows/deploy-site.yml
   workflow_dispatch:

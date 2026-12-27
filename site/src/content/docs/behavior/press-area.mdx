@@ -34,7 +34,8 @@ Try them with the Tab key and Space too.
 - **`role` changes what a screen reader says, and nothing else.** A checkbox doesn't check itself. The app changes
   `checked`.
 - **`label` is always needed,** because the engine can't tell what a drawing says. If there is an `accessibility.label`,
-  that one is read instead.
+  that one is read instead. If the area shows text, the label should have the same words, because people who control a
+  computer by voice say what they see.
 - **When it isn't `enabled`,** it still keeps presses from what is behind it. It doesn't look any different until its
   child does.
 - **It can't hold another element with behavior,** such as a button in a card that can be pressed. HTML has the same

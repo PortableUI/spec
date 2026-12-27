@@ -86,11 +86,7 @@ function textHtml(e: Text | TextLine, around: Style): string {
     return div({ ...around, ...letters(e), 'white-space': 'nowrap' }, escape(e.text));
   }
   const clamp = e.maxLines && { display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': e.maxLines };
-  const style = {
-    'white-space': 'pre-line', 'overflow-wrap': 'break-word', 'text-align': e.textAlign,
-    // Where containers let presses through, text can still be selected.
-    'pointer-events': 'auto'
-  };
+  const style = { 'white-space': 'pre-line', 'overflow-wrap': 'break-word', 'text-align': e.textAlign };
   const text = clamp ? div({ ...clamp, overflow: 'hidden' }, escape(e.text)) : escape(e.text);
   return div({ ...around, ...sizes(e), ...letters(e), ...style }, text);
 }
@@ -291,13 +287,15 @@ function scrollViewHtml(e: ScrollView, around: Style, prefix: string, images: Re
 }
 
 function textInputHtml(e: TextInput, around: Style, prefix: string): string {
-  const { paddingHorizontal = 0, paddingVertical = 0, multiline, kind } = e;
+  const { paddingHorizontal = 0, paddingVertical = 0, kind } = e;
+  // Only a browser's one-line input hides what is typed.
+  const multiline = e.multiline && kind !== 'password';
   // A browser's own number input gives no text while it isn't a number yet, such as "-", and has no longest length.
   const digits = kind === 'number' ? 'numeric' : kind === 'decimal' ? 'decimal' : undefined;
   const attributes = {
     'data-node': prefix,
     type: multiline ? undefined : digits ? 'text' : kind,
-    inputmode: digits ?? (multiline && kind !== 'password' ? kind : undefined),
+    inputmode: digits ?? (multiline ? kind : undefined),
     maxlength: e.maxLength,
     value: multiline ? undefined : e.value,
     placeholder: e.placeholder,
@@ -359,7 +357,7 @@ function childHtml(
     const looks = ['opacity', 'background-color', 'border-color', 'color', 'box-shadow'];
     around.transition = [fades(looks, appearance, delay), fades(['transform'], movement, delay)].filter(Boolean).join();
     const { transition, ...still } = e;
-    return drawnHtml(still as Element, around, prefix, images).replace('<div ', `<div data-moves="${prefix}" `);
+    return drawnHtml(still as Element, around, prefix, images).replace(/^<\w+/, `$& data-moves="${prefix}"`);
   }
   return drawnHtml(e, around, prefix, images);
 }

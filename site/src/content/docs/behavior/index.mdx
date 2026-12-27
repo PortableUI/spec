@@ -43,7 +43,7 @@ says what other frameworks call the same thing.
 - **Typing is the one exception.** Letters [show at once](/behavior/text-input/#typing), and the app can correct them
   afterwards.
 - **Only behavior takes presses.** A `Box` or a shape on top of a `PressArea`, such as a focus ring, lets a press
-  through.
+  through. A `Text` does too, so it can’t be selected yet.
 - **The app answers every event,** also when nothing changes. The engine then knows that a change was refused, and isn't
   still on its way.
 - **Events come one at a time, in order.** Where the app is part of the same program, the engine shows what one led to

@@ -36,3 +36,8 @@ test('a number field is a text field with another keyboard, so that every letter
   const html = elementHtml({ type: 'TextInput', label: 'Code', value: '', kind: 'number', maxLength: 6 }, 'a');
   assert.match(html, /^<input [^>]*type="text" inputmode="numeric"[^>]* maxlength="6"/);
 });
+
+test('a password is on one line, because only that hides it', () => {
+  const html = elementHtml({ type: 'TextInput', label: 'Password', value: '', kind: 'password', multiline: true }, 'a');
+  assert.match(html, /^<input [^>]*type="password"/);
+});

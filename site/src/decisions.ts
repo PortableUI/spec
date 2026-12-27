@@ -790,7 +790,7 @@ export const decisions: Decision[] = [
     choice: 'A group is an element around the others',
     status: 'Open',
     why: 'It fits any layout inside, and gives the group a name and a role for a screen reader. HTML’s proposal has the same roles.',
-    against: 'A setting on `Row` and `Column` would save an element. In HTML’s proposal, `focusgroup` is an attribute on any element.'
+    against: 'A setting on `Row` and `Column` would save an element. In HTML, `focusgroup` is becoming an attribute on any element.'
   },
   {
     id: 'focus-group-tap',
