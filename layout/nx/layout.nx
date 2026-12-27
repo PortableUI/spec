@@ -70,6 +70,11 @@ export external component <GridRow extends UIElement
   content children?: UIElement+  /// Each fills the next free cell in the row.
 />
 
+/// Shows a part of its child, and scrolls to the rest, down only.
+export external component <ScrollView extends LayoutElement
+  content child: UIElement  /// As wide as the view, and as tall as it needs.
+/>
+
 /// Text in one style that wraps to the width it is given.
 export external component <Text extends LayoutElement
   fontSize: Length = 16                            /// In logical units.

@@ -1,5 +1,5 @@
 import { layoutHtml } from './html.ts';
-import { canvasHeight, canvasWidth, isLayout } from './layout.ts';
+import { canvasHeight, canvasWidth, isLayout, isWrapper } from './layout.ts';
 import { innerSpace, type Space, withoutPercentages } from './percentages.ts';
 import { arcPath, pointAt, rectanglePath, sectorPath } from './shapes.ts';
 import type {
@@ -327,6 +327,11 @@ function premultiplied(stops: GradientStop[]): GradientStop[] {
   });
 }
 
+/** Whether there is something to use in an element, and not only to look at. */
+const isActive = (e: Element): boolean =>
+  e.type === 'TextInput' || isWrapper(e) || ('children' in e && (e.children ?? []).some((child) => isActive(child as Element))) ||
+  (e.type === 'Box' && !!e.child && isActive(e.child));
+
 /**
  * A canvas as SVG text, without its background, border and padding. `prefix` has to differ between canvases on one page,
  * because SVG refers to gradients and clips by page-wide ids. `images` says where each image source is found, and `style`
@@ -338,6 +343,7 @@ export function canvasSvg(canvas: Canvas, prefix: string, images: Record<string,
   if (!space) {
     throw new Error('Only canvases with a view box or a size can be drawn as SVG so far');
   }
-  const role = e.accessibility?.hidden ? undefined : 'img';
+  // A screen reader takes a picture as one thing, and would miss what can be used in it.
+  const role = e.accessibility?.hidden ? undefined : (e.children ?? []).some(isActive) ? 'group' : 'img';
   return new Writer(space, prefix, images).canvas(e, { xmlns: 'http://www.w3.org/2000/svg', role, style });
 }

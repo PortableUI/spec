@@ -1,0 +1,16 @@
+/* What a host needs that a style on an element can't say. ComponentHost puts the class on its container. */
+
+/* Only behavior takes presses, or a focus ring drawn over an input would block it. */
+.nx-host div {
+  pointer-events: none;
+}
+.nx-host :is(button, input, textarea, [data-drag], [data-popup], [data-scroll]) {
+  pointer-events: auto;
+}
+.nx-host ::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+.nx-host dialog::backdrop {
+  background: var(--backdrop);
+}

@@ -26,6 +26,8 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm run build
+      # In the Chrome that the runner has.
+      - run: npm run test:browser
       - run: dotnet run --project layout/csharp/tests
       - run: node --no-warnings layout/random.mjs 3000 | dotnet run --project layout/csharp/tests -- -
       - run: cargo test --release --manifest-path layout/rust/Cargo.toml

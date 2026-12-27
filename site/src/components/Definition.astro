@@ -1,6 +1,6 @@
 ---
 /** The properties of some types as tables, and their NX. Both come from the definition, so the page can't drift from it. */
-import { inherited, sections } from '../definition.ts';
+import { events, inherited, sections } from '../definition.ts';
 import { elementPages } from '../elements.ts';
 import { declaration } from '../nx.ts';
 import { withCode } from '../text.ts';
@@ -17,6 +17,7 @@ const { of, only } = Astro.props;
 // Only the element's own page lists what it inherits, and is what others link to.
 const own = Astro.locals.starlightRoute.entry.data.element === of[0];
 const others = own ? inherited(of[0]) : [];
+const reported = own ? events(of[0]) : [];
 const pages = await elementPages();
 // The prefix keeps a property apart from a heading of the same name.
 const anchor = (property: string) => `property-${property}`;
@@ -52,6 +53,24 @@ const anchor = (property: string) => `property-${property}`;
           ))}
         </table>
       </div>
+      {index === 0 && reported.length > 0 && (
+        <div class="scroll-table">
+          <table class="events">
+            <thead>
+              <tr><th>Event</th><th>Comes with</th><th>When</th></tr>
+            </thead>
+            <tbody>
+              {reported.map(({ name, values, description }) => (
+                <tr id={`event-${name}`}>
+                  <td><code>{name}</code></td>
+                  <td set:html={values} />
+                  <td>{description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {index === 0 && others.length > 0 && (
         <div class="scroll-table">
           <table class="inherited">

@@ -3,6 +3,8 @@
 // NX reads the files and lists what they declare. This turns that list into JSON: each element and union case names
 // itself in `type`, a color is a hex string, also where it is a whole paint, a percentage is a string such as "50%", and
 // a share of a grid is one such as "1fr".
+//
+// An element's `events` are what an engine can send back about it. JSON Schema ignores a keyword it doesn't know.
 import { definition, host } from './nx.mjs';
 
 export function generateSchema(part) {
@@ -109,12 +111,33 @@ export function generateSchema(part) {
     return { ...schema, ...(required.length > 0 ? { required } : {}), additionalProperties: false };
   }
 
+  /**
+   * What an element can report, by name, with the values that come along. The list of declarations leaves this out, so it
+   * is read from the text.
+   */
+  function eventSchemas({ module, range }) {
+    const text = Buffer.from(sources.find(({ identity }) => identity === module).source)
+      .subarray(range.startByte, range.endByte).toString();
+    const block = /^  emits \{\n(.*?)^  \}/ms.exec(text)?.[1] ?? '';
+    const events = [...block.matchAll(/((?:^ *\/\/\/ .*\n)*)^    (\w+) \{(.*?)\}(?: *\/\/\/ (.*))?$/gm)];
+    return events.map(([, above, name, fields, beside]) => {
+      const properties = [...fields.matchAll(/(\w+): (\w+)/g)].map(([, name, type]) => [name, typeSchema(type)]);
+      const doc = beside ?? above.replace(/^ *\/\/\/ /gm, '').trim();
+      return [name, { type: 'object', properties: Object.fromEntries(properties), ...described(doc) }];
+    });
+  }
+
   /** The elements that only one parent can have. NX can't say so, and lets any element go in any container. */
   const onlyIn = { GridRow: 'Grid' };
 
   /** The schema of an element, where some of its children can't be in any other. */
-  function componentSchema({ name, properties }) {
+  function componentSchema(declaration) {
+    const { name, properties } = declaration;
     const schema = objectSchema(properties, name);
+    const events = eventSchemas(declaration);
+    if (events.length > 0) {
+      schema.events = Object.fromEntries(events);
+    }
     const extra = Object.keys(onlyIn).filter((child) => onlyIn[child] === name);
     if (extra.length > 0) {
       schema.properties.children.items = { oneOf: [ref('UIElement'), ...extra.map(ref)] };

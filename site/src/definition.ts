@@ -1,4 +1,4 @@
-import schema from '../../layout/schema.json';
+import schema from '../../behavior/schema.json';
 import { bases, declaration, propertyNames } from './nx.ts';
 
 /** The parts of JSON Schema that the generated schemas use. */
@@ -17,6 +17,8 @@ interface Schema {
   exclusiveMaximum?: number;
   default?: unknown;
   description?: string;
+  /** What an element can report, by name. */
+  events?: Record<string, Schema>;
 }
 
 export interface Property {
@@ -25,6 +27,13 @@ export interface Property {
   type: string;
   /** As HTML. */
   fallback: string;
+  description: string;
+}
+
+export interface Event {
+  name: string;
+  /** The values that come with it, as HTML. */
+  values: string;
   description: string;
 }
 
@@ -52,6 +61,8 @@ const linked: Record<string, [text: string, href: string]> = {
   UIElement: ['`UIElement`', '/foundation/ui-element/'],
   GridLength: ['`GridLength`', '/layout/containers/grid/#column-widths'],
   GridRow: ['`GridRow`', '/layout/containers/grid-row/'],
+  Interaction: ['`Interaction`', '/behavior/press-area/#interaction'],
+  RangeValue: ['`RangeValue`', '/behavior/drag-area/#rangevalue'],
   CanvasCoordinate: ['number or percentage', '/graphics/canvas/#percentages'],
   CanvasLength: ['number or percentage', '/graphics/canvas/#percentages']
 };
@@ -178,6 +189,14 @@ export function sections(types: string[], only?: string[]): Section[] {
   }
   return result;
 }
+
+/** The events of an element, which are its own. No element inherits any. */
+export const events = (type: string): Event[] =>
+  Object.entries(definitions[type]?.events ?? {}).map(([name, { properties = {}, description = '' }]) => ({
+    name,
+    values: Object.entries(properties).map(([field, value]) => `${code(field)}: ${typeText(value)}`).join('<br>') || 'Nothing',
+    description
+  }));
 
 /** The properties an element gets from each type it inherits from, nearest first. */
 export const inherited = (type: string): { from: string; names: string[] }[] =>

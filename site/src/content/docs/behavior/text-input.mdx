@@ -1,0 +1,102 @@
+---
+title: TextInput
+description: Text that can be edited.
+element: TextInput
+---
+import Decision from '../../../components/Decision.astro';
+import Definition from '../../../components/Definition.astro';
+import Programs from '../../../components/Programs.astro';
+
+A `TextInput` is text that can be edited: the letters, the caret, the selection, the clipboard and input methods for
+languages such as Japanese. The frame around it isn't part of it. A `Box` draws that.
+
+<Programs of={{ 'A field with a frame': 'text-input' }} />
+
+## Definition
+
+<Definition of={['TextInput']} />
+
+## Typing
+
+- **Letters show at once.** The engine doesn't wait for the app. It then sends `ValueChanged` with the whole new text.
+- **The app answers every `ValueChanged`, also when it leaves `value` as it was.** The engine waits for that answer
+  before it touches the text. Without it, a letter that the app refused would look like one that it hasn't seen yet. An
+  app without a handler for the event has answered by doing nothing.
+- **After the answer, the field shows `value`.** Usually that is what was typed, and nothing changes on the screen. If
+  it is something else, such as only the digits, that shows instead. If `value` is as it was, the typing goes away
+  again.
+- **How soon that shows depends on the app.** In the same program, the answer is there before the next frame, so a
+  refused letter normally never shows. From an app that answers later, it shows until then.
+- **An answer to older text never replaces newer typing.** If someone has typed two letters and the app has only seen
+  the first, the engine ignores its `value`, because the answer to the second is still to come.
+- **An answer also waits while an input method is composing,** for example while someone picks the characters for a
+  Japanese word.
+- **To clear the field,** set `value` to `""`.
+- **`Submitted` is for Enter,** and only on one line. With `multiline`, Enter starts a new line.
+
+## The keyboard
+
+**`kind` picks the keyboard that a phone shows,** and `password` hides the letters. A password is always on one line,
+also with `multiline`.
+
+| `kind` | The keyboard |
+| --- | --- |
+| `text`, `password` | The usual one |
+| `email`, `url`, `search` | The usual one, with keys such as `@` or `/`, or one that searches |
+| `number` | Digits, for a code or a whole number |
+| `decimal` | Digits and a decimal point or comma |
+| `tel` | Digits, `*`, `#` and `+` |
+
+**It doesn't check the text.** Someone can still paste letters into a `number`, or type them on a computer. An app that
+needs a number has to check, and can refuse them in its answer.
+
+## The longest text
+
+<Programs of={{ 'At most six': 'text-input-max-length' }} />
+
+- **With `maxLength`, what doesn't fit never shows.** The engine keeps it out by itself, without asking the app. Of
+  something pasted, it keeps the part that fits.
+- **It counts UTF-16 units,** as HTML does. Most letters are one, and an emoji is two or more.
+- **While an input method is composing, the text can be longer.** The engine cuts it when that ends.
+- **It is only about typing.** A longer `value` from the app shows in full, and can then only get shorter.
+
+## Details
+
+- **Padding is on the `TextInput`, not on the `Box` around it.** A press on the padding then also puts the caret in the
+  text.
+- **It has settings for its letters,** because it draws them. The caret has the color of the text, and the engine picks
+  the color of the selection.
+- **Its size:** on one line, it is as tall as the line and the padding. With `multiline`, it grows with the text up to
+  `maxHeight`, and then scrolls.
+- **`invalid` changes nothing you can see.** The frame can.
+
+## In other frameworks
+
+| | The nearest thing |
+| --- | --- |
+| HTML | `input` and `textarea`, without their frame |
+| React Native, Slint | `TextInput` |
+| Compose | `BasicTextField` |
+| Flutter | `EditableText`, which `TextField` is made with |
+| SwiftUI | `TextField` with a plain style |
+| WPF | `TextBox`, without its template |
+
+## Left for later
+
+- **Keeping other letters out before they show,** such as a setting for digits only. `maxLength` is the only one so far.
+- **A minus sign for `number` and `decimal`.** Some phones have no key for it on those keyboards, so `text` is safer
+  where a number can be negative.
+- **A field that keeps its own text,** without a `value`, for an app that only needs what is submitted.
+- **Where the caret goes** when the app shows something else than was typed.
+- **The selection as a value,** which an app needs to put something at the caret.
+- **Suggestions,** spelling and what the Enter key of a phone says.
+- **Text in several styles.**
+
+## Why this way
+
+<Decision id="text-input-name" />
+<Decision id="typing-shows-first" />
+<Decision id="input-kind-numbers" />
+<Decision id="max-length-units" />
+<Decision id="text-input-draws" />
+<Decision id="text-input-padding" />

@@ -1,0 +1,23 @@
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../nx/layout.nx"
+
+let <Name content name: string />: UIElement =
+  <Box
+    paddingHorizontal=12
+    paddingVertical=6
+    background=<Paint.color color=#eff6ff />
+    cornerRadius=6
+  >
+    <Text>{name}</Text>
+  </Box>
+
+<ScrollView height=110>
+  <Column gap=8>
+    <Name>Ana</Name>
+    <Name>Ben</Name>
+    <Name>Chloe</Name>
+    <Name>David</Name>
+    <Name>Elif</Name>
+  </Column>
+</ScrollView>

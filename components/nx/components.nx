@@ -1,0 +1,410 @@
+// PortableUI Components, trial: portable components, made only of what every engine already draws. An engine never sees
+// a Button. It gets the PressArea and the elements that the button's template draws.
+//
+// How they look is up to a theme, in themes/: values for tokens, and a template for each component. Without a theme, they
+// have the templates of PortableUI's own and NX's usual tokens. The names and variants follow shadcn/ui.
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../../behavior/nx/behavior.nx"
+import "./drawing.nx"
+import "./tokens.nx"
+import "./themes/portable.nx"
+import "@nx/design" as design
+import "@nx/math" as math
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Button
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type ButtonVariant = primary | secondary | outline | ghost | danger
+export type ButtonSize = small | medium | large
+
+/// Draws a button. A template can leave out what it doesn't use.
+export type ButtonTemplate =
+  <function label: string variant: ButtonVariant size: ButtonSize enabled: boolean interaction: Interaction />: UIElement
+
+/// The height and padding of a button of this size.
+export let controlSize(size: ButtonSize): ControlSize = {
+  if size is { small => env.control.small medium => env.control.medium large => env.control.large }
+}
+
+/// What draws every button that has no template of its own. Provide another to restyle a whole app, or a part of it.
+export environment buttonTemplate: ButtonTemplate = {PortableButton}
+
+let <DrawButton
+  look: ButtonTemplate label: string variant: ButtonVariant size: ButtonSize enabled: boolean interaction: Interaction
+/>: UIElement = <look label={label} variant={variant} size={size} enabled={enabled} interaction={interaction} />
+
+/// A button.
+export component <Button extends UIElement
+  variant: ButtonVariant = primary  /// How much it stands out.
+  size: ButtonSize = medium         /// How large it is.
+  enabled: boolean = true           /// False can't be pressed.
+  template?: ButtonTemplate         /// Draws this one, in place of the usual look.
+  content label: string             /// What it says, which is also its name for a screen reader.
+  emits { Tapped { } }
+/> = {
+  state { interaction: Interaction = <Interaction /> }
+
+  <PressArea
+    label={label} enabled={enabled} grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}
+    onTapped=<Button.Tapped />
+    onInteractionChanged=<State.Update interaction={action.interaction} />
+  >
+    <DrawButton
+      look={template ?? env.buttonTemplate}
+      label={label} variant={variant} size={size} enabled={enabled} interaction={interaction}
+    />
+  </PressArea>
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Switch
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Draws a switch.
+export type SwitchTemplate = <function checked: boolean enabled: boolean interaction: Interaction />: UIElement
+
+/// What draws every switch that has no template of its own.
+export environment switchTemplate: SwitchTemplate = {PortableSwitch}
+
+let <DrawSwitch look: SwitchTemplate checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <look checked={checked} enabled={enabled} interaction={interaction} />
+
+/// Turns something on or off at once.
+export component <Switch extends UIElement
+  label: string              /// Its name for a screen reader. It isn't shown.
+  checked: boolean           /// Whether it is on. Pressing asks to change it, and only the app does.
+  enabled: boolean = true    /// False can't be pressed.
+  template?: SwitchTemplate  /// Draws this one, in place of the usual look.
+  emits { CheckedChanged { checked: boolean } }
+/> = {
+  state { interaction: Interaction = <Interaction /> }
+
+  <PressArea
+    label={label} role=switch checked={checked} enabled={enabled}
+    grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}
+    onTapped=<Switch.CheckedChanged checked={!checked} />
+    onInteractionChanged=<State.Update interaction={action.interaction} />
+  >
+    <DrawSwitch look={template ?? env.switchTemplate} checked={checked} enabled={enabled} interaction={interaction} />
+  </PressArea>
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// TextField
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Draws the frame around the editor it is given.
+export type TextFieldTemplate =
+  <function enabled: boolean invalid: boolean focused: boolean content editor: UIElement />: UIElement
+
+/// What draws every text field that has no template of its own.
+export environment textFieldTemplate: TextFieldTemplate = {PortableTextField}
+
+let <DrawTextField
+  look: TextFieldTemplate enabled: boolean invalid: boolean focused: boolean content editor: UIElement
+/>: UIElement =
+  <look enabled={enabled} invalid={invalid} focused={focused}>{editor}</look>
+
+/// How high a line of text is.
+let lineOfText(): float64 = { env.text.label.size * env.text.label.lineHeight }
+
+/// A line of text to fill in, or several.
+export component <TextField extends UIElement
+  label: string               /// Its name for a screen reader. It isn't shown.
+  value: string               /// The text. Typing shows at once, and asks the app to change this.
+  placeholder?: string        /// Shown while there is no text.
+  kind: InputKind = text      /// What is typed.
+  maxLength?: int where >= 1  /// The most that can be typed. An emoji counts as 2 or more.
+  multiline: boolean = false  /// True wraps, and Enter starts a new line.
+  enabled: boolean = true     /// False can't be focused.
+  readOnly: boolean = false   /// True can be focused and copied, but not changed.
+  invalid: boolean = false    /// True shows that something is wrong with it.
+  template?: TextFieldTemplate    /// Draws this one, in place of the usual look.
+  emits {
+    ValueChanged { value: string }
+    Submitted { value: string }
+  }
+/> = {
+  state { focused: boolean = false }
+
+  <Box grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}>
+    <DrawTextField look={template ?? env.textFieldTemplate} enabled={enabled} invalid={invalid} focused={focused}>
+      <TextInput
+        label={label} value={value} placeholder={placeholder} kind={kind} maxLength={maxLength}
+        multiline={multiline} enabled={enabled} readOnly={readOnly} invalid={invalid}
+        paddingHorizontal={env.control.medium.paddingHorizontal - env.borderWidth.thin}
+        paddingVertical={(env.control.medium.height - lineOfText()) / 2 - env.borderWidth.thin}
+        fontSize={env.text.label.size} lineHeight={env.text.label.lineHeight}
+        fill={paint(env.color.text.normal)} placeholderFill={paint(env.color.text.muted)}
+        onValueChanged=<TextField.ValueChanged value={action.value} />
+        onSubmitted=<TextField.Submitted value={action.value} />
+        onFocusChanged=<State.Update focused={action.focused} />
+      />
+    </DrawTextField>
+  </Box>
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// RadioGroup
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// One of the things to choose from, in a RadioGroup or a Select.
+export type Option = {
+  value: string            /// What the app gets when it is chosen.
+  label: string            /// What it says.
+  enabled: boolean = true  /// False can't be chosen.
+}
+
+/// Draws one radio button, with its words.
+export type RadioTemplate =
+  <function label: string checked: boolean enabled: boolean interaction: Interaction />: UIElement
+
+/// What draws every radio button that has no template of its own.
+export environment radioTemplate: RadioTemplate = {PortableRadio}
+
+let <DrawRadio
+  look: RadioTemplate label: string checked: boolean enabled: boolean interaction: Interaction
+/>: UIElement = <look label={label} checked={checked} enabled={enabled} interaction={interaction} />
+
+component <Radio extends UIElement
+  option: Option checked: boolean template: RadioTemplate
+  emits { Chosen { value: string } }
+/> = {
+  state { interaction: Interaction = <Interaction /> }
+
+  <PressArea
+    label={option.label} role=radio checked={checked} enabled={option.enabled} alignSelf=start
+    onTapped=<Radio.Chosen value={option.value} />
+    onInteractionChanged=<State.Update interaction={action.interaction} />
+  >
+    <DrawRadio
+      look={template} label={option.label} checked={checked} enabled={option.enabled} interaction={interaction}
+    />
+  </PressArea>
+}
+
+/// Shows a few options, of which one can be chosen.
+export component <RadioGroup extends UIElement
+  label: string             /// Its name for a screen reader. It isn't shown.
+  value: string             /// The value of the chosen option, or "" for none.
+  options: Option+          /// What to choose from.
+  template?: RadioTemplate  /// Draws each option, in place of the usual look.
+  emits { ValueChanged { value: string } }
+/> = {
+  <FocusGroup label={label} role=radioGroup tapOnMove=true grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}>
+    <Column>
+      {for option in options key option.value {
+        <Radio
+          option={option} checked={option.value == value} template={template ?? env.radioTemplate}
+          onChosen=<RadioGroup.ValueChanged value={action.value} />
+        />
+      }}
+    </Column>
+  </FocusGroup>
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Slider
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Draws a slider. `fraction` is how far along it is, from 0 to 1.
+export type SliderTemplate = <function fraction: float64 enabled: boolean interaction: Interaction />: UIElement
+
+/// What draws every slider that has no template of its own.
+export environment sliderTemplate: SliderTemplate = {PortableSlider}
+
+let <DrawSlider look: SliderTemplate fraction: float64 enabled: boolean interaction: Interaction />: UIElement =
+  <look fraction={fraction} enabled={enabled} interaction={interaction} />
+
+/// The nearest value that is a whole number of steps from the minimum.
+let snapped(value: float64, minimum: float64, maximum: float64, step: float64): float64 = {
+  math.min(math.max(tidy(minimum + math.round((value - minimum) / step) * step, step), minimum), maximum)
+}
+
+/// Three steps of 0.1 are 0.30000000000000004, which a screen reader would read out. This makes it 0.3. It
+/// leaves very small steps and very large numbers as they are, because it would lose some of their digits.
+let tidy(value: float64, step: float64): float64 = {
+  if step < 0.000001 || math.abs(value) > 1000000 { value } else { math.round(value * 1000000000) / 1000000000 }
+}
+
+/// The value at a place from 0 to 1 along the slider.
+let valueAt(position: float64, minimum: float64, maximum: float64, step: float64): float64 = {
+  snapped(minimum + position * (maximum - minimum), minimum, maximum, step)
+}
+
+/// Chooses a number by dragging.
+export component <Slider extends UIElement
+  label: string                                  /// Its name for a screen reader. It isn't shown.
+  value: float64                                 /// The number. Dragging asks to change it, and only the app does.
+  minimum: float64 = 0                           /// The number at the start.
+  maximum: float64 = 100                         /// The number at the end. More than the minimum.
+  step: float64 where finite && > 0.0 = 1        /// How far apart the numbers are that it can give.
+  text?: string                                  /// What a screen reader says in place of the number.
+  enabled: boolean = true                        /// False can't be dragged.
+  template?: SliderTemplate                      /// Draws this one, in place of the usual look.
+  emits {
+    ValueChanged { value: float64 }    /// It was dragged or stepped to another number.
+    ValueCommitted { value: float64 }  /// It was let go at another number, or a key was pressed.
+  }
+/> = {
+  state { interaction: Interaction = <Interaction /> before: float64 = 0 }
+
+  <DragArea
+    label={label} axis=horizontal enabled={enabled} paddingHorizontal={env.control.thumb / 2}
+    grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}
+    range=<RangeValue value={value} minimum={minimum} maximum={maximum} text={text} />
+    onDragged={
+      if interaction.pressed {
+        <Slider.ValueChanged value={valueAt(action.position.x, minimum, maximum, step)} />
+      } else {
+        <Slider.ValueChanged value={valueAt(action.position.x, minimum, maximum, step)} />
+        <Slider.ValueCommitted value={valueAt(action.position.x, minimum, maximum, step)} />
+      }
+    }
+    onStepped={
+      <Slider.ValueChanged value={snapped(value + (action.x - action.y) * step, minimum, maximum, step)} />
+      <Slider.ValueCommitted value={snapped(value + (action.x - action.y) * step, minimum, maximum, step)} />
+    }
+    onInteractionChanged={
+      if interaction.pressed == action.interaction.pressed {
+        <State.Update interaction={action.interaction} />
+      } else {
+        if action.interaction.pressed || value == before {
+          <State.Update interaction={action.interaction} before={value} />
+        } else {
+          <State.Update interaction={action.interaction} />
+          <Slider.ValueCommitted value={value} />
+        }
+      }
+    }
+  >
+    <DrawSlider
+      look={template ?? env.sliderTemplate} enabled={enabled} interaction={interaction}
+      fraction={math.clamp((value - minimum) / (maximum - minimum), 0.0, 1.0)}
+    />
+  </DragArea>
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Select
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Draws what a Select shows while it is closed. `chosen` is the label of the chosen option, if there is one.
+export type SelectTemplate =
+  <function chosen?: string+ placeholder: string open: boolean enabled: boolean interaction: Interaction />: UIElement
+/// Draws the panel that holds the options, or whatever else pops up.
+export type PanelTemplate = <function content child: UIElement />: UIElement
+/// Draws one option.
+export type OptionTemplate =
+  <function label: string checked: boolean enabled: boolean interaction: Interaction />: UIElement
+
+/// What draws every Select, panel and option that has no template of its own.
+export environment selectTemplate: SelectTemplate = {PortableSelect}
+export environment panelTemplate: PanelTemplate = {PortablePanel}
+export environment optionTemplate: OptionTemplate = {PortableOption}
+
+let <DrawSelect
+  look: SelectTemplate chosen?: string+ placeholder: string open: boolean enabled: boolean interaction: Interaction
+/>: UIElement =
+  <look chosen={chosen} placeholder={placeholder} open={open} enabled={enabled} interaction={interaction} />
+let <DrawPanel look: PanelTemplate content child: UIElement />: UIElement = <look>{child}</look>
+let <DrawOption
+  look: OptionTemplate label: string checked: boolean enabled: boolean interaction: Interaction
+/>: UIElement = <look label={label} checked={checked} enabled={enabled} interaction={interaction} />
+
+component <OptionItem extends UIElement
+  option: Option checked: boolean
+  emits { Chosen { value: string } }
+/> = {
+  state { interaction: Interaction = <Interaction /> }
+
+  <PressArea
+    label={option.label} role=option checked={checked} enabled={option.enabled}
+    onTapped=<OptionItem.Chosen value={option.value} />
+    onInteractionChanged=<State.Update interaction={action.interaction} />
+  >
+    <DrawOption
+      look={env.optionTemplate} label={option.label} checked={checked} enabled={option.enabled}
+      interaction={interaction}
+    />
+  </PressArea>
+}
+
+/// Shows the chosen option, and a list of all of them when it is pressed.
+export component <Select extends UIElement
+  label: string              /// Its name for a screen reader. It isn't shown.
+  value: string              /// The value of the chosen option, or "" for none.
+  options: Option+           /// What to choose from.
+  placeholder: string = ""   /// Shown while none is chosen.
+  enabled: boolean = true    /// False can't be opened.
+  template?: SelectTemplate  /// Draws this one while it is closed, in place of the usual look.
+  emits { ValueChanged { value: string } }
+/> = {
+  state { open: boolean = false interaction: Interaction = <Interaction /> }
+
+  <ZStack grow={grow} alignSelf={alignSelf} justifySelf={justifySelf}>
+    <PressArea
+      label={label} role=comboBox expanded={open} enabled={enabled}
+      onTapped=<State.Update open={!open} />
+      onInteractionChanged=<State.Update interaction={action.interaction} />
+    >
+      <DrawSelect
+        look={template ?? env.selectTemplate} placeholder={placeholder} open={open} enabled={enabled}
+        interaction={interaction} chosen={for option in options { if option.value == value { option.label } }}
+      />
+    </PressArea>
+    {if open {
+      <Popup
+        label={label} matchWidth=true enter=<Offstage opacity=0 y=-4 /> transition=<Transition />
+        onDismissRequested=<State.Update open=false />
+      >
+        <DrawPanel look={env.panelTemplate}>
+          <ScrollView maxHeight=240>
+            <FocusGroup label={label} role=listBox loop=false>
+              <Column>
+                {for option in options key option.value {
+                  <OptionItem
+                    option={option} checked={option.value == value}
+                    onChosen={<State.Update open=false /> <Select.ValueChanged value={action.value} />}
+                  />
+                }}
+              </Column>
+            </FocusGroup>
+          </ScrollView>
+        </DrawPanel>
+      </Popup>
+    }}
+  </ZStack>
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Dialog
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Draws a dialog: its title, its content, and the buttons at the end of it.
+export type DialogTemplate = <function title: string content children: UIElement+ />: UIElement
+
+/// What draws every dialog that has no template of its own.
+export environment dialogTemplate: DialogTemplate = {PortableDialog}
+
+let <DrawDialog look: DialogTemplate title: string content children: UIElement+ />: UIElement =
+  <look title={title}>{children}</look>
+
+/// Asks for something before the rest of the app can be used. It is open for as long as the app shows it.
+export component <Dialog extends UIElement
+  title: string               /// What it says at the top, which is also its name for a screen reader.
+  template?: DialogTemplate   /// Draws this one, in place of the usual look.
+  content children: UIElement+
+  emits { DismissRequested { } }  /// Escape, or a press outside. Only the app closes it.
+/> = {
+  <Popup
+    label={title} placement=window modal=true backdrop={paint(env.control.backdrop)} width=420
+    enter=<Offstage opacity=0 scale=0.95 /> transition=<Transition />
+    onDismissRequested=<Dialog.DismissRequested />
+  >
+    <DrawDialog look={template ?? env.dialogTemplate} title={title}>{children}</DrawDialog>
+  </Popup>
+}

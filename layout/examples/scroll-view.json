@@ -1,0 +1,65 @@
+{
+  "type": "ScrollView",
+  "height": 110,
+  "child": {
+    "type": "Column",
+    "gap": 8,
+    "children": [
+      {
+        "type": "Box",
+        "paddingHorizontal": 12,
+        "paddingVertical": 6,
+        "background": "#eff6ff",
+        "cornerRadius": 6,
+        "child": {
+          "type": "Text",
+          "text": "Ana"
+        }
+      },
+      {
+        "type": "Box",
+        "paddingHorizontal": 12,
+        "paddingVertical": 6,
+        "background": "#eff6ff",
+        "cornerRadius": 6,
+        "child": {
+          "type": "Text",
+          "text": "Ben"
+        }
+      },
+      {
+        "type": "Box",
+        "paddingHorizontal": 12,
+        "paddingVertical": 6,
+        "background": "#eff6ff",
+        "cornerRadius": 6,
+        "child": {
+          "type": "Text",
+          "text": "Chloe"
+        }
+      },
+      {
+        "type": "Box",
+        "paddingHorizontal": 12,
+        "paddingVertical": 6,
+        "background": "#eff6ff",
+        "cornerRadius": 6,
+        "child": {
+          "type": "Text",
+          "text": "David"
+        }
+      },
+      {
+        "type": "Box",
+        "paddingHorizontal": 12,
+        "paddingVertical": 6,
+        "background": "#eff6ff",
+        "cornerRadius": 6,
+        "child": {
+          "type": "Text",
+          "text": "Elif"
+        }
+      }
+    ]
+  }
+}

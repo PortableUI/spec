@@ -31,3 +31,13 @@ test('the backgrounds of all rows come before the cells, and take up no space', 
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.match(html, /position:absolute;inset:0;grid-area:1\/1\/2\/-1;background:#dbeafe/);
 });
+
+test('a number field is a text field with another keyboard, so that every letter is reported', () => {
+  const html = elementHtml({ type: 'TextInput', label: 'Code', value: '', kind: 'number', maxLength: 6 }, 'a');
+  assert.match(html, /^<input [^>]*type="text" inputmode="numeric"[^>]* maxlength="6"/);
+});
+
+test('a password is on one line, because only that hides it', () => {
+  const html = elementHtml({ type: 'TextInput', label: 'Password', value: '', kind: 'password', multiline: true }, 'a');
+  assert.match(html, /^<input [^>]*type="password"/);
+});

@@ -1,0 +1,151 @@
+// Any brand color in PortableUI's theme, light and dark, with a list of what the theme changed. The site shows it.
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+import "../../behavior/nx/behavior.nx"
+import "@nx/color" as colors
+import "@nx/design" as design
+import "@nx/math" as math
+import "../nx/components.nx"
+import "../nx/drawing.nx"
+import "../nx/tokens.nx"
+import "../nx/themes/portable.nx"
+
+type Choice = { label: string hex: string }
+
+let choices: Choice+ = {
+  <Choice label="Blue" hex="#1a56ba" /> <Choice label="Green" hex="#15803d" /> <Choice label="Red" hex="#dc2626" />
+  <Choice label="Purple" hex="#7c3aed" /> <Choice label="Orange" hex="#f97316" /> <Choice label="Yellow" hex="#facc15" />
+  <Choice label="Navy" hex="#1e2a5a" /> <Choice label="White" hex="#ffffff" />
+}
+
+/// The color that a text says, or the last one that did.
+let colorOf(result: colors.ParseResult, last: Color): Color = {
+  if result is { parsed => colors.toGamut(colors.withAlpha(result.value, 1)) invalid => last }
+}
+let isColor(result: colors.ParseResult): boolean = { if result is { parsed => true invalid => false } }
+
+export component <Example /> = {
+  state { text: string = "#facc15" brand: Color = #facc15 }
+
+  <Column gap=16 env.brand={brand}>
+    provide env with portableTheme {
+      <Column gap=12>
+        <Row gap=6 wrap=true alignItems=center>
+          {for choice in choices key choice.hex {
+            <Swatch
+              label={choice.label} color={colorOf(colors.tryParse(choice.hex), brand)}
+              onTapped=<State.Update text={choice.hex} brand={colorOf(colors.tryParse(choice.hex), brand)} />
+            />
+          }}
+          <Box width=130>
+            <TextField
+              label="Brand color" value={text} maxLength=9 invalid={!isColor(colors.tryParse(text))}
+              onValueChanged=<State.Update text={action.value} brand={colorOf(colors.tryParse(action.value), brand)} />
+            />
+          </Box>
+        </Row>
+      </Column>
+    }
+    <Grid minColumnWidth=270 gap=16>
+      <Column env.colorMode={design.ColorMode.light}>provide env with portableTheme { <Sample title="Light" /> }</Column>
+      <Column env.colorMode={design.ColorMode.dark}>provide env with portableTheme { <Sample title="Dark" /> }</Column>
+    </Grid>
+  </Column>
+}
+
+component <Swatch extends UIElement
+  label: string color: Color
+  emits { Tapped {} }
+/> = {
+  state { interaction: Interaction = <Interaction /> }
+
+  <PressArea
+    label={label} onTapped=<Swatch.Tapped />
+    onInteractionChanged=<State.Update interaction={action.interaction} />
+  >
+    <FocusRing visible={interaction.focused} cornerRadius=16>
+      <Box width=32 height=32 padding=3>
+        <Box cornerRadius=13 background={paint(color)} border={paint(env.control.outline)} />
+      </Box>
+    </FocusRing>
+  </PressArea>
+}
+
+/// The components on a card, and what the theme did to the brand color for them.
+component <Sample extends UIElement title: string /> = {
+  state { on: boolean = true size: string = "m" volume: float64 = 60 }
+
+  <Box padding=12 cornerRadius=18 background={paint(env.color.background)}>
+    <Column
+      padding=16 gap=14 cornerRadius={env.radius.lg} background={paint(env.color.surface)}
+      border={paint(env.color.border)}
+    >
+      <Row alignItems=center justifyContent=spaceBetween>
+        <TitleText>{title}</TitleText>
+        <Switch label="On" checked={on} onCheckedChanged=<State.Update on={action.checked} /> />
+      </Row>
+      <Row gap=8>
+        <Button>Save</Button>
+        <Button variant=outline>Cancel</Button>
+      </Row>
+      <RadioGroup
+        label="Size" value={size} options={sizes} onValueChanged=<State.Update size={action.value} />
+      />
+      <Slider label="Volume" value={volume} onValueChanged=<State.Update volume={action.value} /> />
+      <Column gap=10>
+        <Used what="Buttons" color={env.color.accent} under={env.color.onAccent} text={env.color.onAccent} />
+        <Used
+          what="Switches, radio buttons, sliders, focus rings" color={env.control.selected}
+          under={if env.colorMode is { light => env.color.background dark => env.color.surface }}
+        />
+        <Used what="Text of other buttons" color={env.control.onSoft} under={env.control.soft} />
+      </Column>
+    </Column>
+  </Box>
+}
+
+let sizes: Option+ = { <Option value="s" label="Small" /> <Option value="m" label="Medium" /> }
+
+/// The color that something got, and whether it is the brand color. `under` is what it has to
+/// stand out from, and `text` is what is written on it.
+let <Used what: string color: Color under: Color text?: Color />: UIElement =
+  <Row gap=10 alignItems=center>
+    <Box
+      width=36 height=36 cornerRadius=8 background={paint(color)} border={paint(env.control.outline)}
+    >
+      <Row alignItems=center justifyContent=center>
+        {for shade in text {
+          <Text fontSize=14 fontWeight=600 fill={paint(shade)}>Aa</Text>
+        }}
+      </Row>
+    </Box>
+    <Column grow=1 minWidth=0>
+      <Text fontSize=14 lineHeight=1.4 fill={paint(env.color.text.normal)}>{what}</Text>
+      <Text fontSize=13 lineHeight=1.4 fill={paint(env.color.text.muted)}>
+        {hex(color) + ", " + change(color) + contrast(color, under)}
+      </Text>
+    </Column>
+  </Row>
+
+/// #rrggbb. colors.toHex adds two digits for how solid the color is, and all of these are solid.
+let hex(color: Color): string = { hexOf(colors.toRgb(color)) }
+let hexOf(rgb: colors.RgbChannels): string = { "#" + digits(rgb.r) + digits(rgb.g) + digits(rgb.b) }
+
+let digits(channel: float64): string = {
+  digit(math.floor(math.round(channel) / 16)) + digit(math.round(channel) - math.floor(math.round(channel) / 16) * 16)
+}
+
+let digit(value: float64): string = {
+  if value is { 10 => "a" 11 => "b" 12 => "c" 13 => "d" 14 => "e" 15 => "f" else => "" + value }
+}
+
+let change(color: Color): string = {
+  if colors.toHex(color) == colors.toHex(colors.toGamut(env.brand ?? portableBlue)) { "exact" } else {
+    if env.colorMode is { light => "darker" dark => "lighter" }
+  }
+}
+
+let contrast(color: Color, under: Color): string = {
+  ", contrast " + math.round(colors.contrastRatio(color, under) * 10) / 10
+}

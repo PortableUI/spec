@@ -1,0 +1,25 @@
+{
+  "name": "@portableui/components",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "A trial of PortableUI Components, live in a browser.",
+  "exports": {
+    "./*": "./web/*"
+  },
+  "scripts": {
+    "build": "node --no-warnings web/build.mjs",
+    "check": "tsc",
+    "test": "node --no-warnings --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@nx-lang/ir-runtime": "^0.14.0",
+    "@nx-lang/value-stream": "^0.14.0",
+    "@portableui/renderer": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5"
+  }
+}

@@ -14,7 +14,8 @@ can support alongside their own APIs.
 | --- | --- | --- |
 | 1. Graphics | Shapes, paint, text, images and animation | [Draft](site/src/content/docs/graphics/index.mdx) |
 | 2. Layout | Containers that place their content, and text that wraps | [First proposal](site/src/content/docs/layout/index.mdx) |
-| 3. Components | Buttons, text fields and more, made from the first two | Direction only |
+| 3. Behavior | Pressing, dragging, typing, focus and popups, without a look | [First proposal](site/src/content/docs/behavior/index.mdx) |
+| 4. Components | Buttons, text fields and more, made from the first three | [Trial](components) |
 
 Graphics comes first. It is useful alone, for gauges, charts, icons and custom drawing. The later stages show the
 direction, and will change with what the earlier ones teach.
@@ -36,6 +37,8 @@ against](site/src/content/docs/decisions.mdx).
 | [`foundation/`](foundation) | The exact definition of what the other parts share |
 | [`graphics/`](graphics) | The exact definition of drawings, with examples and the tests an engine has to pass |
 | [`layout/`](layout) | The same for layout |
+| [`behavior/`](behavior) | The same for behavior, with examples that run |
+| [`components/`](components) | A trial of components made from all of it, in a browser |
 | [`renderer/`](renderer) | A small web renderer that draws the site's live examples |
 | [`adapters/`](adapters) | Prototype adapters for DrawnUI and FerroUI |
 

@@ -1,4 +1,4 @@
-import { edges, isLayout } from './layout.ts';
+import { edges, isWrapper, isLayout } from './layout.ts';
 import type { Canvas, Element } from './types.ts';
 
 /** The part of a canvas that its children's coordinates count in. */
@@ -62,8 +62,8 @@ export function withoutPercentages<T extends Element>(element: T, space?: Space)
     if (inner) {
       e.children = e.children?.map((child) => withoutPercentages(child, inner));
     }
-  } else if (e.type === 'Box') {
-    e.child = e.child && withoutPercentages(e.child);
+  } else if (e.type === 'Box' || isWrapper(e)) {
+    e.child &&= withoutPercentages(e.child);
   } else if (e.type === 'Grid') {
     // A row's height can be a string such as "1fr", which stays.
     e.children = e.children?.map((child) =>
