@@ -585,7 +585,7 @@ export const decisions: Decision[] = [
     status: 'Open',
     first: true,
     why: 'A screen should look the same everywhere, and tests can compare numbers. The steps fit in one file, and a browser follows them already.',
-    against: 'Engines have layouts of their own. They would have to match this, or use a second one, such as the [shared code](/layout/shared-code/).'
+    against: 'Engines have layouts of their own. They would have to match this, or use a second one, such as the shared code.'
   },
   {
     id: 'shared-layout',
