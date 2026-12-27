@@ -97,7 +97,7 @@ let lineOfText(): float64 = { env.text.label.size * env.text.label.lineHeight }
 /// A line of text to fill in, or several.
 export component <TextField extends UIElement
   label: string                                          /// Its name for a screen reader. It isn't shown.
-  value: string                                          /// The text. Typing shows at once, and asks the app for this.
+  value: string                                          /// The text. Typing shows at once, and asks the app to set it.
   placeholder?: string                                   /// Shown while there is no text.
   kind: InputKind = text                                 /// What is typed.
   maxLength?: int where >= 1                             /// The most that can be typed. An emoji counts as 2 or more.

@@ -290,7 +290,8 @@ test('what is set on a component reaches the right element, and only that one', 
   // Where the outermost element isn't what a screen reader reads, the description goes to the one that is.
   const described = all.filter((e) => e.accessibility?.description === 'More');
   assert.deepEqual(described.map((e) => e.type), ['PressArea', 'PressArea', 'TextInput', 'FocusGroup', 'DragArea', 'PressArea', 'Popup']);
-  // A dialog has a way to appear, unless it is given another.
-  assert.equal(all.find((e) => e.type === 'Popup').enter.opacity, 0.5);
+  // A dialog has its own way to appear, unless it is given another.
+  const { enter, transition } = all.find((e) => e.type === 'Popup');
+  assert.deepEqual([enter.opacity, transition.movement.type], [0.5, 'none']);
   assert.ok(all.some((e) => e.text === 'Mine: Plain'));
 });
