@@ -1,0 +1,251 @@
+// A theme that looks like shadcn/ui's Vega style with its neutral colors, as they were in December 2026. The sizes and
+// colors are from https://github.com/shadcn-ui/ui (MIT, Copyright (c) 2023 shadcn). It isn't made or checked by them, and
+// it doesn't follow their later changes.
+import "../../../foundation/nx/foundation.nx"
+import "../../../graphics/nx/graphics.nx"
+import "../../../layout/nx/layout.nx"
+import "../../../behavior/nx/behavior.nx"
+import "../components.nx"
+import "../drawing.nx"
+import "../tokens.nx"
+import "@nx/color" as colors
+import "@nx/design" as design
+
+/// A brand color takes the place of black, as it is. Everything else stays gray.
+export let shadcnTheme: env.Update = <env.Update
+  color={
+    if env.colorMode is {
+      light => <design.SemanticColors.Update
+        background=#ffffff surface=#ffffff surfaceMuted=#f5f5f5
+        text=<design.TextColors normal=#0a0a0a muted=#737373 disabled=#a1a1a1 />
+        border=#e5e5e5 focus=#a1a1a1 danger=#e7000b onDanger=#ffffff
+        accent={env.brand ?? #171717} onAccent={colors.bestTextColor(env.brand ?? #171717, #fafafa, #171717)}
+      />
+      dark => <design.SemanticColors.Update
+        background=#0a0a0a surface=#171717 surfaceMuted=#262626
+        text=<design.TextColors normal=#fafafa muted=#a1a1a1 disabled=#737373 />
+        border=#ffffff1a focus=#737373 danger=#ff6467 onDanger=#0a0a0a
+        accent={env.brand ?? #e5e5e5} onAccent={colors.bestTextColor(env.brand ?? #e5e5e5, #fafafa, #171717)}
+      />
+    }
+  }
+  control={
+    if env.colorMode is {
+      light => <ControlTokens.Update
+        small=<ControlSize height=32 paddingHorizontal=10 /> medium=<ControlSize height=36 paddingHorizontal=10 />
+        large=<ControlSize height=40 paddingHorizontal=10 /> thumb=16
+        outline=#e5e5e5 track=#e5e5e5 soft=#f5f5f5 onSoft=#171717 backdrop=#0000001a
+      />
+      dark => <ControlTokens.Update
+        small=<ControlSize height=32 paddingHorizontal=10 /> medium=<ControlSize height=36 paddingHorizontal=10 />
+        large=<ControlSize height=40 paddingHorizontal=10 /> thumb=16
+        outline=#ffffff26 track=#ffffff1f soft=#262626 onSoft=#fafafa backdrop=#0000001a
+      />
+    }
+  }
+  radius.sm=6 radius.md=8 radius.lg=10 radius.xl=14
+  text.label.size=14 text.label.lineHeight=1.43 text.caption.size=12
+  text.title.size=16 text.title.weight=500 text.title.lineHeight=1
+  buttonTemplate={ShadcnButton}
+  switchTemplate={ShadcnSwitch}
+  textFieldTemplate={ShadcnTextField}
+  radioTemplate={ShadcnRadio}
+  sliderTemplate={ShadcnSlider}
+  selectTemplate={ShadcnSelect}
+  panelTemplate={ShadcnPanel}
+  optionTemplate={ShadcnOption}
+  dialogTemplate={ShadcnDialog}
+/>
+
+let noShadow: Shadow* = {}
+/// Tailwind's shadow-xs, under outlined controls.
+let faintShadow: Shadow = <Shadow color=#0000000d y=1 blur=2 />
+
+/// The background of something to fill in or choose.
+let field(hovered: boolean = false): Paint = {
+  if env.colorMode is {
+    light => clear
+    dark => if hovered { <Paint.color color=#ffffff13 /> } else { <Paint.color color=#ffffff0b /> }
+  }
+}
+
+/// A wide, faint ring and a line inside it. shadcn/ui draws the ring outside, which needs a shadow with a spread.
+let <Ring
+  visible: boolean cornerRadius: Length color: design.Color = {env.color.focus} content child: UIElement
+/>: UIElement =
+  <FocusRing visible={visible} cornerRadius={cornerRadius} color={paint(color)} width=1>
+    <FocusRing visible={visible} cornerRadius={cornerRadius} color={faded(color, 0.5)} width=3>{child}</FocusRing>
+  </FocusRing>
+
+let buttonBackground(variant: ButtonVariant, over: boolean): Paint = {
+  if variant is {
+    primary => faded(env.color.accent, if over { 0.8 } else { 1.0 })
+    secondary => paint(if over { colors.mix(env.control.soft, env.color.text.normal, 0.05) } else { env.control.soft })
+    outline => if env.colorMode is {
+      light => paint(if over { env.color.surfaceMuted } else { env.color.background })
+      dark => field(over)
+    }
+    ghost => if over { paint(env.color.surfaceMuted) } else { clear }
+    danger => faded(env.color.danger, if over { 0.2 } else { 0.1 })
+  }
+}
+
+let buttonText(variant: ButtonVariant): design.Color = {
+  if variant is {
+    primary => env.color.onAccent
+    danger => env.color.danger
+    else => env.color.text.normal
+  }
+}
+
+/// Black, or an outline. It moves down a little while it is pressed.
+export let <ShadcnButton
+  label: string variant: ButtonVariant size: ButtonSize enabled: boolean interaction: Interaction
+/>: UIElement =
+  <ZStack
+    height={controlSize(size).height} opacity={if enabled { 1.0 } else { 0.5 }} transition=<Transition />
+    transform=<Transform.translate y={if interaction.pressed { 1.0 } else { 0.0 }} />
+  >
+    <Ring visible={interaction.focused} cornerRadius={env.radius.md}>
+      <ZStack>
+        <Box
+          cornerRadius={env.radius.md} transition=<Transition />
+          background={buttonBackground(variant, interaction.hovered || interaction.pressed)}
+          border={if variant is { outline => paint(env.control.outline) else => clear }}
+          shadows={if variant is { outline => faintShadow else => noShadow }}
+        />
+        <Row paddingHorizontal={controlSize(size).paddingHorizontal} justifyContent=center alignItems=center>
+          <LabelText weight=500 color={buttonText(variant)}>{label}</LabelText>
+        </Row>
+      </ZStack>
+    </Ring>
+  </ZStack>
+
+/// A small switch.
+export let <ShadcnSwitch checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <ZStack width=32 height=18 opacity={if enabled { 1.0 } else { 0.5 }} transition=<Transition />>
+    <Ring visible={interaction.focused} cornerRadius=9>
+      <ZStack>
+        <Box
+          cornerRadius=9 background={paint(if checked { env.color.accent } else { env.control.track })}
+          transition=<Transition />
+        />
+        <Row
+          paddingHorizontal=1 alignItems=center
+          justifyContent={if checked { JustifyContent.end } else { JustifyContent.start }}
+        >
+          <Box
+            width=16 height=16 cornerRadius=8 transition=<Transition />
+            background={paint(if env.colorMode is {
+              light => env.color.background
+              dark => if checked { env.color.onAccent } else { env.color.text.normal }
+            })}
+          />
+        </Row>
+      </ZStack>
+    </Ring>
+  </ZStack>
+
+/// A thin line around the text.
+export let <ShadcnTextField enabled: boolean invalid: boolean focused: boolean content editor: UIElement />: UIElement =
+  <Ring
+    visible={focused || invalid} cornerRadius={env.radius.md}
+    color={if invalid { env.color.danger } else { env.color.focus }}
+  >
+    <Box
+      cornerRadius={env.radius.md} background={field()} border={paint(env.control.outline)}
+      opacity={if enabled { 1.0 } else { 0.5 }}
+    >{editor}</Box>
+  </Ring>
+
+/// Filled when it is chosen, with a dot.
+export let <ShadcnRadio label: string checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <Row gap=12 alignItems=center paddingVertical=6 opacity={if enabled { 1.0 } else { 0.5 }}>
+    <ZStack width=16 height=16>
+      <Ring visible={interaction.focused} cornerRadius=8>
+        <ZStack>
+          <Box
+            cornerRadius=8 background={if checked { paint(env.color.accent) } else { field() }}
+            border={paint(if checked { env.color.accent } else { env.control.outline })}
+          />
+          <Box
+            width=8 height=8 cornerRadius=4 justifySelf=center alignSelf=center
+            background={paint(env.color.onAccent)} opacity={if checked { 1.0 } else { 0.0 }}
+          />
+        </ZStack>
+      </Ring>
+    </ZStack>
+    <LabelText>{label}</LabelText>
+  </Row>
+
+/// A thin track with a white thumb.
+export let <ShadcnSlider fraction: float64 enabled: boolean interaction: Interaction />: UIElement =
+  <ZStack height={env.control.thumb} opacity={if enabled { 1.0 } else { 0.5 }}>
+    <Box height=6 cornerRadius=3 alignSelf=center background={paint(env.color.surfaceMuted)} />
+    <Row alignItems=center>
+      <Box grow={fraction} height=6 cornerRadius=3 background={paint(env.color.accent)} />
+      <Box
+        width={env.control.thumb} height={env.control.thumb}
+        transition=<Transition
+          movement={if interaction.pressed { <Timing.none /> } else { <Timing.spring duration=250 /> }}
+        />
+      >
+        <Ring visible={interaction.focused} cornerRadius={env.radius.full}>
+          <Box
+            cornerRadius={env.radius.full} background=<Paint.color color=#ffffff /> border={paint(env.color.accent)}
+            shadows=<Shadow color=#0000001a y=1 blur=3 />
+          />
+        </Ring>
+      </Box>
+      <Box grow={1.0 - fraction} />
+    </Row>
+  </ZStack>
+
+/// Looks like a text field, with an arrow.
+export let <ShadcnSelect
+  chosen?: string+ placeholder: string open: boolean enabled: boolean interaction: Interaction
+/>: UIElement =
+  <Ring visible={interaction.focused} cornerRadius={env.radius.md}>
+    <ZStack height={env.control.medium.height} opacity={if enabled { 1.0 } else { 0.5 }}>
+      <Box
+        cornerRadius={env.radius.md} background={field(interaction.hovered)} border={paint(env.control.outline)}
+        shadows={faintShadow}
+      />
+      <Row
+        paddingHorizontal={env.control.medium.paddingHorizontal} gap=6 alignItems=center justifyContent=spaceBetween
+      >
+        {for text in chosen ?? placeholder {
+          <LabelText color={if chosen? { env.color.text.normal } else { env.color.text.muted }}>{text}</LabelText>
+        }}
+        <Chevron />
+      </Row>
+    </ZStack>
+  </Ring>
+
+/// A white panel with a faint line.
+export let <ShadcnPanel content child: UIElement />: UIElement =
+  <Box
+    padding=4 cornerRadius={env.radius.md} background={paint(env.color.surface)}
+    border={faded(env.color.text.normal, 0.1)} shadows=<Shadow color=#0000001a y=4 blur=6 />
+  >{child}</Box>
+
+/// Gray while it is focused, with a check mark on the chosen one.
+export let <ShadcnOption label: string checked: boolean enabled: boolean interaction: Interaction />: UIElement =
+  <Row
+    paddingHorizontal=8 paddingVertical=6 gap=8 alignItems=center justifyContent=spaceBetween
+    cornerRadius={env.radius.sm} opacity={if enabled { 1.0 } else { 0.5 }}
+    background={if interaction.focused || interaction.hovered { paint(env.color.surfaceMuted) } else { clear }}
+  >
+    <LabelText>{label}</LabelText>
+    <CheckMark visible={checked} />
+  </Row>
+
+/// A white card with a faint line and no shadow.
+export let <ShadcnDialog title: string content children: UIElement+ />: UIElement =
+  <Column
+    padding=24 gap=24 cornerRadius={env.radius.xl} background={paint(env.color.surface)}
+    border={faded(env.color.text.normal, 0.1)}
+  >
+    <TitleText>{title}</TitleText>
+    {children}
+  </Column>

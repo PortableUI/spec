@@ -1,14 +1,19 @@
 import "../../foundation/nx/foundation.nx"
 import "../../layout/nx/layout.nx"
 import "../../behavior/nx/behavior.nx"
+import "@nx/design" as design
 import "../nx/components.nx"
+import "../nx/drawing.nx"
+import "../nx/tokens.nx"
+import "../nx/themes/portable.nx"
+import "../nx/themes/shadcn.nx"
 
 let sizes: Option+ = {
   <Option value="s" label="Small" /> <Option value="m" label="Medium" /> <Option value="l" label="Large" enabled=false />
 }
 
 /// The smallest use of each component, for the tests.
-export component <Basic /> = {
+export component <Basic extends UIElement /> = {
   state {
     name: string = "" on: boolean = false saved: int = 0
     size: string = "s" crust: string = "" volume: float64 = 0 saves: string = "" asking: boolean = false
@@ -35,3 +40,33 @@ export component <Basic /> = {
     }}
   </Column>
 }
+
+let themeOf(shadcn: boolean): env.Update = { if shadcn { shadcnTheme } else { portableTheme } }
+
+/// Everything in a theme, and the name of each color in that color.
+export component <InTheme shadcn: boolean dark: boolean brand?: design.Color /> = {
+  <Column env.colorMode={if dark { design.ColorMode.dark } else { design.ColorMode.light }} env.brand={brand}>
+    provide env with themeOf(shadcn) {
+      <Column>
+        <ColorNames />
+        <Basic />
+      </Column>
+    }
+  </Column>
+}
+
+let <ColorNames />: UIElement =
+  <Column>
+    <Text fill={paint(env.color.surface)}>surface</Text>
+    <Text fill={paint(env.color.surfaceMuted)}>surfaceMuted</Text>
+    <Text fill={paint(env.color.text.normal)}>text</Text>
+    <Text fill={paint(env.color.text.muted)}>muted</Text>
+    <Text fill={paint(env.color.accent)}>accent</Text>
+    <Text fill={paint(env.color.onAccent)}>onAccent</Text>
+    <Text fill={paint(env.color.danger)}>danger</Text>
+    <Text fill={paint(env.color.onDanger)}>onDanger</Text>
+    <Text fill={paint(env.color.focus)}>focus</Text>
+    <Text fill={paint(env.control.outline)}>outline</Text>
+    <Text fill={paint(env.control.soft)}>soft</Text>
+    <Text fill={paint(env.control.onSoft)}>onSoft</Text>
+  </Column>

@@ -15,11 +15,12 @@ after(() => host.dispose());
 
 let session;
 let mirror;
-beforeEach(() => {
-  session = startSession(program, { root: 'Basic' });
+const start = (root, args) => {
+  session = startSession(program, { root, arguments: args });
   mirror = new HostMirror();
   mirror.apply(session.firstBatch);
-});
+};
+beforeEach(() => start('Basic'));
 
 const inside = (e) => [e, ...[e.child, ...(e.children ?? [])].filter(Boolean).flatMap(inside)];
 const shown = () => inside(toElement(mirror));
@@ -182,4 +183,70 @@ test('what can be used in a canvas is not hidden in a picture', () => {
   const turned = canvas([{ ...area, transform: [{ type: 'rotate', degrees: 45 }] }]);
   assert.equal(turned.match(/rotate\(/g).length, 1);
   assert.match(turned, /<foreignObject x="10" y="20"/);
+});
+
+/** How far apart two #rrggbb colors are for the eye, from 1 to 21, as WCAG defines it. */
+const contrast = (...colors) => {
+  const [dark, light] = colors
+    .map((color) => {
+      assert.match(color, /^#[0-9a-f]{6}$/);
+      const [r, g, b] = [1, 3, 5].map((i) => {
+        const part = parseInt(color.slice(i, i + 2), 16) / 255;
+        return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    })
+    .sort((a, b) => a - b);
+  return (light + 0.05) / (dark + 0.05);
+};
+
+/** #rrggbb as NX takes it from a host. */
+const color = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  return { $type: 'Color.srgb', r, g, b, alpha: 1 };
+};
+
+test("PortableUI's theme can be read with any brand color", () => {
+  const brands = [
+    undefined, '#000000', '#ffffff', '#808080', '#ff0000', '#00ff00', '#0000ff', '#ffff00', '#00ffff', '#ff00ff', '#f97316'
+  ];
+  for (const dark of [false, true]) {
+    for (const brand of brands) {
+      start('InTheme', { shadcn: false, dark, ...(brand && { brand: color(brand) }) });
+      const token = (name) => shown().find((e) => e.text === name).fill;
+      for (const [over, under, least] of [
+        ['text', 'surface', 7], ['text', 'surfaceMuted', 7], ['muted', 'surface', 4.5], ['muted', 'surfaceMuted', 4.5],
+        ['onAccent', 'accent', 4.5], ['onSoft', 'soft', 4.5], ['onSoft', 'surface', 4.5], ['onDanger', 'danger', 4.5],
+        ['danger', 'surface', 4.5], ['accent', 'surface', 3], ['outline', 'surface', 3], ['focus', 'surface', 3]
+      ]) {
+        const found = contrast(token(over), token(under));
+        assert.ok(found >= least, `${over} on ${under} is ${found.toFixed(2)} for ${brand}, ${dark ? 'dark' : 'light'}`);
+      }
+    }
+  }
+});
+
+test('the brand color is optional in the shadcn-like theme, and used as it is', () => {
+  const primary = (args) => {
+    start('InTheme', { shadcn: true, dark: false, ...args });
+    const drawn = inside(labelled('Ask'));
+    return [drawn.find((e) => e.type === 'Box').background, drawn.find((e) => e.type === 'Text').fill];
+  };
+  assert.deepEqual(primary(), ['#171717', '#fafafa']);
+  assert.deepEqual(primary({ brand: color('#facc15') }), ['#facc15', '#171717']);
+});
+
+test('a theme changes how a component looks, and not how it works', () => {
+  for (const shadcn of [false, true]) {
+    start('InTheme', { shadcn, dark: false });
+    send('Name', 'ValueChanged', { value: 'Ada' });
+    send('Crust', 'Tapped');
+    send('Ask', 'Tapped');
+    const heights = inside(labelled('Ask', 'PressArea')).map((e) => e.height);
+    assert.ok(heights.includes(shadcn ? 36 : 44));
+    // The slider's area ends where the middle of the thumb stops.
+    const slider = labelled('Volume');
+    assert.ok(inside(slider).some((e) => e.width === slider.paddingHorizontal * 2));
+    assert.ok(labelled('Sure?') && labelled('Medium'));
+  }
 });

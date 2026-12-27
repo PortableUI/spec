@@ -1,0 +1,37 @@
+// The tokens that PortableUI's components need and NX's design tokens don't have. The usual ones, such as
+// env.color.accent and env.radius.lg, are in @nx/design. A theme sets both.
+import "../../foundation/nx/foundation.nx"
+import "@nx/design" as design
+
+/// The app's own color. A theme works out its accent from it. Without one, a theme uses its own.
+export environment brand: design.Color? = {}
+
+/// How large a control is.
+export type ControlSize = {
+  height: Length             /// From edge to edge.
+  paddingHorizontal: Length  /// Space at the left and right of its text.
+}
+
+/// What buttons, text fields and the like have in common.
+export type ControlTokens = {
+  small: ControlSize
+  medium: ControlSize    /// Text fields and selects are always this size.
+  large: ControlSize
+  thumb: Length          /// The width of a slider's thumb, which stops at the ends of its track.
+  outline: design.Color  /// The line around something to fill in or choose. env.color.border is for dividers.
+  track: design.Color    /// A switch that is off, and the part of a slider that isn't reached.
+  soft: design.Color     /// Behind a quieter button.
+  onSoft: design.Color   /// Text on soft.
+  backdrop: design.Color /// Over the page behind a dialog.
+}
+
+/// What controls have in common.
+export environment control: ControlTokens = <ControlTokens
+  small=<ControlSize height=32 paddingHorizontal=12 />
+  medium=<ControlSize height=36 paddingHorizontal=12 />
+  large=<ControlSize height=40 paddingHorizontal=16 />
+  thumb=20
+  outline={env.color.text.disabled} track={env.color.text.disabled}
+  soft={env.color.surfaceMuted} onSoft={env.color.text.normal}
+  backdrop=#00000066
+/>

@@ -34,8 +34,36 @@ An engine never gets a `Button`. NX turns it into a `PressArea` with a `ZStack`,
 
 - **State:** the app owns a value such as `checked`. A component sends an event that asks to change it. Only typing shows
   before the app answers.
-- **Look:** the usual templates read NX's design tokens, so a theme is a set of token values. `template` replaces the look of
-  one component, and `env.buttonTemplate` and the like replace it for everything inside an element.
+- **Look:** a template draws a component, and reads its sizes and colors from tokens. `template` replaces the look of one
+  component, and `env.buttonTemplate` and the like replace it for everything inside an element.
+
+## Themes
+
+A theme is values for tokens, and a template for each component. There are two, each light and dark:
+
+| | [`portableTheme`](nx/themes/portable.nx) | [`shadcnTheme`](nx/themes/shadcn.nx) |
+| --- | --- | --- |
+| Color | Everything comes from one brand color | Black, white and gray, like shadcn/ui |
+| Size | 44 high with 16-point text, which fits a finger | 36 high with 14-point text |
+| Shape | Round buttons, and cards on a tinted page | Small corners, thin outlines, a white page |
+
+```nx
+<Column env.brand=#15803d>
+  provide env with portableTheme { <Button>Save</Button> }
+</Column>
+```
+
+- **`env.brand`** is the app's color. `portableTheme` makes it darker or lighter where text couldn't be read on it otherwise,
+  and tints the grays with it. The tests check the contrast for eleven colors. `shadcnTheme` uses it in place of black, just
+  as it is, and picks black or white text for it.
+- **`env.colorMode`** picks light or dark in both.
+- **Tokens** are those of NX's `@nx/design`, and the few more in [`nx/tokens.nx`](nx/tokens.nx), such as how high controls are.
+- **To change a theme,** put another bundle over it: `provide env with portableTheme with { radius.md=4 }`. The demo does that
+  with four templates of its own.
+
+`shadcnTheme` follows shadcn/ui's Vega style with its neutral colors, as they were in December 2026. It is a look, not a copy
+of its components, and it doesn't follow their later changes. The focus ring is inside the edge, not outside it, and what is
+behind a dialog isn't blurred. Its thin outlines have as little contrast as shadcn/ui's.
 
 ## What it showed
 
@@ -57,11 +85,12 @@ Choices for the spec:
 - **A canvas with something to use in it isn't a picture.** A screen reader would skip what is inside one.
 - **`ValueCommitted` is apart from `ValueChanged`,** for what should only happen when a slider is let go.
 - **The thumb's width is needed twice.** The template draws it, and `DragArea` needs it as padding, so that the ends are
-  where the thumb stops. `Slider` has 10 written into it, which is off by up to 10 pixels for a template without a thumb.
+  where the thumb stops. It is a token, `env.control.thumb`, that a theme sets along with its template. For a template
+  without a thumb it is 0.
 - **A finger on a slider doesn't count until it moves sideways or is lifted,** or scrolling the page would change the slider.
   `axis` says which way that is. With both, a finger never scrolls the page.
 - **A `ScrollView` in a `Column` has to be able to get shorter than its child,** which nothing else in a column does.
-- **Colors from the design tokens aren't all sRGB.** Something has to convert them before they are written as `#rrggbb`.
+- **Colors from the design tokens aren't all sRGB.** The templates convert them with `toGamut`.
 - **A `Shadow` has no spread,** which is how shadcn/ui draws its focus ring. A `Box` with a border over the edge does here.
 
 For NX (0.14.0):
@@ -73,6 +102,10 @@ For NX (0.14.0):
 - **No way to get the first item of a list,** so `Select` can't work out the label of the chosen option as one string. It
   gives its template a list of labels instead.
 - **`grow`, `alignSelf` and `justifySelf`** have to be passed on by hand in each component.
+- **A theme from another file can't be changed with `with`** as a value: `let mine = { portableTheme with { … } }` compiles only
+  if both are in one file. After `provide env with`, it works.
+- **`radius=<design.RadiusScale.Update md=8 />` in a bundle is refused** when `@nx/design` is imported under a name.
+  `radius.md=8` works.
 
 ## What it doesn't do
 

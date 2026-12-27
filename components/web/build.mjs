@@ -24,7 +24,7 @@ writeFileSync(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>PortableUI components</title>
-<meta name="claude:search" content="A page to try PortableUI's trial components: buttons, switches, text inputs, radio buttons, sliders, selects and dialogs written in NX and running live. Switches at the top change between light and dark, two color themes and custom templates.">
+<meta name="claude:search" content="A page to try PortableUI's trial components: buttons, switches, text inputs, radio buttons, sliders, selects and dialogs written in NX and running live. Choices at the top change between two themes, light and dark, and a few brand colors.">
 <style>
   body { margin: 0; font-family: system-ui, sans-serif; }
   main { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
