@@ -54,6 +54,30 @@ inHost('Tab leaves a group from wherever the arrow keys went', async (page) => {
   assert.equal(await page.evaluate(() => document.activeElement.ariaLabel), 'Turned');
 });
 
+inHost('Tab goes to the first of a group again after the focus has left', async (page) => {
+  await button(page, 'One').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.evaluate(() => document.activeElement.blur());
+  assert.deepEqual(
+    await page.evaluate(() => [...document.querySelectorAll('[aria-label=Tools] button')].map((e) => e.tabIndex)), [0, -1, -1]
+  );
+});
+
+inHost('a drag that takes its area away leaves the others working', async (page) => {
+  const touch = await fingers(page);
+  const swipe = await middle(page.getByRole('group', { name: 'Swipe' }));
+  await touch('touchStart', [{ id: 1, x: 100, y: swipe.y }]);
+  await touch('touchMove', [{ id: 1, x: 130, y: swipe.y }]);
+  await touch('touchMove', [{ id: 1, x: 200, y: swipe.y }]);
+  await says(page, 'Swiped away');
+  await touch('touchMove', [{ id: 1, x: 220, y: swipe.y }]);
+  await touch('touchEnd', [{ id: 1, x: 220, y: swipe.y }]);
+  const slider = await middle(page.getByRole('slider', { name: 'Volume' }));
+  await touch('touchStart', [{ id: 1, x: slider.x, y: slider.y }]);
+  await touch('touchEnd', [{ id: 1, x: slider.x, y: slider.y }]);
+  await says(page, 'Volume 50, committed 1');
+}, { hasTouch: true });
+
 inHost('a text input in a group keeps its keys', async (page) => {
   const field = page.getByRole('textbox', { name: 'In the group' });
   await field.click();
@@ -73,6 +97,15 @@ inHost('something to press moves with its transition', async (page) => {
   });
   assert.equal(after, before);
   await page.waitForFunction((x) => document.querySelector('[aria-label=Moves]').getBoundingClientRect().left > x + 900, before);
+});
+
+inHost('steps of a tenth don’t add up to 0.30000000000000004', async (page) => {
+  const slider = page.getByRole('slider', { name: 'Part' });
+  await slider.focus();
+  for (const _ of [1, 2, 3]) {
+    await page.keyboard.press('ArrowRight');
+  }
+  assert.equal(await slider.getAttribute('aria-valuenow'), '0.3');
 });
 
 inHost('a second finger doesn’t end a drag', async (page) => {

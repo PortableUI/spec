@@ -221,7 +221,12 @@ let <DrawSlider look: SliderTemplate fraction: float64 enabled: boolean interact
 
 /// The nearest value that is a whole number of steps from the minimum.
 let snapped(value: float64, minimum: float64, maximum: float64, step: float64): float64 = {
-  math.min(math.max(minimum + math.round((value - minimum) / step) * step, minimum), maximum)
+  math.min(math.max(tidy(minimum + math.round((value - minimum) / step) * step, step), minimum), maximum)
+}
+
+/// Three steps of 0.1 are 0.30000000000000004, which a screen reader would read out. This makes it 0.3.
+let tidy(value: float64, step: float64): float64 = {
+  if step == math.round(step) { value } else { math.round(value * 1000000000) / 1000000000 }
 }
 
 /// The value at a place from 0 to 1 along the slider.

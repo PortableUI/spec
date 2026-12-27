@@ -166,7 +166,7 @@ export class ComponentHost {
   #interact(node: HTMLElement, change: Partial<Interaction>): void {
     const before = this.#interactions.get(node) ?? idle;
     const after = { ...before, ...change };
-    if (node.isConnected && Object.keys(idle).some((name) => before[name as never] !== after[name as never])) {
+    if (isPressable(node) && Object.keys(idle).some((name) => before[name as never] !== after[name as never])) {
       this.#interactions.set(node, after);
       const { type, onInteractionChanged } = this.#elementOf(node) as PressArea | DragArea;
       this.#send(onInteractionChanged, {
@@ -202,9 +202,10 @@ export class ComponentHost {
     on('pointerover', (event) => event.pointerType === 'mouse' && this.#hover(pressable(event.target) ?? area(event.target)));
     on('pointerleave', () => this.#hover(undefined));
 
-    // Until the pointer that pressed something lets go, others are ignored, such as a second finger.
+    // Until the pointer that pressed something lets go, others are ignored, such as a second finger. The app can take away what
+    // is pressed.
     const isFree = (node: HTMLElement | undefined, by: PointerEvent, event: PointerEvent) =>
-      !node?.isConnected || by.pointerId === event.pointerId;
+      !node || !isPressable(node) || by.pointerId === event.pointerId;
 
     // Sliding off lets go of it, and sliding back on presses it again, as with a browser's own button.
     let held: HTMLElement | undefined;
@@ -226,8 +227,9 @@ export class ComponentHost {
     for (const type of ['pointerup', 'pointercancel'] as const) {
       document.addEventListener(type, (event) => {
         if (held && event.pointerId === press.pointerId) {
-          this.#interact(held, { pressed: false });
+          const node = held;
           held = undefined;
+          this.#interact(node, { pressed: false });
         }
       });
     }
@@ -237,7 +239,7 @@ export class ComponentHost {
     let dragged: HTMLElement | undefined;
     let start: PointerEvent;
     let waits = false;
-    const isDragging = (event: PointerEvent) => event.pointerId === start?.pointerId;
+    const isDragging = (event: PointerEvent) => event.pointerId === start?.pointerId && isPressable(dragged!);
     on('pointerdown', (event) => {
       if (!isFree(dragged, start, event)) {
         return;
@@ -246,9 +248,9 @@ export class ComponentHost {
       if (dragged) {
         dragged.setPointerCapture(event.pointerId);
         start = event;
-        this.#interact(dragged, { pressed: true });
         waits = event.pointerType === 'touch' && (this.#elementOf(dragged) as DragArea).axis !== 'both';
-        if (!waits) {
+        this.#interact(dragged, { pressed: true });
+        if (!waits && isDragging(event)) {
           this.#drag(dragged, event, start);
         }
       }
@@ -272,9 +274,10 @@ export class ComponentHost {
       }
     });
     on('lostpointercapture', (event) => {
-      if (dragged && isDragging(event)) {
-        this.#interact(dragged, { pressed: false });
+      if (dragged && event.pointerId === start.pointerId) {
+        const node = dragged;
         dragged = undefined;
+        this.#interact(node, { pressed: false });
       }
     });
 
@@ -407,9 +410,7 @@ export class ComponentHost {
     if (this.#drawing) {
       return;
     }
-    if (focused) {
-      updateGroups(this.#container);
-    }
+    updateGroups(this.#container);
     if (node.matches('button[data-node],[data-drag]')) {
       this.#interact(node, focused ? { focused: node.matches(':focus-visible') } : { focused, pressed: false });
     } else if (node.matches('input,textarea')) {
@@ -417,6 +418,9 @@ export class ComponentHost {
     }
   }
 }
+
+/** Whether a node still shows something to press or drag. When the page changes, a node can go, or show something else. */
+const isPressable = (node: HTMLElement): boolean => node.isConnected && node.matches('button[data-node],[data-drag]');
 
 /** What a canvas draws as pages of their own, in the order that `svg.ts` numbers them. */
 const drawnApart = (children: UIElement[] = []): UIElement[] =>

@@ -112,7 +112,9 @@ export class Popups {
     on('keydown', (event) => {
       this.#byKey = true;
       const top = this.#open.at(-1);
-      if (event.key === 'Escape' && top && !event.isComposing) {
+      // The page can have opened a dialog of its own over them.
+      const other = (event.target as Element).closest?.('dialog:not([data-popup])');
+      if (event.key === 'Escape' && top && !event.isComposing && (!other || other.contains(top.node))) {
         // Otherwise the browser closes the dialog that a list is in, and not the list.
         event.preventDefault();
         this.#dismiss(top.node);

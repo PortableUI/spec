@@ -133,6 +133,11 @@ onPage('Popup', '/behavior/popup/', async (page) => {
   await page.getByRole('button', { name: 'Delete all', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Delete all files?' });
   await dialog.waitFor();
+  await page.keyboard.press('Control+k');
+  await page.waitForFunction(() => document.querySelector('site-search dialog').open);
+  await page.keyboard.press('Escape');
+  await page.locator('site-search dialog').waitFor({ state: 'hidden' });
+  await dialog.waitFor();
   await page.mouse.click(5, 5);
   await dialog.waitFor({ state: 'detached' });
   await says(page, '3 files');
