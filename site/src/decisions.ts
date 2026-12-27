@@ -98,8 +98,8 @@ export const decisions: Decision[] = [
     page: '/graphics/canvas/',
     choice: 'A radius is a percentage of the shorter side',
     status: 'Open',
-    why: 'A circle of 50% then just fits, whatever the shape of the canvas. ECharts does the same.',
-    against: 'SVG uses the diagonal, divided by √2. Artwork converted from there would change size if the canvas isn’t square.'
+    why: 'A circle of 50% then just fits, whatever the shape of the canvas. A `width` of 50% is also half of the canvas.',
+    against: 'ECharts counts from half the shorter side, so there a circle of 100% just fits. SVG uses the diagonal, divided by √2. Artwork converted from there would change size if the canvas isn’t square.'
   },
   {
     id: 'clip-to-bounds',
@@ -304,7 +304,7 @@ export const decisions: Decision[] = [
     page: '/foundation/paint/',
     choice: 'Gradients mix in sRGB, unlike animated colors',
     status: 'Open',
-    why: 'It is what browsers and Skia do unless told otherwise, and what designers see in their tools.',
+    why: 'It is what browsers do unless told otherwise, and what designers see in their tools. Skia also mixes in sRGB, but an engine has to ask it for premultiplied alpha.',
     against: 'Animated colors here mix in OKLab, which avoids a gray middle. Using it for gradients too would be more consistent and often look better.'
   },
   {
@@ -323,6 +323,14 @@ export const decisions: Decision[] = [
     status: 'Leaning',
     why: 'Designers can copy the number across. It is twice the blur’s standard deviation.',
     against: 'SVG and DrawnUI use the standard deviation itself, so the same number looks twice as soft there.'
+  },
+  {
+    id: 'shadow-see-through',
+    page: '/foundation/shadows/',
+    choice: 'A see-through shape and a see-through container cast different shadows',
+    status: 'Open',
+    why: 'Each does what engines already have for it: `drop-shadow()` for what is drawn, and `box-shadow` for boxes. A see-through card with a gray shadow inside it looks dirty.',
+    against: 'One rule is easier to learn. With that of shapes, a `Rectangle` and a `Box` with the same look would be the same picture.'
   },
   {
     id: 'wide-color',
@@ -373,7 +381,7 @@ export const decisions: Decision[] = [
     choice: 'Use CSS’s names for layout',
     status: 'Open',
     why: 'Web developers, React Native developers and AI models know them. Graphics follows SVG for the same reason.',
-    against: 'WPF, Avalonia and .NET MAUI say `Spacing` and `HorizontalAlignment`, and Flutter has `mainAxisAlignment`. CSS’s names take time to learn.'
+    against: 'Avalonia and .NET MAUI say `Spacing`, WPF and Avalonia say `HorizontalAlignment`, and Flutter has `mainAxisAlignment`. CSS’s names take time to learn.'
   },
   {
     id: 'element-or-setting',
@@ -470,7 +478,7 @@ export const decisions: Decision[] = [
     choice: 'Equal shares are always equal',
     status: 'Open',
     why: 'A column doesn’t change its width when its content does. It works this way in XAML, and many CSS grids use `minmax(0, 1fr)` to get it.',
-    against: 'In CSS, a plain `1fr` column gets wider for a long word or a picture, so nothing runs past the edge.'
+    against: 'In CSS, a plain `1fr` column gets wider for a long word or a picture, so the word stays whole and the picture doesn’t run past the edge.'
   },
   {
     id: 'grid-fit',
@@ -495,6 +503,14 @@ export const decisions: Decision[] = [
     status: 'Open',
     why: 'A fixed number gives text the same height on every engine. It suits running text, and the font’s own spacing would differ between engines.',
     against: 'Most frameworks use the font’s own spacing. For large headings, 1.5 is too loose, so they have to set it.'
+  },
+  {
+    id: 'long-words',
+    page: '/layout/text/',
+    choice: 'A word that is too long for a line is broken',
+    status: 'Open',
+    why: 'A long link or name stays readable, and nothing runs under what is beside it. Text in Compose, SwiftUI and Flutter does this too.',
+    against: 'CSS lets the word run past the edge by default, and WPF has a setting for it. A break without a hyphen can be read as two words.'
   },
   {
     id: 'no-margin',
@@ -569,7 +585,7 @@ export const decisions: Decision[] = [
     status: 'Open',
     first: true,
     why: 'A screen should look the same everywhere, and tests can compare numbers. The steps fit in one file, and a browser follows them already.',
-    against: 'Engines have layouts of their own. They would have to match this, or use a second one, such as the [shared code](/layout/shared-code/).'
+    against: 'Engines have layouts of their own. They would have to match this, or use a second one, such as the shared code.'
   },
   {
     id: 'shared-layout',
@@ -595,6 +611,22 @@ export const decisions: Decision[] = [
     status: 'Open',
     why: 'Icons and pictures keep their shape, and a `width` means what it says.',
     against: 'In CSS, a child with a `width` narrows too unless told not to. In Compose, the first children get what they want and the last ones what is left.'
+  },
+  {
+    id: 'container-baseline',
+    page: '/layout/sizing-rules/',
+    choice: 'The baseline of a container is that of its first child',
+    status: 'Open',
+    why: 'It is one short rule for every container, and close to what CSS does. Which child counts doesn’t depend on what is deeper inside.',
+    against: 'A label with an icon in front hangs from the bottom of the icon. Compose and Flutter look only at children with text, so an icon makes no difference there.'
+  },
+  {
+    id: 'right-to-left',
+    page: '/layout/sizing-rules/',
+    choice: 'Right to left mirrors the whole layout, except inside a `Canvas`',
+    status: 'Open',
+    why: 'It is one rule, and `start` and `end` then mean the same thing everywhere. Browsers and most frameworks mirror rows, grids and alignment too. A chart or an icon keeps its shape.',
+    against: 'Nothing says yet how an app sets the direction, or how one part keeps its own, such as a phone number pad. An arrow in a `Canvas` has to be turned by the app.'
   },
   {
     id: 'layout-moves',
@@ -865,6 +897,14 @@ export const decisions: Decision[] = [
     status: 'Leaning',
     why: 'A program that says nothing gets no surprises, and drawings that never change cost nothing.',
     against: 'Animating by default looks livelier with less work.'
+  },
+  {
+    id: 'first-enter',
+    page: '/foundation/animation/',
+    choice: 'What is there at the start doesn’t enter',
+    status: 'Open',
+    why: 'A screen that opens shows its content at once, and only later additions move in. Compose does this for what is visible at the start, and React’s transition library does it by default.',
+    against: 'In Motion, for React, the first elements enter too unless told not to. An opening animation then needs no second update.'
   },
   {
     id: 'exit-return',

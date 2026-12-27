@@ -115,29 +115,55 @@ internal sealed class TestText(JsonElement e) : IMeasure
 {
     private readonly double _fontSize = e.TryGetProperty("fontSize", out JsonElement size) ? size.GetDouble() : 16;
     private readonly double _lineHeight = e.TryGetProperty("lineHeight", out JsonElement height) ? height.GetDouble() : 1.5;
+    private readonly int _maxLines = e.TryGetProperty("maxLines", out JsonElement lines) ? lines.GetInt32() : int.MaxValue;
     private readonly bool _wraps = e.GetProperty("type").GetString() == "Text";
 
     public string Text { get; set; } = e.GetProperty("text").GetString()!;
 
+    private double Letter => _fontSize / 2;
+    private string[] Paragraphs => _wraps ? Text.Split('\n') : [Text.Replace('\n', ' ')];
+
     public Size Measure(double width)
     {
-        double used = 0, most = 0;
-        int lines = 1;
-        foreach (string word in Text.Split(' '))
+        // Sums are rounded, so a line may be a hair too long.
+        double space = width + 1e-6;
+        int most = 0, lines = 0;
+        foreach (string paragraph in Paragraphs)
         {
-            double size = word.Length * _fontSize / 2;
-            double before = used > 0 ? used + _fontSize / 2 : 0;
-            if (_wraps && before > 0 && before + size > width)
+            int used = -1;
+            foreach (string word in paragraph.Split(' '))
             {
-                lines++;
-                before = 0;
+                used++;
+                // Only a word starts a line. The spaces before it stay on the last one, whether they fit or not.
+                if (word == "" || (used > 0 && Fits(used + word.Length)))
+                {
+                    used += word.Length;
+                    continue;
+                }
+                if (used > 0)
+                {
+                    EndLine(used);
+                }
+                // A word that is too long for a whole line is broken inside, but no line is empty.
+                for (used = word.Length; used > 1 && !Fits(used);)
+                {
+                    int fitting = Math.Max(1, (int)Math.Floor(space / Letter));
+                    EndLine(fitting);
+                    used -= fitting;
+                }
             }
-            used = before + size;
-            most = Math.Max(most, used);
+            EndLine(used);
         }
-        return new Size(most, lines * _fontSize * _lineHeight);
+        return new Size(most * Letter, Math.Min(lines, _maxLines) * _fontSize * _lineHeight);
+
+        bool Fits(int letters) => !_wraps || letters * Letter <= space;
+        void EndLine(int letters)
+        {
+            most = Math.Max(most, letters);
+            lines++;
+        }
     }
 
-    public double LeastWidth() => Text.Split(' ').Max(word => word.Length) * _fontSize / 2;
+    public double LeastWidth() => Paragraphs.SelectMany(paragraph => paragraph.Split(' ')).Max(word => word.Length) * Letter;
     public double Baseline(double width) => _fontSize * (_lineHeight / 2 + 0.3);
 }

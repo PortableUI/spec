@@ -16,6 +16,9 @@ Transforms move, scale or turn an element after it is drawn. They work as in SVG
 
 ## Details
 
+- **0,0 is where the element's own numbers count from.** In a canvas, that is the start of the coordinates that its `x` or `cx`
+  are in, also for a container or a `Canvas` with a `viewBox` of its own. In a layout, a shape still counts from there, and
+  anything else from its own top left corner.
 - **A stroke scales** along with its shape.
 - **`matrix`** covers anything else, such as slanting, and takes its numbers in the same order as SVG.
 

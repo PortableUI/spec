@@ -28,27 +28,48 @@ export const isFlexible = (e: Grid): boolean => e.minColumnWidth !== undefined &
 
 export const gaps = ({ gap = 0, columnGap = gap, rowGap = gap }: Grid) => ({ columnGap, rowGap });
 
+/** No grid has more columns that fit, and no child covers more columns or rows. The schema has the same limit for spans. */
+const limit = 1000;
+
 /** How many equal columns fit, but at least one. */
 export function fitting(e: Grid, width: number): number {
   const { columnGap } = gaps(e);
-  return Math.max(1, Math.floor((width + columnGap) / (e.minColumnWidth! + columnGap) + 1e-6));
+  return Math.min(limit, Math.max(1, Math.floor((width + columnGap) / (e.minColumnWidth! + columnGap) + 1e-6)));
 }
+
+const spanOf = (span = 1) => Math.min(limit, span);
 
 /** The cells of each child, where `count` is how many columns fit if the space decides that. */
 export function arrange(e: Grid, count = 1): Cells {
   const columns: GridLength[] = isFlexible(e) ? Array(count).fill('1fr') : [...(e.columns ?? ['auto'])];
+  const reach = (count: number) => {
+    while (columns.length < count) {
+      columns.push('auto');
+    }
+  };
+  // There are as many as each `GridRow` needs, so that a heading before it can cover them all.
+  for (const child of (e.children ?? []).filter(isRow)) {
+    reach((child.children ?? []).reduce((total, { columnSpan }) => total + spanOf(columnSpan), 0));
+  }
   const rows: Cells['rows'] = [];
   const cells: Cell[] = [];
-  const taken = new Set<string>();
-  const isFree = (row: number, column: number, span: number) =>
-    Array.from({ length: span }).every((_, i) => !taken.has(`${row} ${column + i}`));
+  /** For each column, the first row in which it is free again. The rows are filled in order, so one number is enough. */
+  const freeFrom: number[] = [];
+  const isFree = (row: number, column: number, span: number) => {
+    for (let i = column; i < Math.min(column + span, freeFrom.length); i++) {
+      if ((freeFrom[i] ?? 0) > row) {
+        return false;
+      }
+    }
+    return true;
+  };
   const put = (cell: Cell) => {
     cells.push(cell);
     for (let row = cell.row; row < cell.row + cell.rowSpan; row++) {
       rows[row] ??= { height: 'auto' };
-      for (let column = cell.column; column < cell.column + cell.columnSpan; column++) {
-        taken.add(`${row} ${column}`);
-      }
+    }
+    for (let column = cell.column; column < cell.column + cell.columnSpan; column++) {
+      freeFrom[column] = cell.row + cell.rowSpan;
     }
   };
 
@@ -60,23 +81,21 @@ export function arrange(e: Grid, count = 1): Cells {
       rows[row] = { height: child.height ?? 'auto', row: child };
       column = 0;
       (child.children ?? []).forEach((inner, j) => {
-        const { columnSpan = 1, rowSpan = 1 } = inner;
+        const [columnSpan, rowSpan] = [spanOf(inner.columnSpan), spanOf(inner.rowSpan)];
         while (!isFree(row, column, columnSpan)) {
           column++;
         }
         put({ child: inner, parent: child, path: [i, j], row, column, rowSpan, columnSpan });
         column += columnSpan;
       });
-      // A row that has more children than there are columns adds some.
-      while (columns.length < column) {
-        columns.push('auto');
-      }
+      // It needs more if children from rows above are in its way.
+      reach(column);
       next = row + 1;
       [row, column] = [next, 0];
       return;
     }
-    const { rowSpan = 1 } = child;
-    const columnSpan = Math.min(child.columnSpan ?? 1, columns.length);
+    const rowSpan = spanOf(child.rowSpan);
+    const columnSpan = Math.min(spanOf(child.columnSpan), columns.length);
     while (column + columnSpan > columns.length || !isFree(row, column, columnSpan)) {
       column++;
       if (column + columnSpan > columns.length) {

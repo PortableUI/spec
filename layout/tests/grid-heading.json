@@ -1,0 +1,21 @@
+{
+  "description": "A child before the first GridRow can cover all of its columns",
+  "width": 200,
+  "element": {"type": "Grid", "gap": 5, "children": [
+    {"type": "Text", "text": "xxxxxxxxxxxxxxx", "columnSpan": 2},
+    {"type": "GridRow", "children": [{"type": "Text", "text": "xx"}, {"type": "Text", "text": "xxxx"}]},
+    {"type": "Rectangle", "width": 10, "height": 10, "columnSpan": 3},
+    {"type": "GridRow", "children": [{"type": "Rectangle", "width": 20, "height": 10}, {"type": "Rectangle", "width": 20, "height": 10}]}
+  ]},
+  "places": {
+    "": [0, 0, 200, 83],
+    "/children/0": [0, 0, 120, 24],
+    "/children/1": [0, 29, 120, 24],
+    "/children/1/children/0": [0, 29, 51.5, 24],
+    "/children/1/children/1": [56.5, 29, 63.5, 24],
+    "/children/2": [0, 58, 10, 10],
+    "/children/3": [0, 73, 120, 10],
+    "/children/3/children/0": [0, 73, 20, 10],
+    "/children/3/children/1": [56.5, 73, 20, 10]
+  }
+}

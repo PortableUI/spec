@@ -16,9 +16,14 @@ A shape, text or a [container](/layout/look/) can have one or more shadows. Thei
 
 ## Details
 
-- **The fill and stroke** cast one shadow together.
+- **The fill and stroke** cast one shadow together. What isn't painted casts none, so a shape with only a stroke has the
+  shadow of a line.
+- **Under something see-through,** it depends. The shadow of a shape or text is that of what is drawn, so it is fainter under a
+  see-through fill, and shows through it. A container has the shadow of a solid box, cut out where the box is, as in CSS.
+- **[Clipping](/graphics/clipping/)** cuts off the shadow too, and a transform moves and scales it with its element.
 - **Several shadows** can be combined. Design systems often use one tight and one wide, as the card above does.
 
 ## Why this way
 
 <Decision id="shadow-blur" />
+<Decision id="shadow-see-through" />

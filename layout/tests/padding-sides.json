@@ -1,0 +1,15 @@
+{
+  "description": "Padding can differ across and down",
+  "width": 200,
+  "element": {"type": "Column", "padding": 10, "paddingHorizontal": 20, "children": [
+    {"type": "Box", "paddingVertical": 5, "child": {"type": "Rectangle", "width": 30, "height": 20}},
+    {"type": "Box", "padding": 5, "paddingVertical": 0, "child": {"type": "Rectangle", "width": 30, "height": 20}}
+  ]},
+  "places": {
+    "": [0, 0, 200, 70],
+    "/children/0": [20, 10, 160, 30],
+    "/children/0/child": [20, 15, 30, 20],
+    "/children/1": [20, 40, 160, 20],
+    "/children/1/child": [25, 40, 30, 20]
+  }
+}

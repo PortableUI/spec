@@ -96,10 +96,13 @@ impl LayoutTree {
     }
 
     pub fn append(&mut self, parent: Id, child: Id) {
+        self.remove(child);
         self.insert(parent, self.children(parent).len(), child);
     }
 
+    /// Takes the child out of the parent it has first, so `index` counts without it.
     pub fn insert(&mut self, parent: Id, index: usize, child: Id) {
+        self.remove(child);
         self.nodes[parent.0].children.insert(index, child);
         self.nodes[child.0].parent = Some(parent);
         self.invalidate(parent);
@@ -181,7 +184,7 @@ impl LayoutTree {
     }
 
     /// Works out where everything goes in the space that an app gives the outermost element. Without a height, it is as
-    /// tall as it needs to be. This does nothing if nothing changed since the last time.
+    /// tall as it needs to be. The space has to be finite. This does nothing if nothing changed since the last time.
     pub fn layout(&mut self, root: Id, width: f64, height: Option<f64>, measure: &mut dyn Measure) -> Size {
         let mut pass = Pass { nodes: &mut self.nodes, measure };
         pass.layout(root, width, height);

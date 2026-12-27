@@ -16,7 +16,7 @@ has its own page.
 ## Names
 
 `Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon` and `Path` are the same in both. So are `Fill`, `Stroke`,
-`StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `Points`, `Data` and `FillRule`, apart from
+`StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `X1` to `Y2`, `Points`, `Data` and `FillRule`, apart from
 the first capital.
 
 | PortableUI | WPF |
@@ -41,7 +41,7 @@ the first capital.
 
 | | WPF | PortableUI | Why |
 | --- | --- | --- | --- |
-| Placing a shape in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Placing a rectangle or an ellipse in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `x` or `cx` | <Why id="points" /> |
 | Sizes in a `Canvas` | Numbers | Numbers or percentages | <Why id="percentages" /> |
 | Arc | End point, radii, a large-arc flag and a direction | Center, start and sweep | <Why id="arc-animates" /> |
 | Rounded corners | `RadiusX` and `RadiusY`, for all corners | One radius, or one for each corner | <Why id="corners" /> |
@@ -80,7 +80,7 @@ A stroke is 1 wide by default in both, and neither fills a shape until you ask.
 | `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
 | `Text` | `TextBlock` |
 | `grow` | `Grid`, with `*` sizes |
-| `alignSelf`, `justifySelf` | `HorizontalAlignment`, `VerticalAlignment` |
+| `justifySelf`, `alignSelf` | `HorizontalAlignment`, `VerticalAlignment` |
 
 | | WPF | PortableUI | Why |
 | --- | --- | --- | --- |

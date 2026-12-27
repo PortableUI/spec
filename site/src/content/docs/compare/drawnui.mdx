@@ -61,6 +61,7 @@ layout, and that one `SkiaShape` type covers them all.
 | See-through color | `#AARRGGBB` | `#RRGGBBAA` | <Why id="color" /> |
 | Gradient stops | A list of colors and a list of positions | One list of stops | <Why id="stops" /> |
 | Linear gradient by default | Top to bottom | Left to right | <Why id="gradient-direction" /> |
+| Conic gradient | Fits in the angles of the arc, and moves with them | One full turn, which stays still | [The colors stay still while the angle animates](/foundation/paint/#units) |
 | Shadow blur | The standard deviation | Twice that | <Why id="blur" /> |
 | Shadow by default | 2 right, 2 down, blur 5 | No offset or blur | <Why id="shadow-start" /> |
 
@@ -86,14 +87,14 @@ layout, and that one `SkiaShape` type covers them all.
 | `"auto"`, `"1fr"` | `Auto`, `*` |
 | `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
 | `Text` | `SkiaLabel` |
-| `gap` | `Spacing` |
-| `alignSelf`, `justifySelf` | `HorizontalOptions`, `VerticalOptions` |
+| `gap` | `Spacing`, and in a grid `ColumnSpacing` and `RowSpacing` |
+| `justifySelf`, `alignSelf` | `HorizontalOptions`, `VerticalOptions` |
 
 | | DrawnUI | PortableUI | Why |
 | --- | --- | --- | --- |
 | Border, corners and shadows | On a `SkiaShape` around the content | On every container | <Why id="look" /> |
 | Content past rounded corners | Always cut off | Only with `clipToBounds` | <Why id="bounds" /> |
-| `gap` by default | 8 | 0 | <Why id="no-gap" /> |
+| `gap` by default | 8, or 1 in a grid | 0 | <Why id="no-gap" /> |
 | Alignment by default | Start, on most controls | `stretch` | <Why id="stretch" /> |
 | Margins | On every control | None | <Why id="margin" /> |
 | A child's cell in a grid | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |
@@ -116,6 +117,8 @@ DrawnUI already draws most of the definition. These are the gaps we found:
 - **[`Sector`](/graphics/shapes/sector/):** draw it as a path, and build the path again whenever an angle changes.
 - **Strokes:** `strokeLineJoin`, `strokeMiterLimit` and `strokeDashOffset` have no setting of their own.
 - **Fill rule:** none found for `Path`, `Polygon` or `Polyline`.
+- **Gradients:** a `Sweep` gradient takes its angles from the shape, so a `conicGradient` needs a shader of its own. Colors also
+  have to mix with premultiplied alpha, which Skia only does when asked.
 - **[Layout](/layout/):** use [the shared code](/layout/shared-code/), which we tried, or match its results with DrawnUI's own layouts.
 - **Animation:** start it when a value changes, as [the trial adapter](/engines/#first-trial) does.
 - **Reduced motion:** we found no support for the system setting.

@@ -2,6 +2,7 @@
 import "@nx/color" as colors
 import "@nx/design" as design
 
+/// An sRGB color, written "#rrggbb" or "#rrggbbaa" in JSON. NX has colors in other spaces too, which aren't allowed here.
 export type Color = colors.Color
 export type Opacity = design.Opacity
 export type Duration = design.Duration
@@ -22,8 +23,9 @@ export type CanvasCoordinate = float64 where finite
 export type CanvasLength = float64 where finite && >= 0.0
 
 /// A percentage of the canvas. NX can't yet write 50% where a number is expected, so this stands for it with a number
-/// far too large to be a real place, which becomes "50%" in the JSON.
-export let percent(value: float64): float64 = { value * 1.0e300 }
+/// far too large to be a real place, which becomes "50%" in the JSON. It has four decimals. Do sums inside the brackets,
+/// as in percent(40 + 10): a number added to the result is lost, without an error.
+export let percent(value: float64): float64 = { 1.0e300 + value * 1.0e290 }
 
 /// A color at a place along a gradient.
 export type GradientStop = {
@@ -110,7 +112,7 @@ export type Timing =
 export type Transition = {
   movement: Timing = <Timing.spring />   /// Position, size, shape and transforms.
   appearance: Timing = <Timing.tween />  /// Opacity, colors and paint.
-  delay: Duration = 0                    /// Wait before starting from rest.
+  delay: Duration = 0                    /// How long a value at rest waits first.
 }
 
 /// Where an element comes from when it appears, or goes when it is removed.
@@ -170,8 +172,8 @@ export abstract external component <UIElement
   grow: float64 where finite && >= 0.0 = 0  /// Its share of the space left over in a Row or Column.
   alignSelf?: Alignment                     /// Its own alignment, in place of the parent's alignItems.
   justifySelf?: Alignment                   /// The same for justifyItems, in a Box, ZStack or Grid.
-  columnSpan: int where >= 1 = 1            /// How many columns it covers in a Grid.
-  rowSpan: int where >= 1 = 1               /// How many rows it covers in a Grid.
+  columnSpan: int where in 1..=1000 = 1     /// How many columns it covers in a Grid.
+  rowSpan: int where in 1..=1000 = 1        /// How many rows it covers in a Grid.
 />
 
 /// An element whose size can follow from what is in it.

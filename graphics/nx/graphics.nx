@@ -134,7 +134,7 @@ export external component <TextLine extends GraphicsElement
   letterSpacing: float64 where finite = 0      /// Extra space after each letter.
   fill: Paint = <Paint.color color=#000000 />  /// What the letters are painted with.
   shadows?: Shadow+                            /// The first is on top.
-  content text: string                         /// Line breaks count as spaces.
+  content text: string                         /// Every space counts. A line break is one.
 />
 
 /// A picture, scaled to fit a box. It is centered, and cut off at the edges.

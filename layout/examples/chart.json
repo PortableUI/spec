@@ -9,6 +9,9 @@
     },
     {
       "type": "Canvas",
+      "accessibility": {
+        "label": "A line that rises"
+      },
       "viewBox": {
         "width": 200,
         "height": 80

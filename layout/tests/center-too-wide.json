@@ -1,0 +1,14 @@
+{
+  "description": "A child that is too wide or too tall runs past both sides when it is centered",
+  "width": 40,
+  "element": {"type": "Column", "gap": 5, "alignItems": "center", "children": [
+    {"type": "Rectangle", "width": 80, "height": 10},
+    {"type": "Row", "height": 10, "alignItems": "end", "children": [{"type": "Rectangle", "width": 10, "height": 30}]}
+  ]},
+  "places": {
+    "": [0, 0, 40, 25],
+    "/children/0": [-20, 0, 80, 10],
+    "/children/1": [15, 15, 10, 10],
+    "/children/1/children/0": [15, -5, 10, 30]
+  }
+}

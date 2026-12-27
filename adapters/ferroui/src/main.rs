@@ -19,7 +19,7 @@ use ferroui_headless::{
 };
 use ferroui_vello::{VelloApplicationExtensions, VelloOptions, VelloRenderingMode};
 use serde_json::Value;
-use std::{cell::RefCell, f64::consts::PI, path::Path, rc::Rc, time::Duration};
+use std::{cell::{Cell, RefCell}, f64::consts::PI, path::Path, rc::Rc, time::Duration};
 
 fn n(o: &Value, k: &str, d: f64) -> f64 {
     o[k].as_f64().unwrap_or(d)
@@ -45,7 +45,9 @@ struct Track {
     y0: Vec<f64>,
     v0: Vec<f64>,
     start: Option<f64>,
+    delay: f64,
     active: bool,
+    waiting: bool,
     timing: Value,
 }
 /// An element's timing for one group. A transition that leaves it out gets the default one.
@@ -66,11 +68,15 @@ impl Track {
             y0: z.clone(),
             v0: z,
             start: None,
+            delay: 0.,
             active: false,
+            waiting: false,
             timing: Value::Null,
         }
     }
-    fn retarget(&mut self, t: Vec<f64>, tm: Value) {
+    /// Without a time, it starts with the next frame. Only a value at rest waits, and a new target doesn't make the
+    /// wait longer. Without a delay, there is no transition, and a wait is over.
+    fn retarget(&mut self, t: Vec<f64>, tm: Value, now: Option<f64>, delay: Option<f64>) {
         if t == self.target {
             return;
         }
@@ -78,17 +84,28 @@ impl Track {
         self.v0 = self.speed.clone();
         self.target = t;
         self.timing = tm;
-        self.start = None;
+        if !self.waiting || delay.is_none() {
+            self.waiting = !self.active && delay > Some(0.);
+            self.delay = delay.filter(|_| self.waiting).unwrap_or(0.);
+            self.start = now.map(|now| now + self.delay);
+        }
         self.active = true
     }
     fn tick(&mut self, now: f64) -> bool {
         if !self.active {
             return false;
         }
-        let t = now - *self.start.get_or_insert(now);
+        let start = *self.start.get_or_insert(now + self.delay);
+        if self.waiting && now < start {
+            return true;
+        }
+        self.waiting = false;
+        let t = now - start;
         let mut done = true;
         let tm = &self.timing;
         match tm["type"].as_str().unwrap_or("none") {
+            // With a duration of 0, a spring or a tween changes at once.
+            _ if tm["duration"].as_f64() == Some(0.) => {}
             "spring" => {
                 let w = 2. * PI / n(tm, "duration", 400.);
                 let z = 1. - n(tm, "bounce", 0.);
@@ -214,6 +231,8 @@ enum Item {
 struct View {
     canvas: Ref<Canvas>,
     items: RefCell<Vec<Item>>,
+    /// The time of the last frame, while something moves.
+    now: Cell<Option<f64>>,
     window: Ref<Window>,
 }
 impl View {
@@ -250,8 +269,10 @@ impl View {
                         _ => PenLineCap::Flat,
                     });
                     a.set_start_angle(n(o, "startAngle", 0.));
-                    sweep.retarget(vec![n(o, "sweepAngle", 0.)], timing(o, "movement", "spring"));
-                    col.retarget(color, timing(o, "appearance", "tween"));
+                    let transition = o.get("transition").filter(|it| !it.is_null());
+                    let (now, delay) = (self.now.get(), transition.map(|it| n(it, "delay", 0.)));
+                    sweep.retarget(vec![n(o, "sweepAngle", 0.)], timing(o, "movement", "spring"), now, delay);
+                    col.retarget(color, timing(o, "appearance", "tween"), now, delay);
                 }
                 "TextLine" => {
                     if first {
@@ -299,6 +320,7 @@ impl View {
                     busy |= c.tick(t)
                 }
             }
+            me.now.set(busy.then_some(t));
             me.show();
             if busy {
                 me.schedule()
@@ -372,6 +394,7 @@ fn make_sized(low: &Value, width: f64, height: f64) -> Rc<View> {
     let v = Rc::new(View {
         canvas,
         items: RefCell::default(),
+        now: Cell::default(),
         window,
     });
     v.apply(low);
@@ -405,8 +428,12 @@ fn run_test(file: &Path) -> Option<Vec<String>> {
         }
         now = at;
         if !step["update"].is_null() {
+            let was_moving = view.now.get().is_some();
             view.apply(&sibling(&step["update"]));
-            view.frame(0.);
+            // What was at rest starts with the next frame.
+            if !was_moving {
+                view.frame(0.);
+            }
         }
         for (pointer, expected) in step["shows"].as_object().into_iter().flatten() {
             if let Err(shown) = view.shows(pointer, expected)? {

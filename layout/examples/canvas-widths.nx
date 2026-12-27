@@ -4,7 +4,11 @@ import "../nx/layout.nx"
 
 /// A small chart as wide as you like.
 component <Trend extends UIElement width: Length /> = {
-  <Canvas width={width} height=48>
+  <Canvas
+    width={width}
+    height=48
+    accessibility=<Accessibility label="Visits, up 12%" />
+  >
     <Line
       x1=0
       y1={percent(100)}

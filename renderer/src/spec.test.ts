@@ -33,8 +33,12 @@ for (const file of readdirSync(folder).filter((name) => name.endsWith('.json')))
     for (const { at, update, shows } of steps) {
       scene.tick(at);
       if (update) {
+        const isMoving = scene.tick(at);
         scene.update(read<Canvas>(update));
-        scene.tick(at);
+        // Time zero is now, and only something at rest needs a frame to learn that.
+        if (!isMoving) {
+          scene.tick(at);
+        }
       }
       for (const [pointer, expected] of Object.entries(shows ?? {})) {
         const actual = shown(scene, pointer);

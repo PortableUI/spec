@@ -40,7 +40,11 @@ export class Track {
   #speed: number[];
   #from: number[] = [];
   #fromSpeed: number[] = [];
+  /** When it starts to move. Undefined until the next tick says what time it is. */
   #start: number | undefined;
+  /** How long it still has to wait after the next tick, if that one sets the start. */
+  #delay = 0;
+  #waiting = false;
   #timing: Timing | undefined;
 
   constructor(value: number[]) {
@@ -53,37 +57,52 @@ export class Track {
     return this.#timing !== undefined;
   }
 
-  /** Aims at a new target from the value on screen. The same target again changes nothing. */
-  aim(target: number[], timing: Timing): void {
+  /**
+   * Aims at a new target from the value on screen. The same target again changes nothing. `now` is the time of this
+   * change, in ms. Without it, the next tick is time zero, which is only right for something at rest: a program can send
+   * a new target on every frame, and time would then never pass. Only a value at rest waits for `delay`.
+   * Without one, there is no transition, and a wait is over.
+   */
+  aim(target: number[], timing: Timing, now?: number, delay?: number): void {
     if (target.every((v, i) => v === this.target[i])) {
       return;
     }
     this.target = target;
     this.#from = this.shown.map((v, i) => v - target[i]);
     this.#fromSpeed = this.#speed;
-    this.#start = undefined;
+    // A new target during the wait doesn't make it longer.
+    if (!this.#waiting || delay === undefined) {
+      this.#waiting = !this.active && !!delay;
+      this.#delay = this.#waiting ? delay! : 0;
+      this.#start = now === undefined ? undefined : now + this.#delay;
+    }
     this.#timing = timing;
   }
 
-  /** Moves to where the value is at `now`, in ms. The first call after a new target is time zero. */
+  /** Moves to where the value is at `now`, in ms. */
   tick(now: number): void {
     const timing = this.#timing;
     if (!timing) {
       return;
     }
-    this.#start ??= now;
-    const t = now - this.#start;
-    let done = timing.type === 'none';
-    if (timing.type === 'spring') {
+    this.#start ??= now + this.#delay;
+    if (this.#waiting && now < this.#start) {
+      return;
+    }
+    this.#waiting = false;
+    const t = Math.max(0, now - this.#start);
+    // With a duration of 0, a spring or a tween changes at once.
+    let done = timing.type === 'none' || timing.duration === 0;
+    if (!done && timing.type === 'spring') {
       const duration = timing.duration ?? 400;
       const next = this.#from.map((y0, i) => springAt(duration, timing.bounce ?? 0, y0, this.#fromSpeed[i], t));
       this.shown = next.map(([y], i) => this.target[i] + y);
       this.#speed = next.map(([, v]) => v);
       done = next.every(([y, v]) => Math.abs(y) < 0.001 && Math.abs(v) * duration < 0.001);
-    } else if (timing.type === 'tween') {
+    } else if (!done && timing.type === 'tween') {
       const duration = timing.duration ?? 200;
       const e = timing.easing ?? { x1: 0.2, y1: 0, x2: 0, y2: 1 };
-      const p = duration > 0 ? easingAt(Math.min(1, t / duration), e.x1, e.y1, e.x2, e.y2) : 1;
+      const p = easingAt(Math.min(1, t / duration), e.x1, e.y1, e.x2, e.y2);
       this.shown = this.#from.map((y0, i) => this.target[i] + y0 * (1 - p));
       this.#speed = this.#speed.map(() => 0);
       done = t >= duration;

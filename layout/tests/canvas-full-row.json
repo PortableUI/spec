@@ -1,0 +1,13 @@
+{
+  "description": "A Canvas keeps its size in a row that is too narrow",
+  "width": 100,
+  "element": {"type": "Row", "children": [
+    {"type": "Canvas", "viewBox": {"width": 80, "height": 40}, "minWidth": 20},
+    {"type": "Text", "text": "xx xx xx"}
+  ]},
+  "places": {
+    "": [0, 0, 100, 72],
+    "/children/0": [0, 0, 80, 72],
+    "/children/1": [80, 0, 20, 72]
+  }
+}

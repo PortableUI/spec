@@ -45,6 +45,8 @@ export class ComponentHost {
   /** The input that an input method is composing in. */
   #composing: EventTarget | null = null;
   #running = false;
+  /** The time of the last frame, in ms. */
+  #time = 0;
   /** While the page is being changed, the focus events are about nodes that are going away. */
   #drawing = false;
   readonly #popups: Popups;
@@ -107,16 +109,18 @@ export class ComponentHost {
   }
 
   #move(before: Map<HTMLElement, [number, number]>): void {
+    // While something moves, a change counts from the last frame. Changes on every frame would otherwise stop time.
+    const now = this.#tracks.size > 0 ? this.#time : performance.now();
     for (const [node, [x, y]] of this.#places()) {
       const [oldX, oldY] = before.get(node) ?? [x, y];
-      const { movement = { type: 'spring' } } = this.#elementOf(node).transition ?? {};
+      const { movement = { type: 'spring' }, delay } = this.#elementOf(node).transition ?? {};
       const track = this.#tracks.get(node);
       if (oldX === x && oldY === y) {
         continue;
       }
       const moving = track ?? new Track([oldX, oldY]);
       const timing: Timing = this.#reduced.matches ? { type: 'none' } : movement;
-      moving.aim([x, y], timing);
+      moving.aim([x, y], timing, now, delay);
       this.#tracks.set(node, moving);
     }
     for (const node of this.#tracks.keys()) {
@@ -128,6 +132,7 @@ export class ComponentHost {
   }
 
   #frame = (now: number): void => {
+    this.#time = Math.max(this.#time, now);
     for (const [node, track] of this.#tracks) {
       track.tick(now);
       const [x, y] = track.shown.map((shown, i) => shown - track.target[i]);

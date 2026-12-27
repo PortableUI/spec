@@ -102,7 +102,8 @@ inHost('something to press moves with its transition', async (page) => {
     e.click();
     return [before, left()];
   });
-  assert.equal(after, before);
+  // A few microseconds have passed already.
+  assert.ok(after - before < 5, `it jumped by ${after - before}`);
   await page.waitForFunction((x) => document.querySelector('[aria-label=Moves]').getBoundingClientRect().left > x + 900, before);
 });
 

@@ -28,8 +28,8 @@ A child can cover several cells with `columnSpan` and `rowSpan`:
 
 - **The other children go around it.** A child that doesn't fit in the rest of a row starts the next one, and nothing goes back
   to fill the gap.
-- **A child never covers more columns than there are.** One in a `GridRow` can, and the grid then gets more columns, which are
-  `auto`.
+- **A grid has at least as many columns as each `GridRow` needs.** Those that `columns` doesn't list are `auto`.
+- **A child never covers more columns than there are.** A heading above the rows can so cover all of them.
 
 ## Column widths
 
@@ -47,8 +47,8 @@ A child can cover several cells with `columnSpan` and `rowSpan`:
   `1fr` and `1fr` always fit. `30fr` and `70fr` split the space 30 to 70. A percentage suits one part of a known size, such
   as a sidebar.
 - **Where the grid's own size follows from its content,** a percentage counts as `auto` until that size is known.
-- **Shares have nothing to do with the content.** Two `1fr` columns are always the same width, even if a long word then runs past
-  the edge. In CSS, that takes `minmax(0, 1fr)`.
+- **Shares have nothing to do with the content.** Two `1fr` columns are always the same width, even if a picture then runs past
+  the edge, or a [long word](/layout/text/) is broken. In CSS, that takes `minmax(0, 1fr)`.
 - **When space is short,** `auto` columns get narrower and their text wraps.
   [The sizing page](/layout/sizing-rules/#columns-of-a-grid) has the steps.
 - **A share isn't the same as [`grow`](/layout/placing/#growing),** which adds to a child's own size.
@@ -65,6 +65,7 @@ With `minColumnWidth`, the space decides how many columns there are. This is the
 - **What doesn't fit goes to the next row.** The columns stay the same in every row, unlike in a
   [`Row` that wraps](/layout/containers/row/#wrapping).
 - **There is always one column.** If the space is narrower than `minColumnWidth`, the column runs past the edge.
+- **There are never more than 1,000,** and a child covers at most 1,000 columns or rows.
 - **It has no effect in a grid with a `GridRow`,** which already says what is in each row.
 - **In CSS,** it is `repeat(auto-fill, minmax(200px, 1fr))`.
 

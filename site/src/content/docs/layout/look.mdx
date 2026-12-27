@@ -21,7 +21,8 @@ separate element is needed around it.
 - **The border is inside the edge, and takes up space.** A [stroke](/graphics/stroke/) is centered on the edge of a shape and
   takes up none, which is why the names differ.
 - **Without a `border` paint,** there is no border, and `borderWidth` takes up no space.
-- **The shadow** is that of the background and border, not of the children. Without either, there is none.
+- **[The shadow](/foundation/shadows/)** is that of the whole box, not of the children. Without a background or border, there is
+  none.
 - **`paddingHorizontal` and `paddingVertical`** each replace `padding` in their direction.
 - **To draw something else behind the content,** such as a picture, put both in a [`ZStack`](/layout/containers/z-stack/).
 

@@ -84,3 +84,89 @@ test('a canvas in a canvas animates, and so does what it holds', () => {
   assert.equal(Math.round(shown.x!), 10);
   assert.equal(Math.round((shown.children![0] as { r: number }).r), 20);
 });
+
+/** The first child's radius. */
+const radius = (scene: Scene, i = 0) => (scene.shown.children![i] as { r: number }).r;
+
+test('a value goes on moving while new targets keep coming', () => {
+  const at = (r: number) => canvas({ type: 'Circle', r, transition });
+  const scene = new Scene(at(10));
+  scene.update(at(11));
+  for (let frame = 0; frame < 60; frame++) {
+    scene.tick(frame * 16);
+    scene.update(at(12 + frame));
+  }
+  assert.ok(radius(scene) > 55, `it is still ${radius(scene)}`);
+});
+
+test('a value at rest waits for the delay, and a new target during it does not make it longer', () => {
+  const at = (r: number) => canvas({ type: 'Circle', r, transition: { ...transition, delay: 100 } });
+  const scene = new Scene(at(10));
+  scene.update(at(20));
+  scene.tick(0);
+  scene.tick(90);
+  assert.equal(radius(scene), 10);
+  scene.update(at(30));
+  assert.equal(scene.tick(100), true);
+  scene.tick(150);
+  assert.equal(Math.round(radius(scene)), 20);
+  // It moves, so this one starts at once.
+  scene.update(at(20));
+  scene.tick(200);
+  assert.equal(Math.round(radius(scene)), 20);
+  scene.tick(250);
+  assert.equal(scene.tick(251), false);
+});
+
+test('an element that loses its transition stops waiting', () => {
+  const scene = new Scene(canvas({ type: 'Circle', r: 10 }));
+  scene.update(canvas({ type: 'Circle', r: 20, transition: { ...transition, delay: 100 } }));
+  scene.tick(0);
+  scene.update(canvas({ type: 'Circle', r: 30 }));
+  assert.equal(scene.tick(10), false);
+  assert.equal(radius(scene), 30);
+});
+
+test('a line of text without a fill fades from black', () => {
+  const at = (fill?: string) => canvas({ type: 'TextLine', text: 'a', fill, transition });
+  const scene = new Scene(at());
+  scene.update(at('#ffffff'));
+  scene.tick(0);
+  scene.tick(100);
+  assert.notEqual((scene.shown.children![0] as any).fill, '#ffffff');
+  scene.tick(5000);
+  assert.equal((scene.shown.children![0] as any).fill, '#ffffff');
+});
+
+test('a duration of 0 changes at once', () => {
+  for (const type of ['spring', 'tween'] as const) {
+    const at = (r: number) => canvas({ type: 'Circle', r, transition: { movement: { type, duration: 0 } } });
+    const scene = new Scene(at(10));
+    scene.update(at(20));
+    assert.equal(scene.tick(0), false);
+    assert.equal(radius(scene), 20);
+  }
+});
+
+test('a key is not mixed up with a position, and only the first of two equal keys counts', () => {
+  const at = (r: number, ...keys: (string | undefined)[]) =>
+    canvas(...keys.map((key, i): Element => ({ type: 'Circle', key, r: r + i })));
+  for (const keys of [[undefined, '0'], ['a', 'a']]) {
+    const scene = new Scene(at(10, ...keys));
+    scene.update(at(50, ...keys));
+    scene.tick(0);
+    assert.deepEqual([radius(scene), radius(scene, 1)], [50, 51]);
+  }
+});
+
+test('a view box and the weight of a font move', () => {
+  const at = (width: number, fontWeight: number): Canvas => ({
+    ...canvas({ type: 'TextLine', text: 'a', fontWeight, transition }), viewBox: { width, height: 10 }, transition
+  });
+  const scene = new Scene(at(10, 400));
+  scene.update(at(20, 700));
+  scene.tick(0);
+  scene.tick(50);
+  assert.equal(Math.round(scene.shown.viewBox!.width), 15);
+  assert.equal((scene.shown.children![0] as { fontWeight: number }).fontWeight, 550);
+});

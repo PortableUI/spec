@@ -1,0 +1,18 @@
+{
+  "description": "Padding and border always fit, whatever the limits are",
+  "width": 200,
+  "element": {"type": "Column", "children": [
+    {"type": "Box", "maxWidth": 10, "maxHeight": 5, "padding": 10},
+    {"type": "Box", "maxWidth": 10, "padding": 10, "alignSelf": "start"},
+    {"type": "Box", "width": 10, "height": 10, "padding": 19, "border": "#000000"},
+    {"type": "Row", "children": [{"type": "Box", "maxWidth": 10, "padding": 10, "grow": 1}]}
+  ]},
+  "places": {
+    "": [0, 0, 200, 100],
+    "/children/0": [0, 0, 20, 20],
+    "/children/1": [0, 20, 20, 20],
+    "/children/2": [0, 40, 40, 40],
+    "/children/3": [0, 80, 200, 20],
+    "/children/3/children/0": [0, 80, 20, 20]
+  }
+}

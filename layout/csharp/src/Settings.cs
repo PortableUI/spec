@@ -64,7 +64,10 @@ public readonly record struct Size(double Width, double Height);
 /// <summary>What only an engine knows: how big some text is, or one of the engine's own controls.</summary>
 public interface IMeasure
 {
-    /// <summary>The size in a space of this width, which is infinite when it asks for the natural width.</summary>
+    /// <summary>
+    /// The size in a space of this width, which is infinite when it asks for the natural width. A line that is up to 0.000001
+    /// too long still fits, here and when the engine draws it, because sums are rounded.
+    /// </summary>
     Size Measure(double width);
 
     /// <summary>The narrowest it can get: the longest word of a text. It is only asked for when space is short.</summary>

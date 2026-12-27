@@ -1,0 +1,15 @@
+{
+  "description": "Too little space for a child in two columns: the column without a child yet takes what the other one doesn't",
+  "width": 80,
+  "element": {"type": "Grid", "columns": ["auto", "auto"], "children": [
+    {"type": "GridRow", "children": [{"type": "Text", "text": "xx xx xx xx xx xx xx"}]},
+    {"type": "GridRow", "children": [{"type": "Text", "text": "xxxxxxxxxx", "columnSpan": 2}]}
+  ]},
+  "places": {
+    "": [0, 0, 80, 120],
+    "/children/0": [0, 0, 80, 96],
+    "/children/0/children/0": [0, 0, 48, 96],
+    "/children/1": [0, 96, 80, 24],
+    "/children/1/children/0": [0, 96, 80, 24]
+  }
+}

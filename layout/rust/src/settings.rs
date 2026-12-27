@@ -177,17 +177,18 @@ impl Element {
     }
 
     /// A width within the element's own limits. The lower limit wins if they disagree.
+    /// A size within its own limits. The lower limit wins if they disagree, and the padding and border always fit.
     pub(crate) fn limit_width(&self, value: f64) -> f64 {
-        self.limit(value, self.min_width, self.max_width)
+        self.limit(value, self.across() * 2.0, self.min_width, self.max_width)
     }
 
     pub(crate) fn limit_height(&self, value: f64) -> f64 {
-        self.limit(value, self.min_height, self.max_height)
+        self.limit(value, self.down() * 2.0, self.min_height, self.max_height)
     }
 
-    fn limit(&self, value: f64, low: Option<f64>, high: Option<f64>) -> f64 {
+    fn limit(&self, value: f64, edges: f64, low: Option<f64>, high: Option<f64>) -> f64 {
         if self.is_layout() {
-            value.min(high.unwrap_or(f64::INFINITY)).max(low.unwrap_or(0.0))
+            value.min(high.unwrap_or(f64::INFINITY)).max(low.unwrap_or(0.0)).max(edges)
         } else {
             value
         }

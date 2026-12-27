@@ -1,0 +1,23 @@
+{
+  "description": "Spaces at the end of a line need no room, and text always has a line",
+  "width": 40,
+  "element": {"type": "Column", "alignItems": "start", "children": [
+    {"type": "Text", "text": "xxxxx "},
+    {"type": "Text", "text": "xxxxx xx"},
+    {"type": "Text", "text": "xx  xxxxx"},
+    {"type": "Text", "text": "xxxx   xx"},
+    {"type": "Text", "text": " xxxxx"},
+    {"type": "Text", "text": ""},
+    {"type": "Text", "text": "xx\n"}
+  ]},
+  "places": {
+    "": [0, 0, 40, 288],
+    "/children/0": [0, 0, 40, 24],
+    "/children/1": [0, 24, 40, 48],
+    "/children/2": [0, 72, 40, 48],
+    "/children/3": [0, 120, 40, 48],
+    "/children/4": [0, 168, 40, 48],
+    "/children/5": [0, 216, 0, 24],
+    "/children/6": [0, 240, 16, 48]
+  }
+}

@@ -36,7 +36,7 @@ shapes are placed by layout and that dashes are counted in stroke widths.
 
 | | Avalonia | PortableUI | Why |
 | --- | --- | --- | --- |
-| Placing a shape in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Placing a rectangle or an ellipse in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `x` or `cx` | <Why id="points" /> |
 | Sizes in a `Canvas` | Numbers | Numbers or percentages | <Why id="percentages" /> |
 | Arc and sector | Fit a box | Center and radius | <Why id="arc-box" /> |
 | Stretched arc | Elliptical | Always circular | <Why id="arc-circular" /> |
@@ -78,7 +78,7 @@ Images fit inside their box by default in both.
 | `Text` | `TextBlock` |
 | `gap` | `Spacing` |
 | `grow` | `Grid`, with `*` sizes |
-| `alignSelf`, `justifySelf` | `HorizontalAlignment`, `VerticalAlignment` |
+| `justifySelf`, `alignSelf` | `HorizontalAlignment`, `VerticalAlignment` |
 
 | | Avalonia | PortableUI | Why |
 | --- | --- | --- | --- |

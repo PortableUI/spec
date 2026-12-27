@@ -1,0 +1,53 @@
+{
+  "type": "Canvas",
+  "accessibility": {
+    "label": "Tank level",
+    "description": "90%"
+  },
+  "viewBox": {
+    "width": 200,
+    "height": 200
+  },
+  "children": [
+    {
+      "type": "Arc",
+      "stroke": "#e5e7eb",
+      "strokeWidth": 16,
+      "strokeLineCap": "round",
+      "cx": 100,
+      "cy": 100,
+      "r": 80,
+      "startAngle": 135,
+      "sweepAngle": 270
+    },
+    {
+      "type": "Arc",
+      "transition": {
+        "movement": {
+          "type": "spring",
+          "duration": 500,
+          "bounce": 0.15
+        },
+        "delay": 100
+      },
+      "stroke": "#dc2626",
+      "strokeWidth": 16,
+      "strokeLineCap": "round",
+      "cx": 100,
+      "cy": 100,
+      "r": 80,
+      "startAngle": 135,
+      "sweepAngle": 243
+    },
+    {
+      "type": "TextLine",
+      "x": 100,
+      "y": 112,
+      "textAnchor": "middle",
+      "fontSize": 36,
+      "fontWeight": 600,
+      "fill": "#111827",
+      "text": "90%"
+    }
+  ]
+}

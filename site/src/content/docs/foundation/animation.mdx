@@ -17,22 +17,46 @@ An element without a `transition` changes at once. With one, its changes fall in
 - **Movement** covers position, size, points, angles, stroke width, dashes and transforms.
 - **Appearance** covers opacity, colors, gradients and shadows.
 
-An `Easing` is a curve set by four numbers, as in CSS's `cubic-bezier()`. A `Transition` with nothing set gives movement a 400 ms spring without bounce, and
-appearance a 200 ms fade.
+An `Easing` is a curve set by four numbers, as in CSS's `cubic-bezier()`. A `Transition` with nothing set gives movement
+a 400 ms spring without bounce, and appearance a 200 ms fade. With a `duration` of 0, a spring or a tween changes at once.
+
+## Delay
+
+Items can follow each other in, if each has a longer `delay` than the one before.
+
+- **Each value waits by itself,** and only if it is at rest. One that is already moving turns to its new target at once.
+- **A new target during the wait** replaces the old one, and doesn't make the wait longer.
+- **A new target without a `transition`** ends the wait, and the value changes at once.
+- **It also counts for `none`,** for `enter` and `exit`, and with reduced motion.
 
 ## Arrival and removal
 
-`enter` says where an element comes from when it appears, and `exit` where it goes when removed. The scale is about the
-element's center.
+`enter` says where an element comes from when it appears, and `exit` where it goes when removed.
 
 <Definition of={['Offstage']} />
+
+- **They use the element's own `transition`.** `opacity` belongs to appearance, and the rest to movement. An element without
+  one comes and goes at once.
+- **The elements of the first canvas** are there from the start, without entering.
+- **They come on top of the element's own look.** Its `opacity` is multiplied with this one. Its own `transform` comes first, then
+  the scale, and then `x` and `y`, which aren't scaled.
+- **The scale is about the center of the element,** wherever its own `transform` puts that. For a shape, it is the center of
+  [the box that gradients use](/foundation/paint/#units). For an `Image`, a `Canvas` or a container, it is that of the whole
+  element. For a `Group`, it is that of the box around its children, with their transforms.
+- **An element that appears inside another new one** enters too, by its own `enter`. One that is removed with its parent is a
+  part of the parent's exit, and has none of its own.
+- **During its exit,** an element is still in front of the sibling that was before it, and behind the one that was after it. It
+  takes up no space in a layout.
 
 ## Rules
 
 - **Together:** all changes in one update start on the same frame.
+- **Time starts with the update.** An engine may count from a frame next to it instead: the last one if something is moving, and
+  otherwise the next one. With the next one each time, a value would never move for a program that sends a new target on every
+  frame.
 - **Interruption:** a new target starts from the value on screen. A spring keeps its current speed, and a tween starts
-  over.
-- **Same target again:** nothing restarts.
+  over. A spring that takes over from a tween starts without speed.
+- **Same target again:** nothing restarts, even with another `transition`.
 - **Exit:** the engine keeps a picture of the removed element until its exit ends. The picture ignores input and is
   hidden from screen readers.
 - **Reduced motion:** when the system asks for it, movement jumps to its target and appearance still fades. The engine
@@ -41,7 +65,8 @@ element's center.
 ## Spring formula
 
 Engines use the formula rather than stepping frame by frame, so the frame rate can't change the result. With mass 1, a
-starting distance `y₀` from the target, and a starting speed `v₀`, this is the distance after time `t`:
+starting distance `y₀` from the target, and a starting speed `v₀`, this is the distance after time `t`. The distance is the
+value less its target, so it is negative on the way up:
 
 ```text
 ω  = 2π / duration
@@ -51,28 +76,35 @@ b  = (v₀ + ζω·y₀) / ωd
 
 y(t) = e^(−ζωt)
      · (y₀ · cos(ωd·t) + b · sin(ωd·t))
+v(t) = e^(−ζωt)
+     · (v₀ · cos(ωd·t) − (ωd·y₀ + ζω·b) · sin(ωd·t))
 ```
 
-With no bounce, the distance is instead:
+`v(t)` is the speed, which the next spring starts with if this one is interrupted. With no bounce, they are instead:
 
 ```text
 y(t) = e^(−ωt) · (y₀ + (v₀ + ω·y₀) · t)
+v(t) = e^(−ωt) · (v₀ − ω · (v₀ + ω·y₀) · t)
 ```
 
 ## Mixing values
 
 | Value | How it moves |
 | --- | --- |
-| Numbers, positions, angles | Each number separately, with its own speed |
+| Numbers, positions, angles, a `viewBox` | Each number separately, with its own speed |
+| `fontWeight` | Like other numbers, rounded to a whole one |
 | Points | Point by point, if both lists have the same number of points; otherwise jump |
 | Colors | In OKLab, with premultiplied alpha |
 | Gradients | Number by number and stop by stop, if both have the same kind, units and number of stops; otherwise jump |
 | Shadows, dashes | Item by item, if both lists have the same length; otherwise jump |
 | Transforms | Step by step, if both have the same steps in the same order; otherwise jump |
 | Text, path data, a `matrix` and other choices | Jump |
+| A setting that is new or gone, such as a `fill` | Jump, unless it has a default, which it then moves from or to |
 
-A bouncing value can overshoot. If that takes it outside what a property allows, the engine draws the nearest allowed
-value.
+- **A bouncing value can overshoot.** If that takes it outside what a property allows, the engine draws the nearest allowed
+  value. The motion itself goes on as if there were no limit, also when a new target interrupts it.
+- **A percentage** moves like the number it stands for. When the size of its canvas changes, that number is counted from the
+  canvas's new size at once, even if the canvas itself is still moving there.
 
 A clip animates by its own `transition`, not by that of the element it belongs to.
 
@@ -80,5 +112,6 @@ A clip animates by its own `transition`, not by that of the element it belongs t
 
 <Decision id="timing-groups" />
 <Decision id="animate-by-default" />
+<Decision id="first-enter" />
 <Decision id="exit-return" />
 <Decision id="shaders" />

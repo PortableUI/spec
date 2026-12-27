@@ -1,0 +1,18 @@
+{
+  "description": "Limits hold for containers and text, and the lower one wins",
+  "width": 200,
+  "element": {"type": "Column", "alignItems": "start", "children": [
+    {"type": "Box", "minWidth": 50, "minHeight": 30},
+    {"type": "Box", "maxWidth": 40, "maxHeight": 10, "child": {"type": "Rectangle", "width": 60, "height": 20}},
+    {"type": "Text", "text": "xx xx xx", "maxWidth": 40, "minHeight": 80},
+    {"type": "Box", "minWidth": 80, "maxWidth": 60}
+  ]},
+  "places": {
+    "": [0, 0, 200, 120],
+    "/children/0": [0, 0, 50, 30],
+    "/children/1": [0, 30, 40, 10],
+    "/children/1/child": [0, 30, 60, 20],
+    "/children/2": [0, 40, 40, 80],
+    "/children/3": [0, 120, 80, 0]
+  }
+}

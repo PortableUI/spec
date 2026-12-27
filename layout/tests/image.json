@@ -1,0 +1,16 @@
+{
+  "description": "An Image stretches, but keeps the size it sets",
+  "width": 200,
+  "height": 100,
+  "element": {"type": "Row", "gap": 10, "children": [
+    {"type": "Image", "source": "cat.png", "width": 40},
+    {"type": "Image", "source": "cat.png", "width": 40, "height": 30},
+    {"type": "Image", "source": "cat.png", "grow": 1}
+  ]},
+  "places": {
+    "": [0, 0, 200, 100],
+    "/children/0": [0, 0, 40, 100],
+    "/children/1": [50, 0, 40, 30],
+    "/children/2": [100, 0, 100, 100]
+  }
+}

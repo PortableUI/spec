@@ -93,12 +93,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -241,12 +243,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -437,12 +441,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -646,12 +652,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -864,12 +872,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -948,12 +958,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1057,12 +1069,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1390,12 +1404,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1541,12 +1557,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1680,12 +1698,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1819,12 +1839,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1972,12 +1994,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -2165,12 +2189,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -2239,7 +2265,7 @@
         },
         "text": {
           "type": "string",
-          "description": "Line breaks count as spaces."
+          "description": "Every space counts. A line break is one."
         }
       },
       "required": [
@@ -2471,7 +2497,7 @@
         "delay": {
           "$ref": "#/$defs/Duration",
           "default": 0,
-          "description": "Wait before starting from rest."
+          "description": "How long a value at rest waits first."
         }
       },
       "additionalProperties": false,

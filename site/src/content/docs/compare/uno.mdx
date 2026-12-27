@@ -13,7 +13,7 @@ there is no simple arc.
 ## Names
 
 `Rectangle`, `Ellipse`, `Line`, `Polyline`, `Polygon` and `Path` are the same in both. So are `Fill`, `Stroke`,
-`StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `Points`, `Data` and `FillRule`, apart from
+`StrokeLineJoin`, `StrokeMiterLimit`, `StrokeDashArray`, `StrokeDashOffset`, `X1` to `Y2`, `Points`, `Data` and `FillRule`, apart from
 the first capital.
 
 | PortableUI | Uno |
@@ -38,7 +38,7 @@ the first capital.
 
 | | Uno | PortableUI | Why |
 | --- | --- | --- | --- |
-| Placing a shape in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `cx` or `x1` | <Why id="points" /> |
+| Placing a rectangle or an ellipse in a `Canvas` | `Canvas.Left` and `Top`, for the box around it | Its own numbers, such as `x` or `cx` | <Why id="points" /> |
 | Sizes in a `Canvas` | Numbers | Numbers or percentages | <Why id="percentages" /> |
 | Arc | End point, size, a large-arc flag and a direction | Center, start and sweep | <Why id="arc-animates" /> |
 | Rounded corners | `RadiusX` and `RadiusY`, for all corners | One radius, or one for each corner | <Why id="corners" /> |
@@ -74,11 +74,11 @@ A stroke is 1 wide by default in both, and neither fills a shape until you ask.
 | `Text` | `TextBlock` |
 | `gap` | `Spacing` |
 | `grow` | `Grid`, with `*` sizes |
-| `alignSelf`, `justifySelf` | `HorizontalAlignment`, `VerticalAlignment` |
+| `justifySelf`, `alignSelf` | `HorizontalAlignment`, `VerticalAlignment` |
 
 | | Uno | PortableUI | Why |
 | --- | --- | --- | --- |
-| Shadows | Not a setting of a panel | On every container | <Why id="look" /> |
+| Shadows | A `ThemeShadow`, whose look the platform decides | On every container | <Why id="look" /> |
 | Margins | On every element | None | <Why id="margin" /> |
 | Settings a parent reads | Attached properties, such as `Grid.Row` | Plain settings on the child | <Why id="placement" /> |
 | Spreading children out | None on `StackPanel` | `justifyContent` | <Why id="spreading" /> |
