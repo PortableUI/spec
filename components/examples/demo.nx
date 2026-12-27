@@ -363,7 +363,7 @@ component <Swatch extends UIElement
   state { interaction: Interaction = <Interaction /> }
 
   <PressArea ...props
-    label={choice.label} role=radio checked={checked} onTapped=<Swatch.Chosen choice={choice} />
+    label={choice.label} role=radio onTapped=<Swatch.Chosen choice={choice} />
     onInteractionChanged=<State.Update interaction={action.interaction} />
   >
     <ZStack width=36 height=36>

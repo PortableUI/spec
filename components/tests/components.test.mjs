@@ -278,3 +278,19 @@ test('sizes are as JSON writes them', () => {
   const { x1, y1, x2, y2 } = canvas.children[0];
   assert.deepEqual([x1, y1, x2, y2], ['-20%', '0%', -3, 7]);
 });
+
+test('what is set on a component reaches the right element, and only that one', () => {
+  const file = 'components/tests/passing-on.nx';
+  const all = inside(toElement(startProgram(compile(file), file, { root: 'PassingOn' }).mirror));
+  const dimmed = all.filter((e) => e.opacity === 0.7);
+  assert.deepEqual(dimmed.map((e) => e.type), ['PressArea', 'PressArea', 'Box', 'FocusGroup', 'DragArea', 'ZStack', 'Popup']);
+  for (const e of dimmed) {
+    assert.deepEqual([e.grow, e.columnSpan], [2, 3]);
+  }
+  // Where the outermost element isn't what a screen reader reads, the description goes to the one that is.
+  const described = all.filter((e) => e.accessibility?.description === 'More');
+  assert.deepEqual(described.map((e) => e.type), ['PressArea', 'PressArea', 'TextInput', 'FocusGroup', 'DragArea', 'PressArea', 'Popup']);
+  // A dialog has a way to appear, unless it is given another.
+  assert.equal(all.find((e) => e.type === 'Popup').enter.opacity, 0.5);
+  assert.ok(all.some((e) => e.text === 'Mine: Plain'));
+});

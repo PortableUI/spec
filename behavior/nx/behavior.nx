@@ -48,9 +48,9 @@ export type RangeValue = {
   text?: string     /// What to say in place of the number, such as "20 dollars".
 }
 
-/// How far across and down.
+/// A place, or how far something moved, in plain numbers.
 export type Offset = {
-  x: Coordinate  /// To the right.
+  x: Coordinate  /// Across, to the right.
   y: Coordinate  /// Down.
 }
 

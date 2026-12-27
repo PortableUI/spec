@@ -102,8 +102,11 @@ For NX (0.15.0):
 
 - **No way to get the first item of a list,** so `Select` can't work out the label of the chosen option as one string. It
   gives its template a list of labels instead.
+- **An optional template can't be passed on.** `template` has a default, so that it can be used as a tag, and NX then refuses a
+  value that may be missing. A component with a `look?: ButtonTemplate` writes `template={look ?? env.buttonTemplate}`.
 - **`...props` can go on only one element,** the outermost, when what is inside takes the same settings. On both, `opacity` and
-  `transform` would count twice. So `TextField` and `Select` name what they pass to the element inside.
+  `transform` would count twice. So `TextField` and `Select` name what they pass to the element inside, such as
+  `accessibility`.
 
 ## What it doesn't do
 

@@ -79,9 +79,6 @@ export function generateSchema(part) {
     if (element) {
       const [union, unionCase] = element[1].split('.');
       const fields = [...element[2].matchAll(/(\w+)=(\S+)/g)].map(([, name, value]) => [name, defaultValue(value)]);
-      if (element[1] === 'Paint.color') {
-        return fields[0][1];
-      }
       const isCase = declarations.get(union)?.kind === 'union';
       return { ...(isCase ? { type: unionCase } : {}), ...Object.fromEntries(fields) };
     }

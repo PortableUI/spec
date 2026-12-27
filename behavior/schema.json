@@ -2216,7 +2216,7 @@
       "properties": {
         "x": {
           "$ref": "#/$defs/Coordinate",
-          "description": "To the right."
+          "description": "Across, to the right."
         },
         "y": {
           "$ref": "#/$defs/Coordinate",
@@ -2228,7 +2228,7 @@
         "y"
       ],
       "additionalProperties": false,
-      "description": "How far across and down."
+      "description": "A place, or how far something moved, in plain numbers."
     },
     "Offstage": {
       "type": "object",

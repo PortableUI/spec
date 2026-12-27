@@ -10,7 +10,7 @@ component <TextButton extends UIElement
   state { at: Interaction = <Interaction /> }
 
   <PressArea ...props
-    label={label} onTapped=<TextButton.Tapped />
+    onTapped=<TextButton.Tapped />
     onInteractionChanged=<State.Update at={action.interaction} />
   >
     <Box

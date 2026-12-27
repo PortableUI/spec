@@ -1,0 +1,24 @@
+// The same settings on every component, and a button with a template of its own.
+import "../../foundation/nx/foundation.nx"
+import "../../layout/nx/layout.nx"
+import "../../behavior/nx/behavior.nx"
+import "../nx/components.nx"
+
+let options: Option+ = <Option value="a" label="A" />
+let more = <Accessibility description="More" />
+
+let <Mine label: string />: UIElement = <Text>{"Mine: " + label}</Text>
+
+export component <PassingOn /> = {
+  <Column>
+    <Button opacity=0.7 grow=2 columnSpan=3 accessibility={more}>Go</Button>
+    <Switch label="On" checked=true opacity=0.7 grow=2 columnSpan=3 accessibility={more} />
+    <TextField label="Name" value="" opacity=0.7 grow=2 columnSpan=3 accessibility={more} />
+    <RadioGroup label="Size" value="a" options={options} opacity=0.7 grow=2 columnSpan=3 accessibility={more} />
+    <Slider label="Volume" value=1 opacity=0.7 grow=2 columnSpan=3 accessibility={more} />
+    <Select label="Crust" value="a" options={options} opacity=0.7 grow=2 columnSpan=3 accessibility={more} />
+    <Dialog title="Sure?" opacity=0.7 grow=2 columnSpan=3 accessibility={more} enter=<Offstage opacity=0.5 />>
+      <Button template={Mine}>Plain</Button>
+    </Dialog>
+  </Column>
+}

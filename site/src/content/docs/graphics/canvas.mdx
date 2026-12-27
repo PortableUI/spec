@@ -38,7 +38,8 @@ wider, so one chart fits any space:
 
 <Examples of={{ 'One chart, at two widths': 'canvas-widths' }} />
 
-JSON has the percentage as text, such as `"50%"`. NX has it without the quotes, as in `width=50%`.
+JSON has the percentage as text, such as `"50%"`. NX has it without the quotes, as in
+`width=50%`. One that is worked out is `width={<CanvasLength.percent value={part * 100} />}`.
 
 | Setting | A percentage of |
 | --- | --- |

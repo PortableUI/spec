@@ -61,7 +61,7 @@ component <Swatch extends UIElement
   state { interaction: Interaction = <Interaction /> }
 
   <PressArea ...props
-    label={label} onTapped=<Swatch.Tapped />
+    onTapped=<Swatch.Tapped />
     onInteractionChanged=<State.Update interaction={action.interaction} />
   >
     <FocusRing visible={interaction.focused} cornerRadius=16>

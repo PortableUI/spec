@@ -64,7 +64,7 @@ export environment switchTemplate: SwitchTemplate = {PortableSwitch}
 /// Turns something on or off at once.
 export component <Switch extends UIElement
   label: string                                    /// Its name for a screen reader. It isn't shown.
-  checked: boolean                                 /// Whether it is on. Pressing asks to change it.
+  checked: boolean                                 /// Whether it is on. Pressing asks, and only the app changes it.
   enabled: boolean = true                          /// False can't be pressed.
   template: SwitchTemplate = {env.switchTemplate}  /// Draws this one, in place of the usual look.
   emits { CheckedChanged { checked: boolean } }
@@ -97,7 +97,7 @@ let lineOfText(): float64 = { env.text.label.size * env.text.label.lineHeight }
 /// A line of text to fill in, or several.
 export component <TextField extends UIElement
   label: string                                          /// Its name for a screen reader. It isn't shown.
-  value: string                                          /// The text. Typing shows at once, and asks to change this.
+  value: string                                          /// The text. Typing shows at once, and asks the app for this.
   placeholder?: string                                   /// Shown while there is no text.
   kind: InputKind = text                                 /// What is typed.
   maxLength?: int where >= 1                             /// The most that can be typed. An emoji counts as 2 or more.
@@ -113,11 +113,11 @@ export component <TextField extends UIElement
 /> = {
   state { focused: boolean = false }
 
-  <Box ...props>
+  <Box ...props accessibility={}>
     <template ...props focused={focused}>
       <TextInput
-        label={label} value={value} placeholder={placeholder} kind={kind} maxLength={maxLength}
-        multiline={multiline} enabled={enabled} readOnly={readOnly} invalid={invalid}
+        accessibility={accessibility} label={label} value={value} placeholder={placeholder} kind={kind}
+        maxLength={maxLength} multiline={multiline} enabled={enabled} readOnly={readOnly} invalid={invalid}
         paddingHorizontal={env.control.medium.paddingHorizontal - env.borderWidth.thin}
         paddingVertical={(env.control.medium.height - lineOfText()) / 2 - env.borderWidth.thin}
         fontSize={env.text.label.size} lineHeight={env.text.label.lineHeight}
@@ -298,9 +298,9 @@ export component <Select extends UIElement
 /> = {
   state { open: boolean = false interaction: Interaction = <Interaction /> }
 
-  <ZStack ...props>
+  <ZStack ...props accessibility={}>
     <PressArea
-      label={label} role=comboBox expanded={open} enabled={enabled}
+      accessibility={accessibility} label={label} role=comboBox expanded={open} enabled={enabled}
       onTapped=<State.Update open={!open} />
       onInteractionChanged=<State.Update interaction={action.interaction} />
     >
@@ -352,7 +352,7 @@ export component <Dialog extends UIElement
 /> = {
   <Popup ...props
     label={title} placement=window modal=true backdrop={paint(env.control.backdrop)} width=420
-    enter=<Offstage opacity=0 scale=0.95 /> transition=<Transition />
+    enter={enter ?? <Offstage opacity=0 scale=0.95 />} transition={transition ?? <Transition />}
     onDismissRequested=<Dialog.DismissRequested />
   >
     <template title={title}>{children}</template>

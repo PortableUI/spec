@@ -10,7 +10,7 @@ component <Size extends UIElement
   state { at: Interaction = <Interaction /> }
 
   <PressArea ...props
-    label={name} role=radio checked={checked} grow=1
+    label={name} role=radio grow=1
     onTapped=<Size.Chosen name={name} />
     onInteractionChanged=<State.Update at={action.interaction} />
   >

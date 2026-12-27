@@ -75,7 +75,7 @@ let percent(part: float64): string = { math.round(part * 100) + "%" }
 
 /// Something to press that doesn't listen to how someone interacts with it.
 component <Plain extends UIElement content label: string /> = {
-  <PressArea ...props label={label}><Box padding=8><Text>{label}</Text></Box></PressArea>
+  <PressArea ...props><Box padding=8><Text>{label}</Text></Box></PressArea>
 }
 
 component <Volume extends UIElement /> = {
