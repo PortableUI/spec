@@ -87,14 +87,14 @@ layout, and that one `SkiaShape` type covers them all.
 | `"auto"`, `"1fr"` | `Auto`, `*` |
 | `columnSpan`, `rowSpan` | `Grid.ColumnSpan`, `Grid.RowSpan` |
 | `Text` | `SkiaLabel` |
-| `gap` | `Spacing` |
-| `alignSelf`, `justifySelf` | `HorizontalOptions`, `VerticalOptions` |
+| `gap` | `Spacing`, and in a grid `ColumnSpacing` and `RowSpacing` |
+| `justifySelf`, `alignSelf` | `HorizontalOptions`, `VerticalOptions` |
 
 | | DrawnUI | PortableUI | Why |
 | --- | --- | --- | --- |
 | Border, corners and shadows | On a `SkiaShape` around the content | On every container | <Why id="look" /> |
 | Content past rounded corners | Always cut off | Only with `clipToBounds` | <Why id="bounds" /> |
-| `gap` by default | 8 | 0 | <Why id="no-gap" /> |
+| `gap` by default | 8, or 1 in a grid | 0 | <Why id="no-gap" /> |
 | Alignment by default | Start, on most controls | `stretch` | <Why id="stretch" /> |
 | Margins | On every control | None | <Why id="margin" /> |
 | A child's cell in a grid | `Grid.Row` and `Grid.Column`, counted from 0 | In order, or by `GridRow` | <Why id="cells" /> |

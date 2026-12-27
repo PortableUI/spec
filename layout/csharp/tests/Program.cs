@@ -40,7 +40,7 @@ static string? Run(JsonElement test)
 {
     JsonElement element = test.GetProperty("element");
     LayoutNode root = Reader.Read(element);
-    Layout(root, test);
+    root.Layout(Width(test), Height(test));
     Dictionary<string, double[]> places = [];
     Collect(element, root, "", 0, 0);
     foreach (JsonProperty expected in test.GetProperty("places").EnumerateObject())
@@ -64,16 +64,15 @@ static string? Run(JsonElement test)
     }
 }
 
-static void Layout(LayoutNode root, JsonElement test) => root.Layout(
-    test.GetProperty("width").GetDouble(),
-    test.TryGetProperty("height", out JsonElement height) ? height.GetDouble() : null);
+static double Width(JsonElement test) => test.GetProperty("width").GetDouble();
+static double? Height(JsonElement test) => test.TryGetProperty("height", out JsonElement height) ? height.GetDouble() : null;
 
-// Changes a layout again and again. Each time, it has to come out as if it had been like that from the start.
+// Changes a layout and its space again and again. Each time, it has to come out as if it had been like that from the start.
 static string? RunChanges(JsonElement test, Random random)
 {
     JsonElement element = test.GetProperty("element");
     LayoutNode kept = Reader.Read(element);
-    Layout(kept, test);
+    kept.Layout(Width(test), Height(test));
     List<int> seeds = [];
     for (int i = 0; i < 8; i++)
     {
@@ -81,8 +80,10 @@ static string? RunChanges(JsonElement test, Random random)
         Change.Once(kept, new Random(seeds[i]));
         LayoutNode fresh = Reader.Read(element);
         seeds.ForEach(seed => Change.Once(fresh, new Random(seed)));
-        Layout(kept, test);
-        Layout(fresh, test);
+        double width = random.Next(3) == 0 ? random.Next(50, 400) : Width(test);
+        double? height = random.Next(3) == 0 ? random.Next(50, 400) : Height(test);
+        kept.Layout(width, height);
+        fresh.Layout(width, height);
         if (Difference(kept, fresh, "") is { } difference)
         {
             return $"after {i + 1} changes, {difference}\n{test}";

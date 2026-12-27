@@ -1,4 +1,4 @@
-use crate::grid::{is_flexible, Cell, Cells, Need, Tracks};
+use crate::grid::{is_flexible, Cell, Cells, Need, Tracks, LIMIT};
 use crate::tree::{Id, Node};
 use crate::{Alignment, Element, JustifyContent, Kind, Measure};
 use std::ops::Range;
@@ -12,9 +12,10 @@ pub(crate) struct Pass<'a> {
 impl Pass<'_> {
     pub fn layout(&mut self, root: Id, width: f64, height: Option<f64>) {
         self.refresh(root);
+        let place = &mut self.node(root).place;
+        (place.x, place.y) = (0.0, 0.0); // It may have had a place in a parent before.
         let e = self.e(root);
-        let width =
-            if e.stretches_across() { e.limit_width(width.max(e.across() * 2.0)) } else { self.natural_width(root) };
+        let width = if e.stretches_across() { e.limit_width(width) } else { self.natural_width(root) };
         self.set_width(root, width);
         let height = match height {
             Some(height) if self.e(root).stretches_down() => self.e(root).limit_height(height),
@@ -92,8 +93,7 @@ impl Pass<'_> {
             return natural;
         }
         let content = self.content_width(id, false);
-        let e = self.e(id);
-        let natural = e.limit_width(content).max(e.across() * 2.0);
+        let natural = self.e(id).limit_width(content);
         self.node(id).natural = Some(natural);
         natural
     }
@@ -104,8 +104,7 @@ impl Pass<'_> {
             return least;
         }
         let content = self.content_width(id, true);
-        let e = self.e(id);
-        let least = e.limit_width(content).max(e.across() * 2.0);
+        let least = self.e(id).limit_width(content);
         self.node(id).least = Some(least);
         least
     }
@@ -146,10 +145,10 @@ impl Pass<'_> {
         across * 2.0 + if along { sum + gap * count.saturating_sub(1) as f64 } else { most }
     }
 
-    /// The narrowest that a row makes it.
+    /// The narrowest that a row makes it. A canvas keeps its size, like the shapes in it.
     fn floor(&mut self, id: Id) -> f64 {
         let e = self.e(id);
-        if !e.is_layout() || e.width.is_some() {
+        if !e.is_layout() || e.kind == Kind::Canvas || e.width.is_some() {
             return self.natural_width(id);
         }
         let across = e.across();
@@ -163,6 +162,7 @@ impl Pass<'_> {
 
     fn set_width(&mut self, id: Id, width: f64) {
         let node = self.node(id);
+        let width = exactly(node.natural, exactly(node.least, width));
         if node.spread && width == node.place.width {
             return;
         }
@@ -214,7 +214,7 @@ impl Pass<'_> {
     fn set_width_in(&mut self, id: Id, space: f64, alignment: Alignment) {
         let e = self.e(id);
         let width = if alignment == Alignment::Stretch && e.stretches_across() {
-            e.limit_width(space.max(e.across() * 2.0))
+            e.limit_width(space)
         } else {
             let natural = self.natural_width(id);
             if natural <= space {
@@ -255,16 +255,17 @@ impl Pass<'_> {
             node.open = node.element.resizes() && node.element.grow > 0.0;
             total += if node.open { node.element.grow } else { 0.0 };
         }
-        // With a total below 1, some of the space stays free, so that `grow` can change smoothly from 0.
-        let mut left = free.max(0.0) * total.min(1.0);
+        let space = free.max(0.0);
+        let mut left = space;
         while total > 0.0 {
-            let share = left / total;
+            // With a total below 1, some of the space stays free, so that `grow` can change smoothly from 0.
+            let given = left.min(space * total);
             let mut is_full = false;
             for i in line.clone() {
                 let child = self.child(parent, i);
                 let node = self.node(child);
                 if node.open {
-                    node.wanted = node.size + share * node.element.grow;
+                    node.wanted = node.size + given * (node.element.grow / total);
                     let limited = if across {
                         node.element.limit_width(node.wanted)
                     } else {
@@ -297,7 +298,7 @@ impl Pass<'_> {
             total += if open { inside(node) } else { 0.0 };
         }
         while total > 0.0 {
-            let part = left / total;
+            let missing = left;
             let mut is_stuck = false;
             for i in line.clone() {
                 let child = self.child(row, i);
@@ -305,7 +306,7 @@ impl Pass<'_> {
                     let floor = self.floor(child);
                     let node = self.node(child);
                     let natural = node.natural.unwrap();
-                    node.wanted = natural - part * inside(node);
+                    node.wanted = natural - missing * (inside(node) / total);
                     if node.wanted < floor {
                         (is_stuck, node.open) = (true, false);
                         node.size = floor;
@@ -363,8 +364,7 @@ impl Pass<'_> {
             return height;
         }
         let content = self.content_height(id);
-        let e = self.e(id);
-        let height = e.limit_height(content).max(e.down() * 2.0);
+        let height = self.e(id).limit_height(content);
         self.node(id).needed_height = Some(height);
         height
     }
@@ -503,7 +503,7 @@ impl Pass<'_> {
     fn align_down(&mut self, id: Id, alignment: Alignment, space: f64) -> f64 {
         let e = self.e(id);
         let height = if alignment == Alignment::Stretch && e.stretches_down() {
-            e.limit_height(space.max(e.down() * 2.0))
+            e.limit_height(space)
         } else {
             self.natural_height(id)
         };
@@ -541,7 +541,7 @@ impl Pass<'_> {
         self.baseline(id)
     }
 
-    /// From the top to the first line of text, or to the bottom where there is no text.
+    /// From the top to the first line of a text, to that of a container's first child, or else to the bottom edge.
     fn baseline(&mut self, id: Id) -> f64 {
         let node = self.node(id);
         node.baseline_used = true;
@@ -571,7 +571,9 @@ impl Pass<'_> {
         let smallest = if flexible { e.min_column_width.unwrap() } else { 0.0 };
         // How many equal columns fit, but at least one.
         let count = match space {
-            Some(space) if flexible => ((space + between) / (smallest + between) + 1e-6).floor().max(1.0) as usize,
+            Some(space) if flexible => {
+                ((space + between) / (smallest + between) + 1e-6).floor().clamp(1.0, LIMIT as f64) as usize
+            }
             _ => 1,
         };
         let known = self.node(id).cells.take();
@@ -593,11 +595,12 @@ impl Pass<'_> {
     /// The heights of a grid's rows, with what their children need, in a space if that is known.
     fn row_tracks(&mut self, id: Id, space: Option<f64>) -> Tracks {
         let cells = self.node(id).cells.take().unwrap();
+        let lines = self.baselines(id, &cells);
         let mut needs = Vec::with_capacity(cells.all.len());
         for cell in &cells.all {
             let mut needed = self.natural_height(cell.id);
             if self.hangs(id, cell) {
-                needed += self.hang(id, &cells, cell.row) - self.settled_baseline(cell.id);
+                needed += lines[cell.row] - self.settled_baseline(cell.id);
             }
             needs.push(Need { at: cell.row, span: cell.row_span, natural: needed, least: needed });
         }
@@ -615,15 +618,15 @@ impl Pass<'_> {
         self.alignment_in(grid, cell) == Alignment::Baseline
     }
 
-    /// How far below the top of a grid's row its baseline is.
-    fn hang(&mut self, grid: Id, cells: &Cells, row: usize) -> f64 {
-        let mut most = 0.0f64;
-        for cell in cells.all.iter().filter(|cell| cell.row == row) {
+    /// How far below the top of each of a grid's rows its baseline is.
+    fn baselines(&mut self, grid: Id, cells: &Cells) -> Vec<f64> {
+        let mut lines = vec![0.0f64; cells.rows.len()];
+        for cell in &cells.all {
             if self.hangs(grid, cell) {
-                most = most.max(self.settled_baseline(cell.id));
+                lines[cell.row] = lines[cell.row].max(self.settled_baseline(cell.id));
             }
         }
-        most
+        lines
     }
 
     /// Places a grid's children in their cells, at the heights its rows get in a space.
@@ -631,6 +634,8 @@ impl Pass<'_> {
         let heights = self.row_tracks(id, Some(space)).within(space);
         let node = self.node(id);
         let cells = node.cells.take().unwrap();
+        let lines = self.baselines(id, &cells);
+        let node = self.node(id);
         let widths = std::mem::take(&mut node.widths);
         let e = &node.element;
         let (across, down, justify_items) = (e.across(), e.down(), e.justify_items);
@@ -643,11 +648,7 @@ impl Pass<'_> {
         for cell in &cells.all {
             let tall = covering(&heights, between_rows, cell.row, cell.row_span);
             let used = self.align_down(cell.id, self.alignment_in(id, cell), tall);
-            let y = if self.hangs(id, cell) {
-                self.hang(id, &cells, cell.row) - self.settled_baseline(cell.id)
-            } else {
-                used
-            };
+            let y = if self.hangs(id, cell) { lines[cell.row] - self.settled_baseline(cell.id) } else { used };
             let wide = covering(&widths, between_columns, cell.column, cell.column_span);
             let node = self.node(cell.id);
             let alignment = node.element.justify_self.unwrap_or(justify_items);
@@ -661,6 +662,12 @@ impl Pass<'_> {
         let node = self.node(id);
         (node.cells, node.widths) = (Some(cells), widths);
     }
+}
+
+/// What an element asked for, if the width is that but for a rounding error. A text that gets a hair less would need
+/// another line.
+fn exactly(asked: Option<f64>, width: f64) -> f64 {
+    asked.filter(|asked| (width - asked).abs() < 1e-6).unwrap_or(width)
 }
 
 fn offset(alignment: Alignment, free: f64) -> f64 {

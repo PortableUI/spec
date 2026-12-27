@@ -41,3 +41,27 @@ test('a password is on one line, because only that hides it', () => {
   const html = elementHtml({ type: 'TextInput', label: 'Password', value: '', kind: 'password', multiline: true }, 'a');
   assert.match(html, /^<input [^>]*type="password"/);
 });
+
+test('a screen reader gets the label of any element, and skips what is hidden or a picture without one', () => {
+  const dot: any = { type: 'Circle', r: 4 };
+  const html = elementHtml(
+    {
+      type: 'Row', accessibility: { label: 'Status', description: 'Now' },
+      children: [
+        dot,
+        { ...dot, accessibility: { label: 'Online' } },
+        { type: 'Image', source: 'cat.png', accessibility: { label: 'A cat' } },
+        { type: 'Image', source: 'cat.png' },
+        { type: 'Text', text: '12', accessibility: { label: 'Twelve messages' } },
+        { type: 'Text', text: '|', accessibility: { hidden: true } }
+      ]
+    },
+    'test'
+  );
+  assert.match(html, /^<div role="group" aria-label="Status: Now"/);
+  assert.equal(html.match(/<svg[^>]*aria-hidden="true"/g)?.length, 2);
+  assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="Online"/);
+  assert.match(html, /<svg role="img" aria-label="A cat"/);
+  assert.match(html, /<div role="img" aria-label="Twelve messages"/);
+  assert.match(html, /<div aria-hidden="true"[^>]*>\|</);
+});

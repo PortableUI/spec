@@ -1,0 +1,13 @@
+{
+  "description": "A word is broken inside where the text gets less than its longest word, which an aligned one doesn't",
+  "width": 50,
+  "element": {"type": "Column", "children": [
+    {"type": "Text", "text": "xx xxxxxxxxxxxxxx xx"},
+    {"type": "Text", "text": "xxxxxxxx", "alignSelf": "start"}
+  ]},
+  "places": {
+    "": [0, 0, 50, 120],
+    "/children/0": [0, 0, 50, 96],
+    "/children/1": [0, 96, 64, 24]
+  }
+}

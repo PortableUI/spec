@@ -171,8 +171,8 @@ export abstract external component <UIElement
   grow: float64 where finite && >= 0.0 = 0  /// Its share of the space left over in a Row or Column.
   alignSelf?: Alignment                     /// Its own alignment, in place of the parent's alignItems.
   justifySelf?: Alignment                   /// The same for justifyItems, in a Box, ZStack or Grid.
-  columnSpan: int where >= 1 = 1            /// How many columns it covers in a Grid.
-  rowSpan: int where >= 1 = 1               /// How many rows it covers in a Grid.
+  columnSpan: int where in 1..=1000 = 1     /// How many columns it covers in a Grid.
+  rowSpan: int where in 1..=1000 = 1        /// How many rows it covers in a Grid.
 />
 
 /// An element whose size can follow from what is in it.

@@ -29,7 +29,8 @@ numbers.
 - **The space is added to the child's own size.** To give children equal widths whatever is in them, also set
   `width=0`.
 - **Numbers that add up to less than 1** leave part of the space free. `grow=0.5` alone takes half of it. This is CSS's
-  rule, and it lets `grow` change smoothly from 0.
+  rule, and it lets `grow` change smoothly from 0. It also holds for the children that are left after another one reaches its
+  `maxWidth`.
 - **A shape, a `Group` or a `TextLine`** keeps its size, so `grow` does nothing on it. For a bar that grows, use a `Box`.
 
 ## Shapes in a layout

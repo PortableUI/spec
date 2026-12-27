@@ -136,6 +136,7 @@ pub struct TestText {
     pub text: String,
     font_size: f64,
     line_height: f64,
+    max_lines: usize,
     wraps: bool,
 }
 
@@ -145,23 +146,53 @@ impl TestText {
             text: e["text"].as_str().unwrap().to_string(),
             font_size: e["fontSize"].as_f64().unwrap_or(16.0),
             line_height: e["lineHeight"].as_f64().unwrap_or(1.5),
+            max_lines: e["maxLines"].as_u64().map_or(usize::MAX, |lines| lines as usize),
             wraps: e["type"] == "Text",
         }
     }
 
-    fn measure(&self, width: f64) -> Size {
-        let (mut used, mut most, mut lines) = (0.0, 0.0f64, 1.0);
-        for word in self.text.split(' ') {
-            let size = word.chars().count() as f64 * self.font_size / 2.0;
-            let mut before = if used > 0.0 { used + self.font_size / 2.0 } else { 0.0 };
-            if self.wraps && before > 0.0 && before + size > width {
-                lines += 1.0;
-                before = 0.0;
-            }
-            used = before + size;
-            most = most.max(used);
+    fn letter(&self) -> f64 {
+        self.font_size / 2.0
+    }
+
+    /// The number of letters of each word, between line breaks that are in the text.
+    fn paragraphs(&self) -> Vec<Vec<usize>> {
+        let words = |text: &str| text.split(' ').map(|word| word.chars().count()).collect();
+        if self.wraps {
+            self.text.split('\n').map(words).collect()
+        } else {
+            vec![words(&self.text.replace('\n', " "))]
         }
-        Size { width: most, height: lines * self.font_size * self.line_height }
+    }
+
+    fn measure(&self, width: f64) -> Size {
+        let fits = |letters: usize| !self.wraps || letters as f64 * self.letter() <= width;
+        // How many letters each line has.
+        let mut lines = Vec::new();
+        for words in self.paragraphs() {
+            let mut used = 0;
+            for (i, word) in words.into_iter().enumerate() {
+                if i > 0 && fits(used + 1 + word) {
+                    used += 1 + word;
+                    continue;
+                }
+                if i > 0 {
+                    lines.push(used);
+                }
+                // A word that is too long for a whole line is broken inside, but no line is empty.
+                used = word;
+                while used > 1 && !fits(used) {
+                    let most = ((width / self.letter()).floor() as usize).max(1);
+                    lines.push(most);
+                    used -= most;
+                }
+            }
+            lines.push(used);
+        }
+        Size {
+            width: *lines.iter().max().unwrap() as f64 * self.letter(),
+            height: lines.len().min(self.max_lines) as f64 * self.font_size * self.line_height,
+        }
     }
 }
 
@@ -176,7 +207,7 @@ impl Measure for TestTexts {
 
     fn least_width(&mut self, id: Id) -> f64 {
         let text = &self.0[&id];
-        text.text.split(' ').map(|word| word.chars().count()).max().unwrap() as f64 * text.font_size / 2.0
+        text.paragraphs().into_iter().flatten().max().unwrap() as f64 * text.letter()
     }
 
     fn baseline(&mut self, id: Id, _width: f64) -> Option<f64> {

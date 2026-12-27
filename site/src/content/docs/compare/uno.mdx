@@ -74,11 +74,11 @@ A stroke is 1 wide by default in both, and neither fills a shape until you ask.
 | `Text` | `TextBlock` |
 | `gap` | `Spacing` |
 | `grow` | `Grid`, with `*` sizes |
-| `alignSelf`, `justifySelf` | `HorizontalAlignment`, `VerticalAlignment` |
+| `justifySelf`, `alignSelf` | `HorizontalAlignment`, `VerticalAlignment` |
 
 | | Uno | PortableUI | Why |
 | --- | --- | --- | --- |
-| Shadows | Not a setting of a panel | On every container | <Why id="look" /> |
+| Shadows | A `ThemeShadow`, whose look the platform decides | On every container | <Why id="look" /> |
 | Margins | On every element | None | <Why id="margin" /> |
 | Settings a parent reads | Attached properties, such as `Grid.Row` | Plain settings on the child | <Why id="placement" /> |
 | Spreading children out | None on `StackPanel` | `justifyContent` | <Why id="spreading" /> |

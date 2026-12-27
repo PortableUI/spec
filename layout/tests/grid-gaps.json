@@ -1,0 +1,15 @@
+{
+  "description": "The gaps between columns and between rows can differ",
+  "width": 200,
+  "element": {"type": "Grid", "gap": 10, "rowGap": 4, "columns": ["1fr", "1fr"], "children": [
+    {"type": "Rectangle", "width": 10, "height": 10},
+    {"type": "Rectangle", "width": 20, "height": 20},
+    {"type": "Rectangle", "width": 30, "height": 30, "columnSpan": 2}
+  ]},
+  "places": {
+    "": [0, 0, 200, 54],
+    "/children/0": [0, 0, 10, 10],
+    "/children/1": [105, 0, 20, 20],
+    "/children/2": [0, 24, 30, 30]
+  }
+}

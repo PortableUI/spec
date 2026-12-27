@@ -16,6 +16,8 @@ These are the known limits of what it draws:
 - **A gradient on a `Path` or a `TextLine`** uses the box that the browser finds. There, a linear one is slanted in a wide box, and
   a level line isn't drawn.
 - **A `Path`** can't be placed in a layout.
+- **The `transform` of a `GridRow`** isn't drawn.
+- **Right to left** isn't tested.
 
 ```sh
 npm install   # once, at the top of the repository

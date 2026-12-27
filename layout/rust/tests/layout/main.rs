@@ -56,14 +56,18 @@ impl Layout {
         Layout { tree, texts, root }
     }
 
-    fn run(&mut self, test: &Value) {
-        self.tree.layout(self.root, test["width"].as_f64().unwrap(), test["height"].as_f64(), &mut self.texts);
+    fn run(&mut self, (width, height): (f64, Option<f64>)) {
+        self.tree.layout(self.root, width, height, &mut self.texts);
     }
+}
+
+fn space(test: &Value) -> (f64, Option<f64>) {
+    (test["width"].as_f64().unwrap(), test["height"].as_f64())
 }
 
 fn run(test: &Value) -> Result<(), String> {
     let mut layout = Layout::new(test);
-    layout.run(test);
+    layout.run(space(test));
     for (path, expected) in test["places"].as_object().unwrap() {
         let (mut element, mut id, mut rest) = (&test["element"], layout.root, path.as_str());
         let mut actual = layout.tree.place(id);
@@ -88,18 +92,26 @@ fn run(test: &Value) -> Result<(), String> {
     Ok(())
 }
 
-/// Changes a layout again and again. Each time, it has to come out as if it had been like that from the start.
+/// Changes a layout and its space again and again. Each time, it has to come out as if it had been like that from the start.
 fn run_changes(test: &Value, seed: u64) -> Result<(), String> {
     let mut kept = Layout::new(test);
-    kept.run(test);
+    kept.run(space(test));
     for count in 1..=8 {
-        change::once(&mut kept, &mut Random::new(seed, count));
+        let random = &mut Random::new(seed, count);
+        change::once(&mut kept, random);
         let mut fresh = Layout::new(test);
         for earlier in 1..=count {
             change::once(&mut fresh, &mut Random::new(seed, earlier));
         }
-        kept.run(test);
-        fresh.run(test);
+        let (mut width, mut height) = space(test);
+        if random.below(3) == 0 {
+            width = 50.0 + random.below(350) as f64;
+        }
+        if random.below(3) == 0 {
+            height = Some(50.0 + random.below(350) as f64);
+        }
+        kept.run((width, height));
+        fresh.run((width, height));
         compare(&kept, kept.root, &fresh, fresh.root).map_err(|problem| format!("after {count} changes, {problem}"))?;
     }
     Ok(())

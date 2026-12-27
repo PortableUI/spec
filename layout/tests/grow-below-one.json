@@ -1,0 +1,17 @@
+{
+  "description": "Shares below 1 in total leave space, also after another child reaches its limit",
+  "width": 200,
+  "element": {"type": "Column", "children": [
+    {"type": "Row", "children": [{"type": "Box", "grow": 0.3}, {"type": "Box", "grow": 0.2}]},
+    {"type": "Row", "children": [{"type": "Box", "grow": 1, "maxWidth": 50}, {"type": "Box", "grow": 0.3}]}
+  ]},
+  "places": {
+    "": [0, 0, 200, 0],
+    "/children/0": [0, 0, 200, 0],
+    "/children/0/children/0": [0, 0, 60, 0],
+    "/children/0/children/1": [60, 0, 40, 0],
+    "/children/1": [0, 0, 200, 0],
+    "/children/1/children/0": [0, 0, 50, 0],
+    "/children/1/children/1": [50, 0, 60, 0]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "The baseline of a container is that of its first child, and otherwise its bottom edge",
+  "width": 400,
+  "element": {"type": "Row", "alignItems": "baseline", "children": [
+    {"type": "Text", "text": "xx", "fontSize": 40, "lineHeight": 1},
+    {"type": "Row", "padding": 5, "children": [{"type": "Text", "text": "xx", "fontSize": 10, "lineHeight": 1}, {"type": "Rectangle", "width": 20, "height": 30}]},
+    {"type": "Row", "padding": 5, "children": [{"type": "Rectangle", "width": 20, "height": 10}, {"type": "Text", "text": "xx", "fontSize": 20, "lineHeight": 1}]},
+    {"type": "Box", "width": 20, "height": 20},
+    {"type": "Canvas", "viewBox": {"width": 20, "height": 10}, "padding": 5},
+    {"type": "Grid", "padding": 2, "children": [{"type": "Text", "text": "xx", "fontSize": 10, "lineHeight": 1}, {"type": "Rectangle", "width": 10, "height": 10}]}
+  ]},
+  "places": {
+    "": [0, 0, 400, 59],
+    "/children/0": [0, 0, 40, 40],
+    "/children/1": [40, 19, 40, 40],
+    "/children/1/children/0": [45, 24, 10, 30],
+    "/children/1/children/1": [55, 24, 20, 30],
+    "/children/2": [80, 17, 50, 30],
+    "/children/2/children/0": [85, 22, 20, 10],
+    "/children/2/children/1": [105, 22, 20, 20],
+    "/children/3": [130, 12, 20, 20],
+    "/children/4": [150, 12, 30, 20],
+    "/children/5": [180, 22, 14, 24],
+    "/children/5/children/0": [182, 24, 10, 10],
+    "/children/5/children/1": [182, 34, 10, 10]
+  }
+}

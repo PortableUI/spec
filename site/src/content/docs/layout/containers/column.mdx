@@ -23,6 +23,7 @@ A [`Box`](/layout/containers/box/) with only a `height` stretches across, which 
 - **Space is only left over if the column has more height than it needs,** for example from its own `height` or from a row
   that stretches it.
 - **Children don't get shorter** when there are too many. They run past the end.
+- **A child that is too wide** runs past both sides with `alignItems=center`, and past the start with `end`.
 - **A column doesn't wrap.**
 
 [The `Row` page](/layout/containers/row/#row-column-names) says why it is called a `Column`.

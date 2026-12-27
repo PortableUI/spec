@@ -1,0 +1,15 @@
+{
+  "description": "Text has the lines of its line breaks, but no more than maxLines",
+  "width": 100,
+  "element": {"type": "Column", "alignItems": "start", "children": [
+    {"type": "Text", "text": "xx\nxxxx"},
+    {"type": "Text", "text": "xx xx xx xx xx xx xx xx xx", "maxLines": 2},
+    {"type": "Text", "text": "xx\n\nxx"}
+  ]},
+  "places": {
+    "": [0, 0, 100, 168],
+    "/children/0": [0, 0, 32, 48],
+    "/children/1": [0, 48, 100, 48],
+    "/children/2": [0, 96, 16, 72]
+  }
+}

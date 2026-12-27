@@ -1,0 +1,15 @@
+{
+  "description": "Too little space for a child in two columns: a column of its own child only widens up to what that would like",
+  "width": 80,
+  "element": {"type": "Grid", "columns": ["auto", "auto"], "children": [
+    {"type": "Text", "text": "xx xx xx xx xx xx xx"},
+    {"type": "Rectangle", "width": 1, "height": 1, "alignSelf": "start"},
+    {"type": "Text", "text": "xxxxxxxxxx", "columnSpan": 2}
+  ]},
+  "places": {
+    "": [0, 0, 80, 96],
+    "/children/0": [0, 0, 79, 72],
+    "/children/1": [79, 0, 1, 1],
+    "/children/2": [0, 72, 80, 24]
+  }
+}

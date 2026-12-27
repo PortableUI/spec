@@ -14,6 +14,9 @@ pub(crate) struct Cell {
     pub column_span: usize,
 }
 
+/// No grid has more columns that fit, and no child covers more columns or rows. The schema has the same limit for spans.
+pub(crate) const LIMIT: usize = 1000;
+
 /// Which cells each child of a grid is in.
 #[derive(Default)]
 pub(crate) struct Cells {
@@ -55,7 +58,8 @@ impl Cells {
                 cells.rows[row] = e.row_height;
                 cells.grid_rows.push((child, row));
                 for &id in &nodes[child.0].children {
-                    let (row_span, column_span) = (nodes[id.0].element.row_span, nodes[id.0].element.column_span);
+                    let e = &nodes[id.0].element;
+                    let (row_span, column_span) = (e.row_span.clamp(1, LIMIT), e.column_span.clamp(1, LIMIT));
                     while !cells.is_free(row, column, column_span) {
                         column += 1;
                     }
@@ -70,14 +74,15 @@ impl Cells {
                 (row, column) = (next, 0);
                 continue;
             }
-            let column_span = e.column_span.min(cells.columns.len());
+            let column_span = e.column_span.clamp(1, LIMIT).min(cells.columns.len());
             while column + column_span > cells.columns.len() || !cells.is_free(row, column, column_span) {
                 column += 1;
                 if column + column_span > cells.columns.len() {
                     (row, column) = (row + 1, 0);
                 }
             }
-            cells.put(Cell { id: child, parent: None, row, column, row_span: e.row_span, column_span });
+            let row_span = e.row_span.clamp(1, LIMIT);
+            cells.put(Cell { id: child, parent: None, row, column, row_span, column_span });
             column += column_span;
             next = row + 1;
         }

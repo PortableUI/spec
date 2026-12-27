@@ -24,7 +24,9 @@ and like HTML's `tr`.
 - **The background covers all the columns** and the gaps between them, but not the gap to the next row. For stripes that touch,
   as above, leave `rowGap` at 0.
 - **Backgrounds are behind all the cells of the grid,** so a child that covers several rows is on top of each.
-- **`opacity` and `transform` apply to its background and to its children.**
+- **`opacity` applies to its background and to each of its children by itself,** so the background shows through a child. They
+  can't fade as one, because the cells of other rows can be between them.
+- **`transform` moves its background and its children together.**
 - **A cell that is taken** by a child with a `rowSpan` from a row above is skipped, as in an HTML table.
 
 ## Heights

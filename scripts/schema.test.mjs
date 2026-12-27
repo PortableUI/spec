@@ -86,7 +86,9 @@ const invalidGrids = {
   'a negative percentage as a column': grid({ columns: ['-10%'] }),
   'a list without columns': grid({ columns: [] }),
   'a column that needs no width': grid({ minColumnWidth: 0 }),
+  'columns too narrow to see': grid({ minColumnWidth: 0.001 }),
   'a span of 0': grid({ children: [{ type: 'Box', columnSpan: 0 }] }),
+  'a span of a million': grid({ children: [{ type: 'Box', rowSpan: 1e6 }] }),
   'a GridRow in a Column': { type: 'Column', children: [gridRow] },
   'a GridRow in another': grid({ children: [{ type: 'GridRow', children: [gridRow] }] })
 };

@@ -1,7 +1,7 @@
 import { aspect, canvasSvg, escape, shapeBox, tag } from './svg.ts';
 import { arrange, gaps, isFlexible } from './grid.ts';
 import { canvasWidth, contents, isLayout, resizes, stretches } from './layout.ts';
-import { withoutPercentages } from './percentages.ts';
+import { innerSpace, withoutPercentages } from './percentages.ts';
 import type {
   Alignment, Wrapper, Box, Canvas, Column, Container, CornerRadii, DragArea, Element, FocusGroup, Grid, GridLength,
   LayoutElement, Paint, Popup, PressArea, Row, ScrollView, Text, TextInput, TextLine, Timing, Transform, ZStack
@@ -16,7 +16,14 @@ const css = (style: Style) =>
     .filter(([, value]) => value !== undefined)
     .map(([name, value]) => `${name}:${value}`)
     .join(';');
-const div = (style: Style, content = '') => tag('div', { style: css(style) }, content);
+const div = (style: Style, content = '', said: Record<string, string | undefined> = {}) =>
+  tag('div', { ...said, style: css(style) }, content);
+
+/** What a screen reader says about an element: its label as a `role`, or nothing at all if it is hidden. */
+function said({ accessibility: { label, description, hidden } = {} }: Element, role: 'group' | 'img'): Record<string, string | undefined> {
+  const words = [label, description].filter(Boolean).join(': ');
+  return hidden ? { 'aria-hidden': 'true' } : words ? { role, 'aria-label': words } : {};
+}
 
 const alignments: Record<Alignment, string> = {
   stretch: 'stretch', start: 'start', center: 'center', end: 'end', baseline: 'baseline'
@@ -83,12 +90,12 @@ const letters = (e: Text | TextLine): Style => ({
 
 function textHtml(e: Text | TextLine, around: Style): string {
   if (e.type === 'TextLine') {
-    return div({ ...around, ...letters(e), 'white-space': 'nowrap' }, escape(e.text));
+    return div({ ...around, ...letters(e), 'white-space': 'pre' }, escape(e.text.replaceAll('\n', ' ')), said(e, 'img'));
   }
   const clamp = e.maxLines && { display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': e.maxLines };
-  const style = { 'white-space': 'pre-line', 'overflow-wrap': 'break-word', 'text-align': e.textAlign };
+  const style = { 'white-space': 'pre-wrap', 'overflow-wrap': 'break-word', 'text-align': e.textAlign };
   const text = clamp ? div({ ...clamp, overflow: 'hidden' }, escape(e.text)) : escape(e.text);
-  return div({ ...around, ...sizes(e), ...letters(e), ...style }, text);
+  return div({ ...around, ...sizes(e), ...letters(e), ...style }, text, said(e, 'img'));
 }
 
 /** What every container can have: padding, and a look. */
@@ -140,7 +147,7 @@ function gridHtml(e: Grid, around: Style, prefix: string, images: Record<string,
     );
     return childHtml(placed, 'Grid', `${prefix}-${path.join('-')}`, images, { 'grid-row': inRow, 'grid-column': inColumn });
   });
-  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, [...backgrounds, ...children].join(''));
+  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, [...backgrounds, ...children].join(''), said(e, 'group'));
 }
 
 function containerHtml(
@@ -170,7 +177,7 @@ function containerHtml(
     }
     return childHtml(placed, e.type, `${prefix}-${i}`, images);
   });
-  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, children.join(''));
+  return div({ ...around, ...sizes(e), ...inside, ...look(e) }, children.join(''), said(e, 'group'));
 }
 
 /** Fills the element it is in, whatever size that turns out to be. */
@@ -187,7 +194,8 @@ function canvasHtml(e: Canvas, around: Style, prefix: string, images: Record<str
   };
   // The canvas clips, not the picture in it, so that what is over the padding still shows.
   const { opacity, transform, ...rest } = e;
-  const picture = canvasSvg({ ...rest, clipToBounds: false }, prefix, images, css(inside));
+  const isEmpty = !innerSpace(e) && !e.children?.length;
+  const picture = isEmpty ? '' : canvasSvg({ ...rest, clipToBounds: false }, prefix, images, css(inside));
   // The first part gives the canvas its natural width, and the second the height that goes with its width.
   const space = viewBox
     ? div({ width: px(viewBox.width), height: 0 }) +
@@ -197,7 +205,7 @@ function canvasHtml(e: Canvas, around: Style, prefix: string, images: Record<str
   const width = viewBox && e.height !== undefined ? canvasWidth(e) : e.width;
   // As an element without text, it sits on the baseline with its bottom edge.
   const noBaseline = { contain: 'layout' };
-  return div({ ...around, ...sizes({ ...e, width }), ...noBaseline, ...look(e) }, space + picture);
+  return div({ ...around, ...sizes({ ...e, width }), ...noBaseline, ...look(e) }, space + picture, isEmpty ? said(e, 'img') : {});
 }
 
 /** What a browser gives its own controls, taken off again. */
@@ -284,7 +292,7 @@ function popupHtml(e: Popup, around: Style, prefix: string, images: Record<strin
 function scrollViewHtml(e: ScrollView, around: Style, prefix: string, images: Record<string, string>): string {
   const inside: Style = { display: 'grid', 'grid-template': 'auto/minmax(0,1fr)', 'overflow-y': 'auto', 'overscroll-behavior': 'contain' };
   const style = css({ ...inside, ...around, ...sizes(e), 'min-height': px(e.minHeight ?? 0) });
-  return tag('div', { 'data-scroll': '', style }, held(e, prefix, images));
+  return tag('div', { 'data-scroll': '', ...said(e, 'group'), style }, held(e, prefix, images));
 }
 
 function textInputHtml(e: TextInput, around: Style, prefix: string): string {
@@ -392,7 +400,8 @@ function drawnHtml(e: Element, around: Style, prefix: string, images: Record<str
     case 'Image': {
       const href = images[e.source] ?? e.source;
       const picture = { width: '100%', height: '100%', href, preserveAspectRatio: aspect[e.fit ?? 'contain'] };
-      const svg = tag('svg', { style: css(filling) }, tag('image', picture));
+      const words = said(e, 'img');
+      const svg = tag('svg', { ...(words.role ? words : { 'aria-hidden': 'true' }), style: css(filling) }, tag('image', picture));
       return div({ ...around, width: px(e.width), height: px(e.height) }, svg);
     }
     default: {
@@ -402,9 +411,14 @@ function drawnHtml(e: Element, around: Style, prefix: string, images: Record<str
       }
       const [x, y, width, height] = box;
       // The element around the picture has these. They count from where the shape's own numbers do, not from its box.
-      const { opacity, transform, ...rest } = e;
+      const { opacity, transform, accessibility, ...rest } = e;
+      const { label, description, hidden } = accessibility ?? {};
       const picture = canvasSvg(
-        { type: 'Canvas', viewBox: { x, y, width, height }, children: [rest as Element] }, prefix, images
+        {
+          type: 'Canvas', viewBox: { x, y, width, height }, children: [rest as Element],
+          accessibility: hidden || !(label || description) ? { hidden: true } : accessibility
+        },
+        prefix, images
       );
       around['transform-origin'] &&= `${px(-x)} ${px(-y)}`;
       return div({ ...around, width: px(width), height: px(height), 'line-height': 0 }, picture);

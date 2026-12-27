@@ -7,8 +7,8 @@ import Decision from '../../../../components/Decision.astro';
 import Definition from '../../../../components/Definition.astro';
 import Examples from '../../../../components/Examples.astro';
 
-`Row` acts like a CSS flexbox. Its children go from the start to the end: left to right, or right to left where the app's
-language reads that way.
+`Row` acts like a CSS flexbox. Its children go from the start to the end: left to right, or
+[right to left](/layout/sizing-rules/#right-to-left) where the app's language reads that way.
 
 <Examples of={{ 'A status': 'status' }} />
 
@@ -32,7 +32,8 @@ container that draws nothing itself.
   }}
 />
 
-- **If a child [grows](/layout/placing/),** no space is left over, so this has no effect.
+- **If a child [grows](/layout/placing/),** no space is left over, so this has no effect. Only a child that can't take it all
+  leaves some, because of its `maxWidth` or a `grow` below 1.
 - **If the children don't fit,** they start at the start and run past the end.
 
 ## Lining the children up
@@ -51,8 +52,10 @@ container that draws nothing itself.
 
 - **`stretch`** only affects a child without a `height`. In the pictures, that is the first one, and it has no height at all
   without it.
-- **`baseline`** lines up the first line of text in each child. A child without text sits on the line. Outside a `Row`
-  or a [`Grid`](/layout/containers/grid/), it is the same as `start`.
+- **`baseline`** lines up the first line of text in each child. A child without text sits on the line. For a container, its
+  [first child counts](/layout/sizing-rules/#baselines), so a label with an icon in front hangs from the icon.
+  Outside a `Row` or a [`Grid`](/layout/containers/grid/), it is the same as `start`.
+- **A child that is too tall** runs past both sides with `center`, and past the top with `end`.
 
 ## Wrapping
 

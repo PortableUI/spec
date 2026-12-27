@@ -74,17 +74,17 @@ export function canvasHeight(e: Canvas, width: number): number {
   return e.height ?? down * 2 + (Math.max(0, width - across * 2) * height) / units;
 }
 
+/** The box around a shape. */
+function ownBox(e: Element): [x: number, y: number, width: number, height: number] {
+  const box = shapeBox(e);
+  if (!box || isWrapper(e) || e.type === 'TextInput') {
+    throw new Error(`The size of a ${e.type} can't be worked out here`);
+  }
+  return box;
+}
+
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 const most = (values: number[]) => Math.max(0, ...values);
-
-/** A size within an element's own limits. The lower limit wins if they disagree. */
-function limit(e: Element | GridRow, side: Side, value: number): number {
-  if (!isLayout(e)) {
-    return value;
-  }
-  const [low = 0, high = Infinity] = side === 'width' ? [e.minWidth, e.maxWidth] : [e.minHeight, e.maxHeight];
-  return Math.max(low, Math.min(high, value));
-}
 
 /** One element, with what is known about it so far. */
 class Node {
@@ -103,6 +103,9 @@ class Node {
   height = 0;
   /** In a grid, the cells of its children at its width, and how wide the columns are. */
   #grid?: Placed;
+  /** The height it needs at its width, once that is worked out, and whether its children have their places. */
+  #needed?: number;
+  #isPlaced = false;
 
   /** [1] Natural widths, from the innermost elements out. */
   constructor(e: Element | GridRow, measure: Measure) {
@@ -113,8 +116,18 @@ class Node {
       ({ across: this.across, down: this.down } = edges(e));
     }
     const [natural, least] = this.#widths();
-    this.natural = Math.max(limit(e, 'width', natural), this.across * 2);
-    this.least = Math.max(limit(e, 'width', least), this.across * 2);
+    this.natural = this.limited('width', natural);
+    this.least = this.limited('width', least);
+  }
+
+  /** A size within its own limits. The lower limit wins if they disagree, and the padding and border always fit. */
+  limited(side: Side, value: number): number {
+    const { e } = this;
+    if (!isLayout(e)) {
+      return value;
+    }
+    const [low = 0, high = Infinity] = side === 'width' ? [e.minWidth, e.maxWidth] : [e.minHeight, e.maxHeight];
+    return Math.max((side === 'width' ? this.across : this.down) * 2, low, Math.min(high, value));
   }
 
   #widths(): [natural: number, least: number] {
@@ -138,8 +151,8 @@ class Node {
       return [0, 0]; // Its grid decides.
     }
     if (!isContainer(e)) {
-      const own = shapeBox(e)?.[2] ?? 0;
-      return [own, own];
+      const [, , width] = ownBox(e);
+      return [width, width];
     }
     const [naturals, leasts] = [children.map(({ natural }) => natural), children.map(({ least }) => least)];
     const gaps = e.type === 'Row' ? (e.gap ?? 0) * Math.max(0, children.length - 1) : 0;
@@ -149,18 +162,21 @@ class Node {
     return [along(naturals) + gaps + this.across * 2, alongLeast(leasts) + leastGaps + this.across * 2];
   }
 
-  /** The narrowest that a row makes it. */
+  /** The narrowest that a row makes it. A canvas keeps its size, like the shapes in it. */
   get floor(): number {
-    return isLayout(this.e) && this.e.width === undefined
+    return isLayout(this.e) && this.e.type !== 'Canvas' && this.e.width === undefined
       ? Math.max(this.e.minWidth ?? this.least, this.across * 2)
       : this.natural;
   }
 
   /** [2] Widths, from the outermost element in. */
   setWidth(width: number): void {
-    this.width = width;
+    // Rounding can leave a text a hair less than it asked for, and it would then need another line.
+    this.width = [this.natural, this.least].find((asked) => Math.abs(width - asked) < 1e-6) ?? width;
+    this.#needed = undefined;
+    this.#isPlaced = false;
     const { e, children } = this;
-    const inner = width - this.across * 2;
+    const inner = this.width - this.across * 2;
     if (e.type === 'Row') {
       for (const line of this.#lines(e)) {
         spread(line, inner - (e.gap ?? 0) * (line.length - 1));
@@ -187,7 +203,7 @@ class Node {
   #setWidthIn(space: number, alignment: Alignment = 'stretch'): void {
     this.setWidth(
       alignment === 'stretch' && stretches(this.e, 'width')
-        ? limit(this.e, 'width', Math.max(space, this.across * 2))
+        ? this.limited('width', space)
         : Math.min(this.natural, Math.max(this.least, space))
     );
   }
@@ -209,18 +225,23 @@ class Node {
   /** The heights of a grid's rows, with what their children need, in a space if that is known. */
   #rowTracks(e: Grid, space?: number): Tracks {
     const { cells, rows } = this.#grid!;
+    const lines = this.#baselines(e);
     const needs: Need[] = cells.map((cell) => {
       const height = cell.node.naturalHeight();
-      const needed = hangs(cell, e) ? this.#hang(cell.row, e) - cell.node.#settledBaseline() + height : height;
+      const needed = hangs(cell, e) ? lines[cell.row] - cell.node.#settledBaseline() + height : height;
       return { at: cell.row, span: cell.rowSpan, natural: needed, least: needed };
     });
     return new Tracks(rows.map(({ height }) => height), gaps(e).rowGap, needs, space);
   }
 
-  /** How far below the top of a grid's row its baseline is. */
-  #hang(row: number, e: Grid): number {
-    const hanging = this.#grid!.cells.filter((cell) => cell.row === row && hangs(cell, e));
-    return most(hanging.map(({ node }) => node.#settledBaseline()));
+  /** How far below the top of each of a grid's rows its baseline is. */
+  #baselines(e: Grid): number[] {
+    const { cells, rows } = this.#grid!;
+    const lines = rows.map(() => 0);
+    for (const { node, row } of cells.filter((cell) => hangs(cell, e))) {
+      lines[row] = Math.max(lines[row], node.#settledBaseline());
+    }
+    return lines;
   }
 
   /** The children of a row, line by line. */
@@ -241,7 +262,10 @@ class Node {
 
   /** [3] The height an element needs at the width it now has. */
   naturalHeight(): number {
-    return Math.max(limit(this.e, 'height', this.#neededHeight()), this.down * 2);
+    if (isRow(this.e)) {
+      return this.height; // Its grid decides.
+    }
+    return (this.#needed ??= this.limited('height', this.#neededHeight()));
   }
 
   #neededHeight(): number {
@@ -262,19 +286,20 @@ class Node {
     if (e.type === 'Grid') {
       return this.#rowTracks(e).total + this.down * 2;
     }
-    if (isRow(e)) {
-      return this.height;
-    }
     if (isContainer(e)) {
       const heights = children.map((child) => child.naturalHeight());
       const gaps = e.type === 'Column' ? (e.gap ?? 0) * Math.max(0, children.length - 1) : 0;
       return (e.type === 'Column' ? sum(heights) + gaps : most(heights)) + this.down * 2;
     }
-    return shapeBox(e)?.[3] ?? 0;
+    return ownBox(e as Element)[3];
   }
 
   /** [4] Heights, and then places, from the outermost element in. */
   setHeight(height: number): void {
+    if (this.#isPlaced && height === this.height) {
+      return;
+    }
+    this.#isPlaced = true;
     this.height = height;
     const { e, children } = this;
     const inner = height - this.down * 2;
@@ -313,6 +338,7 @@ class Node {
     const { cells, widths, rows } = this.#grid!;
     const { columnGap, rowGap } = gaps(e);
     const heights = this.#rowTracks(e, space).within(space);
+    const lines = this.#baselines(e);
     const left = (column: number) => covering(widths, columnGap, 0, column) + (column > 0 ? columnGap : 0);
     const top = (row: number) => covering(heights, rowGap, 0, row) + (row > 0 ? rowGap : 0);
     for (const child of this.children.filter(({ e }) => isRow(e))) {
@@ -323,7 +349,7 @@ class Node {
     for (const cell of cells) {
       const { node, row, column, rowSpan, columnSpan, parent } = cell;
       const used = node.#align('height', alignmentIn(cell, e), covering(heights, rowGap, row, rowSpan));
-      const y = hangs(cell, e) ? this.#hang(row, e) - node.#settledBaseline() : used;
+      const y = hangs(cell, e) ? lines[row] - node.#settledBaseline() : used;
       const x = node.#across(node.e.justifySelf ?? e.justifyItems, covering(widths, columnGap, column, columnSpan));
       // The place of a child counts from its parent, which is the row if it is in one.
       node.x = x + left(column) + (parent ? 0 : this.across);
@@ -335,7 +361,7 @@ class Node {
   #align(side: 'height', alignment: Alignment = 'stretch', space: number): number {
     const natural = this.naturalHeight();
     const stretched = alignment === 'stretch' && stretches(this.e, side);
-    this.setHeight(stretched ? limit(this.e, side, Math.max(space, this.down * 2)) : natural);
+    this.setHeight(stretched ? this.limited(side, space) : natural);
     return offset(alignment, space - this.height);
   }
 
@@ -348,7 +374,7 @@ class Node {
     return this.baseline();
   }
 
-  /** From the top to the first line of text, or to the bottom where there is no text. */
+  /** From the top to the first line of a text, to that of a container's first child, or else to the bottom edge. */
   baseline(): number {
     if (this.e.type === 'Text' || this.e.type === 'TextLine') {
       return this.#measure(this.e, this.width).baseline;
@@ -373,7 +399,7 @@ class Node {
   static line(line: Node[], alignItems: Alignment | undefined): number {
     const hanging = line.filter(({ e }) => onBaseline(e, alignItems));
     const above = most(hanging.map((child) => child.#settledBaseline()));
-    const below = most(hanging.map((child) => child.height - child.baseline()));
+    const below = most(hanging.map((child) => child.naturalHeight() - child.#settledBaseline()));
     return Math.max(above + below, ...line.map((child) => child.naturalHeight()));
   }
 }
@@ -407,20 +433,22 @@ function spread(line: Node[], space: number): void {
 /** Sizes along a row or column once those that grow have taken their share. */
 function grown(line: Node[], sizes: number[], side: Side, free: number): number[] {
   const weights = line.map(({ e }) => (resizes(e) ? (e.grow ?? 0) : 0));
-  // With a total below 1, some of the space stays free, so that `grow` can change smoothly from 0.
-  let left = Math.max(0, free) * Math.min(1, sum(weights));
+  const space = Math.max(0, free);
+  let left = space;
   const result = [...sizes];
   let open = line.map((_, i) => i).filter((i) => weights[i] > 0);
   while (open.length > 0) {
     const total = sum(open.map((i) => weights[i]));
-    const wanted = open.map((i) => sizes[i] + (left * weights[i]) / total);
-    const full = open.filter((i, at) => limit(line[i].e, side, wanted[at]) < wanted[at]);
+    // With a total below 1, some of the space stays free, so that `grow` can change smoothly from 0.
+    const given = Math.min(left, space * total);
+    const wanted = open.map((i) => sizes[i] + given * (weights[i] / total));
+    const full = open.filter((i, at) => line[i].limited(side, wanted[at]) < wanted[at]);
     if (full.length === 0) {
       open.forEach((i, at) => (result[i] = wanted[at]));
       break;
     }
     for (const i of full) {
-      result[i] = limit(line[i].e, side, Infinity);
+      result[i] = line[i].limited(side, Infinity);
       left -= result[i] - sizes[i];
     }
     open = open.filter((i) => !full.includes(i));
@@ -437,7 +465,7 @@ function narrowed(line: Node[], widths: number[], missing: number): number[] {
     // As in CSS, each gives way in proportion to the width inside its padding and border.
     const inside = (i: number) => widths[i] - line[i].across * 2;
     const total = sum(open.map(inside));
-    const wanted = open.map((i) => widths[i] - (left * inside(i)) / total);
+    const wanted = open.map((i) => widths[i] - left * (inside(i) / total));
     const stuck = open.filter((i, at) => wanted[at] < line[i].floor);
     if (stuck.length === 0) {
       open.forEach((i, at) => (result[i] = wanted[at]));
@@ -480,11 +508,11 @@ function justify(how: JustifyContent, free: number, count: number): [before: num
   }
 }
 
-/** Where everything in a layout goes, by JSON Pointer, in the space that an app gives it. */
+/** Where everything in a layout goes, by JSON Pointer, in the space that an app gives it, which has to be finite. */
 export function layout(e: Element, space: { width: number; height?: number }, measure: Measure): Map<string, Place> {
   const node = new Node(withoutPercentages(e), measure);
-  node.setWidth(stretches(e, 'width') ? limit(e, 'width', Math.max(space.width, node.across * 2)) : node.natural);
+  node.setWidth(stretches(e, 'width') ? node.limited('width', space.width) : node.natural);
   const natural = node.naturalHeight();
-  node.setHeight(space.height !== undefined && stretches(e, 'height') ? limit(e, 'height', space.height) : natural);
+  node.setHeight(space.height !== undefined && stretches(e, 'height') ? node.limited('height', space.height) : natural);
   return new Map(node.places());
 }

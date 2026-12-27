@@ -93,12 +93,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -241,12 +243,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -409,12 +413,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -605,12 +611,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -749,12 +757,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -953,12 +963,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1174,12 +1186,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1358,12 +1372,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1531,12 +1547,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1632,7 +1650,7 @@
         },
         "minColumnWidth": {
           "type": "number",
-          "exclusiveMinimum": 0,
+          "minimum": 1,
           "description": "As many equal columns as fit at this width, instead."
         },
         "gap": {
@@ -1752,12 +1770,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1844,12 +1864,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -1928,12 +1950,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -2082,12 +2106,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -2415,12 +2441,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -2566,12 +2594,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -2705,12 +2735,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -2844,12 +2876,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -2999,12 +3033,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -3188,12 +3224,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -3341,12 +3379,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -3523,12 +3563,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -3634,12 +3676,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -3820,12 +3864,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -4000,12 +4046,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -4221,12 +4269,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },
@@ -4707,12 +4757,14 @@
         "columnSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many columns it covers in a Grid."
         },
         "rowSpan": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 1000,
           "default": 1,
           "description": "How many rows it covers in a Grid."
         },

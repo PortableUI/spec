@@ -13,7 +13,8 @@ A container or [`Text`](/layout/text/) needs no size. It fits its content, unles
 
 ## Details
 
-- **Sizes include the padding and border.** Both fit inside the `width` and `height`.
+- **Sizes include the padding and border.** Both fit inside the `width` and `height`. If those are smaller than the padding and
+  border, the container is as large as these are.
 - **`x`, `y` and sizes as percentages only count in a [canvas](/graphics/canvas/).** Anywhere else, the parent decides the place. A
   container in a canvas isn't given a width, so it fits its content unless it has one.
 - **If the limits disagree,** the lower one wins.
@@ -24,7 +25,7 @@ A container or [`Text`](/layout/text/) needs no size. It fits its content, unles
 
 | Element | Without a `width` or `height` |
 | --- | --- |
-| [`Canvas`](/graphics/canvas/) with a `viewBox` | The size of the view box, plus its border and padding. If one side is set or stretched, the other keeps the proportions |
+| [`Canvas`](/graphics/canvas/) with a `viewBox` | The size of the view box, plus its border and padding. If one side is set, the other keeps the proportions. The height also follows from a stretched width, but not the width from a stretched height, because [widths come first](/layout/sizing-rules/#order) |
 | `Canvas` without a `viewBox` | Its border and padding, unless it is stretched or grows |
 | [`Image`](/graphics/image/) | Nothing, unless it is stretched or grows |
 | [`TextLine`](/graphics/text-line/) | One line of `Text` |

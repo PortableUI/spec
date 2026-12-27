@@ -21,8 +21,9 @@ out.
 3. **Natural heights,** from the innermost elements out.
 4. **Final heights and places,** from the outermost element in.
 
-Each result is kept within the element's own limits. Where an element sets its size, that is both its natural and its final
-size, unless it grows.
+**Each result is kept within the element's own limits.** If they disagree, the lower one wins. No limit or size makes a
+container smaller than its padding and border. Where an element sets its size, that is both its natural and its final size,
+unless it grows.
 
 ## 1. Natural widths
 
@@ -44,10 +45,11 @@ A container adds its padding and border to both.
 one. Then, for each line:
 
 - **If space is left over,** children with `grow` share it. What a child can't take because of its `maxWidth` goes to the
-  others.
+  others. While the numbers of those that can still take some add up to less than 1, they get no more than that part of all the
+  space that was left over.
 - **If there is too little,** `Text` and containers without a `width` get narrower, in proportion to the width inside their
   padding and border. None gets narrower than its narrowest width, or than its `minWidth` if it has one. What it can't give
-  up comes from the others.
+  up comes from the others. A `Canvas` keeps its width, like a shape.
 
 <Examples of={{ 'Only the text gives way': 'narrow' }} />
 
@@ -57,6 +59,9 @@ between them.
 **Any other container** looks at each child by itself. One that [stretches](#stretching) gets the whole width inside, or in
 a grid the width of its cell. Any other
 gets its natural width, or less if that doesn't fit, but at least its narrowest.
+
+**An element that gets the width it asked for gets exactly that number.** A sum that is off by less than 0.000001 counts as the
+same, because a text would otherwise need another line for it.
 
 ## 3. Natural heights
 
@@ -72,19 +77,34 @@ gets its natural width, or less if that doesn't fit, but at least its narrowest.
 
 A container adds its padding and border here too.
 
+### Baselines
+
+Children with the alignment `baseline` share a line, in a line of a `Row` or in a row of a `Grid`. An element hangs from it by:
+
+| | Its baseline |
+| --- | --- |
+| `Text`, `TextLine` | That of its first line |
+| `Row`, `Column`, `Box`, `ZStack`, `Grid` | That of its first child, whatever that is. In a `Grid`, a `GridRow` counts as its children |
+| A container without children, and anything else, `Canvas` included | Its bottom edge |
+
+The line is never above the top of the row.
+
 ## 4. Final heights and places
 
-- **In a `Row`,** a child that stretches gets the height of the line. Then the space left over across is given out by
-  `justifyContent`.
+- **In a `Row`,** a child that stretches gets the height of the line, or of the whole row if it doesn't wrap. Then the space
+  left over across is given out by `justifyContent`.
 - **In a `Column`,** children with `grow` share the height left over, and `justifyContent` gives out the rest.
 - **In a `Box` or `ZStack`,** a child that stretches gets the whole height inside.
 - **In a `Grid`,** a child that stretches gets the height of its cell.
 - **Any other child** keeps its natural height, and is placed by its alignment.
 
+**A child can be larger than its space.** With `center` it then runs past both sides, and with `end` past the start.
+`justifyContent` never does that: if the children don't fit, they begin at the start and run past the end.
+
 ## Columns of a grid
 
 **The children get their cells first,** [in order](/layout/containers/grid/#filling-the-cells). With `minColumnWidth`, the number of
-columns is (space + gap) ÷ (`minColumnWidth` + gap), rounded down, but at least one. While natural widths are worked out, there is
+columns is (space + gap) ÷ (`minColumnWidth` + gap), rounded down, but at least one and at most 1,000. While natural widths are worked out, there is
 one. The columns are then equal shares that are never narrower than `minColumnWidth`.
 
 **Natural and narrowest widths** (step 1):
@@ -93,12 +113,16 @@ one. The columns are then equal shares that are never narrower than `minColumnWi
 - **An `auto` column** is as wide as its widest child, looking only at children in one column. For its narrowest width, a child
   counts with its `minWidth` if it has one, and otherwise with its narrowest width.
 - **A percentage** counts as `auto` here.
-- **Then come children that cover two columns, then three, and so on.** If one needs more than its columns and gaps have, the
-  `auto` columns that have no child yet share what is missing. If there are none, all its `auto` columns do. The parts are
-  equal, and where several children ask for more, a column takes the largest part. A child that also covers a share asks for
-  nothing.
-- **A share** has a natural width that gives every child in it enough, and all shares have the same size per `fr`. Its
-  narrowest width is 0.
+- **Then come children that cover two columns, then three, and so on.** If one needs more than its columns and gaps have, its
+  `auto` columns share what is missing, in equal parts. Where several children ask for more, a column takes the largest part. A
+  child that also covers a share asks for nothing.
+  - **For the narrowest widths,** which come first, a column that already had a child takes no more than its natural width so
+    far. The others take the rest.
+  - **For the natural widths,** only the columns that had no child yet take a part.
+  - **If all of them had one already,** they share what is still missing equally.
+- **A share** has a natural width that gives every child in it enough, and all shares have the same size per `fr`. Shares
+  that add up to less than 1 under a child count as 1 there, so they can be too narrow for it. The narrowest width of a share
+  is 0.
 
 **Final widths** (step 2):
 
@@ -125,14 +149,28 @@ if its other side is set.
 ## Details
 
 - **Nothing is rounded.** An engine may line up edges with whole pixels when it draws, but not while it works out sizes.
-- **On the web,** the browser's own flexbox and grid give the same result. We compared about 9,000 random layouts with
-  Chromium, and found four exceptions:
+- **From right to left,** everything is worked out as here, and then mirrored: a child's `x` becomes the width of its parent,
+  minus its own width, minus `x`. That goes for a `Row`, for the columns of a `Grid`, and for `start` and `end` in any
+  container. What is inside a `Canvas` isn't mirrored.
+- **These steps don't cover** [`ScrollView`](/layout/scroll-view/) and the [behavior elements](/behavior/). To the elements
+  around it, one with a single child is as large as that child, unless its own settings or its page say otherwise.
+- **On the web,** the browser's own flexbox and grid give the same result.
+  [We compared](https://github.com/PortableUI/spec/blob/main/layout/browser.mjs) 40,000 random layouts with Chromium. Four in five were
+  the same, ten differed because of rounding, and the rest had at least one of these:
   - In a `Box` or `ZStack` that is too narrow for a child, a browser widens the space for every child.
   - If an element with `grow` has a `minWidth` or `minHeight` larger than its own size, it grows from that here. In a browser,
     it grows from its own size.
   - With `minColumnWidth`, a child whose `columnSpan` is larger than the number of columns that fit adds columns in a browser.
   - While it works out the natural width of a grid with `minColumnWidth`, a browser counts the columns that fit in the grid's own
     `minWidth` or `maxWidth`, instead of one.
+  - A row that is too full narrows a child from its `maxWidth` here. In a browser, it narrows from the width of its content.
+  - In a `Box`, `ZStack` or `Grid`, a child's `minWidth` doesn't make its container's narrowest width smaller. In a browser, it
+    does.
+  - The baseline of a `Row` or `Grid` comes from its first child here. In a browser, it comes from a child that is on a baseline,
+    if there is one.
+  - For children that cover several rows, a browser first makes room for those that set a `height`, and then for the others.
+    Here, all that cover the same number of rows count together.
+  - Chromium takes no notice of a child in a `0fr` column when it works out the size of the other shares.
 - **When a layout changes,** the new places are worked out at once. An element with a
   [`transition`](/foundation/animation/) moves to its new place and size, and one without jumps there.
 
@@ -140,4 +178,6 @@ if its other side is set.
 
 <Decision id="one-algorithm" />
 <Decision id="who-narrows" />
+<Decision id="container-baseline" />
+<Decision id="right-to-left" />
 <Decision id="layout-moves" />

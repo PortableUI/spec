@@ -6,6 +6,11 @@ internal readonly record struct Cell(LayoutNode Node, LayoutNode? Parent, int Ro
 /// <summary>Which cells each child of a grid is in.</summary>
 internal sealed class Cells
 {
+    /// <summary>
+    /// No grid has more columns that fit, and no child covers more columns or rows. The schema has the same limit for spans.
+    /// </summary>
+    public const int Limit = 1000;
+
     public readonly List<Cell> All = [];
     public readonly List<GridLength> Columns = [];
     public readonly List<GridLength> Rows = [];
@@ -39,12 +44,13 @@ internal sealed class Cells
                 Rows[row] = child.RowHeight;
                 foreach (LayoutNode inner in child.Children)
                 {
-                    while (!IsFree(row, column, inner.ColumnSpan))
+                    int covered = SpanOf(inner.ColumnSpan);
+                    while (!IsFree(row, column, covered))
                     {
                         column++;
                     }
-                    Put(new Cell(inner, child, row, column, inner.RowSpan, inner.ColumnSpan));
-                    column += inner.ColumnSpan;
+                    Put(new Cell(inner, child, row, column, SpanOf(inner.RowSpan), covered));
+                    column += covered;
                 }
                 // A row that has more children than there are columns adds some.
                 while (Columns.Count < column)
@@ -56,7 +62,7 @@ internal sealed class Cells
                 child.Row = next - 1;
                 continue;
             }
-            int span = Math.Min(child.ColumnSpan, Columns.Count);
+            int span = Math.Min(SpanOf(child.ColumnSpan), Columns.Count);
             while (column + span > Columns.Count || !IsFree(row, column, span))
             {
                 column++;
@@ -65,11 +71,13 @@ internal sealed class Cells
                     (row, column) = (row + 1, 0);
                 }
             }
-            Put(new Cell(child, null, row, column, child.RowSpan, span));
+            Put(new Cell(child, null, row, column, SpanOf(child.RowSpan), span));
             column += span;
             next = row + 1;
         }
     }
+
+    private static int SpanOf(int span) => Math.Clamp(span, 1, Limit);
 
     private bool IsFree(int row, int column, int span)
     {

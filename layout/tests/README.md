@@ -14,6 +14,12 @@ Each file has an element, the space the app gives it, and where everything ends 
 A place may differ by 0.001.
 
 **Text uses a made-up font,** so that no engine depends on another's fonts. Every character, a space included, is half
-the font size wide. The ascent is 0.8 of the font size, and the descent is 0.2.
+the font size wide. The ascent is 0.8 of the font size, and the descent is 0.2. A `Text` breaks at spaces and line breaks. A
+word that is too long for a whole line starts on one of its own, and each line takes as many of its characters as fit, but at
+least one.
 
-The rules are there as code [in TypeScript](../../renderer/src/layout.ts), [in C#](../csharp) and [in Rust](../rust), and all of them run these tests.
+The rules are there as code [in TypeScript](../../renderer/src/layout.ts), [in C#](../csharp) and [in Rust](../rust), and all of them run these tests. Two scripts go further, with layouts made at random:
+
+- [`random.mjs`](../random.mjs) writes them for the C# and Rust code, which has to agree with the TypeScript code.
+- [`browser.mjs`](../browser.mjs) compares them, or these tests, with Chrome's own flexbox and grid. [The made-up
+  font](made-up-font.ttf) is there as a file for that.

@@ -63,8 +63,10 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
 
     public void Add(LayoutNode child) => Insert(_children.Count, child);
 
+    /// <summary>Takes the child out of the parent it has first, so <paramref name="index"/> counts without it.</summary>
     public void Insert(int index, LayoutNode child)
     {
+        child.Parent?.Remove(child);
         _children.Insert(index, child);
         child.Parent = this;
         Invalidate();
@@ -72,9 +74,11 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
 
     public void Remove(LayoutNode child)
     {
-        _children.Remove(child);
-        child.Parent = null;
-        Invalidate();
+        if (_children.Remove(child))
+        {
+            child.Parent = null;
+            Invalidate();
+        }
     }
 
     public void Clear()
@@ -179,10 +183,13 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
     /// <summary>Whether the space decides how many columns there are.</summary>
     internal bool IsFlexible => MinColumnWidth is not null && !_children.Exists(child => child.Kind == Kind.GridRow);
 
+    /// <summary>
+    /// A size within its own limits. The lower limit wins if they disagree, and the padding and border always fit.
+    /// </summary>
     private double LimitWidth(double value) =>
-        IsLayout ? Math.Max(MinWidth ?? 0, Math.Min(MaxWidth ?? double.PositiveInfinity, value)) : value;
+        IsLayout ? Math.Max(Math.Max(Across * 2, MinWidth ?? 0), Math.Min(MaxWidth ?? double.PositiveInfinity, value)) : value;
     private double LimitHeight(double value) =>
-        IsLayout ? Math.Max(MinHeight ?? 0, Math.Min(MaxHeight ?? double.PositiveInfinity, value)) : value;
+        IsLayout ? Math.Max(Math.Max(Down * 2, MinHeight ?? 0), Math.Min(MaxHeight ?? double.PositiveInfinity, value)) : value;
 
     private double BetweenColumns => ColumnGap ?? Gap;
     private double BetweenRows => RowGap ?? Gap;
@@ -190,10 +197,10 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
     // ---- [1] Natural widths, from the innermost elements out
 
     /// <summary>The width with room to spare.</summary>
-    private double NaturalWidth => _natural ??= Math.Max(LimitWidth(ContentWidth(least: false)), Across * 2);
+    private double NaturalWidth => _natural ??= LimitWidth(ContentWidth(least: false));
 
     /// <summary>The narrowest that its content fits in.</summary>
-    private double LeastWidth => _least ??= Math.Max(LimitWidth(ContentWidth(least: true)), Across * 2);
+    private double LeastWidth => _least ??= LimitWidth(ContentWidth(least: true));
 
     private double ContentWidth(bool least)
     {
@@ -230,13 +237,15 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
         return (along ? sum : most) + (Kind == Kind.Row && along ? Gap * Math.Max(0, _children.Count - 1) : 0) + Across * 2;
     }
 
-    /// <summary>The narrowest that a row makes it.</summary>
-    private double Floor => IsLayout && Width is null ? Math.Max(MinWidth ?? LeastWidth, Across * 2) : NaturalWidth;
+    /// <summary>The narrowest that a row makes it. A canvas keeps its size, like the shapes in it.</summary>
+    private double Floor =>
+        IsLayout && Kind != Kind.Canvas && Width is null ? Math.Max(MinWidth ?? LeastWidth, Across * 2) : NaturalWidth;
 
     // ---- [2] Widths, from the outermost element in
 
     private void SetWidth(double width)
     {
+        width = Exactly(_natural, Exactly(_least, width));
         if (_spread && width == ActualWidth)
         {
             return;
@@ -277,12 +286,18 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
         }
     }
 
+    /// <summary>
+    /// What an element asked for, if the width is that but for a rounding error. A text that gets a hair less would need another
+    /// line.
+    /// </summary>
+    private static double Exactly(double? asked, double width) => asked is { } size && Math.Abs(width - size) < 1e-6 ? size : width;
+
     /// <summary>Sets the width within a space that holds nothing else.</summary>
     private void SetWidthIn(double space, Alignment alignment)
     {
         if (alignment == Alignment.Stretch && StretchesAcross)
         {
-            SetWidth(LimitWidth(Math.Max(space, Across * 2)));
+            SetWidth(LimitWidth(space));
         }
         else
         {
@@ -325,17 +340,18 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
             child._open = child.Resizes && child.Grow > 0;
             total += child._open ? child.Grow : 0;
         }
-        // With a total below 1, some of the space stays free, so that `grow` can change smoothly from 0.
-        double left = Math.Max(0, free) * Math.Min(1, total);
+        double space = Math.Max(0, free);
+        double left = space;
         while (total > 0)
         {
-            double share = left / total;
+            // With a total below 1, some of the space stays free, so that `grow` can change smoothly from 0.
+            double given = Math.Min(left, space * total);
             bool isFull = false;
             foreach (LayoutNode child in line)
             {
                 if (child._open)
                 {
-                    child._wanted = child._size + share * child.Grow;
+                    child._wanted = child._size + given * (child.Grow / total);
                     double limited = across ? child.LimitWidth(child._wanted) : child.LimitHeight(child._wanted);
                     if (limited < child._wanted)
                     {
@@ -374,13 +390,13 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
         }
         while (total > 0)
         {
-            double part = left / total;
+            double missing = left;
             bool isStuck = false;
             foreach (LayoutNode child in line)
             {
                 if (child._open)
                 {
-                    child._wanted = child.NaturalWidth - part * (child.NaturalWidth - child.Across * 2);
+                    child._wanted = child.NaturalWidth - missing * ((child.NaturalWidth - child.Across * 2) / total);
                     if (child._wanted < child.Floor)
                     {
                         isStuck = true;
@@ -438,7 +454,7 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
 
     // ---- [3] The height it needs at the width it now has
 
-    private double NaturalHeight => _neededHeight ??= Math.Max(LimitHeight(ContentHeight()), Down * 2);
+    private double NaturalHeight => _neededHeight ??= LimitHeight(ContentHeight());
 
     private double ContentHeight()
     {
@@ -565,7 +581,7 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
     /// <summary>Sets the height within a space, and returns how far down it starts.</summary>
     private double AlignDown(Alignment alignment, double space)
     {
-        SetHeight(alignment == Alignment.Stretch && StretchesDown ? LimitHeight(Math.Max(space, Down * 2)) : NaturalHeight);
+        SetHeight(alignment == Alignment.Stretch && StretchesDown ? LimitHeight(space) : NaturalHeight);
         return Offset(alignment, space - ActualHeight);
     }
 
@@ -614,7 +630,9 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
         return Baseline();
     }
 
-    /// <summary>From the top to the first line of text, or to the bottom where there is no text.</summary>
+    /// <summary>
+    /// From the top to the first line of a text, to that of a container's first child, or else to the bottom edge.
+    /// </summary>
     private double Baseline()
     {
         _baselineUsed = true;
@@ -646,7 +664,7 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
     {
         // How many equal columns fit, but at least one.
         int count = IsFlexible && space is { } width
-            ? (int)Math.Max(1, Math.Floor((width + BetweenColumns) / (MinColumnWidth!.Value + BetweenColumns) + 1e-6))
+            ? (int)Math.Clamp(Math.Floor((width + BetweenColumns) / (MinColumnWidth!.Value + BetweenColumns) + 1e-6), 1, Cells.Limit)
             : 1;
         Cells cells = _cells is { } known && (!IsFlexible || known.Columns.Count == count) ? known : new Cells(this, count);
         if (!IsFlexible || space is not null)
@@ -668,6 +686,7 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
     /// <summary>The heights of a grid's rows, with what their children need, in a space if that is known.</summary>
     private Tracks RowTracks(double? space)
     {
+        double[] lines = Baselines();
         Need[] needs = new Need[_cells!.All.Count];
         for (int i = 0; i < needs.Length; i++)
         {
@@ -675,31 +694,32 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
             double needed = cell.Node.NaturalHeight;
             if (Hangs(cell))
             {
-                needed += Hang(cell.Row) - cell.Node.SettledBaseline();
+                needed += lines[cell.Row] - cell.Node.SettledBaseline();
             }
             needs[i] = new Need(cell.Row, cell.RowSpan, needed, needed);
         }
         return new Tracks(_cells.Rows, BetweenRows, needs, space);
     }
 
-    /// <summary>How far below the top of a grid's row its baseline is.</summary>
-    private double Hang(int row)
+    /// <summary>How far below the top of each of a grid's rows its baseline is.</summary>
+    private double[] Baselines()
     {
-        double most = 0;
-        foreach (Cell cell in _cells!.All)
+        double[] lines = new double[_cells!.Rows.Count];
+        foreach (Cell cell in _cells.All)
         {
-            if (cell.Row == row && Hangs(cell))
+            if (Hangs(cell))
             {
-                most = Math.Max(most, cell.Node.SettledBaseline());
+                lines[cell.Row] = Math.Max(lines[cell.Row], cell.Node.SettledBaseline());
             }
         }
-        return most;
+        return lines;
     }
 
     /// <summary>Places a grid's children in their cells, at the heights its rows get in a space.</summary>
     private void PlaceRows(double space)
     {
         double[] heights = RowTracks(space).Within(space);
+        double[] lines = Baselines();
         foreach (LayoutNode child in _children)
         {
             if (child.Kind == Kind.GridRow)
@@ -712,7 +732,7 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
         {
             LayoutNode node = cell.Node;
             double used = node.AlignDown(AlignmentIn(cell), Covering(heights, BetweenRows, cell.Row, cell.RowSpan));
-            double y = Hangs(cell) ? Hang(cell.Row) - node.SettledBaseline() : used;
+            double y = Hangs(cell) ? lines[cell.Row] - node.SettledBaseline() : used;
             double wide = Covering(_widths, BetweenColumns, cell.Column, cell.ColumnSpan);
             double x = Offset(node.JustifySelf ?? JustifyItems, wide - node.ActualWidth) + Start(_widths, BetweenColumns, cell.Column);
             // The place of a child counts from its parent, which is the row if it is in one.
@@ -747,12 +767,13 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
 
     /// <summary>
     /// Works out where everything goes in the space that an app gives it. Without a height, it is as tall as it needs to
-    /// be. This does nothing if nothing changed since the last time.
+    /// be. The space has to be finite. This does nothing if nothing changed since the last time.
     /// </summary>
     public Size Layout(double width, double? height = null)
     {
         Refresh();
-        SetWidth(StretchesAcross ? LimitWidth(Math.Max(width, Across * 2)) : NaturalWidth);
+        X = Y = 0; // It may have had a place in a parent before.
+        SetWidth(StretchesAcross ? LimitWidth(width) : NaturalWidth);
         SetHeight(height is { } tall && StretchesDown ? LimitHeight(tall) : NaturalHeight);
         return new Size(ActualWidth, ActualHeight);
     }

@@ -53,7 +53,7 @@ export external component <ZStack extends Container
 /// Children in columns and rows that line up.
 export external component <Grid extends Container
   columns?: GridLength+                              /// The width of each column. Without it, each is auto.
-  minColumnWidth?: float64 where finite && > 0.0     /// As many equal columns as fit at this width, instead.
+  minColumnWidth?: float64 where finite && >= 1.0    /// As many equal columns as fit at this width, instead.
   gap: Length = 0                                    /// Space between columns, and between rows.
   columnGap?: Length                                 /// Between columns, instead.
   rowGap?: Length                                    /// Between rows, instead.

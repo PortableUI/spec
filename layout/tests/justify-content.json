@@ -1,0 +1,32 @@
+{
+  "description": "The space left over goes between and around the children, or to one side",
+  "width": 100,
+  "element": {"type": "Column", "gap": 10, "children": [
+    {"type": "Row", "justifyContent": "center", "gap": 10, "children": [{"type": "Rectangle", "width": 20, "height": 10}, {"type": "Rectangle", "width": 20, "height": 10}]},
+    {"type": "Row", "justifyContent": "end", "gap": 10, "children": [{"type": "Rectangle", "width": 20, "height": 10}, {"type": "Rectangle", "width": 20, "height": 10}]},
+    {"type": "Row", "justifyContent": "spaceAround", "gap": 10, "children": [{"type": "Rectangle", "width": 20, "height": 10}, {"type": "Rectangle", "width": 20, "height": 10}]},
+    {"type": "Row", "justifyContent": "spaceEvenly", "gap": 10, "children": [{"type": "Rectangle", "width": 20, "height": 10}, {"type": "Rectangle", "width": 20, "height": 10}]},
+    {"type": "Row", "justifyContent": "center", "width": 30, "children": [{"type": "Rectangle", "width": 40, "height": 10}]},
+    {"type": "Row", "justifyContent": "end", "children": [{"type": "Box", "grow": 0.5, "child": {"type": "Rectangle", "width": 20, "height": 10}}]}
+  ]},
+  "places": {
+    "": [0, 0, 100, 110],
+    "/children/0": [0, 0, 100, 10],
+    "/children/0/children/0": [25, 0, 20, 10],
+    "/children/0/children/1": [55, 0, 20, 10],
+    "/children/1": [0, 20, 100, 10],
+    "/children/1/children/0": [50, 20, 20, 10],
+    "/children/1/children/1": [80, 20, 20, 10],
+    "/children/2": [0, 40, 100, 10],
+    "/children/2/children/0": [12.5, 40, 20, 10],
+    "/children/2/children/1": [67.5, 40, 20, 10],
+    "/children/3": [0, 60, 100, 10],
+    "/children/3/children/0": [16.6667, 60, 20, 10],
+    "/children/3/children/1": [63.3333, 60, 20, 10],
+    "/children/4": [0, 80, 30, 10],
+    "/children/4/children/0": [0, 80, 40, 10],
+    "/children/5": [0, 100, 100, 10],
+    "/children/5/children/0": [40, 100, 60, 10],
+    "/children/5/children/0/child": [40, 100, 20, 10]
+  }
+}

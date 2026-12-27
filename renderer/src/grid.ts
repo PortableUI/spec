@@ -28,11 +28,16 @@ export const isFlexible = (e: Grid): boolean => e.minColumnWidth !== undefined &
 
 export const gaps = ({ gap = 0, columnGap = gap, rowGap = gap }: Grid) => ({ columnGap, rowGap });
 
+/** No grid has more columns that fit, and no child covers more columns or rows. The schema has the same limit for spans. */
+const limit = 1000;
+
 /** How many equal columns fit, but at least one. */
 export function fitting(e: Grid, width: number): number {
   const { columnGap } = gaps(e);
-  return Math.max(1, Math.floor((width + columnGap) / (e.minColumnWidth! + columnGap) + 1e-6));
+  return Math.min(limit, Math.max(1, Math.floor((width + columnGap) / (e.minColumnWidth! + columnGap) + 1e-6)));
 }
+
+const spanOf = (span = 1) => Math.min(limit, span);
 
 /** The cells of each child, where `count` is how many columns fit if the space decides that. */
 export function arrange(e: Grid, count = 1): Cells {
@@ -60,7 +65,7 @@ export function arrange(e: Grid, count = 1): Cells {
       rows[row] = { height: child.height ?? 'auto', row: child };
       column = 0;
       (child.children ?? []).forEach((inner, j) => {
-        const { columnSpan = 1, rowSpan = 1 } = inner;
+        const [columnSpan, rowSpan] = [spanOf(inner.columnSpan), spanOf(inner.rowSpan)];
         while (!isFree(row, column, columnSpan)) {
           column++;
         }
@@ -75,8 +80,8 @@ export function arrange(e: Grid, count = 1): Cells {
       [row, column] = [next, 0];
       return;
     }
-    const { rowSpan = 1 } = child;
-    const columnSpan = Math.min(child.columnSpan ?? 1, columns.length);
+    const rowSpan = spanOf(child.rowSpan);
+    const columnSpan = Math.min(spanOf(child.columnSpan), columns.length);
     while (column + columnSpan > columns.length || !isFree(row, column, columnSpan)) {
       column++;
       if (column + columnSpan > columns.length) {
