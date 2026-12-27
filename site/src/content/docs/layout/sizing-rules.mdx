@@ -108,13 +108,15 @@ columns is (space + gap) ÷ (`minColumnWidth` + gap), rounded down, but at least
 one. The columns are then equal shares that are never narrower than `minColumnWidth`.
 
 Without it, there are as many columns as `columns` lists, or as the children of a `GridRow` cover if one needs more. If children
-from the rows above are in its way, a `GridRow` adds more columns.
+from the rows above are in its way, a `GridRow` adds more columns. A child outside a `GridRow` covers at most the columns that
+there are when its turn comes.
 
 **Natural and narrowest widths** (step 1):
 
 - **A column with a number** has that width.
 - **An `auto` column** is as wide as its widest child, looking only at children in one column. For its narrowest width, a child
-  counts with its `minWidth` if it has one and sets no `width`, and otherwise with its narrowest width.
+  counts with its `minWidth` if it has one and sets no `width`, and otherwise with its narrowest width. A `Canvas` whose
+  `height` and `viewBox` set its width counts with that.
 - **A percentage** counts as `auto` here.
 - **Then come children that cover two columns, then three, and so on.** If one needs more than its columns and gaps have, its
   `auto` columns share what is missing, in equal parts. Where several children ask for more, a column takes the largest part. A

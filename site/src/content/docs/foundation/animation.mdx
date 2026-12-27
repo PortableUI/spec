@@ -26,7 +26,7 @@ Items can follow each other in, if each has a longer `delay` than the one before
 
 - **Each value waits by itself,** and only if it is at rest. One that is already moving turns to its new target at once.
 - **A new target during the wait** replaces the old one, and doesn't make the wait longer.
-- **Without a `transition`,** the new version of an element ends the wait, and its values change at once.
+- **A new target without a `transition`** ends the wait, and the value changes at once.
 - **It also counts for `none`,** for `enter` and `exit`, and with reduced motion.
 
 ## Arrival and removal

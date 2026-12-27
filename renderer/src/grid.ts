@@ -55,8 +55,14 @@ export function arrange(e: Grid, count = 1): Cells {
   const cells: Cell[] = [];
   /** For each column, the first row in which it is free again. The rows are filled in order, so one number is enough. */
   const freeFrom: number[] = [];
-  const isFree = (row: number, column: number, span: number) =>
-    Array.from({ length: span }).every((_, i) => (freeFrom[column + i] ?? 0) <= row);
+  const isFree = (row: number, column: number, span: number) => {
+    for (let i = column; i < Math.min(column + span, freeFrom.length); i++) {
+      if ((freeFrom[i] ?? 0) > row) {
+        return false;
+      }
+    }
+    return true;
+  };
   const put = (cell: Cell) => {
     cells.push(cell);
     for (let row = cell.row; row < cell.row + cell.rowSpan; row++) {

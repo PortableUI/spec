@@ -78,6 +78,13 @@ test('a conic gradient reaches the whole shape, also far outside the canvas', ()
   assert.ok(+x < 1000 && +x + +width > 5000);
 });
 
+test('a canvas in a canvas keeps its limits, and percentages in it count from what is left', () => {
+  const inner = { type: 'Canvas', viewBox: { width: 100, height: 50 }, height: 80, maxHeight: 40 };
+  assert.match(svg(inner as any), /<svg x="0" y="0" width="80" height="40"/);
+  const child = { type: 'Rectangle', width: '50%', height: 10 };
+  assert.match(svg({ type: 'Canvas', width: 100, height: 50, maxWidth: 60, children: [child] } as any), /<rect [^>]*width="30"/);
+});
+
 test('the area of a shadow holds the whole shape, also far outside the canvas', () => {
   const drawn = svg({ type: 'Rectangle', x: 1000, width: 400, height: 50, shadows: [{ color: '#000000', y: 4, blur: 8 }] });
   assert.match(drawn, /<filter id="test-0" x="979" y="-21" width="442" height="92"/);

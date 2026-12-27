@@ -1,4 +1,4 @@
-import { edges, isWrapper, isLayout } from './layout.ts';
+import { edges, isWrapper, isLayout, limited } from './layout.ts';
 import type { Canvas, Element } from './types.ts';
 
 /** The part of a canvas that its children's coordinates count in. */
@@ -37,7 +37,7 @@ export function innerSpace(canvas: Canvas): Space | undefined {
     return undefined;
   }
   const { across, down } = edges(canvas);
-  return { x: 0, y: 0, width: Math.max(0, width - across * 2), height: Math.max(0, height - down * 2) };
+  return { x: 0, y: 0, width: limited(canvas, 'width', width) - across * 2, height: limited(canvas, 'height', height) - down * 2 };
 }
 
 /**

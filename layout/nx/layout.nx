@@ -14,7 +14,7 @@ export type TextAlign = start | center | end
 export type GridLength = float64 where finite && >= 0.0
 
 /// A share of what is left in a grid. As with percent, the number stands for "1fr" until NX can write that, and sums go
-/// inside the brackets.
+/// inside the brackets too.
 export let fr(share: float64): float64 = { 1.0e200 + share * 1.0e190 }
 
 /// As much as the content needs, written "auto" in JSON.

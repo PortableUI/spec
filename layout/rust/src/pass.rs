@@ -150,7 +150,7 @@ impl Pass<'_> {
     /// The narrowest that a row makes it, or a column of a grid.
     fn floor(&mut self, id: Id) -> f64 {
         let e = self.e(id);
-        if !e.is_layout() || e.width.is_some() {
+        if !e.is_layout() || !e.stretches_across() {
             return self.natural_width(id);
         }
         let across = e.across();

@@ -228,7 +228,7 @@ class DrawingView : SkiaLayout
                         Timing(tr, "movement", "spring"),
                         v => x.Value2 = v[0],
                         first,
-                        N(tr ?? [], "delay")
+                        tr is null ? null : N(tr, "delay")
                     );
                     Set(
                         (idx, "color"),
@@ -236,7 +236,7 @@ class DrawingView : SkiaLayout
                         Timing(tr, "appearance", "tween"),
                         v => x.StrokeColor = Lab.To(v),
                         first,
-                        N(tr ?? [], "delay")
+                        tr is null ? null : N(tr, "delay")
                     );
                     break;
                 }

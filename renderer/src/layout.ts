@@ -63,6 +63,13 @@ export function edges(e: Container): { across: number; down: number } {
   };
 }
 
+/** A size within the limits of its element. The lower limit wins if they disagree, and the padding and border always fit. */
+export function limited(e: LayoutElement, side: Side, value: number): number {
+  const [low = 0, high = Infinity] = side === 'width' ? [e.minWidth, e.maxWidth] : [e.minHeight, e.maxHeight];
+  const edge = isContainer(e) ? edges(e)[side === 'width' ? 'across' : 'down'] : 0;
+  return Math.max(edge * 2, low, Math.min(high, value));
+}
+
 /** The width of a canvas with room to spare, and the height it needs at some width. */
 export function canvasWidth(e: Canvas): number {
   const { across, down } = edges(e);
@@ -70,8 +77,7 @@ export function canvasWidth(e: Canvas): number {
   if (e.width !== undefined || e.height === undefined) {
     return e.width ?? across * 2 + width;
   }
-  const tall = Math.max(e.minHeight ?? 0, Math.min(e.maxHeight ?? Infinity, e.height));
-  return across * 2 + (Math.max(0, tall - down * 2) * width) / height;
+  return across * 2 + ((limited(e, 'height', e.height) - down * 2) * width) / height;
 }
 export function canvasHeight(e: Canvas, width: number): number {
   const { across, down } = edges(e);
@@ -125,14 +131,9 @@ class Node {
     this.least = this.limited('width', least);
   }
 
-  /** A size within its own limits. The lower limit wins if they disagree, and the padding and border always fit. */
+  /** A size within its own limits, if it has any. */
   limited(side: Side, value: number): number {
-    const { e } = this;
-    if (!isLayout(e)) {
-      return value;
-    }
-    const [low = 0, high = Infinity] = side === 'width' ? [e.minWidth, e.maxWidth] : [e.minHeight, e.maxHeight];
-    return Math.max((side === 'width' ? this.across : this.down) * 2, low, Math.min(high, value));
+    return isLayout(this.e) ? limited(this.e, side, value) : value;
   }
 
   #widths(): [natural: number, least: number] {
@@ -169,7 +170,7 @@ class Node {
 
   /** The narrowest that a row makes it, or a column of a grid. */
   get floor(): number {
-    return isLayout(this.e) && this.e.width === undefined
+    return isLayout(this.e) && stretches(this.e, 'width')
       ? Math.max(this.e.minWidth ?? this.least, this.across * 2)
       : this.natural;
   }

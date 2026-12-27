@@ -1,0 +1,13 @@
+{
+  "description": "A Canvas whose height sets its width takes no notice of its minWidth in a column",
+  "width": 100,
+  "element": {"type": "Grid", "columns": ["auto", "auto"], "children": [
+    {"type": "Canvas", "viewBox": {"width": 100, "height": 50}, "height": 80, "minWidth": 20},
+    {"type": "Rectangle", "width": 60, "height": 20}
+  ]},
+  "places": {
+    "": [0, 0, 100, 80],
+    "/children/0": [0, 0, 160, 80],
+    "/children/1": [160, 0, 60, 20]
+  }
+}

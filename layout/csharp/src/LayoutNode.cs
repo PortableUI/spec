@@ -238,7 +238,7 @@ public sealed class LayoutNode(Kind kind, IMeasure? measure = null)
     }
 
     /// <summary>The narrowest that a row makes it, or a column of a grid.</summary>
-    private double Floor => IsLayout && Width is null ? Math.Max(MinWidth ?? LeastWidth, Across * 2) : NaturalWidth;
+    private double Floor => IsLayout && StretchesAcross ? Math.Max(MinWidth ?? LeastWidth, Across * 2) : NaturalWidth;
 
     /// <summary>Whether a full row makes it narrower. A canvas keeps its size, like the shapes in it.</summary>
     private bool GivesWay => IsLayout && Kind != Kind.Canvas && NaturalWidth > Floor;

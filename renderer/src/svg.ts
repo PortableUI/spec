@@ -1,5 +1,5 @@
 import { cssTransform, layoutHtml } from './html.ts';
-import { canvasHeight, canvasWidth, isLayout, isWrapper } from './layout.ts';
+import { canvasHeight, canvasWidth, isLayout, isWrapper, limited } from './layout.ts';
 import { innerSpace, type Space, withoutPercentages } from './percentages.ts';
 import { arcPath, pointAt, rectanglePath, sectorPath } from './shapes.ts';
 import type {
@@ -26,8 +26,8 @@ export function shapeBox(e: Element, space: Space = { x: 0, y: 0, width: 0, heig
     case 'Image':
       return [e.x ?? 0, e.y ?? 0, e.width ?? space.width, e.height ?? space.height];
     case 'Canvas': {
-      const width = canvasWidth(e);
-      return [e.x ?? 0, e.y ?? 0, width, canvasHeight(e, width)];
+      const width = limited(e, 'width', canvasWidth(e));
+      return [e.x ?? 0, e.y ?? 0, width, limited(e, 'height', canvasHeight(e, width))];
     }
     case 'Circle':
     case 'Arc':
