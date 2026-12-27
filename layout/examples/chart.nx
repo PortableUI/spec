@@ -10,11 +10,11 @@ import "../nx/layout.nx"
   >
     <Polyline
       points={
-        <Point x=4 y=70 />
-        <Point x=52 y=44 />
-        <Point x=100 y=56 />
-        <Point x=148 y=20 />
-        <Point x=196 y=10 />
+        <CanvasPoint x=4 y=70 />
+        <CanvasPoint x=52 y=44 />
+        <CanvasPoint x=100 y=56 />
+        <CanvasPoint x=148 y=20 />
+        <CanvasPoint x=196 y=10 />
       }
       stroke=#2563eb
       strokeWidth=3

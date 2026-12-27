@@ -7,9 +7,9 @@ import "../nx/graphics.nx"
 >
   <Polygon
     points={
-      <Point x=80 y=18 />
-      <Point x=132 y=104 />
-      <Point x=28 y=104 />
+      <CanvasPoint x=80 y=18 />
+      <CanvasPoint x=132 y=104 />
+      <CanvasPoint x=28 y=104 />
     }
     fill=#bfdbfe
     stroke=#2563eb

@@ -7,7 +7,7 @@
 import "../../foundation/nx/foundation.nx"
 
 /// A place in the canvas. x goes right and y goes down.
-export type Point = {
+export type CanvasPoint = {
   x: CanvasCoordinate
   y: CanvasCoordinate
 }
@@ -85,13 +85,13 @@ export external component <Line extends Shape
 
 /// Straight lines from point to point, left open at the end.
 export external component <Polyline extends FilledShape
-  points: Point+                /// Two or more points, in order.
+  points: CanvasPoint+          /// Two or more points, in order.
   fillRule: FillRule = nonzero  /// What is inside when it crosses itself.
 />
 
 /// Straight lines from point to point, and back to the first.
 export external component <Polygon extends FilledShape
-  points: Point+                /// Three or more corners, in order.
+  points: CanvasPoint+          /// Three or more corners, in order.
   fillRule: FillRule = nonzero  /// What is inside when it crosses itself.
 />
 

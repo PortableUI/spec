@@ -555,6 +555,23 @@
       ],
       "description": "A length that can also be a percentage of the canvas's width or height, written \"50%\" in JSON."
     },
+    "CanvasPoint": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate"
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "description": "A place in the canvas. x goes right and y goes down."
+    },
     "Circle": {
       "type": "object",
       "properties": {
@@ -2160,23 +2177,6 @@
       ],
       "additionalProperties": false
     },
-    "Point": {
-      "type": "object",
-      "properties": {
-        "x": {
-          "$ref": "#/$defs/CanvasCoordinate"
-        },
-        "y": {
-          "$ref": "#/$defs/CanvasCoordinate"
-        }
-      },
-      "required": [
-        "x",
-        "y"
-      ],
-      "additionalProperties": false,
-      "description": "A place in the canvas. x goes right and y goes down."
-    },
     "Polygon": {
       "type": "object",
       "properties": {
@@ -2300,7 +2300,7 @@
         "points": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Point"
+            "$ref": "#/$defs/CanvasPoint"
           },
           "minItems": 1,
           "description": "Three or more corners, in order."
@@ -2441,7 +2441,7 @@
         "points": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Point"
+            "$ref": "#/$defs/CanvasPoint"
           },
           "minItems": 1,
           "description": "Two or more points, in order."

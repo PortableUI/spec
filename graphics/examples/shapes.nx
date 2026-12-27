@@ -35,10 +35,10 @@ import "../nx/graphics.nx"
   <Line x1=384 y1=78 x2=456 y2=22 stroke=#2563eb strokeWidth=3 />
   <Polyline
     points={
-      <Point x=496 y=78 />
-      <Point x=522 y=36 />
-      <Point x=548 y=62 />
-      <Point x=584 y=22 />
+      <CanvasPoint x=496 y=78 />
+      <CanvasPoint x=522 y=36 />
+      <CanvasPoint x=548 y=62 />
+      <CanvasPoint x=584 y=22 />
     }
     stroke=#2563eb
     strokeWidth=3
@@ -46,16 +46,16 @@ import "../nx/graphics.nx"
   />
   <Polygon
     points={
-      <Point x=660.0 y=11.3 />
-      <Point x=670.1 y=38.6 />
-      <Point x=699.3 y=39.9 />
-      <Point x=676.3 y=57.9 />
-      <Point x=684.3 y=85.9 />
-      <Point x=660.0 y=69.8 />
-      <Point x=635.7 y=85.9 />
-      <Point x=643.7 y=57.9 />
-      <Point x=620.7 y=39.9 />
-      <Point x=649.9 y=38.6 />
+      <CanvasPoint x=660.0 y=11.3 />
+      <CanvasPoint x=670.1 y=38.6 />
+      <CanvasPoint x=699.3 y=39.9 />
+      <CanvasPoint x=676.3 y=57.9 />
+      <CanvasPoint x=684.3 y=85.9 />
+      <CanvasPoint x=660.0 y=69.8 />
+      <CanvasPoint x=635.7 y=85.9 />
+      <CanvasPoint x=643.7 y=57.9 />
+      <CanvasPoint x=620.7 y=39.9 />
+      <CanvasPoint x=649.9 y=38.6 />
     }
     fill=#bfdbfe
     stroke=#2563eb

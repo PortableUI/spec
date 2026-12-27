@@ -73,7 +73,7 @@ interface Filled extends Stroked {
   fill?: Paint;
 }
 
-export interface Point {
+export interface CanvasPoint {
   x: number;
   y: number;
 }
@@ -97,8 +97,8 @@ export type Rectangle = Filled & {
 export type Circle = Filled & { type: 'Circle'; cx?: number; cy?: number; r: number };
 export type Ellipse = Filled & { type: 'Ellipse'; cx?: number; cy?: number; rx: number; ry: number };
 export type Line = Stroked & { type: 'Line'; x1: number; y1: number; x2: number; y2: number };
-export type Polyline = Filled & { type: 'Polyline'; points: Point[]; fillRule?: 'nonzero' | 'evenodd' };
-export type Polygon = Filled & { type: 'Polygon'; points: Point[]; fillRule?: 'nonzero' | 'evenodd' };
+export type Polyline = Filled & { type: 'Polyline'; points: CanvasPoint[]; fillRule?: 'nonzero' | 'evenodd' };
+export type Polygon = Filled & { type: 'Polygon'; points: CanvasPoint[]; fillRule?: 'nonzero' | 'evenodd' };
 export type Path = Filled & { type: 'Path'; data: string; fillRule?: 'nonzero' | 'evenodd' };
 export type Arc = Stroked & {
   type: 'Arc';

@@ -7,11 +7,11 @@ import "../nx/graphics.nx"
 >
   <Polygon
     points={
-      <Point x=80 y=14 />
-      <Point x=109.4 y=104.5 />
-      <Point x=32.4 y=48.5 />
-      <Point x=127.6 y=48.5 />
-      <Point x=50.6 y=104.5 />
+      <CanvasPoint x=80 y=14 />
+      <CanvasPoint x=109.4 y=104.5 />
+      <CanvasPoint x=32.4 y=48.5 />
+      <CanvasPoint x=127.6 y=48.5 />
+      <CanvasPoint x=50.6 y=104.5 />
     }
     fillRule=evenodd
     fill=#bfdbfe
