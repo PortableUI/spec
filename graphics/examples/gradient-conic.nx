@@ -14,8 +14,8 @@ import "../nx/graphics.nx"
     stroke=<Paint.conicGradient
       startAngle=-90
       stops={
-        <GradientStop offset=0 color=#2563eb />
-        <GradientStop offset=1 color=#f472b6 />
+        (0, #2563eb)
+        (1, #f472b6)
       }
     />
     strokeWidth=16

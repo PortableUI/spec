@@ -7,10 +7,10 @@ import "../nx/graphics.nx"
 >
   <Polyline
     points={
-      <CanvasPoint x=20 y=95 />
-      <CanvasPoint x=55 y=40 />
-      <CanvasPoint x=90 y=75 />
-      <CanvasPoint x=140 y=30 />
+      (20, 95)
+      (55, 40)
+      (90, 75)
+      (140, 30)
     }
     fill=#bfdbfe
     stroke=#2563eb

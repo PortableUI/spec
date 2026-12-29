@@ -16,7 +16,7 @@ import "../nx/graphics.nx"
     fill=#2563eb
     stroke=#ffffff
     strokeWidth=2
-    transition=<Transition movement=<Timing.spring duration=500 /> />
+    transition=<Transition movement=<Timing.spring duration=500ms /> />
   />
   <Sector
     key="phone"
@@ -29,7 +29,7 @@ import "../nx/graphics.nx"
     fill=#059669
     stroke=#ffffff
     strokeWidth=2
-    transition=<Transition movement=<Timing.spring duration=500 /> />
+    transition=<Transition movement=<Timing.spring duration=500ms /> />
   />
   <Sector
     key="desktop"
@@ -42,7 +42,7 @@ import "../nx/graphics.nx"
     fill=#f59e0b
     stroke=#ffffff
     strokeWidth=2
-    transition=<Transition movement=<Timing.spring duration=500 /> />
+    transition=<Transition movement=<Timing.spring duration=500ms /> />
   />
   <Sector
     key="other"
@@ -55,7 +55,7 @@ import "../nx/graphics.nx"
     fill=#9ca3af
     stroke=#ffffff
     strokeWidth=2
-    transition=<Transition movement=<Timing.spring duration=500 /> />
+    transition=<Transition movement=<Timing.spring duration=500ms /> />
   />
   <TextLine
     x=100

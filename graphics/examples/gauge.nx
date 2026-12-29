@@ -26,7 +26,7 @@ export component <Gauge value: float64 where in 0.0..=1.0 label: string delay: D
       stroke={if value > 0.8 { #dc2626 } else { #2563eb }}
       strokeWidth=16
       strokeLineCap=round
-      transition=<Transition movement=<Timing.spring duration=500 bounce=0.15 /> delay={delay} />
+      transition=<Transition movement=<Timing.spring duration=500ms bounce=0.15 /> delay={delay} />
     />
     <TextLine
       x=100

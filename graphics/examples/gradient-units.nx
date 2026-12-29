@@ -18,8 +18,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=1
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -32,8 +32,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=1
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -46,8 +46,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=1
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -66,8 +66,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=100
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -83,8 +83,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=100
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -100,8 +100,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=100
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />

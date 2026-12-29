@@ -49,10 +49,10 @@ export type RangeValue = {
 }
 
 /// A place, or how far something moved, in plain numbers.
-export type Offset = {
-  x: Coordinate  /// Across, to the right.
-  y: Coordinate  /// Down.
-}
+export type Offset = (
+  x: Coordinate,  /// Across, to the right.
+  y: Coordinate   /// Down.
+)
 
 /// Something to drag, or to press at one place. It doesn't move by itself.
 export external component <DragArea extends LayoutElement

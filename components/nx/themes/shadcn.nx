@@ -46,9 +46,9 @@ export let shadcnTheme: env.Update = <env.Update
       />
     }
   }
-  radius.sm=6 radius.md=8 radius.lg=10 radius.xl=14
-  text.label.size=14 text.label.lineHeight=1.43 text.caption.size=12
-  text.title.size=16 text.title.weight=500 text.title.lineHeight=1
+  radius.sm=6px radius.md=8px radius.lg=10px radius.xl=14px
+  text.label.size=14px text.label.lineHeight=1.43 text.caption.size=12px
+  text.title.size=16px text.title.weight=500 text.title.lineHeight=1
   buttonTemplate={ShadcnButton}
   switchTemplate={ShadcnSwitch}
   textFieldTemplate={ShadcnTextField}
@@ -107,7 +107,7 @@ export let <ShadcnButton
 />: UIElement =
   <ZStack
     height={controlSize(size).height} opacity={if enabled { 1.0 } else { 0.5 }} transition=<Transition />
-    transform=<Transform.translate y={if interaction.pressed { 1.0 } else { 0.0 }} />
+    transform={translate(0, if interaction.pressed { 1.0 } else { 0.0 })}
   >
     <Ring visible={interaction.focused} cornerRadius={env.radius.md}>
       <ZStack>
@@ -190,7 +190,7 @@ export let <ShadcnSlider fraction: float64 enabled: boolean interaction: Interac
       <Box
         width={env.control.thumb} height={env.control.thumb}
         transition=<Transition
-          movement={if interaction.pressed { none } else { <Timing.spring duration=250 /> }}
+          movement={if interaction.pressed { none } else { <Timing.spring duration=250ms /> }}
         />
       >
         <Ring visible={interaction.focused} cornerRadius={env.radius.full}>

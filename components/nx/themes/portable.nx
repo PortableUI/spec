@@ -94,9 +94,9 @@ export let portableTheme: env.Update = <env.Update
       />
     }
   }
-  radius.sm=6 radius.md=10 radius.lg=14 radius.xl=18
-  text.label.size=16 text.label.lineHeight=1.5 text.caption.size=13
-  text.title.size=20 text.title.weight=600 text.title.lineHeight=1.3
+  radius.sm=6px radius.md=10px radius.lg=14px radius.xl=18px
+  text.label.size=16px text.label.lineHeight=1.5 text.caption.size=13px
+  text.title.size=20px text.title.weight=600 text.title.lineHeight=1.3
   buttonTemplate={PortableButton}
   switchTemplate={PortableSwitch}
   textFieldTemplate={PortableTextField}
@@ -185,7 +185,7 @@ export let <PortableSwitch checked: boolean enabled: boolean interaction: Intera
           >
             <Box
               width=20 height=20 cornerRadius=10 background={paint(env.color.surface)}
-              transition=<Transition movement=<Timing.spring duration=350 bounce=0.25 /> />
+              transition=<Transition movement=<Timing.spring duration=350ms bounce=0.25 /> />
             />
           </Row>
         </ZStack>
@@ -238,7 +238,7 @@ export let <PortableSlider fraction: float64 enabled: boolean interaction: Inter
       <Box
         width={env.control.thumb} height={env.control.thumb}
         transition=<Transition
-          movement={if interaction.pressed { none } else { <Timing.spring duration=250 /> }}
+          movement={if interaction.pressed { none } else { <Timing.spring duration=250ms /> }}
         />
       >
         <Ring visible={interaction.focused} cornerRadius={env.radius.full}>

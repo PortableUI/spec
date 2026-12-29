@@ -85,6 +85,11 @@ export function generateSchema(part) {
     if (/^(true|false|-?\d+(\.\d+)?)$/.test(text)) {
       return JSON.parse(text);
     }
+    // JSON has a duration as just its number.
+    const milliseconds = /^(\d+)ms$/.exec(text);
+    if (milliseconds) {
+      return Number(milliseconds[1]);
+    }
     if (/^\w+$/.test(text)) {
       return text;
     }

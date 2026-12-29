@@ -19,6 +19,6 @@ import "../nx/graphics.nx"
     height=60
     stroke=#2563eb
     strokeWidth=3
-    transform=<Transform.translate x=30 y=20 />
+    transform={translate(30, 20)}
   />
 </Canvas>

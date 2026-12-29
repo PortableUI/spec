@@ -62,7 +62,7 @@ A theme is values for tokens, and a template for each component. There are two, 
   as it is, and picks black or white text for it.
 - **`env.colorMode`** picks light or dark in both.
 - **Tokens** are those of NX's `@nx/design`, and the few more in [`nx/tokens.nx`](nx/tokens.nx), such as how high controls are.
-- **To change a theme,** put another bundle over it: `provide env with portableTheme with { radius.md=4 }`. The demo does that
+- **To change a theme,** put another bundle over it: `provide env with portableTheme with { radius.md=4px }`. The demo does that
   with four templates of its own.
 
 `shadcnTheme` follows shadcn/ui's Vega style with its neutral colors, as they were in December 2026. It is a look, not a copy
@@ -98,7 +98,7 @@ Choices for the spec:
 - **Colors from the design tokens aren't all sRGB.** The templates convert them with `toGamut`.
 - **A `Shadow` has no spread,** which is how shadcn/ui draws its focus ring. A `Box` with a border over the edge does here.
 
-For NX (0.15.0):
+For NX (0.16.0):
 
 - **No way to get the first item of a list,** so `Select` can't work out the label of the chosen option as one string. It
   gives its template a list of labels instead.

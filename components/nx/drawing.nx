@@ -57,7 +57,7 @@ export let <TitleText content text: string />: UIElement =
 export let <Chevron size: Length = 16 color: design.Color = {env.color.text.muted} />: UIElement =
   <Canvas width={size} height={size} viewBox=<ViewBox width=16 height=16 />>
     <Polyline
-      points={<CanvasPoint x=4 y=6 /> <CanvasPoint x=8 y=10 /> <CanvasPoint x=12 y=6 />}
+      points={(4, 6) (8, 10) (12, 6)}
       stroke={paint(color)} strokeWidth=1.5 strokeLineCap=round strokeLineJoin=round
     />
   </Canvas>
@@ -66,7 +66,7 @@ export let <Chevron size: Length = 16 color: design.Color = {env.color.text.mute
 export let <CheckMark visible: boolean size: Length = 16 color: design.Color = {env.color.text.normal} />: UIElement =
   <Canvas width={size} height={size} viewBox=<ViewBox width=24 height=24 /> opacity={if visible { 1.0 } else { 0.0 }}>
     <Polyline
-      points={<CanvasPoint x=20 y=6 /> <CanvasPoint x=9 y=17 /> <CanvasPoint x=4 y=12 />}
+      points={(20, 6) (9, 17) (4, 12)}
       stroke={paint(color)} strokeWidth=2 strokeLineCap=round strokeLineJoin=round
     />
   </Canvas>

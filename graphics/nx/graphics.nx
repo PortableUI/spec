@@ -7,10 +7,7 @@
 import "../../foundation/nx/foundation.nx"
 
 /// A place in the canvas. x goes right and y goes down.
-export type CanvasPoint = {
-  x: CanvasCoordinate
-  y: CanvasCoordinate
-}
+export type CanvasPoint = (x: CanvasCoordinate, y: CanvasCoordinate)
 
 export type LineCap = butt | round | square
 export type LineJoin = miter | round | bevel

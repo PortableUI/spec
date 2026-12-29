@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser, middle } from '../../scripts/browser.mjs';
+import { definition, host, parts } from '../../scripts/nx.mjs';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
@@ -156,4 +157,18 @@ onPage('Brand color', '/components/brand-color/', async (page) => {
 
 onPage('An example shows before its script runs', '/behavior/press-area/', (page) => says(page, 'Pressed 0 times'), {
   javaScriptEnabled: false
+});
+
+onPage('The arc to play with shows NX that compiles', '/graphics/shapes/arc/', async (page) => {
+  const code = page.locator('arc-lab code.nx');
+  for (const movement of ['spring', 'tween']) {
+    await page.locator('arc-lab [name=movement]').selectOption(movement);
+    const source = `import "../nx/graphics.nx"\nimport "../../foundation/nx/foundation.nx"\n\n${await code.textContent()}\n`;
+    assert.match(source, new RegExp(`Timing.${movement} `));
+    const files = [...definition(parts[0]), { identity: 'graphics/examples/lab.nx', source }];
+    const snapshot = host.createLanguageSnapshot(files.map((file) => ({ uri: `nx://lab/${file.identity}`, ...file })));
+    const problems = snapshot.diagnostics().documents.flatMap(({ diagnostics }) => diagnostics.map(({ message }) => message));
+    snapshot.dispose();
+    assert.deepEqual(problems, []);
+  }
 });
