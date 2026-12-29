@@ -40,12 +40,11 @@ let readable(under: design.Color, contrast: float64): design.Color = {
 let search(
   brand: colors.OklchChannels, under: design.Color, contrast: float64, low: float64, enough: float64, times: int
 ): design.Color = {
-  if times == 0 { toneOf(brand, enough) } else {
-    if colors.contrastRatio(toneOf(brand, (low + enough) / 2), under) >= contrast {
+  if {
+    times == 0 => toneOf(brand, enough)
+    colors.contrastRatio(toneOf(brand, (low + enough) / 2), under) >= contrast =>
       search(brand, under, contrast, low, (low + enough) / 2, times - 1)
-    } else {
-      search(brand, under, contrast, (low + enough) / 2, enough, times - 1)
-    }
+    else => search(brand, under, contrast, (low + enough) / 2, enough, times - 1)
   }
 }
 
@@ -95,9 +94,9 @@ export let portableTheme: env.Update = <env.Update
       />
     }
   }
-  radius.sm=6 radius.md=10 radius.lg=14 radius.xl=18
-  text.label.size=16 text.label.lineHeight=1.5 text.caption.size=13
-  text.title.size=20 text.title.weight=600 text.title.lineHeight=1.3
+  radius.sm=6px radius.md=10px radius.lg=14px radius.xl=18px
+  text.label.size=16px text.label.lineHeight=1.5 text.caption.size=13px
+  text.title.size=20px text.title.weight=600 text.title.lineHeight=1.3
   buttonTemplate={PortableButton}
   switchTemplate={PortableSwitch}
   textFieldTemplate={PortableTextField}
@@ -182,11 +181,11 @@ export let <PortableSwitch checked: boolean enabled: boolean interaction: Intera
           <Tint interaction={interaction} cornerRadius=14 />
           <Row
             paddingHorizontal=4 alignItems=center
-            justifyContent={if checked { JustifyContent.end } else { JustifyContent.start }}
+            justifyContent={if checked { end } else { start }}
           >
             <Box
               width=20 height=20 cornerRadius=10 background={paint(env.color.surface)}
-              transition=<Transition movement=<Timing.spring duration=350 bounce=0.25 /> />
+              transition=<Transition movement=<Timing.spring duration=350ms bounce=0.25 /> />
             />
           </Row>
         </ZStack>
@@ -239,7 +238,7 @@ export let <PortableSlider fraction: float64 enabled: boolean interaction: Inter
       <Box
         width={env.control.thumb} height={env.control.thumb}
         transition=<Transition
-          movement={if interaction.pressed { <Timing.none /> } else { <Timing.spring duration=250 /> }}
+          movement={if interaction.pressed { none } else { <Timing.spring duration=250ms /> }}
         />
       >
         <Ring visible={interaction.focused} cornerRadius={env.radius.full}>

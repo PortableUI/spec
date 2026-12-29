@@ -16,7 +16,7 @@ interface Interaction {
   pressed: boolean;
   focused: boolean;
 }
-type Point = { x: number; y: number };
+type Offset = { x: number; y: number };
 const idle: Interaction = { hovered: false, pressed: false, focused: false };
 
 export interface HostOptions extends ProgramOptions {
@@ -385,12 +385,12 @@ export class ComponentHost {
     );
   }
 
-  #dragTo(token: number | undefined, position: Point, translation: Point, starts: boolean): void {
+  #dragTo(token: number | undefined, position: Offset, translation: Offset, starts: boolean): void {
     const drag = JSON.stringify([position, translation]);
     if (starts || drag !== this.#lastDrag) {
       this.#lastDrag = drag;
       this.#send(token, {
-        $type: 'DragArea.Dragged', position: { $type: 'Point', ...position }, translation: { $type: 'Point', ...translation }
+        $type: 'DragArea.Dragged', position: { $type: 'Offset', ...position }, translation: { $type: 'Offset', ...translation }
       });
     }
   }

@@ -16,6 +16,8 @@ Transforms move, scale or turn an element after it is drawn. They work as in SVG
 
 ## Details
 
+- **In NX, a transform can be written short,** as in `translate(30, 20)` or `rotate(30, 80, 60)`, with the numbers in the order
+  of the table. To leave one out in the middle, name them: `<Transform.scale x=0.6 cx=80 cy=60 />`.
 - **0,0 is where the element's own numbers count from.** In a canvas, that is the start of the coordinates that its `x` or `cx`
   are in, also for a container or a `Canvas` with a `viewBox` of its own. In a layout, a shape still counts from there, and
   anything else from its own top left corner.

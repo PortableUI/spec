@@ -51,8 +51,8 @@ its place. It never stretches.
 
 ## Settings on your own components
 
-These settings and `key` can also go on a component written in NX. They then apply to the outermost element that the
-component draws, so the component doesn't have to know about them:
+These settings and `key` can also go on a component written in NX. The component passes them on to the outermost element that
+it draws, with `...props`:
 
 <Examples of={{ 'The second tag grows': 'tag-grows' }} />
 

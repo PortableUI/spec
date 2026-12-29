@@ -6,7 +6,7 @@ let <Name content name: string />: UIElement =
   <Box
     paddingHorizontal=12
     paddingVertical=6
-    background=<Paint.color color=#eff6ff />
+    background=#eff6ff
     cornerRadius=6
   >
     <Text>{name}</Text>

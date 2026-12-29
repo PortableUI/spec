@@ -19,7 +19,7 @@ export component <Basic extends UIElement /> = {
     size: string = "s" crust: string = "" volume: float64 = 0 saves: string = "" asking: boolean = false
   }
 
-  <Column gap=8>
+  <Column ...props gap=8>
     <TextField label="Name" value={name} onValueChanged=<State.Update name={action.value} />
       onSubmitted=<State.Update saved={saved + 1} /> />
     <Switch label="Alerts" checked={on} onCheckedChanged=<State.Update on={action.checked} /> />
@@ -45,7 +45,7 @@ let themeOf(shadcn: boolean): env.Update = { if shadcn { shadcnTheme } else { po
 
 /// Everything in a theme, and the name of each color in that color.
 export component <InTheme shadcn: boolean dark: boolean brand?: design.Color /> = {
-  <Column env.colorMode={if dark { design.ColorMode.dark } else { design.ColorMode.light }} env.brand={brand}>
+  <Column env.colorMode={if dark { design.ColorMode.dark } else { light }} env.brand={brand}>
     provide env with themeOf(shadcn) {
       <Column>
         <ColorNames />

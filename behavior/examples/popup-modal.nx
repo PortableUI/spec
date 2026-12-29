@@ -9,13 +9,13 @@ component <TextButton extends UIElement
 /> = {
   state { at: Interaction = <Interaction /> }
 
-  <PressArea
-    label={label} onTapped=<TextButton.Tapped />
+  <PressArea ...props
+    onTapped=<TextButton.Tapped />
     onInteractionChanged=<State.Update at={action.interaction} />
   >
     <Box
       padding=8 cornerRadius=6 borderWidth=2
-      border=<Paint.color color={if at.focused { #1d4ed8 } else { #bfdbfe }} />
+      border={if at.focused { #1d4ed8 } else { #bfdbfe }}
     >
       <Text>{label}</Text>
     </Box>
@@ -31,10 +31,10 @@ export component <Example /> = {
     {if asking {
       <Popup
         label="Delete all files?" placement=window modal=true width=260
-        backdrop=<Paint.color color=#00000066 />
+        backdrop=#00000066
         onDismissRequested=<State.Update asking=false />
       >
-        <Column padding=20 gap=16 cornerRadius=12 background=<Paint.color color=#ffffff />>
+        <Column padding=20 gap=16 cornerRadius=12 background=#ffffff>
           <Text>Delete all files?</Text>
           <Row gap=8 justifyContent=end>
             <TextButton onTapped=<State.Update asking=false />>Keep</TextButton>

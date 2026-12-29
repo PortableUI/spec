@@ -2,11 +2,11 @@ import "../../foundation/nx/foundation.nx"
 import "../../graphics/nx/graphics.nx"
 import "../nx/layout.nx"
 
-<Grid columns={percent(30) fr(1)} gap=4>
-  <Box padding=4 background=<Paint.color color=#dbeafe />>
+<Grid columns={30% 1fr} gap=4>
+  <Box padding=4 background=#dbeafe>
     <Text fontSize=12>30%</Text>
   </Box>
-  <Box padding=4 background=<Paint.color color=#dbeafe />>
+  <Box padding=4 background=#dbeafe>
     <Text fontSize=12>1fr</Text>
   </Box>
 </Grid>

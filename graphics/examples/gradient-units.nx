@@ -18,8 +18,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=1
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -32,8 +32,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=1
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -46,8 +46,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=1
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -66,8 +66,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=100
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -83,8 +83,8 @@ import "../nx/graphics.nx"
         x2=0
         y2=100
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
@@ -100,16 +100,16 @@ import "../nx/graphics.nx"
         x2=0
         y2=100
         stops={
-          <GradientStop offset=0 color=#dc2626 />
-          <GradientStop offset=1 color=#059669 />
+          (0, #dc2626)
+          (1, #059669)
         }
       />
     />
   </Group>
-  <TextLine x=113 y=120 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=113 y=120 textAnchor=middle fontSize=11 fill=#4b5563>
     units: box
   </TextLine>
-  <TextLine x=363 y=120 textAnchor=middle fontSize=11 fill=<Paint.color color=#4b5563 />>
+  <TextLine x=363 y=120 textAnchor=middle fontSize=11 fill=#4b5563>
     units: local
   </TextLine>
 </Canvas>

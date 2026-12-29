@@ -62,7 +62,7 @@ A theme is values for tokens, and a template for each component. There are two, 
   as it is, and picks black or white text for it.
 - **`env.colorMode`** picks light or dark in both.
 - **Tokens** are those of NX's `@nx/design`, and the few more in [`nx/tokens.nx`](nx/tokens.nx), such as how high controls are.
-- **To change a theme,** put another bundle over it: `provide env with portableTheme with { radius.md=4 }`. The demo does that
+- **To change a theme,** put another bundle over it: `provide env with portableTheme with { radius.md=4px }`. The demo does that
   with four templates of its own.
 
 `shadcnTheme` follows shadcn/ui's Vega style with its neutral colors, as they were in December 2026. It is a look, not a copy
@@ -98,19 +98,15 @@ Choices for the spec:
 - **Colors from the design tokens aren't all sRGB.** The templates convert them with `toGamut`.
 - **A `Shadow` has no spread,** which is how shadcn/ui draws its focus ring. A `Box` with a border over the edge does here.
 
-For NX (0.14.0):
+For NX (0.16.0):
 
-- **`action` isn't found** in a handler of an element from another file that is written as an attribute's value. As content,
-  it works, so a template takes its editor as content.
-- **A handler can't add an action only sometimes.** `if` without `else` isn't allowed among its actions, so `Slider` repeats
-  `ValueChanged` in both branches.
 - **No way to get the first item of a list,** so `Select` can't work out the label of the chosen option as one string. It
   gives its template a list of labels instead.
-- **`grow`, `alignSelf` and `justifySelf`** have to be passed on by hand in each component.
-- **A theme from another file can't be changed with `with`** as a value: `let mine = { portableTheme with { … } }` compiles only
-  if both are in one file. After `provide env with`, it works.
-- **`radius=<design.RadiusScale.Update md=8 />` in a bundle is refused** when `@nx/design` is imported under a name.
-  `radius.md=8` works.
+- **An optional template can't be passed on.** `template` has a default, so that it can be used as a tag, and NX then refuses a
+  value that may be missing. A component with a `look?: ButtonTemplate` writes `template={look ?? env.buttonTemplate}`.
+- **`...props` can go on only one element,** the outermost, when what is inside takes the same settings. On both, `opacity` and
+  `transform` would count twice. So `TextField` and `Select` name what they pass to the element inside, such as
+  `accessibility`.
 
 ## What it doesn't do
 

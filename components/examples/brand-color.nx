@@ -48,8 +48,8 @@ export component <Example /> = {
       </Column>
     }
     <Grid minColumnWidth=270 gap=16>
-      <Column env.colorMode={design.ColorMode.light}>provide env with portableTheme { <Sample title="Light" /> }</Column>
-      <Column env.colorMode={design.ColorMode.dark}>provide env with portableTheme { <Sample title="Dark" /> }</Column>
+      <Column env.colorMode=light>provide env with portableTheme { <Sample title="Light" /> }</Column>
+      <Column env.colorMode=dark>provide env with portableTheme { <Sample title="Dark" /> }</Column>
     </Grid>
   </Column>
 }
@@ -60,8 +60,8 @@ component <Swatch extends UIElement
 /> = {
   state { interaction: Interaction = <Interaction /> }
 
-  <PressArea
-    label={label} onTapped=<Swatch.Tapped />
+  <PressArea ...props
+    onTapped=<Swatch.Tapped />
     onInteractionChanged=<State.Update interaction={action.interaction} />
   >
     <FocusRing visible={interaction.focused} cornerRadius=16>
@@ -76,7 +76,7 @@ component <Swatch extends UIElement
 component <Sample extends UIElement title: string /> = {
   state { on: boolean = true size: string = "m" volume: float64 = 60 }
 
-  <Box padding=12 cornerRadius=18 background={paint(env.color.background)}>
+  <Box ...props padding=12 cornerRadius=18 background={paint(env.color.background)}>
     <Column
       padding=16 gap=14 cornerRadius={env.radius.lg} background={paint(env.color.surface)}
       border={paint(env.color.border)}

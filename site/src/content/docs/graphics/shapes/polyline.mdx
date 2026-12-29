@@ -14,10 +14,11 @@ import LiveExample from '../../../../components/LiveExample.astro';
 
 ## Definition
 
-<Definition of={['Polyline', 'Point']} />
+<Definition of={['Polyline', 'CanvasPoint']} />
 
 ## Details
 
+- **In NX, a point is written `(20, 95)`,** and in JSON `{ "x": 20, "y": 95 }`.
 - **A fill closes straight across,** from the last point to the first. The stroke stays open.
 - **One point** draws nothing.
 - **`fillRule`** works as it does in [`Path`](/graphics/shapes/path/#fill-rule).

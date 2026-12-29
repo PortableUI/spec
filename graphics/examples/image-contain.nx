@@ -10,7 +10,7 @@ import "../nx/graphics.nx"
     y=10
     width=100
     height=100
-    fill=<Paint.color color=#e5e7eb />
+    fill=#e5e7eb
   />
   <Image
     x=30

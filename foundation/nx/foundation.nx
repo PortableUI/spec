@@ -17,21 +17,20 @@ export type Angle = float64 where finite
 export type Length = float64 where finite && >= 0.0
 
 /// A coordinate that can also be a percentage of the canvas, written "50%" in JSON. 0% is its left or top edge.
-export type CanvasCoordinate = float64 where finite
+export type CanvasCoordinate =
+  | implicit length { value: Coordinate }
+  | percent { value: Coordinate } units { % }
 
 /// A length that can also be a percentage of the canvas's width or height, written "50%" in JSON.
-export type CanvasLength = float64 where finite && >= 0.0
-
-/// A percentage of the canvas. NX can't yet write 50% where a number is expected, so this stands for it with a number
-/// far too large to be a real place, which becomes "50%" in the JSON. It has four decimals. Do sums inside the brackets,
-/// as in percent(40 + 10): a number added to the result is lost, without an error.
-export let percent(value: float64): float64 = { 1.0e300 + value * 1.0e290 }
+export type CanvasLength =
+  | implicit length { value: Length }
+  | percent { value: Length } units { % }
 
 /// A color at a place along a gradient.
-export type GradientStop = {
-  offset: float64 where in 0.0..=1.0  /// From 0 to 1. Never less than the stop before.
-  color: Color                        /// The color there.
-}
+export type GradientStop = (
+  offset: float64 where in 0.0..=1.0,  /// From 0 to 1. Never less than the stop before.
+  color: Color                         /// The color there.
+)
 
 /// With box, 0 to 1 spans the box around the shape. With local, they are the shape's
 /// own coordinates.
@@ -39,7 +38,7 @@ export type GradientUnits = box | local
 
 /// A color or a gradient. As JSON, a plain color is just its string.
 export type Paint =
-  | color { color: Color }
+  | implicit color { color: Color }
   /// Changes along the line from (x1, y1) to (x2, y2).
   | linearGradient {
       x1: Coordinate = 0          /// The start, across.
@@ -99,12 +98,12 @@ export type Timing =
   | none
   /// Moves like a spring, and keeps its speed when the target changes.
   | spring {
-      duration: Duration = 400                   /// Roughly how long it takes.
+      duration: Duration = 400ms                 /// Roughly how long it takes.
       bounce: float64 where >= 0.0 && < 1.0 = 0  /// How far it overshoots.
     }
   /// Follows a curve for a set time.
   | tween {
-      duration: Duration = 200                                         /// How long it takes.
+      duration: Duration = 200ms                                       /// How long it takes.
       easing: design.Easing = <design.Easing x1=0.2 y1=0 x2=0 y2=1 />  /// The curve it follows.
     }
 
@@ -128,23 +127,23 @@ export type Offstage = {
 /// point (cx, cy) in the element's own coordinates.
 export type Transform =
   /// Moves it.
-  | translate {
-      x: Coordinate = 0  /// How far right.
-      y: Coordinate = 0  /// How far down.
-    }
+  | translate(
+      x: Coordinate = 0,  /// How far right.
+      y: Coordinate = 0   /// How far down.
+    )
   /// Makes it larger or smaller.
-  | scale {
-      x: float64 where finite = 1  /// How many times as wide.
-      y?: float64 where finite     /// How many times as tall. The same as x if left out.
-      cx: Coordinate = 0           /// The point that stays in place, across.
-      cy: Coordinate = 0           /// The point that stays in place, down.
-    }
+  | scale(
+      x: float64 where finite = 1,  /// How many times as wide.
+      y?: float64 where finite,     /// How many times as tall. The same as x if left out.
+      cx: Coordinate = 0,           /// The point that stays in place, across.
+      cy: Coordinate = 0            /// The point that stays in place, down.
+    )
   /// Turns it clockwise.
-  | rotate {
-      degrees: Angle      /// How far to turn.
-      cx: Coordinate = 0  /// The point that stays in place, across.
-      cy: Coordinate = 0  /// The point that stays in place, down.
-    }
+  | rotate(
+      degrees: Angle,      /// How far to turn.
+      cx: Coordinate = 0,  /// The point that stays in place, across.
+      cy: Coordinate = 0   /// The point that stays in place, down.
+    )
   /// Moves the point (x, y) to (a*x + c*y + e, b*x + d*y + f).
   | matrix {
       a: float64 where finite  /// How much x adds across.

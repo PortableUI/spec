@@ -13,14 +13,14 @@ import "../nx/layout.nx"
     height=64
     padding=8
     gap=8
-    background=<Paint.color color=#eff6ff />
-    border=<Paint.color color=#2563eb />
+    background=#eff6ff
+    border=#2563eb
     borderWidth=2
     cornerRadius=8
   >
-    <Box width=16 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
-    <Box width=16 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
-    <Box width=16 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
+    <Box width=16 cornerRadius=3 background=#60a5fa />
+    <Box width=16 cornerRadius=3 background=#60a5fa />
+    <Box width=16 cornerRadius=3 background=#60a5fa />
   </Row>
   <Column
     x=138
@@ -29,14 +29,14 @@ import "../nx/layout.nx"
     height=64
     padding=8
     gap=7
-    background=<Paint.color color=#eff6ff />
-    border=<Paint.color color=#2563eb />
+    background=#eff6ff
+    border=#2563eb
     borderWidth=2
     cornerRadius=8
   >
-    <Box height=10 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
-    <Box height=10 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
-    <Box height=10 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
+    <Box height=10 cornerRadius=3 background=#60a5fa />
+    <Box height=10 cornerRadius=3 background=#60a5fa />
+    <Box height=10 cornerRadius=3 background=#60a5fa />
   </Column>
   <Box
     x=258
@@ -44,8 +44,8 @@ import "../nx/layout.nx"
     width=84
     height=64
     padding=8
-    background=<Paint.color color=#eff6ff />
-    border=<Paint.color color=#2563eb />
+    background=#eff6ff
+    border=#2563eb
     borderWidth=2
     cornerRadius=8
   >
@@ -53,7 +53,7 @@ import "../nx/layout.nx"
       width=36
       height=24
       cornerRadius=3
-      background=<Paint.color color=#60a5fa />
+      background=#60a5fa
       justifySelf=center
       alignSelf=center
     />
@@ -64,8 +64,8 @@ import "../nx/layout.nx"
     width=84
     height=64
     padding=8
-    background=<Paint.color color=#eff6ff />
-    border=<Paint.color color=#2563eb />
+    background=#eff6ff
+    border=#2563eb
     borderWidth=2
     cornerRadius=8
   >
@@ -73,7 +73,7 @@ import "../nx/layout.nx"
       width=42
       height=28
       cornerRadius=3
-      background=<Paint.color color=#93c5fd />
+      background=#93c5fd
       justifySelf=start
       alignSelf=start
     />
@@ -81,7 +81,7 @@ import "../nx/layout.nx"
       width=42
       height=28
       cornerRadius=3
-      background=<Paint.color color=#2563eb />
+      background=#2563eb
       justifySelf=end
       alignSelf=end
     />
@@ -92,19 +92,19 @@ import "../nx/layout.nx"
     width=84
     height=64
     padding=8
-    columns={18 fr(1)}
+    columns={18 1fr}
     gap=6
-    background=<Paint.color color=#eff6ff />
-    border=<Paint.color color=#2563eb />
+    background=#eff6ff
+    border=#2563eb
     borderWidth=2
     cornerRadius=8
   >
-    <Box height=11 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
-    <Box cornerRadius=3 background=<Paint.color color=#60a5fa /> />
-    <Box height=11 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
-    <Box cornerRadius=3 background=<Paint.color color=#60a5fa /> />
-    <Box height=10 cornerRadius=3 background=<Paint.color color=#60a5fa /> />
-    <Box cornerRadius=3 background=<Paint.color color=#60a5fa /> />
+    <Box height=11 cornerRadius=3 background=#60a5fa />
+    <Box cornerRadius=3 background=#60a5fa />
+    <Box height=11 cornerRadius=3 background=#60a5fa />
+    <Box cornerRadius=3 background=#60a5fa />
+    <Box height=10 cornerRadius=3 background=#60a5fa />
+    <Box cornerRadius=3 background=#60a5fa />
   </Grid>
   <Canvas
     x=618
@@ -112,14 +112,14 @@ import "../nx/layout.nx"
     width=84
     height=64
     padding=8
-    background=<Paint.color color=#eff6ff />
-    border=<Paint.color color=#2563eb />
+    background=#eff6ff
+    border=#2563eb
     borderWidth=2
     cornerRadius=8
   >
-    <Line x1=8 y1=36 x2=56 y2=10 stroke=<Paint.color color=#93c5fd /> strokeWidth=3 />
-    <Circle cx=8 cy=36 r=8 fill=<Paint.color color=#60a5fa /> />
-    <Circle cx=34 cy=22 r=5 fill=<Paint.color color=#2563eb /> />
-    <Circle cx=56 cy=10 r=8 fill=<Paint.color color=#60a5fa /> />
+    <Line x1=8 y1=36 x2=56 y2=10 stroke=#93c5fd strokeWidth=3 />
+    <Circle cx=8 cy=36 r=8 fill=#60a5fa />
+    <Circle cx=34 cy=22 r=5 fill=#2563eb />
+    <Circle cx=56 cy=10 r=8 fill=#60a5fa />
   </Canvas>
 </Canvas>

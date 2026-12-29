@@ -16,8 +16,8 @@ export component <Example /> = {
   >
     <Box
       padding=16 cornerRadius=10 borderWidth=2
-      border=<Paint.color color={if at.focused { #1d4ed8 } else { #dbeafe }} />
-      background=<Paint.color color={if at.pressed { #bfdbfe } else { if at.hovered { #dbeafe } else { #eff6ff } }} />
+      border={if at.focused { #1d4ed8 } else { #dbeafe }}
+      background={if { at.pressed => #bfdbfe at.hovered => #dbeafe else => #eff6ff }}
     >
       <Text>{"Pressed " + count + " times"}</Text>
     </Box>

@@ -555,6 +555,23 @@
       ],
       "description": "A length that can also be a percentage of the canvas's width or height, written \"50%\" in JSON."
     },
+    "CanvasPoint": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/CanvasCoordinate"
+        },
+        "y": {
+          "$ref": "#/$defs/CanvasCoordinate"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "description": "A place in the canvas. x goes right and y goes down."
+    },
     "Circle": {
       "type": "object",
       "properties": {
@@ -1052,10 +1069,10 @@
           "type": "object",
           "properties": {
             "position": {
-              "$ref": "#/$defs/Point"
+              "$ref": "#/$defs/Offset"
             },
             "translation": {
-              "$ref": "#/$defs/Point"
+              "$ref": "#/$defs/Offset"
             }
           },
           "description": "It was pressed, or the pointer moved since. position is where in the area, from 0 to 1 across and down. translation is how far that is from where it was pressed, in the coordinates of the parent."
@@ -2211,6 +2228,25 @@
       "minimum": 1,
       "description": "Counted in stroke widths."
     },
+    "Offset": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/Coordinate",
+          "description": "Across, to the right."
+        },
+        "y": {
+          "$ref": "#/$defs/Coordinate",
+          "description": "Down."
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "description": "A place, or how far something moved, in plain numbers."
+    },
     "Offstage": {
       "type": "object",
       "properties": {
@@ -2521,23 +2557,6 @@
       ],
       "additionalProperties": false
     },
-    "Point": {
-      "type": "object",
-      "properties": {
-        "x": {
-          "$ref": "#/$defs/CanvasCoordinate"
-        },
-        "y": {
-          "$ref": "#/$defs/CanvasCoordinate"
-        }
-      },
-      "required": [
-        "x",
-        "y"
-      ],
-      "additionalProperties": false,
-      "description": "A place in the canvas. x goes right and y goes down."
-    },
     "Polygon": {
       "type": "object",
       "properties": {
@@ -2661,7 +2680,7 @@
         "points": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Point"
+            "$ref": "#/$defs/CanvasPoint"
           },
           "minItems": 1,
           "description": "Three or more corners, in order."
@@ -2802,7 +2821,7 @@
         "points": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Point"
+            "$ref": "#/$defs/CanvasPoint"
           },
           "minItems": 1,
           "description": "Two or more points, in order."

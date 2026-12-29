@@ -62,6 +62,7 @@ const linked: Record<string, [text: string, href: string]> = {
   GridLength: ['`GridLength`', '/layout/containers/grid/#column-widths'],
   GridRow: ['`GridRow`', '/layout/containers/grid-row/'],
   Interaction: ['`Interaction`', '/behavior/press-area/#interaction'],
+  Offset: ['`Offset`', '/behavior/drag-area/#offset'],
   RangeValue: ['`RangeValue`', '/behavior/drag-area/#rangevalue'],
   CanvasCoordinate: ['number or percentage', '/graphics/canvas/#percentages'],
   CanvasLength: ['number or percentage', '/graphics/canvas/#percentages']

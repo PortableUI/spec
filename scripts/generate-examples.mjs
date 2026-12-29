@@ -13,31 +13,16 @@ export function generateExamples(part, { $defs }) {
   });
 }
 
-/** What a parent reads from a component is passed to the outermost element the component draws. */
-const handedOn = ['key', 'grow', 'alignSelf', 'justifySelf', 'columnSpan', 'rowSpan'];
+/** What JSON writes after the number of a percentage, and after that of a share of a grid. */
+const units = { percent: '%', share: 'fr' };
 
-/**
- * What `percent` in foundation.nx, and `fr` and `auto` in layout.nx, make of 0%, 0fr and auto. Each percent more adds
- * 1e290, and each share 1e190. No real coordinate is this large.
- */
-const percent = 1e300;
-const share = 1e200;
-const auto = 1e100;
-
-/** A length, a coordinate or a grid's size in the form JSON gives it. */
-export function size(value) {
-  if (value === auto) {
-    return 'auto';
+/** A length, a coordinate or a grid's size in the form JSON gives it, or undefined for anything else. */
+function size({ $type, value }) {
+  const [type, unionCase] = $type.split('.').slice(-2);
+  if (!['CanvasCoordinate', 'CanvasLength', 'GridLength'].includes(type)) {
+    return undefined;
   }
-  if (Math.abs(value) < auto / 1e10) {
-    return value;
-  }
-  const [zero, unit] = value > percent / 2 ? [percent, '%'] : [share, 'fr'];
-  const count = Number(((value - zero) / (zero / 1e10)).toFixed(4));
-  if (Math.abs(count) > 1e6) {
-    throw new Error('A percentage, a share or auto was used in a sum. Do the sum first, as in percent(40 + 10)');
-  }
-  return `${count}${unit}`;
+  return unionCase === 'auto' ? 'auto' : unionCase in units ? `${value}${units[unionCase]}` : value;
 }
 
 const typeName = ({ $type }) => $type.split('.').at(-1);
@@ -64,8 +49,7 @@ function evaluate(modules, entry, defs) {
     if ($type in defs || !home) {
       return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, expand(item)]));
     }
-    const outermost = expand(evaluateComponent(link(home), $type, props, {}).rendered);
-    return { ...outermost, ...Object.fromEntries(handedOn.filter((name) => props[name]).map((name) => [name, props[name]])) };
+    return expand(evaluateComponent(link(home), $type, props, {}).rendered);
   };
   return expand(evaluateFunction(link(entry), 'root'));
 }
@@ -78,11 +62,12 @@ function json(value, schema, defs) {
   if (Array.isArray(value)) {
     return value.map((item) => json(item, schema.items, defs));
   }
-  if (typeof value === 'number') {
-    return size(value);
-  }
   if (typeof value !== 'object') {
     return value;
+  }
+  const written = size(value);
+  if (written !== undefined) {
+    return written;
   }
   if (value.$type === 'Paint.color') {
     return hex(value.color);

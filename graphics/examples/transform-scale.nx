@@ -10,14 +10,14 @@ import "../nx/graphics.nx"
     y=30
     width=60
     height=60
-    fill=<Paint.color color=#e5e7eb />
+    fill=#e5e7eb
   />
   <Rectangle
     x=50
     y=30
     width=60
     height=60
-    stroke=<Paint.color color=#2563eb />
+    stroke=#2563eb
     strokeWidth=3
     transform=<Transform.scale x=0.6 cx=80 cy=60 />
   />

@@ -16,18 +16,18 @@ export component <Example /> = {
   >
     <Box
       padding=6 cornerRadius=8 borderWidth=2
-      border=<Paint.color color={if at.focused { #111827 } else { #00000000 }} />
+      border={if at.focused { #111827 } else { #00000000 }}
     >
       <Row gap=8 alignItems=center>
         <Box
           width=20 height=20 cornerRadius=5 borderWidth=2
-          border=<Paint.color color={if on { #2563eb } else { #6b7280 }} />
-          background=<Paint.color color={if on { #2563eb } else { #ffffff }} />
+          border={if on { #2563eb } else { #6b7280 }}
+          background={if on { #2563eb } else { #ffffff }}
         >
           <Canvas viewBox=<ViewBox width=16 height=16 /> opacity={if on { 1.0 } else { 0.0 }}>
             <Polyline
-              points={<Point x=3.5 y=8.5 /> <Point x=6.5 y=11.5 /> <Point x=12.5 y=4.5 />}
-              stroke=<Paint.color color=#ffffff /> strokeWidth=2
+              points={(3.5, 8.5) (6.5, 11.5) (12.5, 4.5)}
+              stroke=#ffffff strokeWidth=2
             />
           </Canvas>
         </Box>

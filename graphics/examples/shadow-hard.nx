@@ -9,7 +9,7 @@ import "../nx/graphics.nx"
     cx=78
     cy=56
     r=40
-    fill=<Paint.color color=#f59e0b />
+    fill=#f59e0b
     shadows=<Shadow color=#92400e x=6 y=6 />
   />
 </Canvas>

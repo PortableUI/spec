@@ -11,14 +11,11 @@ export type TextAlign = start | center | end
 
 /// How wide a grid's column is, or how tall its row: a length, a percentage of the grid, "auto" for as much as the
 /// content needs, or a share of what is left, written "1fr" in JSON.
-export type GridLength = float64 where finite && >= 0.0
-
-/// A share of what is left in a grid. As with percent, the number stands for "1fr" until NX can write that, and sums go
-/// inside the brackets too.
-export let fr(share: float64): float64 = { 1.0e200 + share * 1.0e190 }
-
-/// As much as the content needs, written "auto" in JSON.
-export let auto: float64 = { 1.0e100 }
+export type GridLength =
+  | auto
+  | implicit length { value: Length }
+  | percent { value: Length } units { % }
+  | share { value: Length } units { fr }
 
 /// Children side by side.
 export external component <Row extends Container
@@ -53,14 +50,14 @@ export external component <ZStack extends Container
 
 /// Children in columns and rows that line up.
 export external component <Grid extends Container
-  columns?: GridLength+                              /// The width of each column. Without it, each is auto.
-  minColumnWidth?: float64 where finite && >= 1.0    /// As many equal columns as fit at this width, instead.
-  gap: Length = 0                                    /// Space between columns, and between rows.
-  columnGap?: Length                                 /// Between columns, instead.
-  rowGap?: Length                                    /// Between rows, instead.
-  justifyItems: Alignment = stretch                  /// Where each child sits in its cell, side to side.
-  alignItems: Alignment = stretch                    /// Where each child sits in its cell, top to bottom.
-  content children?: UIElement+                      /// Each fills the next free cell, or is a GridRow.
+  columns?: GridLength+                            /// The width of each column. Without it, each is auto.
+  minColumnWidth?: float64 where finite && >= 1.0  /// As many equal columns as fit at this width, instead.
+  gap: Length = 0                                  /// Space between columns, and between rows.
+  columnGap?: Length                               /// Between columns, instead.
+  rowGap?: Length                                  /// Between rows, instead.
+  justifyItems: Alignment = stretch                /// Where each child sits in its cell, side to side.
+  alignItems: Alignment = stretch                  /// Where each child sits in its cell, top to bottom.
+  content children?: UIElement+                    /// Each fills the next free cell, or is a GridRow.
 />
 
 /// A row of a grid, which its children fill from the start.
@@ -86,7 +83,7 @@ export external component <Text extends LayoutElement
   lineHeight: float64 where finite && > 0.0 = 1.5  /// The height of a line, in font sizes.
   textAlign: TextAlign = start                     /// Where each line sits.
   maxLines?: int where >= 1                        /// Text past this many lines ends in an ellipsis.
-  fill: Paint = <Paint.color color=#000000 />      /// What the letters are painted with.
+  fill: Paint = #000000                            /// What the letters are painted with.
   shadows?: Shadow+                                /// The first is on top.
   content text: string                             /// A line break starts a new line.
 />

@@ -71,7 +71,7 @@ export function generateSchema(part) {
   }
 
   /** A default as JSON. Defaults are literals, case names, or an element whose attributes are literals. */
-  function defaultValue(text) {
+  function defaultValue(text, units = []) {
     if (/^#[0-9a-fA-F]{6}$/.test(text)) {
       return text;
     }
@@ -79,16 +79,19 @@ export function generateSchema(part) {
     if (element) {
       const [union, unionCase] = element[1].split('.');
       const fields = [...element[2].matchAll(/(\w+)=(\S+)/g)].map(([, name, value]) => [name, defaultValue(value)]);
-      if (element[1] === 'Paint.color') {
-        return fields[0][1];
-      }
       const isCase = declarations.get(union)?.kind === 'union';
       return { ...(isCase ? { type: unionCase } : {}), ...Object.fromEntries(fields) };
     }
     if (/^(true|false|-?\d+(\.\d+)?)$/.test(text)) {
       return JSON.parse(text);
     }
-    if (/^\w+$/.test(text)) {
+    // JSON has a number with a unit, such as a duration, as just the number that NX stores.
+    const [, number, unit] = /^(-?\d+(?:\.\d+)?)([a-z]+)$/.exec(text) ?? [];
+    const factor = units.find(({ name }) => name === unit)?.factor;
+    if (factor) {
+      return number * factor;
+    }
+    if (/^[A-Za-z_]\w*$/.test(text)) {
       return text;
     }
     throw new Error(`Can't write the default ${text} as JSON`);
@@ -98,10 +101,10 @@ export function generateSchema(part) {
   function objectSchema(properties = [], type) {
     const schema = { type: 'object', properties: type ? { type: { const: type } } : {} };
     const required = type ? ['type'] : [];
-    for (const { name, type: propertyType, default: fallback, doc, flags, bounds } of properties) {
+    for (const { name, type: propertyType, default: fallback, doc, flags, bounds, units } of properties) {
       schema.properties[name] = {
         ...typeSchema(propertyType, bounds),
-        ...(fallback === undefined ? {} : { default: defaultValue(fallback) }),
+        ...(fallback === undefined ? {} : { default: defaultValue(fallback, units) }),
         ...described(doc)
       };
       if (fallback === undefined && !flags?.includes('optional')) {
@@ -147,6 +150,13 @@ export function generateSchema(part) {
 
   const caseSchema = ({ name, properties, doc }) => ({ ...objectSchema(properties, name), ...described(doc) });
 
+  /** A length without a unit, which JSON writes as just the number. */
+  function plainLength(cases) {
+    const [value] = cases.find(({ name }) => name === 'length').properties;
+    const { type, bounds } = declarations.get(value.type);
+    return typeSchema(type, bounds);
+  }
+
   function declarationSchema(declaration) {
     const { name, kind, type, bounds, properties, cases } = declaration;
     if (name === 'Color') {
@@ -154,11 +164,11 @@ export function generateSchema(part) {
     }
     if (name === 'CanvasCoordinate' || name === 'CanvasLength') {
       const pattern = name === 'CanvasLength' ? '^\\d+(\\.\\d+)?%$' : '^-?\\d+(\\.\\d+)?%$';
-      return { oneOf: [typeSchema(type, bounds), { type: 'string', pattern }], ...described(declaration.doc) };
+      return { oneOf: [plainLength(cases), { type: 'string', pattern }], ...described(declaration.doc) };
     }
     if (name === 'GridLength') {
       const written = [{ const: 'auto' }, { type: 'string', pattern: '^\\d+(\\.\\d+)?(fr|%)$' }];
-      return { oneOf: [typeSchema(type, bounds), ...written], ...described(declaration.doc) };
+      return { oneOf: [plainLength(cases), ...written], ...described(declaration.doc) };
     }
     switch (kind) {
       case 'alias': {

@@ -12,8 +12,8 @@ import "../nx/layout.nx"
     width=120
     height=80
     cornerRadius=8
-    fill=<Paint.color color=#eff6ff />
-    stroke=<Paint.color color=#2563eb />
+    fill=#eff6ff
+    stroke=#2563eb
   />
   <Text x=50 y=36 width=100 textAlign=center>Check the address</Text>
 </Canvas>

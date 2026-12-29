@@ -7,13 +7,13 @@ import "../nx/graphics.nx"
 >
   <Polyline
     points={
-      <Point x=20 y=95 />
-      <Point x=55 y=40 />
-      <Point x=90 y=75 />
-      <Point x=140 y=30 />
+      (20, 95)
+      (55, 40)
+      (90, 75)
+      (140, 30)
     }
-    fill=<Paint.color color=#bfdbfe />
-    stroke=<Paint.color color=#2563eb />
+    fill=#bfdbfe
+    stroke=#2563eb
     strokeWidth=3
     strokeLineJoin=round
   />

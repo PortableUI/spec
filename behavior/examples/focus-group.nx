@@ -9,15 +9,15 @@ component <Size extends UIElement
 /> = {
   state { at: Interaction = <Interaction /> }
 
-  <PressArea
-    label={name} role=radio checked={checked} grow=1
+  <PressArea ...props
+    label={name} role=radio grow=1
     onTapped=<Size.Chosen name={name} />
     onInteractionChanged=<State.Update at={action.interaction} />
   >
     <Box
       paddingVertical=8 cornerRadius=6 borderWidth=2 justifyItems=center
-      border=<Paint.color color={if at.focused { #1d4ed8 } else { #dbeafe }} />
-      background=<Paint.color color={if checked { #bfdbfe } else { #ffffff }} />
+      border={if at.focused { #1d4ed8 } else { #dbeafe }}
+      background={if checked { #bfdbfe } else { #ffffff }}
     >
       <Text>{name}</Text>
     </Box>

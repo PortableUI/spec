@@ -1,0 +1,12 @@
+// Every way to write a size.
+import "../../foundation/nx/foundation.nx"
+import "../../graphics/nx/graphics.nx"
+import "../../layout/nx/layout.nx"
+
+export component <Sizes /> = {
+  <Grid columns={12.5 33.3333% 0.5fr auto}>
+    <Canvas width=100%>
+      <Line x1=-20% y1=0% x2=-3 y2=7 />
+    </Canvas>
+  </Grid>
+}

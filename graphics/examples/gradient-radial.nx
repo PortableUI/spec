@@ -13,8 +13,8 @@ import "../nx/graphics.nx"
     cornerRadius=10
     fill=<Paint.radialGradient
       stops={
-        <GradientStop offset=0 color=#2563eb />
-        <GradientStop offset=1 color=#f472b6 />
+        (0, #2563eb)
+        (1, #f472b6)
       }
     />
   />

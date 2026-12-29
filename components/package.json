@@ -13,8 +13,8 @@
     "test": "node --no-warnings --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@nx-lang/ir-runtime": "^0.14.0",
-    "@nx-lang/value-stream": "^0.14.0",
+    "@nx-lang/ir-runtime": "^0.16.0",
+    "@nx-lang/value-stream": "^0.16.0",
     "@portableui/renderer": "*"
   },
   "devDependencies": {

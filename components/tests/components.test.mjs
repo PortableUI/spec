@@ -5,9 +5,9 @@ import { startSession } from '@nx-lang/ir-runtime/session';
 import { HostMirror } from '@nx-lang/value-stream';
 import { elementHtml } from '@portableui/renderer/html.ts';
 import { host } from '../../scripts/nx.mjs';
-import { size as sizeInJson } from '../../scripts/generate-examples.mjs';
 import { compile } from '../web/compile.mjs';
-import { size, toElement } from '../web/values.ts';
+import { start as startProgram } from '../web/program.ts';
+import { toElement } from '../web/values.ts';
 
 const entry = 'components/examples/basic.nx';
 const modules = new Map(Object.entries(compile(entry)).map(([name, bytes]) => [name, prepareNxIrModule(bytes)]));
@@ -116,7 +116,7 @@ test('a select opens a list, and closes it when an option is chosen', () => {
 test('a slider gives whole steps inside its range', () => {
   const value = () => labelled('Volume').range.value;
   const drag = (x) => {
-    const point = (x, y) => ({ $type: 'Point', x, y });
+    const point = (x, y) => ({ $type: 'Offset', x, y });
     send('Volume', 'Dragged', { position: point(x, 0.5), translation: point(0, 0) });
   };
   drag(0.6);
@@ -133,7 +133,7 @@ test('a slider gives whole steps inside its range', () => {
 
 test('a slider says once when it is let go, and not if nothing changed', () => {
   const saves = () => shown().find((e) => e.type === 'Text' && e.text.startsWith('Saves')).text;
-  const point = (x, y) => ({ $type: 'Point', x, y });
+  const point = (x, y) => ({ $type: 'Offset', x, y });
   const drag = (x) => send('Volume', 'Dragged', { position: point(x, 0.5), translation: point(0, 0) });
   interact('Volume', { pressed: true });
   drag(0.6);
@@ -269,13 +269,29 @@ test('a theme changes how a component looks, and not how it works', () => {
   }
 });
 
-test('a percentage, a share and auto stand for themselves, and a sum with one is an error', () => {
-  const [percent, fr, auto] = [(n) => 1e300 + n * 1e290, (n) => 1e200 + n * 1e190, 1e100];
-  for (const read of [size, sizeInJson]) {
-    assert.deepEqual([percent(0), percent(33.3333), percent(-20), fr(1), fr(0.5), auto, 12.5, -3].map(read),
-      ['0%', '33.3333%', '-20%', '1fr', '0.5fr', 'auto', 12.5, -3]);
-    for (const sum of [percent(50) + percent(10), percent(50) / 2, percent(50) / 3, -percent(50), fr(1) + fr(1), fr(1) / 3, auto * 2, auto / 2]) {
-      assert.throws(() => read(sum), /sum/);
-    }
+test('sizes are as JSON writes them', () => {
+  const file = 'components/tests/sizes.nx';
+  const grid = toElement(startProgram(compile(file), file, { root: 'Sizes' }).mirror);
+  assert.deepEqual(grid.columns, [12.5, '33.3333%', '0.5fr', 'auto']);
+  const [canvas] = grid.children;
+  assert.equal(canvas.width, '100%');
+  const { x1, y1, x2, y2 } = canvas.children[0];
+  assert.deepEqual([x1, y1, x2, y2], ['-20%', '0%', -3, 7]);
+});
+
+test('what is set on a component reaches the right element, and only that one', () => {
+  const file = 'components/tests/passing-on.nx';
+  const all = inside(toElement(startProgram(compile(file), file, { root: 'PassingOn' }).mirror));
+  const dimmed = all.filter((e) => e.opacity === 0.7);
+  assert.deepEqual(dimmed.map((e) => e.type), ['PressArea', 'PressArea', 'Box', 'FocusGroup', 'DragArea', 'ZStack', 'Popup']);
+  for (const e of dimmed) {
+    assert.deepEqual([e.grow, e.columnSpan], [2, 3]);
   }
+  // Where the outermost element isn't what a screen reader reads, the description goes to the one that is.
+  const described = all.filter((e) => e.accessibility?.description === 'More');
+  assert.deepEqual(described.map((e) => e.type), ['PressArea', 'PressArea', 'TextInput', 'FocusGroup', 'DragArea', 'PressArea', 'Popup']);
+  // A dialog has its own way to appear, unless it is given another.
+  const { enter, transition } = all.find((e) => e.type === 'Popup');
+  assert.deepEqual([enter.opacity, transition.movement.type], [0.5, 'none']);
+  assert.ok(all.some((e) => e.text === 'Mine: Plain'));
 });
