@@ -98,12 +98,12 @@ export type Timing =
   | none
   /// Moves like a spring, and keeps its speed when the target changes.
   | spring {
-      duration: Duration = 400ms                   /// Roughly how long it takes.
+      duration: Duration = 400ms                 /// Roughly how long it takes.
       bounce: float64 where >= 0.0 && < 1.0 = 0  /// How far it overshoots.
     }
   /// Follows a curve for a set time.
   | tween {
-      duration: Duration = 200ms                                         /// How long it takes.
+      duration: Duration = 200ms                                       /// How long it takes.
       easing: design.Easing = <design.Easing x1=0.2 y1=0 x2=0 y2=1 />  /// The curve it follows.
     }
 

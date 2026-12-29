@@ -71,7 +71,7 @@ export function generateSchema(part) {
   }
 
   /** A default as JSON. Defaults are literals, case names, or an element whose attributes are literals. */
-  function defaultValue(text) {
+  function defaultValue(text, units = []) {
     if (/^#[0-9a-fA-F]{6}$/.test(text)) {
       return text;
     }
@@ -85,12 +85,13 @@ export function generateSchema(part) {
     if (/^(true|false|-?\d+(\.\d+)?)$/.test(text)) {
       return JSON.parse(text);
     }
-    // JSON has a duration as just its number.
-    const milliseconds = /^(\d+)ms$/.exec(text);
-    if (milliseconds) {
-      return Number(milliseconds[1]);
+    // JSON has a number with a unit, such as a duration, as just the number that NX stores.
+    const [, number, unit] = /^(-?\d+(?:\.\d+)?)([a-z]+)$/.exec(text) ?? [];
+    const factor = units.find(({ name }) => name === unit)?.factor;
+    if (factor) {
+      return number * factor;
     }
-    if (/^\w+$/.test(text)) {
+    if (/^[A-Za-z_]\w*$/.test(text)) {
       return text;
     }
     throw new Error(`Can't write the default ${text} as JSON`);
@@ -100,10 +101,10 @@ export function generateSchema(part) {
   function objectSchema(properties = [], type) {
     const schema = { type: 'object', properties: type ? { type: { const: type } } : {} };
     const required = type ? ['type'] : [];
-    for (const { name, type: propertyType, default: fallback, doc, flags, bounds } of properties) {
+    for (const { name, type: propertyType, default: fallback, doc, flags, bounds, units } of properties) {
       schema.properties[name] = {
         ...typeSchema(propertyType, bounds),
-        ...(fallback === undefined ? {} : { default: defaultValue(fallback) }),
+        ...(fallback === undefined ? {} : { default: defaultValue(fallback, units) }),
         ...described(doc)
       };
       if (fallback === undefined && !flags?.includes('optional')) {

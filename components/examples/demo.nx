@@ -27,7 +27,7 @@ let <GlossyButton label: string enabled: boolean interaction: Interaction />: UI
       />
     />
     <Box
-      cornerRadius=6 height=20 alignSelf=start transform={translate(0, 2)} transition=<Transition />
+      cornerRadius=6 height=20 alignSelf=start transform=translate(0, 2) transition=<Transition />
       background=#ffffff opacity={if interaction.hovered { 0.3 } else { 0.15 }}
     />
     <Row height=44 paddingHorizontal=18 justifyContent=center alignItems=center>
