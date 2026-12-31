@@ -16,6 +16,32 @@ show and changes the values. The engine draws it and animates each change.
 
 Pick a level, then pick another while the arc is still moving. The program only sends the new angle, color and label.
 
+## Where this is going
+
+**Software could adapt to the person using it.** Instead of making people move between apps, an AI could bring together
+the pieces they need for the task at hand, even from different companies. It is one route to what Ink & Switch calls
+[malleable software](https://www.inkandswitch.com/essay/malleable-software/).
+
+That only feels like one experience if each piece adapts to the place where it appears:
+
+| Role | What it does |
+| --- | --- |
+| **Components** | Come from different apps, services and vendors. Each one describes its UI and how it behaves |
+| **The host** | Is the web page or app that people are using. It chooses the engine that draws everything, and the design system |
+| **An AI** | Chooses the components and arranges them for the person and the task |
+
+PortableUI could be what they share, so that a host can show a component it has never seen before, with its own engine
+and in its own style. The same component would suit an app put together by hand.
+
+This is a direction, not something that works today. It raises questions that will shape the later parts:
+
+- How does a component take on the host's colors, fonts, spacing and controls, and what can it keep of its own brand?
+- How does a host check a component that it didn't write, and limit what it can do?
+- How does a component say what it is for, so that an AI can choose and place it well?
+
+UI is only one part of this. Combining software also takes shared data, actions and permissions, which PortableUI doesn't
+define.
+
 ## The parts
 
 | Part | What it covers | Status |
