@@ -29,6 +29,15 @@ adapters.
 Each choice that people may disagree with has [a proposal and the best case
 against](site/src/content/docs/decisions.mdx).
 
+## Where this is going
+
+Software could adapt to the person using it, with an AI bringing together components from different apps and vendors for
+the task at hand. Each component would have to fit the app it appears in, which we call the host. PortableUI could be
+what they share: the host draws a component it has never seen before, with its own engine and in its own style.
+
+This is a direction, not something that works today. [The site's introduction](site/src/content/docs/index.mdx) says more,
+including the questions it raises.
+
 ## What's in this repository
 
 | Folder | What it holds |
@@ -53,7 +62,7 @@ With Node 22.18 or later, `npm install` and `npm run dev` open the site at http:
 ## Where components could go
 
 - **Behavior and look are separate.** A button knows about pressing, focus and accessibility. A template draws it from
-  shared shapes, so it looks the same on every engine and anyone can restyle it.
+  shared shapes. With the same template and theme it looks the same on every engine, and a host can use its own.
 - **Native controls still have a place.** An app can choose the platform's own button or date picker instead.
 - **A component can travel too.** Written in [NX](https://github.com/nx-lang/nx), one version should work on every
   engine. Components written in a platform's own language are a fallback, for the cases that need it.
